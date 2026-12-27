@@ -244,11 +244,30 @@ proved equal to the served `wasm/tree-sitter-toml.wasm` over **746 tracked
 baseline regexes were replaced by the pure-String `extractRoutePath` and
 `stripGenerics`.
 
+## Cross-language bridge facts
+
+Rust emits bridge facts on the shared contract (`src/ast/bridge-extract.ts` → `brain_bridge_fact`,
+paired into `brain_bridge_link`):
+
+- **http-contract (defines):** axum/actix route attributes `#[get("/x")]`, `#[post]`, `#[put]`,
+  `#[delete]`, `#[patch]`, `#[head]`, `#[options]`, and `#[route("/x", get)]` on the following
+  item. The handler is the function's own identifier; the path is the attribute's string literal.
+- **http-contract (requests):** `reqwest`/`ureq`/`surf`/`hyper` client calls with a literal URL
+  or path argument (`reqwest::get("…")`, `client.get("…")`).
+- **subprocess:** a `Command::new(…).arg("script.ext")` call whose literal names a script/executable
+  path.
+- **ffi:** an item with an outer `#[no_mangle]` or `#[export_name = "sym"]` (the ABI name is the
+  pair key; FFI links pair with the same-named native definition in another language family).
+
+Rust is in the `web-backend` and `native-bridge` language clusters. Not covered today: generated-code
+conventions (prost/tonic output, `build.rs`, `include!(concat!(env!("OUT_DIR"), …))`) and
+`extern "C" { … }` *declarations* (the block declares libc/C functions, not Rust-defined exports).
+
 ## Complexity envelope
 
 From `validation/m12/results/rust-complexity.json` — the **2026-08-28 M12
 measurement, kept as history**: the "fixtures" row is the three-file perf
-fixture, not today's 44-fixture `validation/m14/fixtures/rust/` suite, so it is
+fixture, not today's 45-fixture `validation/m14/fixtures/rust/` suite, so it is
 not a current whole-suite timing and the current arm has not been re-benchmarked
 on this box (unknown).
 
@@ -506,6 +525,16 @@ was already in the tree and the lane had been refusing to read it.
 | **RUST-D46** | `use tokio::sync::oneshot;` then `oneshot::Sender` | nothing — the `packageScope` branch read only the DIRECT root (`oneshot`, a local name) | the import says where the name comes from; the manifest is the check |
 | **RUST-D47** | `std::collections::HashMap`, `std::fmt::Formatter`, `std::sync::Arc`, and `use std::fmt;` + `fmt::Formatter` | no claim at all — "a leaf has no root, so the namespace check cannot reach it" | a crate may not be named `std`/`core`/`alloc` (reserved by the reference), so a path rooted at one names the LANGUAGE's own library — the compiler checks it, not this analyzer |
 | **RUST-D48** | `std::env::var("X").unwrap()` | a claim built from the receiver EXPRESSION (the row's `qualified` holds `::`, so the whole expression was handed over as a "path") | `unwrap` is a trait method on a value whose type nobody here knows |
+
+**Receiver evidence, later additions (review 2026-12-27).** A closure parameter with a written
+type (`|x: &Foo| x.m()`) and a same-file field chain (`self.f.m()`, `x.f.m()`, with `Bar { f: Foo }`
+in the same file) are the same parse-time facts D45 already accepts for `fn` parameters and
+annotated `let` bindings. They resolve through the same file-declares-the-member-key test.
+`metadata.receiverType` on a `calls` row is emitted only for a call the analyzer actually re-spelled
+onto a member declared in this file (proof); a written type that names no in-file member does not
+mark the binding proven. A `where` predicate's right-hand side (`where T: Trait`) publishes
+`references -> Trait` with `metadata.whereTraitBound`, matching the generic-bound pass and the
+earlier contract sentence "where-clause bounds → references(declaration -> bound leaf)".
 
 **RUST-D48 was found by the falsifier, not by reading.** The new
 `script/m14/rust-std-path-claim-verify.ts` refused **2,075 claimed rows** it could not re-derive from

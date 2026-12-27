@@ -6527,10 +6527,20 @@ export async function storeResults(
   rolledBackBatches?: number
   /** How many files those rolled-back batches carried (an upper bound on the loss). */
   rolledBackFiles?: number
+  /** Bridge facts REFUSED by `bridgeFactRefusal` (shape/mechanism/key violation). A refused
+   *  fact is not stored; counted and surfaced so a dropped fact is a measurement rather than a
+   *  silent `continue` — the store and a lane must see what did not reach the new plane. */
+  bridgeFactsRefused?: number
+  /** Per-reason counts of refused bridge facts (reason text -> count). */
+  bridgeFactRefusalReasons?: Record<string, number>
 }> {
   let totalSymbols = 0
   let totalRelationships = 0
   let totalImports = 0
+  // XL-CONTRACT-REVIEW #10: a refused bridge fact used to be silently `continue`d; count the
+  // drop and its reasons so the run can report it instead of losing it.
+  let totalBridgeFactsRefused = 0
+  const totalBridgeRefusalReasons = new Map<string, number>()
   // M72: security leads persisted in this call. Counted separately so a run can
   // report "0 leads" as a fact about the engine/specs rather than as silence.
   let totalSecurityLeads = 0
@@ -6941,6 +6951,10 @@ const insertFile = rawDb.prepare(`
    // M72: security leads are counted per batch like every other write, so a
    // ROLLED-BACK batch cannot leave its leads in the run's total.
    let batchSecurityLeads = 0
+   // XL-CONTRACT-REVIEW #10: bridge facts refused by the store loop (same per-batch rule as
+   // every other counter — a rolled-back batch does not commit its refusals).
+   let batchBridgeFactsRefused = 0
+   const batchBridgeRefusalReasons = new Map<string, number>()
  
      const tx = rawDb.transaction((batch: any) => {
        for (const result of batch) {
@@ -8978,7 +8992,12 @@ const insertFile = rawDb.prepare(`
                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
              `)
              for (const f of facts) {
-               if (bridgeFactRefusal(f)) continue
+               const refusal = bridgeFactRefusal(f)
+               if (refusal) {
+                 batchBridgeFactsRefused++
+                 batchBridgeRefusalReasons.set(refusal, (batchBridgeRefusalReasons.get(refusal) ?? 0) + 1)
+                 continue
+               }
                const id = `${projectId}:bridge:${relativePath}:${f.mechanism}:${f.role}:${f.from?.name ?? ""}:${f.to?.name ?? ""}:${f.contractKey ?? ""}:${f.line ?? 0}`
                insBridge.run(
                  id, projectId, f.mechanism, f.role, f.evidenceKind, f.certainty, f.contractKey ?? null,
@@ -9019,6 +9038,10 @@ const insertFile = rawDb.prepare(`
        // M72: security leads are written inside the SAME batch transaction, so a
        // rolled-back batch must not leave its leads in this run's total.
        totalSecurityLeads += batchSecurityLeads
+       totalBridgeFactsRefused += batchBridgeFactsRefused
+       for (const [reason, n] of batchBridgeRefusalReasons) {
+         totalBridgeRefusalReasons.set(reason, (totalBridgeRefusalReasons.get(reason) ?? 0) + n)
+       }
      } catch (error) {
        rolledBackBatches++
        rolledBackFiles += batch.length
@@ -9424,7 +9447,23 @@ const insertFile = rawDb.prepare(`
      }
    } // Close the if (!options.skipResolution) block
  
-   return { symbols: totalSymbols, relationships: totalRelationships, imports: totalImports, rolledBackBatches, rolledBackFiles, securityLeads: totalSecurityLeads }
+   if (totalBridgeFactsRefused > 0) {
+     const reasons = [...totalBridgeRefusalReasons.entries()].map(([r, n]) => `${n}× ${r}`).join("; ")
+     log.warn("bridge facts refused by the store (not stored in brain_bridge_fact)", {
+       refused: totalBridgeFactsRefused,
+       reasons,
+     })
+   }
+   return {
+     symbols: totalSymbols,
+     relationships: totalRelationships,
+     imports: totalImports,
+     rolledBackBatches,
+     rolledBackFiles,
+     securityLeads: totalSecurityLeads,
+     bridgeFactsRefused: totalBridgeFactsRefused,
+     bridgeFactRefusalReasons: Object.fromEntries(totalBridgeRefusalReasons),
+   }
   } finally {
     // M54.P1: restore the open-time FK policy on EVERY exit path (success,
     // throw, early return). The connection is process-cached and shared —

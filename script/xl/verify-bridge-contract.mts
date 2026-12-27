@@ -97,6 +97,12 @@ async function main(): Promise<void> {
   // Flutter MethodChannel on Android: Dart `invokeMethod('getUser')` ↔ Java `setMethodCallHandler`
   // handling `getUser` on the same channel name.
   check("Dart ↔ Java platform channel link", has("platform-channel", "java", "dart"), JSON.stringify(links))
+  // RUST lane: axum/actix route ↔ TS fetch, #[no_mangle] ↔ C, Command::new ↔ Python script.
+  check("Rust ↔ TypeScript HTTP link", has("http-contract", "rust", "typescript"), JSON.stringify(links))
+  check("Rust ↔ C FFI link", has("ffi", "c", "rust") || has("ffi", "rust", "c"), JSON.stringify(links))
+  check("Rust → Python subprocess link", has("subprocess", "rust", "python"), JSON.stringify(links))
+  // Java Kafka consumer ↔ Kotlin producer on the same topic key (message-contract).
+  check("Java ↔ Kotlin message-contract link (Kafka topic)", has("message-contract", "java", "kotlin") || has("message-contract", "kotlin", "java"), JSON.stringify(links))
 
   // No link may connect two endpoints in the SAME language family.
   const sameFamily = links.filter((l) => (l.define_language ?? "") === (l.request_language ?? ""))

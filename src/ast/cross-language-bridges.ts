@@ -100,6 +100,20 @@ export interface BridgeDerivationResult {
    * rather than a silent miss.
    */
   httpRouteStats?: { composed: number; refused: number; refusedReasons: Map<string, number> }
+  /**
+   * RECONCILIATION (XL-CONTRACT-REVIEW #8): how many legacy synthetic rows this run
+   * SUPPRESSED because the new two-plane model (`brain_bridge_link`) already links that
+   * exact mechanism + file pair. Non-zero only when the retirement gate is on
+   * (`BB_XL_RETIRE_SYNTHETIC=1` or the caller passes `retireSynthetic: true`).
+   */
+  retiredDuplicates?: Record<DerivedBridgeMechanism, number>
+  /**
+   * The new-plane links the gate CONSULTED, per mechanism (read from `brain_bridge_link`
+   * joined to its two `brain_bridge_fact` rows). Empty when the store has no new-plane
+   * tables — the minimal-schema gates call this function with only brain_file/symbol/
+   * relationship, and the gate must fail-safe to the legacy path there.
+   */
+  newPlaneLinks?: Record<string, number>
 }
 
 /** The metadata marker that makes this pass the OWNER of a row it wrote. */
@@ -138,7 +152,61 @@ function countNewlines(text: string): number {
   return n
 }
 
-export function deriveBridgeEdges(rawDb: RawDb, projectId: string, scoped: boolean): BridgeDerivationResult {
+/** The reconciliation key: one mechanism + the two endpoint files, order-independent. */
+function bridgePairKey(mechanism: string, a: string, b: string): string {
+  const [x, y] = [a, b].sort()
+  return `${mechanism}|${x}|${y}`
+}
+
+/**
+ * The project-relative target path of a self-pair bridge fact, from the fact's `to.file`.
+ * The extractor writes the target either project-relative (`app/main.py`), relative to the
+ * source file (`./tool.py`), or as an absolute path (`/abs/project/schema.proto`). The
+ * legacy row works in project-relative paths, so the same spelling is produced here.
+ *
+ * `projectPaths` is the project's own `brain_file.relative_path` census (normalised to
+ * forward slashes). An absolute target is resolved by the LONGEST census path that is a
+ * path-suffix of it — the project root is only recoverable from the store's own file list,
+ * never from the source file's directory (a target at project root has an empty srcDir).
+ */
+function resolveNewPlaneTarget(toFile: string, sourceFileRel: string, projectPaths: ReadonlyArray<string>): string {
+  const raw = toFile.trim().replace(/\\/g, "/")
+  if (raw === "") return ""
+  const relFromCensus = (candidate: string): string => {
+    if (candidate.startsWith("/") || /^[A-Za-z]:\//.test(candidate)) {
+      let best = ""
+      for (const rel of projectPaths) {
+        const normRel = rel.replace(/\\/g, "/")
+        if (candidate === normRel || candidate.endsWith(`/${normRel}`)) {
+          if (normRel.length > best.length) best = normRel
+        }
+      }
+      if (best !== "") return best
+      // A basename unique in the project is still a path, not a guess.
+      const base = candidate.slice(candidate.lastIndexOf("/") + 1)
+      const hits = projectPaths.filter((rel) => rel.replace(/\\/g, "/").slice(rel.lastIndexOf("/") + 1) === base)
+      return hits.length === 1 ? hits[0]!.replace(/\\/g, "/") : candidate
+    }
+    if (!candidate.startsWith("./") && !candidate.startsWith("../")) return candidate
+    const srcDir = sourceFileRel.includes("/") ? sourceFileRel.slice(0, sourceFileRel.lastIndexOf("/")) : ""
+    const parts = (srcDir ? `${srcDir}/${candidate}` : candidate).split("/")
+    const out: string[] = []
+    for (const seg of parts) {
+      if (seg === "" || seg === ".") continue
+      if (seg === "..") { out.pop(); continue }
+      out.push(seg)
+    }
+    return out.join("/")
+  }
+  return relFromCensus(raw)
+}
+
+export function deriveBridgeEdges(
+  rawDb: RawDb,
+  projectId: string,
+  scoped: boolean,
+  opts: { retireSynthetic?: boolean } = {},
+): BridgeDerivationResult {
   const counts: Record<DerivedBridgeMechanism, number> = {
     "generated-code": 0,
     subprocess: 0,
@@ -153,6 +221,101 @@ export function deriveBridgeEdges(rawDb: RawDb, projectId: string, scoped: boole
   }
   const unavailableReasons: Partial<Record<DerivedBridgeMechanism, string>> = {}
   const result: BridgeDerivationResult = { counts, examined, unavailableReasons }
+
+  // ── RECONCILIATION WITH THE TWO-PLANE MODEL (XL-CONTRACT-REVIEW #8) ─────────────────────
+  //
+  // Both planes currently run: this module writes synthetic `brain_relationship` rows
+  // (is_cross_language=1, bridge_mechanism=<mech>, metadata.xlDerived=1) and the new
+  // `pairStoredBridgeFacts` writes `brain_bridge_link` rows for the same hand-offs. Measured
+  // on the bridge-contract fixture: 4 of 9 legacy rows duplicate a new-plane link pair.
+  //
+  // When the retirement gate is on, a legacy row is SUPPRESSED when the new plane already
+  // links the SAME mechanism and the SAME two source files; a pair the new plane did not link
+  // (no fact, no link, or facts in the same language family) still gets its legacy row, so
+  // coverage is never lost to a gap in the new extractor.
+  //
+  // FAIL-SAFE on a minimal-schema store: the fixture gates call this function with a DDL that
+  // has NO brain_bridge_fact/brain_bridge_link tables. The prepare throws and the gate falls
+  // back to the legacy path (empty index → nothing suppressed).
+  const retireSynthetic = opts.retireSynthetic ?? process.env.BB_XL_RETIRE_SYNTHETIC === "1"
+  const newPlanePairKeys = new Map<string, number>()
+  const newPlaneByMechanism: Record<string, number> = {}
+  if (retireSynthetic) {
+    try {
+      // READ THE FACTS, NOT THE LINKS. The pairing pass (`pairStoredBridgeFacts`) runs AFTER
+      // this evidence pass, so on a fresh index `brain_bridge_link` is empty here while the
+      // facts (written by `storeResults`) are already present. `brain_bridge_fact` is also the
+      // wider population: a fact that pairs is what the new plane owns.
+      //
+      // Self-pair mechanisms (subprocess, generated-code, import-path): the fact itself names
+      // `source_file` and `to.file`. Two-fact mechanisms (http-contract, ffi, platform-channel,
+      // abi-link, message-contract): pair the defines/binds facts against the requests/binds
+      // facts on the same contract key and cross-language family — the same rule the pairing
+      // pass applies, so the suppression set is exactly what the new plane can link.
+      const factRows = rawDb
+        .prepare(
+          `SELECT mechanism AS m, role, contract_key AS k, source_file AS sf, to_file AS tf,
+                  source_language AS sl
+             FROM brain_bridge_fact WHERE project_id = '${projectId}'`,
+        )
+        .all() as Array<{ m: string; role: string; k: string | null; sf: string; tf: string | null; sl: string | null }>
+      const projectPaths = (
+        rawDb
+          .prepare(`SELECT relative_path AS p FROM brain_file WHERE project_id = '${projectId}'`)
+          .all() as Array<{ p: string | null }>
+      )
+        .map((r) => String(r.p ?? "").replace(/\\/g, "/"))
+        .filter((p) => p.length > 0)
+      const selfPairMechanisms = new Set(["subprocess", "generated-code", "import-path", "include-chain"])
+      const groupByKey = new Map<string, { defs: Array<{ sf: string; sl: string }>; reqs: Array<{ sf: string; sl: string }> }>()
+      const seenMech: Record<string, number> = {}
+      for (const f of factRows) {
+        seenMech[f.m] = (seenMech[f.m] ?? 0) + 1
+        const sf = String(f.sf ?? "")
+        if (selfPairMechanisms.has(f.m)) {
+          const tgt = resolveNewPlaneTarget(String(f.tf ?? ""), sf, projectPaths)
+          if (tgt !== "") newPlanePairKeys.set(bridgePairKey(f.m, sf, tgt), 1)
+          continue
+        }
+        if (f.role !== "defines" && f.role !== "binds" && f.role !== "requests") continue
+        const gk = `${f.m}|${f.k ?? ""}`
+        if (!groupByKey.has(gk)) groupByKey.set(gk, { defs: [], reqs: [] })
+        const g = groupByKey.get(gk)!
+        const entry = { sf, sl: String(f.sl ?? "").toLowerCase() }
+        if (f.role === "requests") {
+          // Only http-contract/platform-channel/message-contract join defines × requests.
+          g.reqs.push(entry)
+        } else {
+          // http-contract defines are server-side; ffi/abi-link binds are both sides.
+          if (f.m === "http-contract") g.defs.push(entry)
+          else g.defs.push(entry)
+        }
+      }
+      for (const [gk, g] of groupByKey) {
+        const m = gk.slice(0, gk.indexOf("|"))
+        const isBindPair = m === "ffi" || m === "abi-link" || m === "message-contract"
+        const reqs = isBindPair ? g.defs : g.reqs
+        for (const d of g.defs) {
+          for (const r of reqs) {
+            if (d.sf === r.sf) continue
+            if (d.sl === "" || r.sl === "" || d.sl === r.sl) continue
+            newPlanePairKeys.set(bridgePairKey(m, d.sf, r.sf), 1)
+          }
+        }
+      }
+      for (const [m, n] of Object.entries(seenMech)) newPlaneByMechanism[m] = n
+      result.newPlaneLinks = newPlaneByMechanism
+    } catch {
+      // minimal schema: no bridge tables — the legacy path is the only plane there is.
+    }
+  }
+  const retiredDuplicates: Record<DerivedBridgeMechanism, number> = {
+    "generated-code": 0,
+    subprocess: 0,
+    ffi: 0,
+    "http-contract": 0,
+  }
+  result.retiredDuplicates = retiredDuplicates
 
   try {
     // ── 0. Withdraw only OUR OWN rows, then re-derive. ────────────────────────
@@ -298,6 +461,16 @@ export function deriveBridgeEdges(rawDb: RawDb, projectId: string, scoped: boole
       // inflate the count with facts the flag does not claim.
       if (famOfFile(sourceFileId) === famOfFile(targetFileId)) return false
       if (famOfFile(sourceFileId) === "" || famOfFile(targetFileId) === "") return false
+      // RECONCILIATION (XL-CONTRACT-REVIEW #8): the new plane already links this hand-off.
+      if (
+        retireSynthetic &&
+        newPlanePairKeys.has(
+          bridgePairKey(mechanism, pathById.get(sourceFileId) ?? "", pathById.get(targetFileId) ?? ""),
+        )
+      ) {
+        retiredDuplicates[mechanism]++
+        return false
+      }
       const relId = `${projectId}:rel:${sourceSymbolId}:${targetSymbolId}:${BRIDGE_REL_TYPE}:xl-${mechanism}`
       const meta = {
         evidenceClass: "structural",
@@ -467,6 +640,13 @@ const GENERATED_CONVENTIONS: ReadonlyArray<{ test: RegExp; sourceExts: string[];
   // class is a `.java` — so this convention is only honoured when the file ALSO carries the
   // protoc banner, which the generated-code pass already reads from the file head.
   { test: /\.java$/i, sourceExts: ["proto"], requireBanner: /Generated by the protocol buffer compiler/i },
+  // Rust protobuf/tonic (RUST-X-04, review 2026-12-27): prost/tonic emit `<name>.rs` files
+  // under an OUT_DIR (e.g. `users.v1.rs`, `foo.rs`) from a `.proto`; the file's OWN comment
+  // banner names the source. A bare `.rs` name is too generic to link by filename, so the
+  // convention requires the prost/tonic banner (which the generated-code pass reads from the
+  // file head, as it does for Java). build.rs + `include!(concat!(env!("OUT_DIR"), "/x.rs"))`
+  // compiles those files at build time and is covered by the same banner.
+  { test: /\.rs$/i, sourceExts: ["proto"], requireBanner: /(@generated by prost|Generated by (?:prost|tonic)|Code generated by protoc.*rust)/i },
 ]
 
 /** How many directory levels ABOVE a generated file the sibling search may climb.
@@ -618,7 +798,7 @@ function deriveGeneratedCode(
     // generator banner sits above the first declaration the same way; JA-040, 2026-12-27).
     // Opening every project file here would be O(files) I/O for other languages.
     const bannerLang = (f.language ?? "").toLowerCase()
-    if (bannerLang !== "java" && bannerLang !== "javascript" && bannerLang !== "typescript" && bannerLang !== "tsx" && bannerLang !== "jsx") continue
+    if (bannerLang !== "java" && bannerLang !== "javascript" && bannerLang !== "typescript" && bannerLang !== "tsx" && bannerLang !== "jsx" && bannerLang !== "rust") continue
     let abs = ""
     try {
       const r = pathByIdStmt.get(f.id) as { path?: string | null } | undefined
@@ -791,7 +971,7 @@ function representativeOf(fileId: string, rawDb: RawDb): string | null {
  *  not just the first one, because `spawn("python3", ["script.py"])` names the
  *  interpreter first and the script second, and reading only the first literal finds
  *  the interpreter on every real call site. */
-const SPAWN_CALL = /(?:spawn|spawnSync|execFile|execFileSync|execSync|exec|fork|subprocess\s*\.\s*(?:run|Popen|call|check_output|check_call)|os\s*\.\s*system|child_process)\s*\(/g
+const SPAWN_CALL = /(?:spawn|spawnSync|execFile|execFileSync|execSync|exec|fork|subprocess\s*\.\s*(?:run|Popen|call|check_output|check_call)|os\s*\.\s*system|child_process|(?:std::process::)?Command\s*::\s*new)\s*\(/g
 
 /** A quoted literal inside an argument list. */
 const QUOTED_LITERAL = /["'`]([^"'`\n]{1,200})["'`]/g
@@ -822,7 +1002,7 @@ function deriveSubprocess(
         WHERE s.project_id = ?
           AND (s.source_text LIKE '%spawn%' OR s.source_text LIKE '%exec%'
                OR s.source_text LIKE '%subprocess%' OR s.source_text LIKE '%os.system%'
-               OR s.source_text LIKE '%child_process%')`,
+               OR s.source_text LIKE '%child_process%' OR s.source_text LIKE '%Command::new%')`,
     )
     .all(projectId) as Array<{ id: string; file_id: string; body: string; line_start: number }>
 
@@ -1183,10 +1363,11 @@ function deriveFfi(
       // Family fallback, matching the route arms: a NAPI/`.node` FFI boundary in a `.tsx`
       // (or `.mts`/`.cts`) file is the same JavaScript/TypeScript FFI surface as a `.ts` one.
       if (!decl.hosts.includes(language) && !decl.hosts.includes(famLang)) continue
-      // The Rust analyzer's `ffiExport` marker is the same fact as the attribute regex when the
-      // attribute sits above the source slice — accept either.
+      // The Rust analyzer's `ffiExport` marker is the AST fact for `#[no_mangle]`/`#[export_name]`
+      // (the attribute sits above the source slice). For Rust, require it — a body regex could be
+      // satisfied by a doc comment that merely mentions the attribute (RUST-X-06).
       const marked = language === "rust" && /"ffiExport"\s*:\s*true/.test(ann)
-      if (!decl.test.test(body) && !marked) continue
+      if (language === "rust" ? !marked : !decl.test.test(body)) continue
       // A declaration symbol must itself be a callable or a binder; a class named
       // `NativeMethods` merely CONTAINING a DllImport is a container, not the boundary.
       if (!["function", "method", "variable", "constant", "property"].includes(row.symbol_type)) continue
@@ -1612,7 +1793,7 @@ const ROUTE_REQUESTS: ReadonlyArray<{ test: RegExp; hosts: readonly string[] }> 
  * family a brace group in a path literal really is a template hole, and two templates
  * that merely share a prefix are not the same contract — so the rejection stays.
  */
-const ROUTE_PARAM_FAMILIES: ReadonlySet<string> = new Set(["csharp", "java", "kotlin", "scala"])
+const ROUTE_PARAM_FAMILIES: ReadonlySet<string> = new Set(["csharp", "java", "kotlin", "scala", "rust"])
 
 /** The single placeholder form every route parameter collapses to. `{id}`, `{orderId}`,
  *  `{id:int}`, `{id?}`, `{id=5}` all become this, so the parameter's NAME never decides a
@@ -2919,6 +3100,39 @@ function deriveHttpContract(
     stats.refused = exit.refused
     stats.refusedReasons = exit.refusedReasons
   }
+  // ── RUST ROUTE DEFINITIONS (review 2026-12-27, RUST-X-01) ───────────────────
+  //
+  // The Rust analyzer already publishes an `exports` relationship for an actix/axum route
+  // attribute (`#[get("/users")]` on a handler fn): source = the HANDLER symbol, target = the
+  // route path in `target_external` (real-rust-analyzer.ts handleAttribute). Reading that stored
+  // edge is the exact fact the bridge needs — the attribute line is ABOVE the fn, so it is
+  // outside the fn's source_text and could never be found by a body scan. Without this arm a Rust
+  // route was never a definition and a TS `fetch` / Python `requests` to it could never pair.
+  // Route paths with `{id}` are axum's placeholder syntax; they normalize like any other family.
+  try {
+    const rustDefs = rawDb
+      .prepare(
+        `SELECT ss.id AS sid, ss.file_id AS fid, ss.name AS name, r.target_external AS path
+           FROM brain_relationship r
+           JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+           JOIN brain_file sf ON sf.id = ss.file_id
+          WHERE r.project_id = ?
+            AND r.relationship_type = 'exports'
+            AND lower(COALESCE(sf.language, '')) = 'rust'
+            AND r.target_external IS NOT NULL
+            AND substr(r.target_external, 1, 1) = '/'`,
+      )
+      .all(projectId) as Array<{ sid: string; fid: string; name: string; path: string }>
+    for (const row of rustDefs) {
+      const path = normalizeRoutePath(String(row.path ?? ""), "rust")
+      if (!path) continue
+      if (!defs.has(path)) defs.set(path, [])
+      defs.get(path)!.push({ fileId: String(row.fid), symbolId: String(row.sid), symbolName: String(row.name ?? ""), language: "rust" })
+    }
+  } catch {
+    // A store without the exports rows simply has no Rust routes; the other arms still run.
+  }
+
   if (defs.size === 0 || reqs.size === 0) return defs.size
 
   // ── Pairing. ────────────────────────────────────────────────────────────────
