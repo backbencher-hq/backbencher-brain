@@ -7206,14 +7206,22 @@ export function deriveJavaScriptEdges(root: any, options: { callSources?: boolea
         // walk up to the enclosing CLASS (the constructor is a method_definition INSIDE the class
         // body, so a method_definition must be stepped THROUGH; a function_expression/arrow is a
         // different `this` and ends the walk).
+        // `this` in an ARROW is lexical — an arrow inside a constructor still sees the class
+        // instance (`p.then(e => { this._hrefs = e })`), which the analyzer collects too
+        // (measured: vega core.min.js derived 2 unexplained rows while the analyzer published them).
+        // Only a non-arrow function/arrow-less function ends the walk.
         let p: any = n.parent
         while (p && p.type !== "class_declaration" && p.type !== "class") {
-          if (p.type === "function_declaration" || p.type === "function_expression" || p.type === "arrow_function") { p = null; break }
+          if (p.type === "function_declaration" || p.type === "function_expression" || p.type === "generator_function") { p = null; break }
           p = p.parent
         }
-        if (p && (p.type === "class_declaration" || p.type === "class")) {
-          const nm = p.childForFieldName("name")?.text ?? (p.type === "class" ? "" : "")
-          const ownerName = nm || (p.type === "class" ? jsClassExpressionBinding(p) : "")
+        // ONLY a class DECLARATION: the analyzer collects constructor-assigned members from its
+        // Class scope, and a class EXPRESSION pushes no Class scope (its members are owned by
+        // `containerOwnerName` for methods/fields, but a `this.x =` inside one is NOT collected —
+        // pinned by class-expression-member-identity). Deriving it here made 8 rows read MISSING on
+        // vega.min.js. (JA-058, 2026-12-27)
+        if (p && p.type === "class_declaration") {
+          const ownerName = p.childForFieldName("name")?.text ?? ""
           const member = String(prop.text ?? "")
           if (ownerName && member) {
             // skip when the class declares that field itself (the analyzer leaves it to the field)
