@@ -211,9 +211,22 @@ Fixed (lead):
   every verb's request (commit f3b159ff4).
 - **XL-4 candidate-certainty facts never pair** (ts-review-b, XL-C-001, commit 1490830db).
 
-Open for the two-plane model (task-8, ts-review-b): TS FFI facts for `napi`/`require('./x.node')`,
-TS generated-code facts for schema siblings, dynamic `import()`, and a consumer of
-`brain_bridge_link`. The old relationship-plane `deriveBridgeEdges` still runs alongside the new
-plane — a retirement decision is pending.
+- **XL-C-002 TS native-addon FFI fact** (ts-review-b, commit 0758db98b): `require('./addon.node')`
+  / `import './addon.node'` emits an `ffi` fact keyed on the ABI stem, so the two-plane model pairs
+  a TypeScript addon boundary with a same-named native export (`ffi` TS→C link; fixture
+  `bridge-contract/native/addon.{ts,c}`).
+- **XL-C-003 dynamic `import()` and `export ... from` re-export import-path facts** (ts-review-b,
+  commit a273ecd08): `await import('./tool.py')` and `export { x } from './util'` now produce
+  `import-path` facts through the same extOk filter (AST-only).
+- **XL-C-004 bridge read-surface SQL pushdown** (lead, commit 876d91dc8):
+  `storedBridgeFactsForSymbol` loaded every `brain_bridge_fact` row in the project and filtered in
+  JS on every hover/`bb_cross_language` call; the union-over-copies predicate is now pushed into
+  SQL with `brain_bridge_fact(project_id, from_name)` indexed. Bridge-plane gate 10/10.
 
-**Verification**: bridge contract gate 25/25; TypeScript fixtures 147/0; `npx tsc --noEmit` clean.
+Open for the two-plane model: TS generated-code facts for schema siblings, a dedicated reader
+beyond `storedBridgeFactsForSymbol`, and the retirement decision for the old relationship-plane
+`deriveBridgeEdges` (it still runs alongside the new plane). The TS↔X coverage table for the two-plane
+model lives in `review-2026-12-26/round-3/B.md`.
+
+**Verification**: bridge contract gate 28/28; bridge-plane read gate 10/10; TypeScript fixtures
+147/0; `npx tsc --noEmit` clean.
