@@ -2310,6 +2310,48 @@ function deriveHttpContract(
     }
   }
 
+  // ── FILE-LEVEL request sites (JA-034): a request at MODULE level has no symbol body. ─────
+  //
+  // A route DEFINITION is scanned file-level above (a module-level `app.get('/x', h)` belongs to no
+  // symbol body) but a REQUEST was read from symbol bodies only — so a top-level `fetch('/api/x')`
+  // (an expression statement) produced no request and a client file that just calls fetch at module
+  // scope linked to nothing. Scan each code file's own text for the same request vocabulary and
+  // attribute the site to the file's representative symbol (or its module symbol). A request that
+  // ALSO appears inside a symbol body is deduped by (fileId, path, symbolId); the file-level pass
+  // must not re-add a path already recorded from a body in the same file for the same symbol.
+  // Bounded to code files and capped at the file text the http arm already reads.
+  {
+    // dedup key: file + path (any symbol) — a file-level request is a NEW site only when the
+    // same file did not already record that path from a symbol body.
+    const reqDedup = new Set<string>()
+    for (const [p, c] of reqs) for (const site of c) reqDedup.add(`${site.fileId}|${p}`)
+    for (const f of files) {
+      const language = (langById.get(f.id) ?? "").toLowerCase()
+      const famLang = family(language)
+      if (!defineHosts.has(language) && !defineHosts.has(famLang)) continue
+      if (isNonCodeLanguage(language)) continue
+      const text = fileTextOf(f)
+      if (!text) continue
+      const repId = representativeOf(f.id, rawDb)
+      const symId = repId ?? moduleSymbolOf(f.id)?.id ?? f.id
+      const symName = moduleSymbolOf(f.id)?.name ?? ""
+      for (const req of ROUTE_REQUESTS) {
+        if (!req.hosts.includes(language) && !req.hosts.includes(famLang)) continue
+        const re = new RegExp(req.test.source, req.test.flags.includes("g") ? req.test.flags : req.test.flags + "g")
+        let m: RegExpExecArray | null
+        while ((m = re.exec(text))) {
+          const path = normalizeRoutePath(m[1] ?? "", language)
+          if (!path) continue
+          const key = `${f.id}|${path}`
+          if (reqDedup.has(key)) continue
+          reqDedup.add(key)
+          if (!reqs.has(path)) reqs.set(path, [])
+          reqs.get(path)!.push({ fileId: f.id, symbolId: symId, symbolName: symName, language, line: 0 })
+        }
+      }
+    }
+  }
+
   // ── FILE-LEVEL route definitions (module-level registrations included). ─────
   //
   // The symbol-body scan above misses a route registered at module level: `app.get('/x', h)`
