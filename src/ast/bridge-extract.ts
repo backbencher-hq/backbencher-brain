@@ -173,10 +173,20 @@ function extractJsRoutesAndRequests(root: TSNode, filePath: string, out: BridgeF
       const parts = childNodes(callee)
       const prop = String(parts[parts.length - 1]?.text ?? "")
       const recv = String(parts[0]?.text ?? "")
-      if (routeMethods.has(prop) && /^(app|router|server|fastify|api|routes?)$/i.test(recv)) {
+      // A ROUTE REGISTRATION MUST PASS A HANDLER: `app.get('/x', handler)` carries a second
+      // argument; a client call `api.get('/x')` closes the argument list with one argument.
+      // `api` is a CLIENT receiver, never a server router (the same rule the derive pass fixed:
+      // a JS `api.get('/api/x')` client call registered as a definition paired a Python client
+      // with it as a cross-language row). Server receivers: app/router/server/fastify/koa/kr and
+      // names ending Router/App/Server. (JS bridge-contract audit, 2026-12-27)
+      const argsChildren = argNode ? childNodes(argNode) : []
+      const hasHandlerArg = argsChildren.length >= 2
+      const serverRecv = /^(app|router|server|fastify|koa|kr|routes?)$/i.test(recv) ||
+        /(?:Router|App|Server)$/.test(recv)
+      if (routeMethods.has(prop) && serverRecv && hasHandlerArg) {
         const path = normalizeBridgeRoutePath(first)
         if (path) {
-          const handler = lits.length > 1 ? lits[1]! : (kids[1] && childNodes(argNode!).length > 1 ? String(childNodes(argNode!)[1]?.text ?? "") : undefined)
+          const handler = childNodes(argNode!)[1] ? String(childNodes(argNode!)[1]?.text ?? "") : (lits.length > 1 ? lits[1]! : undefined)
           out.push({
             mechanism: "http-contract",
             role: "defines",
