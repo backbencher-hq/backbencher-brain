@@ -147,3 +147,39 @@ npx tsx script/verify-tool-docs.ts --only bb_cross_language
 bun run script/m20/verify-cross-tool-parity.ts
 bun run script/m65/verify-edge-kind-scoping.ts
 ```
+
+## The second plane: stored bridge facts (`bridge`)
+
+`facts` and `memberFacts` above are **resolved-edge rows** from `brain_relationship`
+(`is_cross_language = 1`). A second, separate plane answers a different question —
+which contract hand-offs connect this symbol across a language boundary:
+
+- **`bridge.facts`** — rows from `brain_bridge_fact`: analyzer-emitted contract facts
+  (route definition/request, channel invoke/handler, FFI declaration/definition,
+  spawn, generated artifact, import) that name this symbol or its file. Each carries
+  `mechanism`, `role`, `evidenceKind` (ast / import-row / marker-comment /
+  regex-fallback), `certainty` (declared / resolved / derived / candidate), the two
+  endpoints (`fromKind`/`fromName`/`fromFile`/`fromLine` and the `to*` mirror),
+  `contractKey`, `witness` and `line`.
+- **`bridge.links`** — rows from `brain_bridge_link`, the cross-language pairings the
+  shared pass derived from facts on the same contract key: `defineFactId`,
+  `requestFactId`, the two endpoint languages and `cardinality` (`1:1` or `M:N`).
+  A link is a contract relationship, never a synthetic call edge.
+- **`bridge.declaredAbsent`** / **`bridge.absenceNote`** — whether any stored bridge
+  fact names the symbol, kept separate from `declaredAbsent` (which is about the
+  resolved-edge rows). A symbol with no bridge fact is absent on THIS plane even if
+  the resolved-edge plane holds rows, and the reverse.
+- **`bridge.clusterCoverage`** — the project's stack clusters (Flutter mobile,
+  Next.js full-stack, web backend, JVM interop, native bridge, IDL codegen, Node
+  tooling): the cluster's present `languagesPresent`, its `coveredLanguages` and
+  `missingLanguages`, plus project-wide `languagesWithoutFacts` and
+  `factsByMechanism`. A present language that emitted no bridge fact is NAMED, never
+  left to look like "no bridges exist". `available` is false (not established, never
+  zero) on a store written before the bridge tables existed.
+
+`limit` bounds `bridge.facts` by the same value as the facts budget; `bridge.truncated`
+says when it cut. The editor hover renders the same stored bridge facts in a separate
+**bridge facts** section.
+
+Gate: `validation/tools/bb_cross_language/verify-bridge-plane.ts` (seeded store,
+10 checks) and the shared contract gate `script/xl/verify-bridge-contract.mts`.
