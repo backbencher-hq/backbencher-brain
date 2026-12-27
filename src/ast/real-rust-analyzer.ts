@@ -1488,6 +1488,44 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         if (variantName && parent && parent.kind === ASTEngine.SymbolKind.Enum) {
           const sym = this.createSymbol(variantName, ASTEngine.SymbolKind.EnumMember, node, parent)
           ctx.symbols.push(sym)
+          // Review 2026-12-26 (RUST-A-11): a variant's payload fields are members of the ENUM
+          // (`E::Named { field }` / `E::Tuple(0)`), same rule as a struct's fields. The named form
+          // is a field_declaration_list; the tuple form is an ordered_field_declaration_list whose
+          // positions get the `0`, `1` names Rust uses.
+          for (let i = 0; i < node.namedChildCount; i++) {
+            const c = node.namedChild(i)
+            if (c && c.type === "field_declaration_list") {
+              for (let j = 0; j < c.namedChildCount; j++) {
+                const fd = c.namedChild(j)
+                if (fd && fd.type === "field_declaration") {
+                  const fn2 = this.extractIdentifier(fd, "name")
+                  if (fn2) {
+                    const fs = this.createSymbol(fn2, ASTEngine.SymbolKind.Property, fd, sym, { type: "field" })
+                    fs.visibility = this.visibilityOf(fd)
+                    ctx.symbols.push(fs)
+                  }
+                }
+              }
+            } else if (c && c.type === "ordered_field_declaration_list") {
+              let pos = 0
+              let pendingVisibility: Node | null = null
+              for (let j = 0; j < c.namedChildCount; j++) {
+                const f = c.namedChild(j)
+                if (f && f.type === "visibility_modifier") { pendingVisibility = f; continue }
+                if (!f || f.type === "comment" || f.type === "line_comment" || f.type === "block_comment") continue
+                const fs = this.createSymbol(`${pos}`, ASTEngine.SymbolKind.Property, f, sym, { type: "field", tupleIndex: pos })
+                if (pendingVisibility) {
+                  const vt = pendingVisibility.text.replace(/\s+/g, "")
+                  fs.visibility = vt === "pub" ? "public" : vt.includes("crate") ? "crate" : vt.includes("super") ? "super" : "private"
+                } else {
+                  fs.visibility = "private"
+                }
+                pendingVisibility = null
+                ctx.symbols.push(fs)
+                pos++
+              }
+            }
+          }
         }
       // 'type_alias_declaration' does not exist in this grammar - aliases
       // are type_item nodes (grammar audit). Trait-level associated types
@@ -3840,6 +3878,40 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
             ctx.symbols.push(fieldSymbol)
           }
         }
+      }
+    }
+    // Review 2026-12-26 (RUST-A-11): a TUPLE struct's fields (`struct Pair(pub u32, pub String)`)
+    // are real, addressable members (`pair.0`) — the named-field path above only walked
+    // field_declaration, so their member surface was missing. Emit one property per position,
+    // the deterministic name Rust itself gives the field (`0`, `1`, …), visibility from the
+    // per-field `pub` modifier when written (tuple fields inherit nothing).
+    let orderedFields: Node | null = null
+    for (let i = 0; i < node.namedChildCount; i++) {
+      const c = node.namedChild(i)
+      if (c && c.type === "ordered_field_declaration_list") { orderedFields = c; break }
+    }
+    if (orderedFields) {
+      let position = 0
+      let pendingVisibility: Node | null = null
+      for (let i = 0; i < orderedFields.namedChildCount; i++) {
+        const c = orderedFields.namedChild(i)
+        if (c && c.type === "visibility_modifier") { pendingVisibility = c; continue }
+        if (!c || c.type === "comment" || c.type === "line_comment" || c.type === "block_comment" || c.type === "attribute_item") continue
+        const fieldSymbol = this.createSymbol(`${position}`, ASTEngine.SymbolKind.Property, c, symbol, {
+          type: "field",
+          tupleIndex: position,
+        })
+        // For a tuple field the `pub` modifier is the preceding SIBLING node, not a child of the
+        // type node, so map it directly (same three-spelling rule `visibilityOf` uses).
+        if (pendingVisibility) {
+          const vt = pendingVisibility.text.replace(/\s+/g, "")
+          fieldSymbol.visibility = vt === "pub" ? "public" : vt.includes("crate") ? "crate" : vt.includes("super") ? "super" : "private"
+        } else {
+          fieldSymbol.visibility = "private"
+        }
+        pendingVisibility = null
+        ctx.symbols.push(fieldSymbol)
+        position++
       }
     }
 
