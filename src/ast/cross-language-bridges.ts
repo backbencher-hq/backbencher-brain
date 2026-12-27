@@ -696,7 +696,7 @@ function representativeOf(fileId: string, rawDb: RawDb): string | null {
  *  not just the first one, because `spawn("python3", ["script.py"])` names the
  *  interpreter first and the script second, and reading only the first literal finds
  *  the interpreter on every real call site. */
-const SPAWN_CALL = /(?:spawn|spawnSync|execFile|execFileSync|execSync|exec|fork|subprocess\s*\.\s*(?:run|Popen|call|check_output|check_call)|os\s*\.\s*system|child_process)\s*\(/g
+const SPAWN_CALL = /(?:spawn|spawnSync|execFile|execFileSync|execSync|exec|fork|subprocess\s*\.\s*(?:run|Popen|call|check_output|check_call)|os\s*\.\s*system|child_process|(?:std::process::)?Command\s*::\s*new)\s*\(/g
 
 /** A quoted literal inside an argument list. */
 const QUOTED_LITERAL = /["'`]([^"'`\n]{1,200})["'`]/g
@@ -724,7 +724,7 @@ function deriveSubprocess(
         WHERE s.project_id = ?
           AND (s.source_text LIKE '%spawn%' OR s.source_text LIKE '%exec%'
                OR s.source_text LIKE '%subprocess%' OR s.source_text LIKE '%os.system%'
-               OR s.source_text LIKE '%child_process%')`,
+               OR s.source_text LIKE '%child_process%' OR s.source_text LIKE '%Command::new%')`,
     )
     .all(projectId) as Array<{ id: string; file_id: string; body: string; line_start: number }>
 
@@ -1034,7 +1034,7 @@ const ROUTE_REQUESTS: ReadonlyArray<{ test: RegExp; hosts: readonly string[] }> 
  * family a brace group in a path literal really is a template hole, and two templates
  * that merely share a prefix are not the same contract — so the rejection stays.
  */
-const ROUTE_PARAM_FAMILIES: ReadonlySet<string> = new Set(["csharp", "java", "kotlin", "scala"])
+const ROUTE_PARAM_FAMILIES: ReadonlySet<string> = new Set(["csharp", "java", "kotlin", "scala", "rust"])
 
 /** The single placeholder form every route parameter collapses to. `{id}`, `{orderId}`,
  *  `{id:int}`, `{id?}`, `{id=5}` all become this, so the parameter's NAME never decides a
@@ -1789,6 +1789,39 @@ function deriveHttpContract(
     stats.refused = exit.refused
     stats.refusedReasons = exit.refusedReasons
   }
+  // ── RUST ROUTE DEFINITIONS (review 2026-12-27, RUST-X-01) ───────────────────
+  //
+  // The Rust analyzer already publishes an `exports` relationship for an actix/axum route
+  // attribute (`#[get("/users")]` on a handler fn): source = the HANDLER symbol, target = the
+  // route path in `target_external` (real-rust-analyzer.ts handleAttribute). Reading that stored
+  // edge is the exact fact the bridge needs — the attribute line is ABOVE the fn, so it is
+  // outside the fn's source_text and could never be found by a body scan. Without this arm a Rust
+  // route was never a definition and a TS `fetch` / Python `requests` to it could never pair.
+  // Route paths with `{id}` are axum's placeholder syntax; they normalize like any other family.
+  try {
+    const rustDefs = rawDb
+      .prepare(
+        `SELECT ss.id AS sid, ss.file_id AS fid, ss.name AS name, r.target_external AS path
+           FROM brain_relationship r
+           JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+           JOIN brain_file sf ON sf.id = ss.file_id
+          WHERE r.project_id = ?
+            AND r.relationship_type = 'exports'
+            AND lower(COALESCE(sf.language, '')) = 'rust'
+            AND r.target_external IS NOT NULL
+            AND substr(r.target_external, 1, 1) = '/'`,
+      )
+      .all(projectId) as Array<{ sid: string; fid: string; name: string; path: string }>
+    for (const row of rustDefs) {
+      const path = normalizeRoutePath(String(row.path ?? ""), "rust")
+      if (!path) continue
+      if (!defs.has(path)) defs.set(path, [])
+      defs.get(path)!.push({ fileId: String(row.fid), symbolId: String(row.sid), symbolName: String(row.name ?? ""), language: "rust" })
+    }
+  } catch {
+    // A store without the exports rows simply has no Rust routes; the other arms still run.
+  }
+
   if (defs.size === 0 || reqs.size === 0) return defs.size
 
   // ── Pairing. ────────────────────────────────────────────────────────────────
