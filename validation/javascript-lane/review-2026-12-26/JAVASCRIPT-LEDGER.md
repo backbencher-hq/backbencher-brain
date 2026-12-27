@@ -211,3 +211,18 @@ Verification at HEAD:
 - **JA-008 (P3)** comment-accuracy nits — comments updated where code was touched.
 - **JA-A12 (P2)** `Object.create` prototype inheritance — measured no real corpus shape (the one
   lodash instance is `Object.create(null)`); needs an oracle decision, not an unmeasured rule.
+
+## Round 5 — deep audit (2026-12-27)
+
+Measurement baseline: lodash (55 JS files) indexed with `indexProjectParallel`:
+calls 29,906 (277 bound), uses 22,073 (93), contains 2,078 (all), instantiates 750 (8),
+imports 109 (1), references 93 (5), exports 31 (12). Unbound call causes: receiver-type-unknown
+21,964 (QUnit/assert/lodashStable globals, mostly test-runner members), terminal-local-binding
+4,214, owner-member 1,235 (Backbone Model/Collection/View not in the corpus), host-global-bare 290,
+no-disposition 1,172.
+
+| ID | Sev | Area | Issue | Evidence | State | Fix commit |
+|---|---|---|---|---|---|---|
+| JA-033 | P2 | closed host-global vocabulary | Bare spec-level platform globals missing from HOST_GLOBALS: `addEventListener`, `removeEventListener`, `dispatchEvent`, `postMessage`, `importScripts`, `self`, `setImmediate`, `close`, `reportError`, `showOpenFilePicker`/`showSaveFilePicker`/`showDirectoryPicker` were in NO closed list, so bare calls/reads carried no disposition (1,172 lodash calls no-disposition include these) | probe `.tmp-probe/barecall.js` before: addEventListener/postMessage/importScripts -> no claim; after -> `isExternalTarget:true, externalReason:host-global-bare` with WHATWG citations; doc/comment list count 57->121 updated | FIXED | f3fef9fee |
+| JA-034 | P2 | cross-language http bridge | A TOP-LEVEL client request (`fetch('/api/x')` as an expression statement, no enclosing symbol) is not scanned by the http-contract bridge: requests are read only from symbol bodies; route DEFINITIONS are also scanned file-level. Probe: flask `@app.route('/api/x')` + top-level `fetch('/api/x')` -> 0 cross-language rows; the same fetch inside `function loadX(){...}` -> 1 http-contract row | probe `.tmp-probe/xp4/` | OPEN (assigned to js-store-review task-5) | — |
+| JA-035 | P2 | cross-language subprocess bridge | A TOP-LEVEL `spawn('python3', ['tool.py'])` (no enclosing function symbol) is not scanned by the subprocess bridge: its candidate query reads symbol source_text only, and a top-level expression statement has no symbol body | probe: top-level spawn -> 0 XL rows; same spawn inside `function runIt(){...}` -> subprocess row to run_tool | OPEN (task-5) | — |
