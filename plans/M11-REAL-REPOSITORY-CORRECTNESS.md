@@ -178,6 +178,32 @@ benchmark history, raw/normalized results, audits, and harness code live in
 version-controlled directories in this repository. External repositories are
 reproducible inputs; all evidence and work products are local project assets.
 
+
+## TypeScript lane — review status (2026-12-27)
+
+Tier 1, first analyzer. The TypeScript analyzer lane has had three review rounds on
+`src/ast/real-typescript-analyzer.ts` and its store/cross-language passes. The ledger is
+`validation/typescript-lane/TS-REVIEW-LEDGER.md` with 46 recorded rows and round-3 evidence
+under `validation/typescript-lane/review-2026-12-26/round-3/`.
+
+Open items that still need work (evidence in the round-3 pages):
+
+- **TS-B3-008 (P2, honesty)** — a call through a project-local barrel that re-exports from an
+  external package (`import { isArray } from './types'`, `types.ts` re-exports from
+  `@vue/shared`) is an unmarked GAP instead of `declared-external-import`. The chain does not
+  follow a local barrel's re-export to the external specifier.
+- **TS-B3-009 (P2, cross-language)** — a TSX `<StepCard/>` whose `StepCard` is a default import
+  from a `.vue` SFC does not resolve: a `<script setup>` SFC emits no default-export row, and
+  `renders` is not in the binding-resolution labels. In progress (task-7).
+- **TS-A3-O1 (P3)** — direct chained `new Ns.W().run()` still carries an unresolved receiver.
+- **TS-A3-O3 (P3)** — declared-type refs inside a callback body are attributed to the callback's
+  local name (documented contract, oracle cannot model it).
+- **TS-A3-O4/O5 (P3)** — class-field initializer bodies attributed to the class, and module-level
+  block locals becoming module constants; both match the JS twin's rule, unchanged.
+- **TS-R-003 (BLOCKED)** — criterion-7 store re-measure needs the 5.8 GB `.tmp-ts-lane` store
+  (`validation/typescript-lane/TYPESCRIPT-CERTIFICATION-RECONCILIATION.md`).
+
+
 ## Exit Criteria
 
 - Tier 1 has deep evidence for every listed language and every applicable

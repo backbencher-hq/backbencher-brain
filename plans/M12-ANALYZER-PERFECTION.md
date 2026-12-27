@@ -100,6 +100,28 @@ Each analyzer issue must ship:
 The evidence root is `validation/m12/<language>/` with the same machine
 readable schemas as M11 (ground truth, observed facts, differential results).
 
+
+## TypeScript lane — post-review status (2026-12-27)
+
+TypeScript is M12.09. The analyzer has since had three review rounds; the durable ledger is
+`validation/typescript-lane/TS-REVIEW-LEDGER.md` (46 rows) with round evidence under
+`validation/typescript-lane/review-2026-12-26/`. The round-3 workstreams fixed 11 analyzer
+defects (enum receiver owner, array-callback element type, callback-local symbol leak, one-hop
+method chain typing, static `#private` receiver, accessor override pairing, `satisfies` receiver,
+namespace member receiver, type-parameter constraint receiver, qualified type/constructor
+receiver, constructor body actor) and 7 store/cross-language defects (client call not a route
+definition, Node stdlib import never refuted, path-alias original name, `default as` alias,
+module-level alias calls, sibling schema convention, parameter-shadowed alias).
+
+Remaining open items are listed in `plans/M11-REAL-REPOSITORY-CORRECTNESS.md` under "TypeScript
+lane — review status": TS-B3-008 (barrel→external gap, P2), TS-B3-009 (TSX renders → `.vue`
+default import, P2, in progress), TS-A3-O1 (chained new expression, P3), and the blocked
+criterion-7 store re-measure (TS-R-003).
+
+Regex policy: `bun run script/m14/ts-no-regex-count.ts` → 0 regex patterns for the analyzer;
+fixtures `--lang typescript` → 147 pass / 0 fail; no-regex gate still holds.
+
+
 ## Regex Policy
 
 - **Preferred:** Tree-sitter node/field access for every symbol and
