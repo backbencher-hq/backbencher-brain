@@ -50,7 +50,7 @@ const PROBE_SUFFIXES = ["", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts"
 const INDEX_BASENAMES = ["index.js", "index.mjs", "index.cjs", "index.ts", "index.tsx", "index.jsx", "index.vue", "index.svelte"]
 
 /** Labels this pass may touch. `contains`/`overrides`/`imports`/`exports` are excluded. */
-export const BINDING_LABELS = new Set(["calls", "uses", "instantiates", "references", "extends", "exports"])
+export const BINDING_LABELS = new Set(["calls", "uses", "instantiates", "references", "extends", "exports", "renders"])
 
 export interface BindingImport {
   /** The module as the import statement spelled it. */
@@ -1023,7 +1023,7 @@ export function resolveImportBoundTargets(
           AND r.target_external IS NOT NULL
           AND instr(r.target_external, ':') = 0
           AND instr(r.target_external, '.') = 0
-          AND r.relationship_type IN ('calls','uses','instantiates','references','extends','exports')`,
+          AND r.relationship_type IN ('calls','uses','instantiates','references','extends','exports','renders')`,
     ).all(projectId) as any[]
     // The SCOPE, applied to the rows this call may write. Everything the decision
     // reads (the file table, the symbol table, the import records, the edges that
