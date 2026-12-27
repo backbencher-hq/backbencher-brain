@@ -12688,6 +12688,22 @@ class TypeScriptAnalysisRunner {
       return current
     }
 
+    // A CONSTRUCTOR IS ITS OWN ACTOR (TS-A3-011, round 3). `extractConstructor` publishes a
+    // `constructor` symbol (kind Constructor, owner the class), and the JavaScript twin attributes
+    // a constructor body's calls to `constructor` (`calls:constructor->init`). This resolver had
+    // no arm for it: the method branch read the name `constructor`, found no METHOD symbol of that
+    // name, and fell back to the enclosing CLASS — so every call/reference in a constructor body
+    // was charged to the class (`calls A->init` where the JS twin gives `calls constructor->init`).
+    if (node.type === "method_definition" && node.childForFieldName("name")?.text === "constructor") {
+      const owner = containerOwnerName(node)
+      const ctorSym = firstMatchIn(
+        "constructor",
+        (s) =>
+          s.kind === ASTEngine.SymbolKind.Constructor &&
+          (!owner || s.ownerName === owner),
+      )
+      return ctorSym ?? current
+    }
     if (node.type === "method_definition") {
       const raw = node.childForFieldName("name")?.text
       if (!raw) return current

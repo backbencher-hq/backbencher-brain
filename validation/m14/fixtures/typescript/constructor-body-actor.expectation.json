@@ -1,0 +1,35 @@
+{
+  "fixtureId": "typescript/constructor-body-actor",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Round-3 review fixture (TS-A3-011). Read off the run after the fix. Forbid rows: the pre-fix class-sourced calls from a constructor body.",
+  "rationale": "The constructor extractor publishes a `constructor` symbol (kind constructor, owner the class) and the JavaScript twin attributes a constructor body's calls to `constructor`. The TS relationship resolver had no constructor arm (its method branch looked for a METHOD-kind symbol named `constructor`, matched nothing, and fell back to the class), so every call/reference inside a constructor body was charged to the containing class. Contract: constructor-body edges are sourced from `constructor`; method bodies keep their own source (control).",
+  "expectSymbols": [
+    { "name": "Host", "kind": "class" },
+    { "name": "constructor", "kind": "constructor", "ownerName": "Host" },
+    { "name": "setup", "kind": "method", "ownerName": "Host" },
+    { "name": "run", "kind": "method", "ownerName": "Host" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "constructor",
+      "target": "setup",
+      "note": "THE PIN: constructor body call sourced from the constructor"
+    },
+    {
+      "type": "calls",
+      "from": "run",
+      "target": "setup",
+      "note": "control: a method body keeps its method source"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "from": "Host",
+      "target": "setup",
+      "note": "THE PRE-FIX DEFECT: the constructor body's call charged to the class"
+    }
+  ]
+}
