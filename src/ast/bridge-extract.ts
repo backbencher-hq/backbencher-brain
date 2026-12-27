@@ -112,6 +112,7 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
       extractJsRoutesAndRequests(root, input.filePath, facts)
       extractJsPlatformChannels(root, input.filePath, facts)
       extractJsSubprocess(root, input.filePath, facts)
+      extractJsFfi(root, input.filePath, facts)
     } else if (lang === "python") {
       extractPythonRoutesAndRequests(root, input.filePath, facts)
       extractPythonSubprocess(root, input.filePath, facts)
@@ -376,6 +377,50 @@ function requestFact(node: TSNode, filePath: string, method: string, path: strin
     witness,
     line: node.startPosition?.row + 1,
   }
+}
+
+
+/**
+ * JS NATIVE-ADDON FFI (the contract doc names `napi` as FFI evidence; there was no JS arm).
+ * `const { addNumbers } = require('./addon.node')` binds a native export by its ABI name; the
+ * declared name is the contract key, which is what pairs with the C `addNumbers` definition.
+ * Only a `.node` require is admitted: an ordinary virtual module is not a native boundary.
+ */
+function extractJsFfi(root: TSNode, filePath: string, out: BridgeFact[]): void {
+  walk(root, (node) => {
+    if (node.type !== "variable_declarator") return
+    const kids = childNodes(node)
+    const nameNode = kids[0]
+    const value = kids[kids.length - 1]
+    if (!nameNode || !value || value.type !== "call_expression") return
+    const callee = String(childNodes(value)[0]?.text ?? "")
+    if (callee !== "require") return
+    const lits = stringLiterals(value)
+    const spec = lits[0] ?? ""
+    if (!spec.endsWith(".node")) return
+    // Destructured bindings `{ addNumbers }` name the ABI symbols directly.
+    const declared: string[] = []
+    if (nameNode.type === "object_pattern") {
+      for (const c of childNodes(nameNode)) {
+        if (c.type === "shorthand_property_identifier_pattern" || c.type === "identifier") declared.push(String(c.text ?? ""))
+      }
+    }
+    for (const name of declared) {
+      if (!name) continue
+      out.push({
+        mechanism: "ffi",
+        role: "binds",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "symbol", name, file: filePath, line: node.startPosition?.row + 1 },
+        to: { kind: "external", name, file: filePath, line: node.startPosition?.row + 1 },
+        contractKey: name,
+        witness: `require(${JSON.stringify(spec)}) destructures native export ${name}`,
+        line: node.startPosition?.row + 1,
+        sourceLanguage: "javascript",
+      })
+    }
+  })
 }
 
 function extractJsPlatformChannels(root: TSNode, filePath: string, out: BridgeFact[]): void {
