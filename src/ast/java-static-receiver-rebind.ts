@@ -95,6 +95,8 @@ export interface JavaStaticReceiverResult {
   receiverAmbiguous: number
   /** Already bound to a member owned by that very type — nothing to do. */
   alreadyCorrect: number
+  /** Overload set narrowed to one candidate by the call's ARGUMENT COUNT (added round 2). */
+  boundByArity: number
 }
 
 /**
@@ -104,6 +106,7 @@ export interface JavaStaticReceiverResult {
 export function applyJavaStaticReceiverRebind(rawDb: any, projectId: string): JavaStaticReceiverResult {
   const out: JavaStaticReceiverResult = {
     bound: 0, refusedOverloads: 0, scanned: 0, receiverNotAType: 0, receiverAmbiguous: 0, alreadyCorrect: 0,
+    boundByArity: 0,
   }
 
   // Build-file-derived reactors (JAVA-R-B-012). Fewer than two roots means one reactor, and
@@ -147,21 +150,37 @@ export function applyJavaStaticReceiverRebind(rawDb: any, projectId: string): Ja
     set.add(String(r.id))
   }
 
-  // (owner type id, member name) -> member symbol ids
+  // (owner type id, member name) -> member symbol ids, with the ARITY each declaration takes.
+  // ROUND-2 REVIEW: the analyzer already records `metadata.argumentCount` on every call and the
+  // declaration's `parameters` JSON on every method; an overload set with DIFFERENT arities is
+  // therefore decidable, and refusing it lost real bindings (measured: `Util.ret1(Object,Object)`
+  // / `Util.ret1(ISeq,Object)` — 4,008 ambiguous rows — and `Multi.overloads(int)` vs
+  // `overloads(int,int)`). Exactly one arity-matching candidate now binds; an arity that matches
+  // none or several still refuses.
   const membersByOwner = new Map<string, string[]>()
+  const arityById = new Map<string, { arity: number; variadic: boolean }>()
   for (const r of rawDb
     .prepare(
-      `SELECT s.id AS id, s.name AS nm, o.id AS oid
+      `SELECT s.id AS id, s.name AS nm, o.id AS oid, s.parameters AS params
          FROM brain_symbol s
          JOIN brain_symbol o ON o.id = s.owner_symbol_id
          JOIN brain_file f ON f.id = s.file_id
         WHERE f.project_id = ? AND f.language = 'java'`,
     )
-    .all(projectId) as { id: string; nm: string; oid: string }[]) {
+    .all(projectId) as { id: string; nm: string; oid: string; params: string | null }[]) {
     const key = `${String(r.oid)}\u0000${String(r.nm)}`
     let arr = membersByOwner.get(key)
     if (!arr) { arr = []; membersByOwner.set(key, arr) }
     arr.push(String(r.id))
+    if (typeof r.params === "string" && r.params.length > 0) {
+      try {
+        const ps = JSON.parse(r.params)
+        if (Array.isArray(ps)) {
+          const variadic = ps.some((p: any) => p && (p.variadic === true || (typeof p.type === "string" && p.type.endsWith("..."))))
+          arityById.set(String(r.id), { arity: ps.length, variadic })
+        }
+      } catch { /* a malformed parameter payload is not an arity claim */ }
+    }
   }
 
   const rows = rawDb
@@ -169,6 +188,7 @@ export function applyJavaStaticReceiverRebind(rawDb: any, projectId: string): Ja
       `SELECT r.id AS id, r.line_number AS ln, r.target_symbol_id AS tid,
               f.relative_path AS srcPath,
               json_extract(r.metadata, '$.javaCallExpression') AS callee,
+              json_extract(r.metadata, '$.argumentCount') AS argCount,
               o.id AS tgtOwnerId,
               json_extract(r.metadata, '$.bindingBasis') AS basis
          FROM brain_relationship r
@@ -185,7 +205,7 @@ export function applyJavaStaticReceiverRebind(rawDb: any, projectId: string): Ja
     )
     .all(projectId) as {
     id: string; ln: number; tid: string; srcPath: string; callee: string | null
-    tgtOwnerId: string | null; basis: string | null
+    argCount: number | null; tgtOwnerId: string | null; basis: string | null
   }[]
 
   const bind = rawDb.prepare(
@@ -243,10 +263,33 @@ export function applyJavaStaticReceiverRebind(rawDb: any, projectId: string): Ja
     if (cands.length === 1) {
       const info = bind.run(cands[0], cands[0], r.id, r.tid, r.id, projectId)
       if (Number(info?.changes ?? 0) > 0) out.bound++
-    } else {
-      const info = refuse.run(r.tid, r.id, projectId)
-      if (Number(info?.changes ?? 0) > 0) out.refusedOverloads++
+      continue
     }
+    // ROUND-2 REVIEW: an overload set is arity-decidable. The call's own `argumentCount` (also
+    // carried by the analyzer) narrows candidates to those that accept that many arguments; a
+    // varargs candidate accepts any count >= its parameter count - 1. Exactly ONE candidate →
+    // bind; zero or several → refuse as before (a class name still picks no overload).
+    const argCount = typeof r.argCount === "number" ? r.argCount : null
+    if (argCount !== null) {
+      // JAVA OVERLOAD PHASES: a FIXED-arity match beats a varargs-eligible one (JLS 15.12.2
+      // phase 1 before phase 3), so `go(int)` wins over `go(int, String...)` for a 1-arg call.
+      const fixed = cands.filter((c) => {
+        const a = arityById.get(c)
+        return !!a && !a.variadic && argCount === a.arity
+      })
+      const variadic = cands.filter((c) => {
+        const a = arityById.get(c)
+        return !!a && a.variadic && argCount >= a.arity - 1
+      })
+      const matching = fixed.length === 1 ? fixed : variadic
+      if (matching.length === 1 && (fixed.length === 1 || fixed.length === 0)) {
+        const info = bind.run(matching[0], matching[0], r.id, r.tid, r.id, projectId)
+        if (Number(info?.changes ?? 0) > 0) { out.bound++; out.boundByArity++ }
+        continue
+      }
+    }
+    const info = refuse.run(r.tid, r.id, projectId)
+    if (Number(info?.changes ?? 0) > 0) out.refusedOverloads++
   }
   return out
 }

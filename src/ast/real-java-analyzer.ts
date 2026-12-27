@@ -6392,7 +6392,7 @@ currentPackage,
               break
             }
           }
-          parameters.push({ name: nameNode.text, type: (spreadType || "unknown") + "[]", isOptional: false })
+          parameters.push({ name: nameNode.text, type: (spreadType || "unknown") + "[]", isOptional: false, variadic: true })
         }
       } else if (param && param.type === "ERROR") {
         // ERROR-node recovery: tree-sitter exposes no structure for malformed

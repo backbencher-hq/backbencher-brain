@@ -24,7 +24,7 @@ function mkdb() {
   db.exec(`
     CREATE TABLE brain_file(id TEXT PRIMARY KEY, project_id TEXT, relative_path TEXT, language TEXT);
     CREATE TABLE brain_symbol(id TEXT PRIMARY KEY, project_id TEXT, file_id TEXT, name TEXT,
-      symbol_type TEXT, owner_symbol_id TEXT, qualified_name TEXT);
+      symbol_type TEXT, owner_symbol_id TEXT, qualified_name TEXT, parameters TEXT);
     CREATE TABLE brain_import(id TEXT PRIMARY KEY, project_id TEXT, file_id TEXT, import_path TEXT);
     CREATE TABLE brain_relationship(id TEXT PRIMARY KEY, project_id TEXT, source_symbol_id TEXT,
       target_symbol_id TEXT, relationship_type TEXT, line_number INTEGER, is_cross_file INTEGER,
@@ -131,7 +131,7 @@ function reactorDb() {
   d.exec(`
     CREATE TABLE brain_file(id TEXT PRIMARY KEY, project_id TEXT, relative_path TEXT, language TEXT);
     CREATE TABLE brain_symbol(id TEXT PRIMARY KEY, project_id TEXT, file_id TEXT, name TEXT,
-      symbol_type TEXT, owner_symbol_id TEXT, qualified_name TEXT);
+      symbol_type TEXT, owner_symbol_id TEXT, qualified_name TEXT, parameters TEXT);
     CREATE TABLE brain_import(id TEXT PRIMARY KEY, project_id TEXT, file_id TEXT, import_path TEXT);
     CREATE TABLE brain_relationship(id TEXT PRIMARY KEY, project_id TEXT, source_symbol_id TEXT,
       target_symbol_id TEXT, relationship_type TEXT, line_number INTEGER, is_cross_file INTEGER,
@@ -139,7 +139,7 @@ function reactorDb() {
   `)
   const f = (id: string, p: string) => d.prepare("INSERT INTO brain_file VALUES (?,?,?,?)").run(id, P, p, LANGS)
   const s = (id: string, file: string, n: string, k: string, o: string | null, q: string | null) =>
-    d.prepare("INSERT INTO brain_symbol VALUES (?,?,?,?,?,?,?)").run(id, P, file, n, k, o, q)
+    d.prepare("INSERT INTO brain_symbol(id,project_id,file_id,name,symbol_type,owner_symbol_id,qualified_name) VALUES (?,?,?,?,?,?,?)").run(id, P, file, n, k, o, q)
   f("na", "android/guava/src/com/ex/A2.java")
   f("nr", "guava/src/com/ex/R.java")
   f("na_h", "android/guava/src/com/ex/R.java")

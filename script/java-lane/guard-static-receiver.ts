@@ -15,7 +15,7 @@ function mkdb() {
   const db = new Database(":memory:")
   db.exec(`
     CREATE TABLE brain_file(id TEXT PRIMARY KEY, project_id TEXT, relative_path TEXT, language TEXT);
-    CREATE TABLE brain_symbol(id TEXT PRIMARY KEY, project_id TEXT, file_id TEXT, name TEXT, symbol_type TEXT, owner_symbol_id TEXT);
+    CREATE TABLE brain_symbol(id TEXT PRIMARY KEY, project_id TEXT, file_id TEXT, name TEXT, symbol_type TEXT, owner_symbol_id TEXT, parameters TEXT);
     CREATE TABLE brain_relationship(id TEXT PRIMARY KEY, project_id TEXT, source_symbol_id TEXT,
       target_symbol_id TEXT, relationship_type TEXT, line_number INTEGER, is_cross_file INTEGER, is_cross_language INTEGER DEFAULT 0, bridge_mechanism TEXT, metadata TEXT);
   `)

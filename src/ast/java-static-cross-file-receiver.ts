@@ -121,6 +121,8 @@ export interface JavaStaticCrossFileReceiverResult {
   unresolved: number
   /** Rows where the resolved type declares no such member at all — cannot be the target. */
   noSuchMember: number
+  /** Overload set narrowed to one candidate by the call's ARGUMENT COUNT (round 2). */
+  boundByArity: number
 }
 
 /**
@@ -133,6 +135,7 @@ export function applyJavaStaticCrossFileReceiverRebind(
 ): JavaStaticCrossFileReceiverResult {
   const out: JavaStaticCrossFileReceiverResult = {
     scanned: 0, bound: 0, refusedOverloads: 0, consistent: 0, inheritedMember: 0, unresolved: 0, noSuchMember: 0,
+    boundByArity: 0,
   }
 
   // Build-file-derived reactors (JAVA-R-B-012). Fewer than two roots falls back to the legacy
@@ -193,18 +196,22 @@ export function applyJavaStaticCrossFileReceiverRebind(
     }
   }
 
-  // (owner type id, member name) -> member symbol ids
+  // (owner type id, member name) -> member symbol ids, with each declaration's ARITY (round 2):
+  // the analyzer records `argumentCount` on the call and `parameters` on the method, so an overload
+  // set with different arities is decidable. Exactly one arity-matching candidate binds; an arity
+  // that matches none or several still refuses.
   const membersByOwner = new Map<string, string[]>()
+  const arityById = new Map<string, { arity: number; variadic: boolean }>()
   // symbol id -> owner symbol id, for the heritage escape.
   const ownerOf = new Map<string, string>()
   for (const r of rawDb
     .prepare(
-      `SELECT s.id AS id, s.name AS nm, s.owner_symbol_id AS oid
+      `SELECT s.id AS id, s.name AS nm, s.owner_symbol_id AS oid, s.parameters AS params
          FROM brain_symbol s
          JOIN brain_file f ON f.id = s.file_id
         WHERE f.project_id = ? AND f.language = 'java'`,
     )
-    .all(projectId) as { id: string; nm: string; oid: string | null }[]) {
+    .all(projectId) as { id: string; nm: string; oid: string | null; params: string | null }[]) {
     const oid = r.oid === null ? "" : String(r.oid)
     if (!oid) continue
     ownerOf.set(String(r.id), oid)
@@ -212,6 +219,15 @@ export function applyJavaStaticCrossFileReceiverRebind(
     let arr = membersByOwner.get(key)
     if (!arr) { arr = []; membersByOwner.set(key, arr) }
     arr.push(String(r.id))
+    if (typeof r.params === "string" && r.params.length > 0) {
+      try {
+        const ps = JSON.parse(r.params)
+        if (Array.isArray(ps)) {
+          const variadic = ps.some((p: any) => p && (p.variadic === true || (typeof p.type === "string" && p.type.endsWith("..."))))
+          arityById.set(String(r.id), { arity: ps.length, variadic })
+        }
+      } catch { /* malformed parameter payload is not an arity claim */ }
+    }
   }
 
   // supertype edges, for the heritage escape (JLS 8.4.8).
@@ -276,7 +292,8 @@ export function applyJavaStaticCrossFileReceiverRebind(
     .prepare(
       `SELECT r.id AS id, r.line_number AS ln, r.target_symbol_id AS tid,
               f.relative_path AS srcPath, tf.relative_path AS tgtPath,
-              json_extract(r.metadata, '$.javaCallExpression') AS callee
+              json_extract(r.metadata, '$.javaCallExpression') AS callee,
+              json_extract(r.metadata, '$.argumentCount') AS argCount
          FROM brain_relationship r
          JOIN brain_symbol s ON s.id = r.source_symbol_id
          JOIN brain_file f ON f.id = s.file_id
@@ -291,7 +308,7 @@ export function applyJavaStaticCrossFileReceiverRebind(
     )
     .all(projectId) as {
     id: string; ln: number; tid: string; srcPath: string; tgtPath: string
-    callee: string | null
+    callee: string | null; argCount: number | null
   }[]
 
   const bind = rawDb.prepare(
@@ -375,10 +392,23 @@ export function applyJavaStaticCrossFileReceiverRebind(
     if (cands.length === 1) {
       const info = bind.run(cands[0], cands[0], r.id, r.tid, r.id, projectId)
       if (Number(info?.changes ?? 0) > 0) out.bound++
-    } else {
-      const info = refuse.run(r.tid, r.id, projectId)
-      if (Number(info?.changes ?? 0) > 0) out.refusedOverloads++
+      continue
     }
+    // ROUND 2: arity-decidable overload set. Fixed-arity matches beat varargs-eligible ones
+    // (JLS 15.12.2 phase 1 before phase 3); exactly one → bind, else refuse.
+    const argCount = typeof r.argCount === "number" ? r.argCount : null
+    if (argCount !== null) {
+      const fixed = cands.filter((c) => { const a = arityById.get(c); return !!a && !a.variadic && argCount === a.arity })
+      const variadic = cands.filter((c) => { const a = arityById.get(c); return !!a && a.variadic && argCount >= a.arity - 1 })
+      const matching = fixed.length === 1 ? fixed : (fixed.length === 0 ? variadic : [])
+      if (matching.length === 1) {
+        const info = bind.run(matching[0], matching[0], r.id, r.tid, r.id, projectId)
+        if (Number(info?.changes ?? 0) > 0) { out.bound++; out.boundByArity++ }
+        continue
+      }
+    }
+    const info = refuse.run(r.tid, r.id, projectId)
+    if (Number(info?.changes ?? 0) > 0) out.refusedOverloads++
   }
 
   return out
