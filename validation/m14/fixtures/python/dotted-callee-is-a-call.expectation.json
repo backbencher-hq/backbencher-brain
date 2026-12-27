@@ -1,0 +1,17 @@
+{
+  "fixtureId": "python/dotted-callee-is-a-call",
+  "language": "python",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "REVIEW 2026-12-26, PY-R-008/PY-R-009. (1) instantiates is reserved for a BARE callee that names an in-file class: `obj.Widget()` is a member call whose receiver is unknown (`calls`), never an instantiation of the class `Widget`. (2) a member WRITE target (`for obj.value in items`, `del obj.value`, tuple assignment) is a write, not a `uses` member read. Both were wrong edges in the analyzer before this review; the oracle was paired with the same rule.",
+  "expectRelationships": [
+    { "type": "calls", "from": "build", "target": "Widget", "meta.qualified": "obj.Widget", "note": "dotted callee is a call, not an instantiation" },
+    { "type": "instantiates", "from": "build", "target": "Widget", "meta.qualified": "Widget", "note": "bare in-file class constructor keeps instantiates" },
+    { "type": "uses", "from": "build", "target": "value", "note": "the trailing print(obj.value) is a real member read" }
+  ],
+  "forbidRelationships": [
+    { "type": "instantiates", "target": "Widget", "meta.qualified": "obj.Widget", "note": "PY-R-008: a dotted callee must not be an instantiates edge" },
+    { "type": "uses", "target": "value", "meta.qualified": "obj.value", "line_number": 18, "note": "the tuple assignment LHS is a write, not a read" },
+    { "type": "uses", "target": "value", "meta.qualified": "obj.value", "line_number": 19, "note": "the for target is a write, not a read" },
+    { "type": "uses", "target": "value", "meta.qualified": "obj.value", "line_number": 21, "note": "the del target is a write, not a read" }
+  ]
+}

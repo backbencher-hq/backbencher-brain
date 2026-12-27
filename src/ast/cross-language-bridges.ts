@@ -750,6 +750,8 @@ const SPAWN_CALL = /(?:spawn|spawnSync|execFile|execFileSync|execSync|exec|fork|
 const QUOTED_LITERAL = /["'`]([^"'`\n]{1,200})["'`]/g
 
 const SCRIPT_EXTS = /\.(sh|bash|zsh|py|rb|pl|js|mjs|cjs|ts|tsx|go|rs|lua|php|ps1|bat|cmd|jar|exe|class)$/i
+/** `python -m module` invocation inside a spawn argument list (PY-B-008). */
+const PYTHON_M_FLAG = /["'`]?-m["'`]?\s*,\s*["'`]?[A-Za-z_][\w.]*(?:\.[A-Za-z_][\w.]*)+|["'`]?-m["'`]?\s+["'`]?[A-Za-z_][\w.]*(?:\.[A-Za-z_][\w.]*)+/
 
 /** Bounded end of the argument list being scanned: a spawn call's arguments do not
  *  usefully span more than this many characters, and an unbounded scan would treat the
@@ -846,6 +848,29 @@ function deriveSubprocess(
           // legitimately want either.
           declaredAtLine: row.line_start,
         })
+      }
+      // REVIEW 2026-12-26 (PY-B-010 / PY-B-008): `python -m pkg.tool` names a MODULE, not a
+      // script literal, so the SCRIPT_EXTS loop above can never see it. Resolve the module
+      // path (dot -> slash) against the project's indexed `.py` files: `pkg.tool` ->
+      // `pkg/tool.py` or `pkg/tool/__init__.py`, uniquely. Only when the call arguments
+      // contain the `-m` flag followed by a dotted module name.
+      if (PYTHON_M_FLAG.test(argText)) {
+        const modMatch = /-m["'`]?\s*[,]?\s*["'`]?([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+)["'`]?/.exec(argText)
+        const mod = modMatch?.[1]
+        if (mod && !seen.has(mod)) {
+          seen.add(mod)
+          const rel = mod.replace(/\./g, "/")
+          const cand = [`${rel}.py`, `${rel}/__init__.py`].map((c) => idByPath.get(c)).find((id) => id && id !== row.file_id)
+          if (cand && codeFileIds.has(cand)) {
+            const atLine = row.line_start + countNewlines(body.slice(0, call.index))
+            addBridge("subprocess", row.id, cand, 0.85, {
+              invokedLiteral: mod,
+              resolvedBy: `python module -m ${mod}`,
+              line: atLine,
+              declaredAtLine: row.line_start,
+            })
+          }
+        }
       }
     }
   }
@@ -1232,6 +1257,14 @@ const ROUTE_REQUESTS: ReadonlyArray<{ test: RegExp; hosts: readonly string[] }> 
   // instance carries a baseURL; the literal argument is still the route path.
   { test: /(?:^|[^\w$])(?:[\w$]*[Aa]pi|[\w$]*[Cc]lient|[\w$]*[Ss]ervice)\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["javascript", "typescript", "tsx", "jsx", "vue", "svelte"] },
   { test: /requests\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/i, hosts: ["python"] },
+  // REVIEW 2026-12-26 (PY-B-005): the Python client shapes around the single literal
+  // call. `requests.get(BASE + "/api/a")` (base + literal, the JS arm already supports
+  // its equivalent), and the session/httpx/aiohttp instance forms
+  // (`session.get("/x")`, `httpx.post("/x")`, `client.patch("/x")`) — the literal
+  // must start with `/` so a dict/session map lookup is not read as a route.
+  { test: /requests\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*[A-Za-z_$][\w$.]*\s*\+\s*["'`](\/[^"'`\n]{0,159})["'`]/i, hosts: ["python"] },
+  { test: /(?:^|[^\w$.])(?:httpx|session|client|aiohttp)\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["'`](\/[^"'`\n]{0,159})["'`]/i, hosts: ["python"] },
+  { test: /(?:^|[^\w$.])(?:httpx|session|client|aiohttp)\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*[A-Za-z_$][\w$.]*\s*\+\s*["'`](\/[^"'`\n]{0,159})["'`]/i, hosts: ["python"] },
   { test: /(?:HttpClient|http)\s*\.\s*(?:GetAsync|PostAsync|GetStringAsync|Get|Post)\s*\(\s*"([^"\n]{1,160})"/i, hosts: ["csharp"] },
   { test: /(?:http|client)\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["']([^"'\n]{1,160})["']/i, hosts: ["dart", "java", "kotlin", "scala"] },
   // JAVA-R-B-011 (review 2026-12-26): the idiomatic JVM clients — Java 11 HttpClient
@@ -2345,6 +2378,45 @@ function deriveHttpContract(
     }
     const text = fileTextOf(f)
     if (!text) continue
+    // REVIEW 2026-12-26 (PY-B-006): Python blueprint / APIRouter PREFIX composition.
+    // `bp = Blueprint("x", __name__, url_prefix="/api")` or `router = APIRouter(prefix="/v1")`
+    // contribute a prefix to every `@bp.route("/users")` / `@router.get("/items")` in the
+    // file, exactly as ASP.NET's class-level `[Route]` composes onto the action's template.
+    // Without this the definition registered `/users` while clients request `/api/users`,
+    // so neither side ever paired. The generic ROUTE_DEFINITIONS pass below would add the
+    // UNPREFIXED route for the same decorator, so Python files are handled entirely here.
+    if (famLang === "python") {
+      const prefixes = new Map<string, string>()
+      const pRe = /(?:^|\n)\s*(?:[A-Za-z_]\w*\.)?([A-Za-z_]\w*)\s*=\s*(?:Blueprint|APIRouter)\s*\([^\n]*?(?:url_prefix|prefix)\s*=\s*["'`]([^"'`\n]{0,120})["'`]/g
+      let pm: RegExpExecArray | null
+      while ((pm = pRe.exec(text))) {
+        if (pm[1]) prefixes.set(pm[1], pm[2] ?? "")
+      }
+      const PY_ROUTE_RECEIVERS = new Set(["app", "bp", "router", "blueprint"])
+      const dRe = /@\s*([A-Za-z_]\w*)\.(?:get|post|put|patch|delete|route)\s*\(\s*["'`]([^"'`\n]{1,160})["'`]/g
+      let dm: RegExpExecArray | null
+      while ((dm = dRe.exec(text))) {
+        const recv = dm[1] ?? ""
+        // Only a receiver this rule knows — the four names the generic table accepted, or
+        // one that declares a url_prefix/prefix above. An arbitrary `@x.route(...)` is not
+        // provably a web route.
+        if (!prefixes.has(recv) && !PY_ROUTE_RECEIVERS.has(recv)) continue
+        const rawPath = dm[2] ?? ""
+        const prefix = prefixes.get(recv) ?? ""
+        const fullRaw = prefix ? `${prefix.replace(/\/+$/, "")}/${rawPath.replace(/^\/+/, "")}` : rawPath
+        const path = normalizeRoutePath(fullRaw, language)
+        if (!path) continue
+        const handler = handlerForMatch(f.id, text, dm.index, dm[0], language)
+        const symbolId = handler?.id ?? moduleSymbolOf(f.id)?.id ?? f.id
+        const symbolName = handler?.name ?? moduleSymbolOf(f.id)?.name ?? ""
+        const key = `${f.id}|${path}|${symbolId}`
+        if (defDedup.has(key)) continue
+        defDedup.add(key)
+        if (!defs.has(path)) defs.set(path, [])
+        defs.get(path)!.push({ fileId: f.id, symbolId, symbolName, language })
+      }
+      continue
+    }
     // Mounted routers: `app.use('/api', router)` — a route registered on `router` is served
     // under `/api`. Without this the definition's path was the bare `/mounted` and a client
     // `fetch('/api/mounted')` never paired (JA-B05). Same-file only: a mounted variable is a

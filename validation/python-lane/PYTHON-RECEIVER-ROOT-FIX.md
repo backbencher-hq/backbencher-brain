@@ -1,8 +1,15 @@
 # Python receiver-root refusal — fixing the 89 wrong `r1-qualified-name` bindings
 
-**Status: FIXED (guard + repair script + falsifier).** Python-scoped wrong **93 → 4 of 3,001
-resolved (0.133%)** on a copy of the live store; the live store is untouched until the Lead runs
-the commands in §8.
+**Status: FIXED (guard + repair script + falsifier), and WIRED into the index pipeline.** Python-scoped
+wrong **93 → 4 of 3,001 resolved (0.133%)** on a copy of the live store.
+
+**Wiring update (2026-12-26, review pass B):** the guard is no longer standalone-only. Commit
+`a40eafdf6` imports `applyPythonReceiverRootRefusal` in `src/ast/parallel-indexer.ts` and calls it
+from `runPostProcessing` immediately after `applyR1ScopingRefusal` (where the `r1-qualified-name`
+rows exist); the `--changed` refresh path calls it too (commit `9b0fa12c7`). A fresh `bb index`
+therefore carries the refusal without the manual commands in §8, which remain the operator path for
+a store that was built before the wiring. The standalone script is still the dry-run/census tool.
+The live store is untouched until the Lead runs the commands in §8 (or reindexes).
 
 ## 1. The defect, stated precisely
 
@@ -63,11 +70,13 @@ For every python row with a target and `bindingBasis = 'r1-qualified-name'` whos
    `WHERE id = ? AND target_symbol_id IS NOT NULL`, and a withdrawn row no longer matches the
    `bindingBasis` predicate — the second run withdraws 0.
 
-Producing pass location for the Lead (not edited here; `parallel-indexer.ts` is outside this
-lane's write scope): `src/ast/parallel-indexer.ts` ~8421–8431 and ~9137–9147 (`UPDATE
-brain_relationship … SET … '$.bindingBasis', 'r1-qualified-name' … FROM _res_qname WHERE
-target_external = _res_qname.qualified_name`). The guard is standalone and idempotent so it can be
-called immediately after strategy 1 (like `applyR1ScopingRefusal` in `runPostProcessing`).
+Producing pass location: `src/ast/parallel-indexer.ts` strategy 1 (`UPDATE brain_relationship …
+SET … '$.bindingBasis', 'r1-qualified-name' … FROM _res_qname WHERE target_external =
+_res_qname.qualified_name`). The guard is idempotent and is called in `runPostProcessing`
+immediately after `applyR1ScopingRefusal` (wired by `a40eafdf6`; the bounded refresh path calls it
+too, `9b0fa12c7`), so it can also be run by hand immediately after strategy 1. The bounded and full
+calls both derive the corpus root from `brain_file` and fail closed (withdraw nothing) when the root
+cannot be derived; that failure is now logged (`describeRootFailure`).
 
 ## 3. Counts (measured on a copy of the live store)
 
@@ -176,7 +185,9 @@ rows remain bound.
 - `validation/python-lane/PYTHON-RECEIVER-ROOT-FIX.md` — this file.
 - `validation/python-lane/out/verify-rr-fix-{base,after}.json` and
   `validation/python-lane/out/rr-fix-rows-{before,after}.jsonl` — receipts.
-- No edit to `src/ast/parallel-indexer.ts` (producing SQL location reported above).
+- `src/ast/parallel-indexer.ts` — WIRED since commit `a40eafdf6`: imports the guard and calls it in
+  `runPostProcessing` right after `applyR1ScopingRefusal`; the `--changed` path calls it as well
+  (`9b0fa12c7`). The guard's own refusal policy and counters are unchanged.
 
 ## 7. Commit
 

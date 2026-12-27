@@ -91,6 +91,16 @@ const RECEIVER_EVIDENCE: Record<string, { superPredicate: string; evidenceKey: s
     superPredicate: `json_extract(r.metadata, '$.calleeExpression') LIKE 'super.%'`,
     evidenceKey: "calleeExpression",
   },
+  // STRUCTURED: the Python analyzer resolves `super().member` through the observed MRO and records
+  // the receiver evidence as the enum `ownerEvidence: "super"` (real-python-analyzer.ts
+  // collectSuperMemberOwners; metadata.owner is the MRO successor that declares the member). A
+  // Python row with that evidence whose bound target is owned by the CALLING class is the same
+  // impossible binding: `super()` cannot dispatch to the class it is written in. The predicate is
+  // the enum the analyzer already writes, never a text pattern.
+  python: {
+    superPredicate: `json_extract(r.metadata, '$.ownerEvidence') = 'super'`,
+    evidenceKey: "ownerEvidence",
+  },
 }
 
 /**
