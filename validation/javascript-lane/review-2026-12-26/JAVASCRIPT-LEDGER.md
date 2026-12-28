@@ -389,3 +389,5 @@ tsc 0; analyzer regex 0; 54 PASS / 17 KNOWN-RED / 5 pre-existing regressions (ve
 `1589e93a5` in a clean worktree — no JS gate among them).
 
 Remaining OPEN (all design/gate decisions, not defects): JA-B04, JA-A12, JA-045, JA-053.
+
+| JA-063 | P3 | gate contradiction (stale) | `verify-js-import-seam.ts` is stale against the current brain_import/imports-edge convention: it keys rows by `imported_as` expecting the local binding for a DEFAULT/plain import (now NULL, pinned by `verify-import-alias.ts`) and expects the OLD module-qualified edge spellings (`./m.js:alpha`, `./m.js:bee`, `./m.js:thing`), which the lane replaced with bare declared names (JSD53) or declared items (JA-056). Fails 5 of 8 identically on the pre-audit base `1589e93a5`. Not "fixed" by reverting the current contract; needs the stale gate rewritten to the current convention | measured on base and HEAD: 3/8 pass, same 5 failures | OPEN (stale gate; gate-owner decision) |
