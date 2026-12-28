@@ -24,3 +24,19 @@ Method: ./bin/bb index <repo> --force --no-setup (dist built from this tree).
 
 ## Gates (main 31f76505f baseline)
 - verify-bridge-contract 33/33, verify-bridge-broker 36/36, verify-bridge-langs 54/54
+
+## Cython corpus baseline (475 py files + C 72/C++ 29)
+| type | edges | resolved |
+|---|---:|---:|
+| uses | 35598 | 30677 |
+| calls | 34667 | 25059 |
+| contains | 17287 | 17287 |
+| references | 3637 | 3004 |
+| overrides | 3214 | 3214 |
+| decorates | 2669 | 2406 |
+| imports | 2535 | 1195 |
+| extends | 1830 | 1593 |
+| instantiates | 1667 | 1667 |
+| implements | 16 | 1 |
+| exports | 6 | 6 |
+Bridge facts: ffi 541 (Cython/ctypes externs — plausible), import-path 1752, message-contract 16 (FALSE POSITIVES: Cython Scanner `self.produce('commentline', text)` read as Kafka), subprocess 2. Links 0.
