@@ -210,3 +210,21 @@ project-scoped query API (mechanism/language filters, limit/truncation, per-mech
 and currently has no caller. They are complementary (symbol-scoped vs project-scoped), not
 duplicates, but the bridge-links module is an unwired surface today — wire it when a
 project-wide bridge listing is needed, or fold its filters into `bridge_facts.ts`.
+
+## Round-4 verification (2026-12-28) — Python bridge precision + consumers
+
+Measured on real corpora with the real CLI (see `validation/cross-language/PYTHON-R4-MEASUREMENTS.md`):
+
+- **False positives fixed** (PY-R4-01/02/04/05/07): 49 Python `message-contract` facts on
+  requests+cython+ansible (bytes literals `b'HTTP/1.1 200 OK'`, `self.produce('commentline')`)
+  → 0; 2 dynamic-url `http-contract` requests (f-string `GET /"`, `httpbin(...)`) → 0; shell
+  command spawns now resolve the script token; one `_pb2.py` yields one generated-code fact;
+  `PyInit_*`/pybind11 modules emit abi-link `PyInit_<module>`.
+- **bridge-links wire-or-fold decision**: `src/brain/bridge-links.ts` is no longer standalone —
+  `getBridgeLinkCounts` is called by `src/intelligence/graph/graph-engine.ts` under
+  `includeBridges` (declared not-searched vs searched-none), and `getBridgeLinks` is the
+  project-scoped read exercised by the `python-handoffs` gate. It stays a separate module from
+  `src/lsp/bridge_facts.ts` (symbol-scoped vs project-scoped); no fold.
+- **Retirement default**: `validation/cross-language-fixtures/python-handoffs/verify.mts`
+  proves the default run keeps Python hand-offs on `brain_bridge_link` with no legacy
+  synthetic `http-contract` row; routes 24/24 and bridges 12/12 still pass.
