@@ -53,3 +53,12 @@ the analyzer's embedded-polyglot path still covers their internal imports.
   above); a corpus measurement would decide whether they earn a row.
 - The two-plane link layer pairs only DIFFERENT families, so a css `@import "./reset.css"` stays a
   fact without a link (same family) — that is the shared pairing rule, not a gap.
+
+## Measured observation for the shared normalize (not changed here)
+
+`fetch('https://external.example.com/api/ext')` emits request `/api/ext`, which pairs with a local
+`@app.route('/api/ext')` in a 2-file probe (probe `.tmp-report/htmlprobe.mts` / `htmlb.mts`). The
+legacy pass does this deliberately — `normalizeRoutePath` strips the host ("The host is not part of
+the contract") — and every lane's route facts use the same normaliser. Changing it is a shared
+contract decision (a host is the only evidence that a request is NOT for the local server), so it
+is recorded here rather than changed unilaterally.
