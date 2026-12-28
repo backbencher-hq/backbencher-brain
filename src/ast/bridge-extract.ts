@@ -154,8 +154,10 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
       extractRustRequests(root, input.filePath, facts)
       extractRustSubprocess(root, input.filePath, facts)
       extractRustFfi(root, input.filePath, facts)
-    } else if (lang === "html") {
-      extractHtmlResourceFacts(root, input.filePath, facts)
+    } else if (lang === "html" || lang === "vue" || lang === "svelte") {
+      // A Vue/Svelte SFC uses the same element/script_element/style_element nodes as html for its
+      // `<script src>` / `<style src>` / `<img src>` carriers, so one extractor serves all three.
+      extractHtmlResourceFacts(root, input.filePath, facts, lang)
     } else if (lang === "css" || lang === "scss") {
       extractStylesheetImportFacts(root, input.filePath, lang, facts)
     }
@@ -2148,7 +2150,7 @@ function extractRustFfi(root: TSNode, filePath: string, out: BridgeFact[]): void
  * A resource element carries the path as an attribute, so the witness reads the attribute value
  * with stringLiteral-free attribute parsing (quoted or unquoted). (js-wave3, 2026-12-28)
  */
-function extractHtmlResourceFacts(root: TSNode, filePath: string, out: BridgeFact[]): void {
+function extractHtmlResourceFacts(root: TSNode, filePath: string, out: BridgeFact[], sourceLanguage = "html"): void {
   const RESOURCE_ATTRS = new Set(["href", "src"])
   const RESOURCE_RELS = new Set(["stylesheet", "preload", "modulepreload", "icon", "shortcut", "manifest"])
   const isProjectPath = (v: string): boolean => {
@@ -2180,9 +2182,9 @@ function extractHtmlResourceFacts(root: TSNode, filePath: string, out: BridgeFac
       certainty: "declared",
       from: { kind: "file", name: filePath, file: filePath },
       to: { kind: "file", name: spec, file: spec },
-      witness: `html <${tag}> ${spec}`,
+      witness: `${sourceLanguage} <${tag}> ${spec}`,
       line,
-      sourceLanguage: "html",
+      sourceLanguage,
     })
   }
   walk(root, (n) => {

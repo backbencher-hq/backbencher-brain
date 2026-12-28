@@ -34,9 +34,19 @@ emitted zero bridge facts and cluster coverage reported html/css/scss as languag
 - gates: bridge-contract 33/33, bridge-langs 54/54, bridges fixture 12/12, JS/html/css/scss fixtures
   all pass, tsc 0.
 
+## Vue/Svelte SFC carriers (same extractor, added)
+
+A `.vue`/`.svelte` file uses the SAME `element` / `script_element` / `style_element` nodes as html
+for its `<script src>`, `<style src>` and `<img src>` carriers, so `extractHtmlResourceFacts` serves
+all three languages (sourceLanguage set to the caller's language). Measured:
+`App.vue` with `<script src="./logic.js">`, `<style src="./theme.css">`, `<img src="./a.png">` →
+three `import-path` facts (`./logic.js`, `./theme.css`, `./a.png`); same for `App.svelte`.
+Inline `<script setup>` / `<style>` bodies stay raw_text and are NOT re-parsed by this extractor —
+the analyzer's embedded-polyglot path still covers their internal imports.
+
 ## Still open / limits
 
-- Vue/Svelte `<script setup>` / `<style>` blocks are raw_text in the vue/svelte grammars, so their
+- Inline `<script setup>` / `<style scoped>` bodies are raw_text in the vue/svelte grammars, so their
   imports remain the embedded-polyglot path (not re-parsed by `extractBridgeFacts`); the analyzer's
   own dependency edges still cover them.
 - HTML `<link rel=preload as=font>` and `<source srcset>` are not emitted (only the six carriers
