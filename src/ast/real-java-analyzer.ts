@@ -5186,11 +5186,13 @@ currentPackage,
           if (p.type !== "formal_parameter" && p.type !== "spread_parameter") continue
           const typeNode = p.childForFieldName("type")
           const nameNode = p.childForFieldName("name") || this.findChildByType(p, "identifier")
-          const typeName = this.javaDeclaredTypeBaseName(typeNode)
-          if (typeName && nameNode) {
+          const arrayBinding = this.javaArrayBindingType(typeNode)
+          const typeName = arrayBinding ? arrayBinding.type : this.javaDeclaredTypeBaseName(typeNode)
+          if ((typeName || arrayBinding) && nameNode) {
             scope.members.set(nameNode.text, {
-              type: typeName, evidence: "param",
+              type: typeName ?? "", evidence: "param",
               declStart: p.startIndex, scopeStart: scope.start, scopeEnd: scope.end,
+              ...(arrayBinding ? { isArray: true } : {}),
             })
           }
         }
@@ -5491,7 +5493,8 @@ currentPackage,
     // (`isArray`) because an array binding used AS a receiver has no class owner — the
     // wrapper refuses that case rather than attaching the element type to `xs`.
     let arrayElement: string | null = null
-    if (typeNode?.type === "array_type") {
+    const isArrayType = typeNode?.type === "array_type"
+    if (isArrayType) {
       for (let i = 0; i < typeNode.namedChildCount; i++) {
         const c = typeNode.namedChild(i)
         if (!c) continue
@@ -5501,8 +5504,36 @@ currentPackage,
         }
       }
     }
-    const typeName = isVarForm ? null : (arrayElement ?? this.javaDeclaredTypeBaseName(typeNode))
-    if (!typeName && !isVarForm) return
+    // JAVA-W3-C-003 (wave-3 review, 2026-12-28): a PRIMITIVE array (`byte[] data`,
+    // `int[] xs`) has no class element type, but `javaDeclaredTypeBaseName` on the
+    // `array_type` node returns the primitive keyword through `javaTypeBaseName`'s
+    // array branch — so the binding carried `type:"byte"` with NO `isArray` flag and a
+    // read of its `.length` emitted `owner:"byte"` (probe `.tmp-java-w3/PrimArr.java`;
+    // arm: 539 unresolved `uses -> length` rows, 209 `ownerAbsent/param`). An array binding
+    // with no named element type is recorded as an ARRAY with no owner type instead.
+    const typeName = isVarForm
+      ? null
+      : (arrayElement ?? (isArrayType ? null : this.javaDeclaredTypeBaseName(typeNode)))
+    if (!typeName && !isVarForm) {
+      if (!isArrayType) return
+      for (let i = 0; i < decl.namedChildCount; i++) {
+        const declarator = decl.namedChild(i)
+        if (!declarator || declarator.type !== "variable_declarator") continue
+        const nameNode = declarator.childForFieldName("name") || this.findChildByType(declarator, "identifier")
+        if (!nameNode) continue
+        const binding: JavaDeclaredMember = {
+          type: "", evidence,
+          declStart: declarator.startIndex,
+          scopeStart: evidence === "field" ? scope.start : scopeNode.startIndex,
+          scopeEnd: evidence === "field" ? scope.end : scopeNode.endIndex,
+          isArray: true,
+        }
+        scope.members.set(nameNode.text, binding)
+        if (!scope.memberList) scope.memberList = []
+        scope.memberList.push({ ...binding, name: nameNode.text })
+      }
+      return
+    }
     for (let i = 0; i < decl.namedChildCount; i++) {
       const declarator = decl.namedChild(i)
       if (!declarator || declarator.type !== "variable_declarator") continue
@@ -5536,7 +5567,7 @@ currentPackage,
         declStart: declarator.startIndex,
         scopeStart: evidence === "field" ? scope.start : scopeNode.startIndex,
         scopeEnd: evidence === "field" ? scope.end : scopeNode.endIndex,
-        ...(arrayElement !== null ? { isArray: true } : {}),
+        ...(arrayElement !== null || isArrayType ? { isArray: true } : {}),
       }
       scope.members.set(nameNode.text, binding)
       if (!scope.memberList) scope.memberList = []
@@ -5597,6 +5628,21 @@ currentPackage,
     const base = javaTypeBaseName(typeNode)
     if (!base || base === "var" || base === "void") return null
     return base
+  }
+
+  /**
+   * JAVA-W3-C-003: the binding payload for a PARAMETER resource / lambda / catch / for
+   * declaration whose type is an ARRAY. An array binding stores its ELEMENT type when that
+   * element is a named type (`Foo[] xs` -> type `Foo`, isArray) and stores NO type when the
+   * element is a primitive (`byte[] data` -> type "", isArray): the array itself has no
+   * class owner, and its primitive element names no declaration (probe `.tmp-java-w3/PrimArr.java`
+   * emitted `owner:"byte"` for `param.length` before this).
+   */
+  private javaArrayBindingType(typeNode: Node | null): { type: string; isArray: boolean } | null {
+    if (!typeNode || typeNode.type !== "array_type") return null
+    const element = typeNode.childForFieldName("element")
+    const base = element ? this.javaDeclaredTypeBaseName(element) : null
+    return { type: base ?? "", isArray: true }
   }
 
   /** The base names a type declaration writes in its heritage clauses (JLS 8.1.4/8.1.5,
