@@ -5220,6 +5220,27 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       "list", "List", "set", "Set", "frozenset", "FrozenSet", "Sequence", "MutableSequence",
       "Iterable", "Iterator", "Collection", "Deque", "deque", "AbstractSet",
     ])
+    // PY-R4-01: a TYPE ALIAS's value is `list[Widget]` parsed as a `subscript` (not a
+    // `generic_type`, which is the annotation-position wrapper). Read the same
+    // container-of-one-named-type rule from the subscript's children directly:
+    // `subscript -> (head identifier, type argument...)`.
+    if (typeNode.type === "subscript") {
+      const head = typeNode.namedChild(0)
+      const headName = head?.type === "identifier" ? head.text : undefined
+      if (!headName) return undefined
+      const args: Node[] = []
+      for (let i = 1; i < typeNode.namedChildCount; i++) {
+        const c = typeNode.namedChild(i)
+        if (c) args.push(c)
+      }
+      if (headName === "tuple" || headName === "Tuple") {
+        if (args.length === 1) return this.annotationOwnerName(args[0]!)
+        if (args.length === 2 && String(args[1]!.text).trim() === "...") return this.annotationOwnerName(args[0]!)
+        return undefined
+      }
+      if (!CONTAINER_HEADS.has(headName) || args.length !== 1) return undefined
+      return this.annotationOwnerName(args[0]!)
+    }
     if (typeNode.type === "generic_type") {
       const head = typeNode.namedChild(0)
       const headName = head?.type === "identifier" ? head.text : undefined
@@ -6077,6 +6098,119 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (ctx.declaredTypes.has(name)) return true
       return index?.complete === true && index.typeKinds?.get(name) === "class"
     }
+    /**
+     * MODULE-LEVEL TYPE ALIASES (PY-R4-01): `OrderList = list[Order]` (and PEP 695
+     * `type OrderList = list[Order]`) names a type expression under a short name. The
+     * annotation `items: OrderList` is then the same static statement as
+     * `items: list[Order]` — the alias is resolved to its written VALUE so the existing
+     * readers answer correctly. Only a module-level `NAME = <type expression>` whose RHS
+     * is itself a pure type expression (identifier / dotted / generic / union / `|`)
+     * qualifies; a runtime assignment (`X = make_thing()`) is NOT an alias. A name
+     * assigned more than once at module level is a maybe and is dropped.
+     */
+    const typeAliases = new Map<string, Node>()
+    {
+      const aliasCount = new Map<string, number>()
+      const isTypeExpr = (n: Node | null | undefined): boolean => {
+        if (!n) return false
+        let v: Node = n
+        if (v.type === "type") {
+          const inner = v.namedChild(0)
+          if (!inner) return false
+          v = inner
+        }
+        if (v.type === "identifier" || v.type === "string" || v.type === "none") return true
+        if (v.type === "dotted_name") return true
+        if (v.type === "attribute") return true
+        if (v.type === "subscript") return v.namedChildCount >= 1 && isTypeExpr(v.namedChild(0))
+        if (v.type === "generic_type") return isTypeExpr(v.namedChild(0))
+        if (v.type === "union_type" || v.type === "binary_operator") {
+          for (let i = 0; i < v.namedChildCount; i++) if (!isTypeExpr(v.namedChild(i))) return false
+          return true
+        }
+        if (v.type === "parenthesized_expression") return isTypeExpr(v.namedChild(0))
+        return false
+      }
+      for (let si = 0; si < rootNode.namedChildCount; si++) {
+        const stmt = rootNode.namedChild(si)
+        if (!stmt) continue
+        const a = stmt.type === "expression_statement" ? stmt.namedChild(0) : stmt
+        if (a?.type === "assignment") {
+          const left = a.childForFieldName("left")
+          const right = a.childForFieldName("right")
+          if (left?.type === "identifier" && left.text && isTypeExpr(right)) {
+            aliasCount.set(left.text, (aliasCount.get(left.text) ?? 0) + 1)
+            if (!typeAliases.has(left.text)) typeAliases.set(left.text, right!)
+          }
+          continue
+        }
+        // PEP 695 `type OrderList = list[Order]` (a `type_alias_statement`).
+        if (a?.type === "type_alias_statement") {
+          const left = a.namedChild(0)
+          let value: Node | null = null
+          for (let i = a.namedChildCount - 1; i >= 0; i--) {
+            const c = a.namedChild(i)
+            if (c && c.type === "type") { value = c; break }
+          }
+          if (left?.type === "identifier" && left.text && value && isTypeExpr(value)) {
+            aliasCount.set(left.text, (aliasCount.get(left.text) ?? 0) + 1)
+            if (!typeAliases.has(left.text)) typeAliases.set(left.text, value)
+          }
+        }
+      }
+      for (const [nm, count] of aliasCount) if (count > 1) typeAliases.delete(nm)
+    }
+    const resolveAliasNode = (typeNode: Node | null): Node | undefined => {
+      if (!typeNode) return undefined
+      const inner = typeNode.type === "type" ? typeNode.namedChild(0) : typeNode
+      if (!inner) return undefined
+      if (inner.type === "identifier" && typeAliases.has(inner.text)) return typeAliases.get(inner.text)
+      return undefined
+    }
+    // AN ALIAS NAME IS NOT A CLASS: `Alias = list[Order]` read by `annotationOwnerName`
+    // returns the STRING `Alias`, which is not class-like. So the alias is resolved FIRST
+    // (when the type node IS an alias name); a non-alias read falls straight through.
+    const ownerOfType = (typeNode: Node | null): string | undefined => {
+      const viaAlias = resolveAliasNode(typeNode)
+      if (viaAlias !== undefined) {
+        const resolved = this.annotationOwnerName(viaAlias)
+        if (resolved !== undefined) return resolved
+      }
+      return this.annotationOwnerName(typeNode)
+    }
+    const elementOfType = (typeNode: Node | null): string | undefined => {
+      const viaAlias = resolveAliasNode(typeNode)
+      if (viaAlias !== undefined) {
+        const resolved = this.annotationElementOwnerFn(viaAlias)
+        if (resolved !== undefined) return resolved
+      }
+      return this.annotationElementOwnerFn(typeNode)
+    }
+    /**
+     * `w = cast(Widget, raw)` / `w = typing.cast("Widget", raw)` (PY-R4-01): the first
+     * argument of a `typing.cast` call states the receiver's type, exactly as an
+     * annotation does. The callee must be PROVEN to be typing's `cast` — the file's own
+     * import binding, the same proof `typingCalleeName` uses for the reference type walk —
+     * so a project function named `cast` proves nothing.
+     */
+    const castOwner = (value: Node | null): string | undefined => {
+      if (!value) return undefined
+      let v: Node = value
+      if (v.type === "await") {
+        const inner = v.namedChild(0)
+        if (!inner) return undefined
+        v = inner
+      }
+      if (v.type !== "call") return undefined
+      const fn = v.childForFieldName("function") ?? v.namedChild(0)
+      if (!fn) return undefined
+      if (this.typingCalleeName(fn, ctx) !== "cast") return undefined
+      const args = v.childForFieldName("arguments") ?? v.namedChild(1)
+      if (!args) return undefined
+      const first = args.namedChild(0)
+      if (!first || first.type === "keyword_argument") return undefined
+      return ownerOfType(first)
+    }
     type Hint = { owner: string; evidence: "annotation" | "assignment" | "annotation-element" | "return-annotation" }
     type Scope = { startLine: number; endLine: number; hints: Map<string, Hint> }
     const scopes: Scope[] = []
@@ -6148,14 +6282,14 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         if (!headName) return undefined
         const args = genericArgs(typeNode)
         if (headName === "tuple" || headName === "Tuple") {
-          if (args.length === 1) return this.annotationOwnerName(args[0]!)
+          if (args.length === 1) return ownerOfType(args[0]!)
           // the variadic spelling: the trailing `...` arrives as a `type` node whose text IS
           // "...", not an `ellipsis` node (probed on the pinned wasm)
-          if (args.length === 2 && String(args[1]!.text).trim() === "...") return this.annotationOwnerName(args[0]!)
+          if (args.length === 2 && String(args[1]!.text).trim() === "...") return ownerOfType(args[0]!)
           return undefined
         }
         if (!CONTAINER_HEADS.has(headName) || args.length !== 1) return undefined
-        return this.annotationOwnerName(args[0]!)
+        return ownerOfType(args[0]!)
       }
       return undefined
     }
@@ -6221,7 +6355,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
           if (nm?.text) {
             const key = enclosing ? `${enclosing}.${nm.text}` : nm.text
             defCount.set(key, (defCount.get(key) ?? 0) + 1)
-            const owner = this.annotationOwnerName(rt)
+            const owner = ownerOfType(rt)
             if (!rt || !owner || !classLike(owner)) {
               ambiguous.add(key)
             } else if (returnOwnerByKey.has(key) && returnOwnerByKey.get(key) !== owner) {
@@ -6266,7 +6400,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
           if (nm?.text) {
             const key = enclosing ? `${enclosing}.${nm.text}` : nm.text
             defCount.set(key, (defCount.get(key) ?? 0) + 1)
-            const el = this.annotationElementOwnerFn(rt)
+            const el = elementOfType(rt)
             if (!rt || !el || !classLike(el)) {
               ambiguous.add(key)
             } else if (returnElementByKey.has(key) && returnElementByKey.get(key) !== el) {
@@ -6354,7 +6488,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
           if (p.type === "typed_parameter" || p.type === "typed_default_parameter") {
             const nameNode = p.childForFieldName("name") ?? this.findChildByType(p, "identifier")
             const typeNode = p.childForFieldName("type") ?? this.findChildByType(p, "type")
-            const owner = this.annotationOwnerName(typeNode)
+            const owner = ownerOfType(typeNode)
             if (nameNode) bump(nameNode.text, owner && classLike(owner) ? owner : undefined, "annotation")
             continue
           }
@@ -6379,13 +6513,18 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
           // it outranks the constructor reading of the right-hand side (which may be a factory
           // call whose return type is written nowhere). Only when there is no usable annotation
           // does the `x = Foo(...)` constructor path decide.
-          const annotated = this.annotationOwnerName(n.childForFieldName("type"))
+          const annotated = ownerOfType(n.childForFieldName("type"))
           if (annotated !== undefined && classLike(annotated)) {
             for (const t of this.patternTargetNodes(n.childForFieldName("left"))) bump(t.text, annotated, "annotation")
           } else {
             const ctorOwner = constructorOwner(n.childForFieldName("right"))
-            const owner = ctorOwner ?? callReturnOwner(n.childForFieldName("right"), enclosingClass)
-            const evidence: "assignment" | "return-annotation" = ctorOwner !== undefined ? "assignment" : "return-annotation"
+            const cast = ctorOwner === undefined ? castOwner(n.childForFieldName("right")) : undefined
+            const owner = ctorOwner ?? cast ?? callReturnOwner(n.childForFieldName("right"), enclosingClass)
+            // `cast(Widget, x)` states a type the way an annotation does — the existing
+            // `annotation` evidence kind, not `return-annotation` (which is about a callee's
+            // return type).
+            const evidence: "assignment" | "annotation" | "return-annotation" =
+              ctorOwner !== undefined ? "assignment" : cast !== undefined ? "annotation" : "return-annotation"
             for (const t of this.patternTargetNodes(n.childForFieldName("left"))) bump(t.text, owner, evidence)
           }
         } else if (n.type === "augmented_assignment") {
@@ -6397,7 +6536,8 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
           // `(w := get_widget())` with `-> Widget` makes `w` a Widget receiver.
           if (nameNode?.type === "identifier") {
             const ctor = constructorOwner(value)
-            const owner = ctor ?? callReturnOwner(value, enclosingClass)
+            const cast = ctor === undefined ? castOwner(value) : undefined
+            const owner = ctor ?? cast ?? callReturnOwner(value, enclosingClass)
             if (owner !== undefined) bump(nameNode.text, owner, ctor !== undefined ? "assignment" : "return-annotation")
             else bump(nameNode.text)
           }
@@ -6458,7 +6598,9 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       // two events and stays untyped, exactly like every other maybe.
       const elementOf = new Map<string, string>()
       const noteElement = (name: string, typeNode: Node | null): void => {
-        const el = annotationElementOwner(typeNode)
+        // Alias-aware: `xs: OrderList` with `OrderList = list[Order]` is the same statement
+        // as `xs: list[Order]` (PY-R4-01).
+        const el = elementOfType(typeNode) ?? annotationElementOwner(typeNode)
         if (name !== "" && el !== undefined && classLike(el)) elementOf.set(name, el)
       }
       if (parameters) {
