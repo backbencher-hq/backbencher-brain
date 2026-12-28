@@ -235,6 +235,10 @@ async function main(): Promise<void> {
   check("rust: banner target language is protobuf", rustGen.some((f) => f.targetLanguage === "protobuf"))
   const rustGenNoMarker = await factsFor("rust", "gen/plain.rs", "// source: users.proto\n// a plain comment, no generator marker\npub struct User {}\n")
   check("rust: a source comment without a generator marker yields no generated-code fact", rustGenNoMarker.filter((f) => f.mechanism === "generated-code").length === 0)
+  const rustPbConvention = await factsFor("rust", "src/users.pb.rs", "pub struct User {}\n")
+  check("rust: .pb.rs convention names users.proto", rustPbConvention.some((f) => f.mechanism === "generated-code" && String(f.to.name).endsWith("/users.proto") && f.contractKey === "gen:src/users.proto"))
+  const rustBare = await factsFor("rust", "src/users.rs", "pub struct User {}\n")
+  check("rust: a bare .rs with no banner yields no generated-code fact", rustBare.filter((f) => f.mechanism === "generated-code").length === 0)
 
   // ── generated-code: filename conventions ───────────────────────────────
   console.log("generated-code conventions")
