@@ -459,8 +459,11 @@ check("B6. no edge anywhere still points at the decoy except the decoy's own exp
 // The import TABLE, not the edges: a resolver can only use a binding the store recorded.
 // Before the id was keyed on the imported name, this read back `['ns', 'p2']` — the last
 // member of each of the two multi-member clauses — for a file that writes five bindings.
+// THE EFFECTIVE BINDING of a clause: an unaliased import binds its DECLARED name and stores
+// `imported_as = NULL` (pinned by verify-import-alias.ts), so read `COALESCE(imported_as,
+// imported_name)` — the name a consumer uses (`usedName = imported_as || imported_name`).
 const bindings = (raw.prepare(
-  `SELECT imported_as AS as_, import_type AS t FROM brain_import WHERE file_id = ? ORDER BY imported_as`,
+  `SELECT COALESCE(imported_as, imported_name) AS as_, import_type AS t FROM brain_import WHERE file_id = ? ORDER BY COALESCE(imported_as, imported_name)`,
 ).all(`${pid}:importer.js`) as any[]).map((r: any) => `${r.as_}:${r.t}`)
 check("B7. EVERY binding of every clause is stored (ten, across eight clauses and two barrels)",
   bindings,
