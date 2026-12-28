@@ -2151,14 +2151,24 @@ function extractRustFfi(root: TSNode, filePath: string, out: BridgeFact[]): void
  * with stringLiteral-free attribute parsing (quoted or unquoted). (js-wave3, 2026-12-28)
  */
 function extractHtmlResourceFacts(root: TSNode, filePath: string, out: BridgeFact[], sourceLanguage = "html"): void {
-  const RESOURCE_ATTRS = new Set(["href", "src"])
+  const RESOURCE_ATTRS = new Set(["href", "src", "srcset", "poster", "data"])
+  /** `srcset` holds comma-separated candidates each with an optional descriptor
+   *  (`a.webp 1x, b.webp 2x`); take the URL word of each candidate. Pure string ops. */
+  const srcsetUrls = (value: string): string[] => {
+    const out: string[] = []
+    for (const part of value.split(",")) {
+      const url = part.trim().split(/\s+/)[0] ?? ""
+      if (url) out.push(url)
+    }
+    return out
+  }
   const RESOURCE_RELS = new Set(["stylesheet", "preload", "modulepreload", "icon", "shortcut", "manifest"])
   const isProjectPath = (v: string): boolean => {
     const t = v.trim()
     if (t === "") return false
     // a scheme (`http:`, `//`, `mailto:`) or an absolute root is not a project path
     if (t.startsWith("//") || t.startsWith("/") || t.includes(":")) return false
-    return /\.(css|scss|sass|js|mjs|cjs|jsx|ts|tsx|json|png|jpe?g|svg|webp|gif|woff2?|ttf|html?)([?#].*)?$/.test(t)
+    return /\.(css|scss|sass|js|mjs|cjs|jsx|ts|tsx|json|png|jpe?g|svg|webp|avif|gif|ico|woff2?|ttf|eot|otf|mp4|webm|ogg|mp3|wav|pdf|html?)([?#].*)?$/.test(t)
   }
   const readAttrs = (tag: TSNode): Array<{ name: string; value: string }> => {
     const attrs: Array<{ name: string; value: string }> = []
@@ -2202,8 +2212,13 @@ function extractHtmlResourceFacts(root: TSNode, filePath: string, out: BridgeFac
         const rels = rel.split(/\s+/).filter(Boolean)
         if (rels.length > 0 && !rels.some((r) => RESOURCE_RELS.has(r))) continue
       }
-      if (!isProjectPath(a.value)) continue
-      emit(a.value, (n.startPosition?.row ?? 0) + 1, tag)
+      // `data` names a resource only on <object>; anywhere else it is not a carrier.
+      if (a.name === "data" && tag !== "object") continue
+      const candidates = a.name === "srcset" ? srcsetUrls(a.value) : [a.value]
+      for (const spec of candidates) {
+        if (!isProjectPath(spec)) continue
+        emit(spec, (n.startPosition?.row ?? 0) + 1, tag)
+      }
     }
   })
 }
