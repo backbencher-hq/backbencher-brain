@@ -356,6 +356,10 @@ export function inferLanguageFromFile(file: string | null | undefined): string {
     swift: "swift", go: "go", rs: "rust", rb: "ruby", php: "php", cs: "csharp",
     c: "c", h: "c", cpp: "cpp", cc: "cpp", hpp: "cpp", sh: "bash", bash: "bash",
     proto: "protobuf", graphql: "graphql", gql: "graphql", sql: "sql", rb2: "ruby",
+    // web association stack (js-wave3): an html/css/scss/library target must infer its language so
+    // self-pairing import-path facts link across families (html -> css, html -> js, css -> scss).
+    html: "html", htm: "html", css: "css", scss: "scss", sass: "scss",
+    vue: "vue", svelte: "svelte",
   }
   return map[ext] ?? ""
 }

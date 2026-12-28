@@ -68,7 +68,10 @@ function stringLiterals(node: TSNode): string[] {
       t === "string" || t === "template_string" || t === "string_literal" ||
       t === "interpreted_string_literal" || t === "raw_string_literal" ||
       t === "line_string_literal" || t === "multi_line_string_literal" ||
-      t === "string_content" || t === "verbatim_string_literal"
+      t === "string_content" || t === "verbatim_string_literal" ||
+      // CSS/SCSS spell a quoted string `string_value` (the @import/@use literal). It is a
+      // literal-shaped node in that grammar only, so adding it changes no other lane.
+      t === "string_value"
     if (isLiteral) {
       out.push(unquote(String(n.text ?? "")))
       return
@@ -151,6 +154,10 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
       extractRustRequests(root, input.filePath, facts)
       extractRustSubprocess(root, input.filePath, facts)
       extractRustFfi(root, input.filePath, facts)
+    } else if (lang === "html") {
+      extractHtmlResourceFacts(root, input.filePath, facts)
+    } else if (lang === "css" || lang === "scss") {
+      extractStylesheetImportFacts(root, input.filePath, lang, facts)
     }
     extractImportFacts(root, input.filePath, lang, facts)
     extractGeneratedCodeFacts(input.filePath, lang, facts)
@@ -2132,6 +2139,101 @@ function extractRustFfi(root: TSNode, filePath: string, out: BridgeFact[]): void
 /** File-level imports that resolve to a project file (import-path). The target
  *  is resolved later by the shared pairing/read layer using the file index; here
  *  we record the specifier and the fact with kind "imports". */
+/**
+ * HTML RESOURCE ASSOCIATIONS (import-path): a document's own <script src>, <link rel=stylesheet|
+ * preload|modulepreload|icon href> and <img src> name a project file it loads. This is the HTML
+ * half of the js/html/css/scss association the stack clusters promise; without it an html file
+ * emits NO bridge fact (cluster coverage names it as a language without facts).
+ * Only a resource that names an in-project path is emitted; absolute/protocol URLs are skipped.
+ * A resource element carries the path as an attribute, so the witness reads the attribute value
+ * with stringLiteral-free attribute parsing (quoted or unquoted). (js-wave3, 2026-12-28)
+ */
+function extractHtmlResourceFacts(root: TSNode, filePath: string, out: BridgeFact[]): void {
+  const RESOURCE_ATTRS = new Set(["href", "src"])
+  const RESOURCE_RELS = new Set(["stylesheet", "preload", "modulepreload", "icon", "shortcut", "manifest"])
+  const isProjectPath = (v: string): boolean => {
+    const t = v.trim()
+    if (t === "") return false
+    // a scheme (`http:`, `//`, `mailto:`) or an absolute root is not a project path
+    if (t.startsWith("//") || t.startsWith("/") || t.includes(":")) return false
+    return /\.(css|scss|sass|js|mjs|cjs|jsx|ts|tsx|json|png|jpe?g|svg|webp|gif|woff2?|ttf|html?)([?#].*)?$/.test(t)
+  }
+  const readAttrs = (tag: TSNode): Array<{ name: string; value: string }> => {
+    const attrs: Array<{ name: string; value: string }> = []
+    for (const c of childNodes(tag)) {
+      if (c.type !== "attribute") continue
+      const nameNode = childNodes(c).find((x) => x.type === "attribute_name")
+      const rawVal = childNodes(c).find((x) => x.type === "quoted_attribute_value" || x.type === "attribute_value")
+      if (!nameNode || !rawVal) continue
+      const name = String(nameNode.text ?? "").toLowerCase()
+      let val = String(rawVal.text ?? "")
+      if (val.length >= 2 && ((val[0] === '"' && val[val.length - 1] === '"') || (val[0] === "'" && val[val.length - 1] === "'"))) val = val.slice(1, -1)
+      attrs.push({ name, value: val })
+    }
+    return attrs
+  }
+  const emit = (spec: string, line: number, tag: string): void => {
+    out.push({
+      mechanism: "import-path",
+      role: "imports",
+      evidenceKind: "ast",
+      certainty: "declared",
+      from: { kind: "file", name: filePath, file: filePath },
+      to: { kind: "file", name: spec, file: spec },
+      witness: `html <${tag}> ${spec}`,
+      line,
+      sourceLanguage: "html",
+    })
+  }
+  walk(root, (n) => {
+    if (n.type !== "element" && n.type !== "script_element" && n.type !== "style_element") return
+    // Find the start tag (element's first named child is start_tag or self_closing_tag)
+    const tagNode = childNodes(n).find((c) => c.type === "start_tag" || c.type === "self_closing_tag")
+    if (!tagNode) return
+    const tagNameNode = childNodes(tagNode).find((c) => c.type === "tag_name")
+    const tag = String(tagNameNode?.text ?? n.type).toLowerCase()
+    const attrs = readAttrs(tagNode)
+    for (const a of attrs) {
+      if (!RESOURCE_ATTRS.has(a.name)) continue
+      if (a.name === "href") {
+        const rel = attrs.find((x) => x.name === "rel")?.value.toLowerCase() ?? ""
+        const rels = rel.split(/\s+/).filter(Boolean)
+        if (rels.length > 0 && !rels.some((r) => RESOURCE_RELS.has(r))) continue
+      }
+      if (!isProjectPath(a.value)) continue
+      emit(a.value, (n.startPosition?.row ?? 0) + 1, tag)
+    }
+  })
+}
+
+/**
+ * STYLESHEET IMPORT ASSOCIATIONS (import-path): a CSS/SCSS file's own `@import` / `@use` names the
+ * stylesheet it loads. Emitted as an import-path fact (file → file) so the two-plane model sees
+ * the css/scss association; the HTML↔CSS side comes from `extractHtmlResourceFacts`. Absolute or
+ * scheme URLs are skipped. (js-wave3, 2026-12-28)
+ */
+function extractStylesheetImportFacts(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
+  walk(root, (n) => {
+    if (n.type !== "import_statement" && n.type !== "use_statement") return
+    for (const l of stringLiterals(n)) {
+      const spec = l.trim()
+      if (spec === "" || spec.startsWith("//") || spec.includes(":")) continue
+      // A bare module name (`@import "theme"`) is still a stylesheet the file loads; keep it.
+      out.push({
+        mechanism: "import-path",
+        role: "imports",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "file", name: filePath, file: filePath },
+        to: { kind: "file", name: spec, file: spec },
+        witness: `${lang} import ${JSON.stringify(spec)}`,
+        line: (n.startPosition?.row ?? 0) + 1,
+        sourceLanguage: lang,
+      })
+    }
+  })
+}
+
 function extractImportFacts(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
   const extOk = (spec: string): boolean => /\.(py|js|jsx|ts|tsx|mjs|cjs|dart|kt|java|swift|c|cc|cpp|h|hpp|go|rs|rb|php|cs)$/.test(spec) || spec.startsWith("./") || spec.startsWith("../")
   const specs: string[] = []
