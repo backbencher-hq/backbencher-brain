@@ -27,7 +27,7 @@ deliberate, documented, and reproducible public surface.
      gateway dispatches through the same validator and handler map).
    - Migration guidance stays coherent with registry truth: 0.3.0 has
      zero aliases, no descriptor is marked deprecated, and both
-     `docs/MCP_TOOL_MIGRATION.md` and `docs/TOOL-REGISTRY.md` agree.
+     `archive/docs-pre-consolidation/MCP_TOOL_MIGRATION.md` and `docs/TOOL-REGISTRY.md` agree.
 
 3. Wired the new verifier into the aggregate `npm run verify` chain and
    into `script/verify-quality-gate.ts`.
@@ -45,7 +45,7 @@ deliberate, documented, and reproducible public surface.
 - **No intentional breaking change.** All removals in M10.06 were internal
   implementation details of `src/ast/tools.ts` which is not part of the
   public contract.
-- **Generated docs have no drift.** `docs/MCP_TOOL_MIGRATION.md` and
+- **Generated docs have no drift.** `archive/docs-pre-consolidation/MCP_TOOL_MIGRATION.md` and
   `docs/TOOL-REGISTRY.md` agree with runtime truth.
 
 ## Verification commands
