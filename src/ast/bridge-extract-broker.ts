@@ -168,11 +168,14 @@ function pythonReceiver(call: TSNode): string {
   return String(kids[0]?.text ?? "")
 }
 
-/** Broker-ish receiver names. `send`/`consume`/`publish`/`subscribe` are ordinary
- *  method names on sockets, HTTP responses and event emitters; a message-contract
- *  fact needs the receiver to name a broker (or be assigned from a broker
- *  constructor in the same file). `PY-R4-01`. */
-const PY_BROKER_RECEIVER = /(producer|kafka|q|queue|bus|broker|redis|pubsub|channel|sender|publisher|amqp|rabbit|sqs|sns|topic)/i
+/** Broker-ish receiver name segments. `send`/`consume`/`publish`/`subscribe` are
+ *  ordinary method names on sockets, HTTP responses and event emitters; a
+ *  message-contract fact needs the receiver (a full dotted chain, or one of its
+ *  segments) to NAME a broker — or be assigned from a broker constructor in the
+ *  same file. Segment-boundary matching, never a substring: `self.connection.send`
+ *  is not a broker, `kafka_producer.send` is. `PY-R4-01`. */
+const PY_BROKER_SEGMENT = /^(?:producer|kafka|kafkaproducer|kafkaconnect|queue|queues|bus|broker|redis|strictredis|pubsub|channel|channels|sender|senders|publisher|publishers|amqp|rabbit|rabbitmq|sqs|sns|topic|topics|stream|streams)$/i
+const PY_BROKER_SEGMENT_HINT = /(producer|kafka|queue|broker|pubsub|redis|rabbit|amqp|sqs|sns)/i
 
 /** Python broker-client constructors whose result is a broker handle, so the
  *  assigned variable (`p = KafkaProducer(...)`) is accepted as a receiver. */
@@ -324,8 +327,18 @@ function extractPythonMessages(root: TSNode, filePath: string, lang: string, emi
     // `send` / `consume` / `publish` / `subscribe` are ordinary method names on sockets,
     // HTTP responses and local emitters. Only a broker-named receiver (or one assigned from a
     // broker constructor in this file) makes them a message contract. `PY-R4-01`:
-    // requests' `sock.send(b'HTTP/1.1 200 OK')` and `self.send(...)` were stored as Kafka topics.
-    const brokerRecv = recv !== "" && (PY_BROKER_RECEIVER.test(recv) || brokerVars.has(recv.split(".")[0]!))
+    // requests' `sock.send(b'HTTP/1.1 200 OK')`, cython's `self.produce('commentline')` and
+    // `self.connection.send` were stored as Kafka topics.
+    //
+    // A CHAINED call (`self._buf.append('x')`) has a receiver that is itself an expression,
+    // not a name: only its ROOT identifier can be broker-bound (`broker.publish('x')`), so a
+    // method call in the receiver path disqualifies the chain rather than letting an
+    // arbitrary inner literal through.
+    const recvRoot = recv.split(".")[0] ?? ""
+    const recvHasCall = recv.includes("(")
+    const recvSegments = recv.split(".").filter((s) => s !== "")
+    const brokerNamed = recvSegments.some((s) => PY_BROKER_SEGMENT.test(s)) || PY_BROKER_SEGMENT_HINT.test(recvRoot)
+    const brokerRecv = recv !== "" && !recvHasCall && (brokerNamed || brokerVars.has(recvRoot))
     const add = (role: "defines" | "requests", topic: string, api: string) => {
       const f = messageFact(role, topic, node, api, lang, filePath)
       if (f) emit(f)
