@@ -1962,6 +1962,111 @@ function extractRustRoutes(root: TSNode, filePath: string, out: BridgeFact[]): v
       sourceLanguage: "rust",
     })
   })
+  // actix-web resource: `.to(handler)` / `.route(web::verb().to(handler))` on a
+  // `web::resource("/x")` call, and warp `path("a").path("b").and(warp::verb()).and_then(handler)`
+  // (wave-3 RUST-W3-X-03). Both are the same parse-time shape as axum: the path literal is the
+  // resource/first `path()` argument and the handler is the `to(...)`/`and_then(...)` argument.
+  const VERB_SET = new Set(["get", "post", "put", "delete", "patch", "head", "options"])
+  const findMethodInText = (text: string): string | null => {
+    const m = /\b(get|post|put|delete|patch|head|options)\b/i.exec(text)
+    return m ? m[1]!.toUpperCase() : null
+  }
+  const handlerOfArg = (text: string): string => {
+    const m = /\b(?:to|and_then|and_then_async)\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)/.exec(text)
+    return m ? m[1]! : ""
+  }
+  const ownerOf = (n: TSNode): string => {
+    let p: TSNode | null = n.parent
+    while (p) {
+      if (p.type === "function_item") {
+        const nm = p.childForFieldName?.("name")?.text ?? childNodes(p).find((c) => c.type === "identifier")?.text
+        if (nm) return String(nm)
+      }
+      p = p.parent
+    }
+    return "(module)"
+  }
+  walk(root, (node) => {
+    if (node.type !== "call_expression") return
+    const fn = childNodes(node)[0]
+    // actix: web::resource("/x").to(h) / .route(web::get().to(h))
+    if (fn && fn.type === "field_expression") {
+      const f = String(fn.childForFieldName?.("field")?.text ?? "")
+      if (f === "to" || f === "route" || f === "route_service") {
+        const recv = fn.childForFieldName?.("value")
+        const recvText = String(recv?.text ?? "")
+        if (!/(?:web|actix_web)\s*::\s*resource\b/.test(recvText)) return
+        // The literal must come from the resource(...) call, not from a handler path.
+        const firstLit = ((): string | null => {
+          const w: TSNode[] = [recv!]
+          while (w.length > 0) {
+            const q = w.pop()!
+            const l = stringLiterals(q)[0]
+            if (l) return l
+            for (let i = 0; i < q.namedChildCount; i++) { const c = q.namedChild(i); if (c) w.push(c) }
+          }
+          return null
+        })()
+        if (!firstLit) return
+        const path = normalizeBridgeRoutePath(firstLit)
+        if (!path) return
+        const argsText = String(node.text ?? "")
+        const method = findMethodInText(argsText) ?? "GET"
+        const handler = handlerOfArg(argsText) || "handler"
+        out.push({
+          mechanism: "http-contract",
+          role: "defines",
+          evidenceKind: "ast",
+          certainty: "declared",
+          from: { kind: "route", name: path, method, file: filePath, line: node.startPosition?.row + 1 },
+          to: { kind: "symbol", name: handler, file: filePath, line: node.startPosition?.row + 1 },
+          contractKey: routeContractKey(method, path) ?? undefined,
+          witness: `rust actix resource(${JSON.stringify(firstLit)}) ${f}`,
+          line: node.startPosition?.row + 1,
+          sourceLanguage: "rust",
+        })
+        return
+      }
+      // warp: path("a").path("b").and(warp::get()).and_then(h) — the outermost call has
+      // field `and_then`; join the `path("...")` literals from the receiver text in order.
+      if (f === "and_then" || f === "and_then_async") {
+        const recv = fn.childForFieldName?.("value")
+        const recvText = String(recv?.text ?? "")
+        if (!recvText.includes("path(") || !recvText.includes("warp")) return
+        const segs: string[] = []
+        const w: TSNode[] = [recv!]
+        while (w.length > 0) {
+          const q = w.pop()!
+          if (q.type === "scoped_identifier" && String(q.text ?? "").includes("path")) {
+            const par = q.parent
+            if (par && par.type === "call_expression") {
+              for (const l of stringLiterals(par)) segs.push(l)
+            }
+          }
+          for (let i = 0; i < q.namedChildCount; i++) { const c = q.namedChild(i); if (c) w.push(c) }
+        }
+        if (segs.length === 0) return
+        segs.reverse()
+        const path = normalizeBridgeRoutePath("/" + segs.join("/"))
+        if (!path) return
+        const method = findMethodInText(recvText) ?? "GET"
+        const handler = handlerOfArg(String(node.text ?? "")) || "handler"
+        out.push({
+          mechanism: "http-contract",
+          role: "defines",
+          evidenceKind: "ast",
+          certainty: "declared",
+          from: { kind: "route", name: path, method, file: filePath, line: node.startPosition?.row + 1 },
+          to: { kind: "symbol", name: handler, file: filePath, line: node.startPosition?.row + 1 },
+          contractKey: routeContractKey(method, path) ?? undefined,
+          witness: `rust warp path(${JSON.stringify(segs.join("/"))}) and_then(${handler})`,
+          line: node.startPosition?.row + 1,
+          sourceLanguage: "rust",
+        })
+        void ownerOf
+      }
+    }
+  })
 }
 
 /** Rust HTTP client requests from the AST: `reqwest::get("…")`, `ureq::get("…")`,
