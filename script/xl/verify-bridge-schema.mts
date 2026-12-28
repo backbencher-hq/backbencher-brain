@@ -232,6 +232,38 @@ async function main(): Promise<void> {
   const gqlSelfOnly = pairBridgeFacts(gqlConsumer.map((f, i) => ({ id: `x${i}`, language: "typescript", fact: f })))
   check("graphql consumer requests alone do not self-pair (no schema, no link)", gqlSelfOnly.length === 0, JSON.stringify(gqlSelfOnly))
 
+  // ── OpenAPI consumer pairing (TS fetch -> schema-contract route) — TS-C4-007 ──
+  console.log("OpenAPI consumers")
+  const openApiPair = await factsFor(
+    "json",
+    "openapi.json",
+    JSON.stringify({ openapi: "3.0.0", paths: { "/api/users/{id}": { get: {} }, "/api/orders": { post: {} } } }, null, 2),
+  )
+  const { extractBridgeFacts } = await import(join(ROOT, "src/ast/bridge-extract.ts"))
+  const clientTree: any = await ASTEngine.parseTree(
+    "src/client.ts",
+    "export async function load(id: string) { return fetch(`/api/users/${id}`) }\n" +
+      "export async function create() { return fetch('/api/orders', { method: 'POST' }) }\n",
+  )
+  const tsClient = extractBridgeFacts({ language: "typescript", filePath: "src/client.ts", content: "", tree: clientTree.tree.rootNode }) as any[]
+  const openApiPairs = pairBridgeFacts([
+    ...openApiPair.map((f, i) => ({ id: `o${i}`, language: "json", fact: f })),
+    ...tsClient.map((f, i) => ({ id: `t${i}`, language: "typescript", fact: f })),
+  ])
+  check(
+    "openapi: TS fetch('/api/users/5') pairs with the GET /api/users/{} schema define",
+    openApiPairs.some((p) => p.mechanism === "schema-contract" && p.contractKey === "GET /api/users/{}" && p.requestLanguage === "typescript"),
+    JSON.stringify(openApiPairs),
+  )
+  check("openapi: POST /api/orders pairs too (method-sensitive)", openApiPairs.some((p) => p.contractKey === "POST /api/orders"))
+  check(
+    "openapi: a GET request to /api/orders does not pair the POST schema define",
+    pairBridgeFacts([
+      ...openApiPair.filter((f) => String(f.contractKey).startsWith("POST ")).map((f, i) => ({ id: `g${i}`, language: "json", fact: f })),
+      ...tsClient.filter((f) => String(f.contractKey).startsWith("GET ")).map((f, i) => ({ id: `q${i}`, language: "typescript", fact: f })),
+    ] as any).length === 0,
+  )
+
   // ── protobuf ────────────────────────────────────────────────────────────
   console.log("protobuf")
   const protoFacts = await factsFor(

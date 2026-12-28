@@ -499,6 +499,14 @@ export function pairBridgeFacts(
   }
   type FactRow = { id: string; fact: BridgeFact; language: string | null }
   const grouped = new Map<string, { defs: FactRow[]; reqs: FactRow[] }>()
+  // TS-C4-007: an OpenAPI schema defines a route (schema-contract `defines` keyed
+  // `GET /api/users/{}`), while a consumer (TS fetch, Python requests, ...) emits
+  // an http-contract `requests` fact keyed the same way. The two are different
+  // mechanisms, so the mechanism-grouped loop below never compared them. Collect
+  // schema-contract route defines and http-contract requests and join them with the
+  // same route predicate. `schema-contract` stays its own mechanism in the output link.
+  const schemaRouteDefs: FactRow[] = []
+  const httpRequests: FactRow[] = []
   for (const f of facts) {
     if (isCandidate(f)) continue
     const mechanism = f.fact.mechanism
@@ -506,6 +514,8 @@ export function pairBridgeFacts(
       selfPair(f)
       continue
     }
+    if (mechanism === "schema-contract" && f.fact.role === "defines" && f.fact.contractKey) schemaRouteDefs.push(f)
+    if (mechanism === "http-contract" && f.fact.role === "requests") httpRequests.push(f)
     // `schema-contract` is a JOIN: a schema `defines` fact and a consumer `requests`
     // fact share the contract key (`Query.user`, `GET /api/users`, ...). It used to
     // self-pair, which meant a GraphQL consumer request could never link the schema
@@ -589,6 +599,30 @@ export function pairBridgeFacts(
           })
         }
       }
+    }
+  }
+  // schema-contract route defines × http-contract requests, joined by the route
+  // predicate (path patterns included). A schema file and its consumer are different
+  // language families by construction (json/yaml vs code).
+  for (const d of schemaRouteDefs) {
+    const dk = routeContractKey(d.fact.to.method ?? d.fact.from.method, d.fact.to.kind === "route" ? d.fact.to.name : d.fact.from.name)
+    if (dk === null) continue
+    let pairCount = 0
+    for (const r of httpRequests) {
+      if (r.id === d.id) continue
+      if (!differentFamily(d.language, r.language)) continue
+      const rk = routeContractKey(r.fact.to.method ?? r.fact.from.method, r.fact.to.kind === "route" ? r.fact.to.name : r.fact.from.name)
+      if (rk === null || !routeKeyMatches(dk, rk)) continue
+      pairCount++
+      out.push({
+        mechanism: "schema-contract",
+        contractKey: d.fact.contractKey ?? dk,
+        defineFactId: d.id,
+        requestFactId: r.id,
+        defineLanguage: d.language,
+        requestLanguage: r.language,
+        cardinality: pairCount <= 1 ? "1:1" : "M:N",
+      })
     }
   }
   return out
