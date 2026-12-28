@@ -175,6 +175,27 @@ async function main(): Promise<void> {
   check("Python os.system shell command resolves the script token to the file",
     pyShSpawn?.to?.name === "tools/x.py" && pyShSpawn?.targetLanguage === "python", JSON.stringify(pyShSpawn))
 
+  // PY-R4-07: CPython extension entry points (PyInit_<module>) and pybind11 modules
+  // (PYBIND11_MODULE(<module>, ...) -> PyInit_<module>) are abi-link exports keyed on the
+  // generated entry symbol; the macro name itself is not a symbol. Cython .pyx/.pxd stay
+  // unrouted (no grammar) — documented limit, not a silent parse.
+  const pyExtC: any = await ASTEngine.parseTree("ext.c",
+    `#include <Python.h>\nPyMODINIT_FUNC PyInit_native(void) { return PyModule_Create(&m); }\n`)
+  const pyExtCFacts: any[] = extractBridgeFacts({ language: "c", filePath: "ext.c", content: "", tree: pyExtC.tree.rootNode })
+  check("C PyInit_native is an abi-link export",
+    pyExtCFacts.some((f: any) => f.mechanism === "abi-link" && f.role === "binds" && f.contractKey === "PyInit_native"),
+    JSON.stringify(pyExtCFacts))
+  const pyExtCpp: any = await ASTEngine.parseTree("ext.cpp",
+    `int add(int a, int b) { return a + b; }\nPYBIND11_MODULE(native, m) {\n  m.def("add", &add);\n}\n`)
+  const pyExtCppFacts: any[] = extractBridgeFacts({ language: "cpp", filePath: "ext.cpp", content: "", tree: pyExtCpp.tree.rootNode })
+  check("pybind11 PYBIND11_MODULE(native) is abi-link PyInit_native and not a fake macro symbol",
+    pyExtCppFacts.some((f: any) => f.mechanism === "abi-link" && f.contractKey === "PyInit_native") &&
+      !pyExtCppFacts.some((f: any) => f.contractKey === "PYBIND11_MODULE"),
+    JSON.stringify(pyExtCppFacts))
+  let pyxUnsupported = false
+  try { await ASTEngine.parseTree("mod.pyx", "cdef int x = 1\n") } catch { pyxUnsupported = true }
+  check("Cython .pyx is not routed (documented unsupported language)", pyxUnsupported)
+
   // Negative (TypeScript lane, TS-B3-001 class): a CLIENT call `api.get('/x')` is a request,
   // never a route DEFINITION — a definition needs a handler argument (`app.get('/x', h)`).
   // A definition fact here would register the client function as the server side and make a

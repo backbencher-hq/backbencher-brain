@@ -1284,17 +1284,58 @@ function extractCFunctions(root: TSNode, filePath: string, lang: string, out: Br
     const nameNode = childNodes(fnDecl).find((c) => c.type === "identifier")
     const name = String(nameNode?.text ?? "")
     if (!name) return
+    // `PYBIND11_MODULE(native, m)` parses as a function_definition whose declarator is the
+    // MACRO call, not a C function. It is handled below as the abi-link PyInit_native entry;
+    // the macro name itself is not an ABI symbol and is not emitted as a generic `ffi` fact.
+    if (name === "PYBIND11_MODULE") return
+    // PY-R4-07: a CPython extension entry point `PyInit_<module>` is the C symbol the
+    // interpreter resolves when importing the built extension; it is an ABI export like any
+    // other. Emitted as an abi-link binds fact keyed on the entry symbol, with the module
+    // name kept in the witness — so it is visible, and never guessed as a Python symbol.
+    const isPyInit = name.startsWith("PyInit_")
     out.push({
-      mechanism: "ffi",
+      mechanism: isPyInit ? "abi-link" : "ffi",
       role: "binds",
       evidenceKind: "ast",
       certainty: "declared",
       from: { kind: "symbol", name, file: filePath, line: node.startPosition?.row + 1 },
       to: { kind: "external", name, file: filePath },
       contractKey: name,
-      witness: `${lang} function definition ${name}`,
+      witness: isPyInit
+        ? `${lang} CPython extension entry ${name} (module ${name.slice("PyInit_".length)})`
+        : `${lang} function definition ${name}`,
       line: node.startPosition?.row + 1,
       sourceLanguage: lang,
+    })
+  })
+  // pybind11: `PYBIND11_MODULE(native, m) { ... }` expands at build time to the CPython
+  // entry point `PyInit_native` (the macro's first argument is the module name and the
+  // generated symbol is `PyInit_<module>`). That is a real shared-library export, so it is
+  // emitted as an abi-link binds fact keyed on `PyInit_<module>`; a pybind11 module and a
+  // hand-written CPython extension therefore declare the same ABI entry. `m.def("add", ...)`
+  // method names are Python-visible module attributes, NOT ABI symbols — they are NOT
+  // emitted here (a ctypes binder `lib.add` cannot bind them; documented limit).
+  walk(root, (node) => {
+    if (node.type !== "function_definition") return
+    const fnDecl = childNodes(node).find((c) => c.type === "function_declarator")
+    const headName = String(childNodes(fnDecl ?? node).find((c) => c.type === "identifier")?.text ?? "")
+    if (headName !== "PYBIND11_MODULE") return
+    const params = childNodes(fnDecl!).find((c) => c.type === "parameter_list")
+    const paramsText = String(params?.text ?? "")
+    const modName = paramsText.replace(/^\(/, "").split(",")[0]?.trim() ?? ""
+    if (!modName || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(modName)) return
+    const entry = `PyInit_${modName}`
+    out.push({
+      mechanism: "abi-link",
+      role: "binds",
+      evidenceKind: "ast",
+      certainty: "declared",
+      from: { kind: "symbol", name: entry, file: filePath, line: node.startPosition?.row + 1 },
+      to: { kind: "external", name: entry, file: filePath },
+      contractKey: entry,
+      witness: `pybind11 PYBIND11_MODULE(${modName}, ...) entry ${entry}`,
+      line: node.startPosition?.row + 1,
+      sourceLanguage: "cpp",
     })
   })
 }
