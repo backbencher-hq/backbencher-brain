@@ -6486,8 +6486,13 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
      * scope — the module is unread, so its return is not known here.
      */
     const returnOwnerByKey = new Map<string, string>()
+    const returnElementByKey = new Map<string, string>()
     {
-      const ambiguous = new Set<string>()
+      // ONE pass fills both return-annotation maps (PY-R4-06 perf): the owner map and the
+      // container-ELEMENT map read the same `function_definition` return annotations, so the
+      // two walks this code used to run over the whole tree are one.
+      const ambiguousOwner = new Set<string>()
+      const ambiguousElement = new Set<string>()
       const defCount = new Map<string, number>()
       const visit = (n: Node, enclosing: string | undefined): void => {
         if (n.type === "function_definition") {
@@ -6498,55 +6503,17 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
             defCount.set(key, (defCount.get(key) ?? 0) + 1)
             const owner = ownerOfType(rt)
             if (!rt || !owner || !classLike(owner)) {
-              ambiguous.add(key)
+              ambiguousOwner.add(key)
             } else if (returnOwnerByKey.has(key) && returnOwnerByKey.get(key) !== owner) {
-              ambiguous.add(key)
+              ambiguousOwner.add(key)
             } else {
               returnOwnerByKey.set(key, owner)
             }
-          }
-        }
-        let nextEnclosing = enclosing
-        if (n.type === "class_definition") {
-          const cn = n.childForFieldName("name")
-          nextEnclosing = cn?.text ?? enclosing
-        }
-        for (let i = 0; i < n.namedChildCount; i++) {
-          const c = n.namedChild(i)
-          if (c) visit(c, nextEnclosing)
-        }
-      }
-      visit(rootNode, undefined)
-      // ANY key declared more than once is a maybe even when every def agrees: a decorator or
-      // condition could pick either body, and the annotation is a claim about one of them.
-      for (const [key, count] of defCount) if (count > 1) ambiguous.add(key)
-      for (const key of ambiguous) returnOwnerByKey.delete(key)
-    }
-    ctx.returnAnnotationOwner = returnOwnerByKey
-
-    /**
-     * THE ELEMENT TYPE OF AN ANNOTATED CONTAINER RETURN — `def widgets() -> list[Widget]:` says a
-     * `for w in widgets():` binds `w` to Widget, the same static fact `xs: list[Widget]` gives the
-     * loop over a parameter. Keyed like `returnOwnerByKey` (bare function name / `Class.method`),
-     * and only a container whose element is ONE class-like type (`list[Widget]`,
-     * `tuple[Widget, ...]`) qualifies — a dict, an unparameterised list or a union proves nothing.
-     */
-    const returnElementByKey = new Map<string, string>()
-    {
-      const ambiguous = new Set<string>()
-      const defCount = new Map<string, number>()
-      const visit = (n: Node, enclosing: string | undefined): void => {
-        if (n.type === "function_definition") {
-          const nm = n.childForFieldName("name")
-          const rt = n.childForFieldName("return_type")
-          if (nm?.text) {
-            const key = enclosing ? `${enclosing}.${nm.text}` : nm.text
-            defCount.set(key, (defCount.get(key) ?? 0) + 1)
             const el = elementOfType(rt)
             if (!rt || !el || !classLike(el)) {
-              ambiguous.add(key)
+              ambiguousElement.add(key)
             } else if (returnElementByKey.has(key) && returnElementByKey.get(key) !== el) {
-              ambiguous.add(key)
+              ambiguousElement.add(key)
             } else {
               returnElementByKey.set(key, el)
             }
@@ -6563,9 +6530,15 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         }
       }
       visit(rootNode, undefined)
-      for (const [key, count] of defCount) if (count > 1) ambiguous.add(key)
-      for (const key of ambiguous) returnElementByKey.delete(key)
+      // ANY key declared more than once is a maybe even when every def agrees: a decorator or
+      // condition could pick either body, and the annotation is a claim about one of them.
+      for (const [key, count] of defCount) {
+        if (count > 1) { ambiguousOwner.add(key); ambiguousElement.add(key) }
+      }
+      for (const key of ambiguousOwner) returnOwnerByKey.delete(key)
+      for (const key of ambiguousElement) returnElementByKey.delete(key)
     }
+    ctx.returnAnnotationOwner = returnOwnerByKey
 
     /**
      * THE FUNCTION-OR-METHOD KEY of a receiver CALL — the one key both return-annotation maps are
