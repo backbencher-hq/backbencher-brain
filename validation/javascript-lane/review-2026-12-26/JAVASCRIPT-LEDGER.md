@@ -368,3 +368,24 @@ unexplained=0; svelte MISSING=0 unexplained=0. JS fixtures unchanged.
 `verify-typescript-field-mutations`) were re-run on the pre-audit base commit `1589e93a5` in a
 separate worktree under the same fresh HOME and FAIL identically there — they are pre-existing
 environment/gate state, not caused by the JavaScript audit; no JS gate is among them.
+
+## Round 14 — corpus-wide differential sweep + analyzer/oracle alignment (2026-12-27)
+
+Ran the JS differential across every JS-bearing corpus available, and repaired each analyzer/oracle
+disagreement it exposed (all are now 0 MISSING / 0 unexplained):
+
+| corpus | before | after |
+|---|---|---|
+| bootstrap (116 files) | MISSING 276, unexplained 320 | 0 / 0 (JA-054 static overrides, JA-055 ctor-assigned contains) |
+| graphql-js (71) | MISSING 21 | 0 (JA-057 member key spelling) |
+| vue-core (31) | MISSING 1 + unexplained 1 | 0 / 0 (JA-056 module-qualified aliased import) |
+| vega (80) | MISSING 8 + unexplained 2 | 0 / 0 (JA-058 ctor arm arrows + class-expression, JA-059) |
+| redwood (80) | unexplained 9 | 0 (JA-060 destructured exports) |
+| nomad (80) | MISSING 2 + unexplained 1 | 0 / 0 (JA-061 ctor-assigned function boundary, JA-062 oracle decorator subtree) |
+| lodash (55), svelte (80), bulma (106), consul (80), vault (80), hasura-engine (80), apollo-server, shopify, redwood, element-plus | 0 / 0 | 0 / 0 |
+
+Final gates: JS fixtures 114/0, vue 66/0, svelte 58/0, TS 147/0; routes 24/24; bridge contract 22/22;
+tsc 0; analyzer regex 0; 54 PASS / 17 KNOWN-RED / 5 pre-existing regressions (verified failing at base
+`1589e93a5` in a clean worktree — no JS gate among them).
+
+Remaining OPEN (all design/gate decisions, not defects): JA-B04, JA-A12, JA-045, JA-053.
