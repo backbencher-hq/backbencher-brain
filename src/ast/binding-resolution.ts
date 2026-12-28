@@ -50,7 +50,7 @@ const PROBE_SUFFIXES = ["", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts"
 const INDEX_BASENAMES = ["index.js", "index.mjs", "index.cjs", "index.ts", "index.tsx", "index.jsx", "index.vue", "index.svelte"]
 
 /** Labels this pass may touch. `contains`/`overrides`/`imports`/`exports` are excluded. */
-export const BINDING_LABELS = new Set(["calls", "uses", "instantiates", "references", "extends", "exports", "renders"])
+export const BINDING_LABELS = new Set(["calls", "uses", "instantiates", "references", "extends", "exports", "renders", "imports"])
 
 export interface BindingImport {
   /** The module as the import statement spelled it. */
@@ -77,6 +77,8 @@ export interface BindingRow {
   /** `metadata.localName` on an `exports` row: the LOCAL name an aliased export renames
    *  (`export { alpha as beta }` -> localName alpha). (JA-047, 2026-12-27) */
   localName?: string | null
+  /** `metadata.module` on an `imports` row: the module specifier the named item comes from. */
+  module?: string | null
 }
 
 /**
@@ -427,6 +429,59 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
         if (chain.length === 1) {
           out.push({ id: row.id, symbolId: chain[0].symbolId, fileId: chain[0].fileId, via: "reexport-chain" })
           seen.add(row.id)
+        }
+      }
+      continue
+    }
+
+    // ── AN `imports` ROW NAMED BY ITS OWN MODULE (`metadata.module`) ──────────────────────
+    //
+    // A bare-target `imports` row (`import { x } from './lib/barrel.js'`; target_external `x`)
+    // used to reach only the EARLIER name passes, which bound `x` to whatever same-named symbol
+    // ranked first — measured on the binding-resolution gate fixture: two rows whose module is a
+    // STAR barrel (`lib/star.js` -> `lib/parse.js`) bound to the unrelated `lib/decoy.js:parse`.
+    // Here the analysis has the module the row itself names (`metadata.module`), so the item is
+    // followed through the surface / re-export chain / star redistribution OF THAT MODULE, never
+    // by name across the project. Unique evidence only. (JA-064, 2026-12-27)
+    if (row.type === "imports") {
+      const mod = typeof row.module === "string" ? row.module : ""
+      if (mod.length > 0) {
+        const files = bindingCandidateFiles(index, row.sourceFileId, mod)
+        if (files && files.length === 1) {
+          const target = files[0]!
+          const wanted = leaf || row.target_external
+          const hits = index.symbolsByFile.get(target)?.get(wanted)
+          if (hits && hits.length === 1 && exportSurfaceAllows(index, target, wanted)) {
+            out.push({ id: row.id, symbolId: hits[0], fileId: target, via: "import-binding" })
+            seen.add(row.id)
+            continue
+          }
+          const declared = declaredLocalName(index, target, wanted)
+          if (!hits && declared && exportSurfaceAllows(index, target, wanted)) {
+            const aliased = index.symbolsByFile.get(target)?.get(declared)
+            if (aliased && aliased.length === 1) {
+              out.push({ id: row.id, symbolId: aliased[0], fileId: target, via: "import-local-alias" })
+              seen.add(row.id)
+              continue
+            }
+          }
+          if (!hits && exportSurfaceAllows(index, target, wanted)) {
+            const chain = resolveThroughReexports(index, target, wanted)
+            if (chain.length === 1) {
+              out.push({ id: row.id, symbolId: chain[0].symbolId, fileId: chain[0].fileId, via: "import-reexport" })
+              seen.add(row.id)
+              continue
+            }
+          }
+          // A STAR BARREL: no clause names the item, the redistribution does.
+          if (!hits && !publishedByNamedClause(index, target, wanted) && (index.starsByFile.get(target)?.length ?? 0) > 0) {
+            const star = resolveThroughStarSources(index, target, wanted)
+            if (star.length === 1) {
+              out.push({ id: row.id, symbolId: star[0].symbolId, fileId: star[0].fileId, via: "import-star" })
+              seen.add(row.id)
+              continue
+            }
+          }
         }
       }
       continue
@@ -1039,7 +1094,7 @@ export function resolveImportBoundTargets(
           AND r.target_external IS NOT NULL
           AND instr(r.target_external, ':') = 0
           AND instr(r.target_external, '.') = 0
-          AND r.relationship_type IN ('calls','uses','instantiates','references','extends','exports','renders')`,
+          AND r.relationship_type IN ('calls','uses','instantiates','references','extends','exports','renders','imports')`,
     ).all(projectId) as any[]
     // The SCOPE, applied to the rows this call may write. Everything the decision
     // reads (the file table, the symbol table, the import records, the edges that
@@ -1221,6 +1276,9 @@ export function resolveImportBoundTargets(
       })(),
       localName: (() => {
         try { return String(JSON.parse(r.md ?? "{}")?.localName ?? "") || null } catch { return null }
+      })(),
+      module: (() => {
+        try { return String(JSON.parse(r.md ?? "{}")?.module ?? "") || null } catch { return null }
       })(),
     })), index)
 
