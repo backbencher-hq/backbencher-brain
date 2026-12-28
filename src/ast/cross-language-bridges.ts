@@ -1380,7 +1380,9 @@ function deriveFfi(
       if (!["function", "method", "variable", "constant", "property"].includes(row.symbol_type)) continue
       const qualifiedName = String(row.qualified_name ?? "") ||
         (String(row.owner_name ?? "") !== "" ? `${row.owner_name}.${row.name}` : row.name)
-      declarations.push({ symbolId: row.id, fileId: row.file_id, name: row.name, language, marker: decl.test.source.slice(0, 60), qualifiedName })
+      // Rust `#[export_name = "sym"]` exports the ABI name, not the Rust identifier (RUST-X-14).
+      const rustAbi = language === "rust" ? /"ffiExportName"\s*:\s*"([^"]+)"/.exec(ann)?.[1] : undefined
+      declarations.push({ symbolId: row.id, fileId: row.file_id, name: rustAbi ?? row.name, language, marker: decl.test.source.slice(0, 60), qualifiedName })
       break
     }
   }

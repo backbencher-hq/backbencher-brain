@@ -4528,6 +4528,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     // it is published on the symbol metadata and the bridge can see a Rust foreign export without
     // widening every symbol's source range.
     let ffiExport = false
+    let ffiExportName: string | null = null
     {
       let attrSib: Node | null = node.previousSibling
       for (let guard = 0; attrSib && guard < 12; guard++) {
@@ -4542,6 +4543,14 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
           (hasBareWord(at, "no_mangle") || hasBareWord(at, "export_name"))
         ) {
           ffiExport = true
+          // The exported symbol name: `#[export_name = "renamed_c"]` exports `renamed_c` for a
+          // function declared under another name (the old bridge keyed on the Rust name and
+          // could never pair; RUST-X-14). Read the first string literal inside the attribute.
+          if (hasBareWord(at, "export_name")) {
+            const q = at.indexOf('"')
+            const q2 = q >= 0 ? at.indexOf('"', q + 1) : -1
+            if (q >= 0 && q2 > q + 1) ffiExportName = at.slice(q + 1, q2)
+          }
         }
         attrSib = attrSib.previousSibling
       }
@@ -4557,6 +4566,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         isAsyncFn,
         isUnsafeFn,
         ...(ffiExport ? { ffiExport: true } : {}),
+        ...(ffiExportName ? { ffiExportName } : {}),
         // #612 store-phase: a rust `function_item` carries a body; a
         // `function_signature_item` does not — that node is a trait method
         // signature or an `extern "C" { fn f(); }` FFI declaration. Both used
