@@ -108,7 +108,7 @@ Also `generated-code` emission itself was missing from `bridge-extract.ts` (only
 
 **End-to-end probe after the r3 fixes** (fixture stack indexed fresh): `brain_bridge_link` rows **2 → 10** — `ffi add_numbers csharp→c / csharp→python / c→python`, `generated-code service python→protobuf`, `http-contract GET /api/users/{} python→typescript` + `kotlin→typescript`, `platform-channel` kotlin/swift→dart, `subprocess run_tool→../web/api.ts python→typescript` + `runTool→./tool.py typescript→python`. Python facts stored: ffi 1, generated-code 1, http-contract 2, import-path 5, subprocess 2. Gate still 15/15.
 
-Open: finding 6 (import-path facts still counted in cluster coverage; same-family facts are filtered by pairing, not extraction — the fact is a genuine file-level import, so it is kept and counted in `import-path`, which is the file→file contract that the old plane also used), finding 11 (route methods extraction text scan — py-core's `PY-R3-05` fix touches the same helper; see `stringLiterals` note above). Findings 8, 9 and 10 are closed in the reconciliation section below.
+Open: finding 6 (import-path facts still counted in cluster coverage; same-family facts are filtered by pairing, not extraction — the fact is a genuine file-level import, so it is kept and counted in `import-path`, which is the file→file contract that the old plane also used). Finding 11 is closed (route methods now read from the AST keyword argument list — `httpMethodsFromArgs` enumerates the list's `string` children, no text scan). Findings 8, 9, 10 and 11 are closed in the sections below.
 
 
 ## Reconciliation: old synthetic rows vs the two-plane model (finding 8, plus 9 and 10)
@@ -200,3 +200,13 @@ npx tsx script/xl/verify-bridge-contract.mts        # 15/15
 bun run script/m14/run-fixtures.ts --lang python    # 91/0
 npx tsc --noEmit
 ```
+
+## Note on the two read surfaces (2026-12-27, after main merge)
+
+Main independently added `src/lsp/bridge_facts.ts` (symbol-scoped facts + links for the editor
+hover and `bb_cross_language`, with `bridgeSection` and `bridgeClusterCoverage`), which is the
+wired consumer surface. `src/brain/bridge-links.ts` (added here in `22fc054f8`) is the
+project-scoped query API (mechanism/language filters, limit/truncation, per-mechanism counts)
+and currently has no caller. They are complementary (symbol-scoped vs project-scoped), not
+duplicates, but the bridge-links module is an unwired surface today — wire it when a
+project-wide bridge listing is needed, or fold its filters into `bridge_facts.ts`.
