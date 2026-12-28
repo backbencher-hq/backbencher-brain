@@ -544,7 +544,7 @@ function extractJsSubprocess(root: TSNode, filePath: string, out: BridgeFact[]):
     if (!spawnNames.has(name)) return
     const argNode = kids[kids.length - 1]
     const lits = argNode ? stringLiterals(argNode) : []
-    // PY-R4-04: a shell command string (`exec("python3 tools/x.py")`,
+    // PY-R4-XL04: a shell command string (`exec("python3 tools/x.py")`,
     // `spawn("sh", ["-c", "python3 tools/x.py"])`) carries the script path inside ONE
     // literal with the interpreter as the first token; the old code stored the whole
     // command line as the target file and never gave it a targetLanguage. The script token
@@ -772,7 +772,7 @@ function composePythonRoutePrefix(prefix: string, rawPath: string): string {
 }
 
 /** The FIRST positional argument of a Python call as a STATIC literal path, or null.
- *  `PY-R4-02`: `requests.get(httpbin("/status/204"))` (a nested call producing the URL) and
+ *  `PY-R4-XL02`: `requests.get(httpbin("/status/204"))` (a nested call producing the URL) and
  *  `requests.get(f"https://localhost:{port}/")` (an f-string — its literal text is
  *  `f"https://..."`, so normalizing it kept a quote and produced key `GET /"`) were both
  *  stored as HTTP requests. Only an un-prefixed string literal (or adjacent static literals)
@@ -889,7 +889,7 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
       }
       if (!clientMethods.has(prop) || !/^(requests|httpx|session|client|http)$/i.test(recv)) return
       const argList = kids[1]
-      // PY-R4-02: a STATIC literal path only — see pythonStaticPathArg.
+      // PY-R4-XL02: a STATIC literal path only — see pythonStaticPathArg.
       const lit = argList ? pythonStaticPathArg(argList) : null
       if (lit === null) return
       const path = normalizeBridgeRoutePath(lit)
@@ -972,7 +972,7 @@ function extractPythonSubprocess(root: TSNode, filePath: string, out: BridgeFact
     })
     // A direct script literal with a known extension — or a shell command string
     // (`subprocess.run(["sh", "-c", "python3 tools/x.py"])`, `os.system("python3 x.py")`),
-    // where the script token is the path inside the command literal (PY-R4-04).
+    // where the script token is the path inside the command literal (PY-R4-XL04).
     for (const raw of lits) {
       const lit = /\s/.test(raw) ? spawnScriptToken(raw) : raw
       if (!lit || !PY_SCRIPT_EXT.test(lit)) continue
@@ -1121,7 +1121,7 @@ const GENERATED_ARTIFACT_PATTERNS: ReadonlyArray<{ suffix: string; sourceExt: st
 ]
 
 function extractGeneratedCodeFacts(filePath: string, lang: string, out: BridgeFact[]): void {
-  // PY-R4-05: the generated-code convention is owned by bridge-extract-schema (it carries
+  // PY-R4-XL05: the generated-code convention is owned by bridge-extract-schema (it carries
   // the single contract key `gen:<schema>` and the language inference). Reading it here
   // too stored a SECOND fact per artifact with a bare-stem key (`service`), so one
   // `service_pb2.py` produced three generated-code links against "a proto". This file keeps
@@ -1288,7 +1288,7 @@ function extractCFunctions(root: TSNode, filePath: string, lang: string, out: Br
     // MACRO call, not a C function. It is handled below as the abi-link PyInit_native entry;
     // the macro name itself is not an ABI symbol and is not emitted as a generic `ffi` fact.
     if (name === "PYBIND11_MODULE") return
-    // PY-R4-07: a CPython extension entry point `PyInit_<module>` is the C symbol the
+    // PY-R4-XL07: a CPython extension entry point `PyInit_<module>` is the C symbol the
     // interpreter resolves when importing the built extension; it is an ABI export like any
     // other. Emitted as an abi-link binds fact keyed on the entry symbol, with the module
     // name kept in the witness — so it is visible, and never guessed as a Python symbol.

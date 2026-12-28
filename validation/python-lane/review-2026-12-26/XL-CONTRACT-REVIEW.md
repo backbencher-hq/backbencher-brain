@@ -215,7 +215,7 @@ project-wide bridge listing is needed, or fold its filters into `bridge_facts.ts
 
 Measured on real corpora with the real CLI (see `validation/cross-language/PYTHON-R4-MEASUREMENTS.md`):
 
-- **False positives fixed** (PY-R4-01/02/04/05/07): 49 Python `message-contract` facts on
+- **False positives fixed** (PY-R4-XL01/02/04/05/07): 49 Python `message-contract` facts on
   requests+cython+ansible (bytes literals `b'HTTP/1.1 200 OK'`, `self.produce('commentline')`)
   → 0; 2 dynamic-url `http-contract` requests (f-string `GET /"`, `httpbin(...)`) → 0; shell
   command spawns now resolve the script token; one `_pb2.py` yields one generated-code fact;

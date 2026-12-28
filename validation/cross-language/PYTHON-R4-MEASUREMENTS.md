@@ -110,22 +110,22 @@ contract's own terms (route method+path, ABI name, script path, generated artifa
 
 | id | defect (measured) | fix | commit |
 |---|---|---|---|
-| PY-R4-01 | message-contract matched ANY `send`/`produce`/`publish`/`subscribe`/`consume` call and accepted bytes/f-string topics: 49 false facts on requests/cython/ansible (`sock.send(b'HTTP/1.1 200 OK')`, `self.produce('commentline')`) | broker-named/constructor-bound receiver required (segment boundary, chains with calls refused); static non-bytes/non-f/non-raw topics only | `5df2ecf6a`, `98846516d` |
-| PY-R4-02 | http-contract request took any literal found anywhere in the call: `requests.get(httpbin("/status/204"))` and `requests.get(f"https://...:{port}/")` produced `GET /status/204` and `GET /"` | only an un-prefixed static first-argument string literal (or concatenated literals) proves a route request | `509201eac` |
-| PY-R4-04 | shell-command spawn stored the whole command line as the target file (`spawn("sh",["-c","python3 tools/x.py"])`, `os.system("python3 tools/x.py")`) with no language → could never pair | extract the script token from the command literal and infer language from extension | `27be350e0` |
-| PY-R4-05 | one `_pb2.py` with a protoc banner emitted 3 generated-code facts (`service`, `gen:service.proto`, `gen:schema/service.proto`) → 3 links; the banner path was unanchored | conventions live in one extractor; banner paths anchored to the artifact directory; banner wins over convention on the same key | `2a07c543b` |
-| PY-R4-07 | CPython/pybind11 extension entry points were not represented; `PYBIND11_MODULE(native, m)` leaked as a fake `ffi` `PYBIND11_MODULE` fact | `PyInit_<module>` (C) and `PYBIND11_MODULE(<module>, ...)` (C++) emit one `abi-link`/`binds` keyed on `PyInit_<module>`; macro pseudo-function removed; `m.def` names not emitted (not ABI symbols) | `0db154bed` |
+| PY-R4-XL01 | message-contract matched ANY `send`/`produce`/`publish`/`subscribe`/`consume` call and accepted bytes/f-string topics: 49 false facts on requests/cython/ansible (`sock.send(b'HTTP/1.1 200 OK')`, `self.produce('commentline')`) | broker-named/constructor-bound receiver required (segment boundary, chains with calls refused); static non-bytes/non-f/non-raw topics only | `5df2ecf6a`, `98846516d` |
+| PY-R4-XL02 | http-contract request took any literal found anywhere in the call: `requests.get(httpbin("/status/204"))` and `requests.get(f"https://...:{port}/")` produced `GET /status/204` and `GET /"` | only an un-prefixed static first-argument string literal (or concatenated literals) proves a route request | `509201eac` |
+| PY-R4-XL04 | shell-command spawn stored the whole command line as the target file (`spawn("sh",["-c","python3 tools/x.py"])`, `os.system("python3 tools/x.py")`) with no language → could never pair | extract the script token from the command literal and infer language from extension | `27be350e0` |
+| PY-R4-XL05 | one `_pb2.py` with a protoc banner emitted 3 generated-code facts (`service`, `gen:service.proto`, `gen:schema/service.proto`) → 3 links; the banner path was unanchored | conventions live in one extractor; banner paths anchored to the artifact directory; banner wins over convention on the same key | `2a07c543b` |
+| PY-R4-XL07 | CPython/pybind11 extension entry points were not represented; `PYBIND11_MODULE(native, m)` leaked as a fake `ffi` `PYBIND11_MODULE` fact | `PyInit_<module>` (C) and `PYBIND11_MODULE(<module>, ...)` (C++) emit one `abi-link`/`binds` keyed on `PyInit_<module>`; macro pseudo-function removed; `m.def` names not emitted (not ABI symbols) | `0db154bed` |
 
 ## 5. Python participation in the new extractors — verified / limits
 
 | extractor | Python participation | status |
 |---|---|---|
-| message-contract (broker) | `KafkaProducer/KafkaConsumer/Redis/SQS/amqp` receivers with literal topics | **verified + fixed** (PY-R4-01); 0 false facts on all four corpora |
+| message-contract (broker) | `KafkaProducer/KafkaConsumer/Redis/SQS/amqp` receivers with literal topics | **verified + fixed** (PY-R4-XL01); 0 false facts on all four corpora |
 | schema-contract | `.proto`/OpenAPI/GraphQL defines facts: Python is a *consumer* on the `generated-code` side (`_pb2.py` → `gen:<schema>`); Python source is not itself a schema | verified on pb-grpc fixture; Python `_pb2.py` links to `.proto` via generated-code, not schema-contract |
-| abi-link | `PyInit_*` + pybind11 modules | **implemented** PY-R4-07 (fixture proves `abi-link` keyed on `PyInit_native`, macro name omitted) |
+| abi-link | `PyInit_*` + pybind11 modules | **implemented** PY-R4-XL07 (fixture proves `abi-link` keyed on `PyInit_native`, macro name omitted) |
 | generated `_pb2` | `*_pb2.py`, `*_pb2_grpc.py` → one `generated-code` fact, banner-anchored | **verified + dedupe fixed**; pb-grpc corpus 20+ `_pb2`.py files |
 | ffi (ctypes/cffi) | `CDLL/cffi.dlopen` + `local = lib.sym` | verified (ansible 5 binds, fixture `add_numbers`) |
-| subprocess | `subprocess.run/...`, `os.system`, `-m pkg.tool`, shell command strings | verified + fixed (PY-R4-04) |
+| subprocess | `subprocess.run/...`, `os.system`, `-m pkg.tool`, shell command strings | verified + fixed (PY-R4-XL04) |
 | HTTP routes | Flask `@app.route`, Blueprint `url_prefix`, FastAPI `APIRouter(prefix=)` | verified (fixture composed keys, py_client routes fixture) |
 
 Documented limits (not implemented, on purpose):
@@ -135,7 +135,7 @@ Documented limits (not implemented, on purpose):
   extracted from them; they are not silently parsed. Cython *Python* files (`.py`) in
   the cython repo contribute normally (1,729 import facts, 2 subprocess facts) and the C
   files contribute 541 ffi facts.
-- **`sh -c 'python x.py'`** now resolves (PY-R4-04) — the script token is extracted; a
+- **`sh -c 'python x.py'`** now resolves (PY-R4-XL04) — the script token is extracted; a
   bare `python script.py` with no path/extension literal cannot cross families and is
   left to the ordinary same-language resolver.
 - **pybind11 `m.def("add", &add)`** — Python-visible module attributes, not ABI symbols;

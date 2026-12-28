@@ -146,7 +146,7 @@ async function main(): Promise<void> {
   const selfFacts = extractBridgeFacts({ language: "typescript", filePath: "self.ts", content: "", tree: (await ASTEngine.parseTree("app.ts", `export const s = "ROUTE_REQUESTS";`)).tree.rootNode })
   check("a plain constant string yields NO fact", selfFacts.length === 0, JSON.stringify(selfFacts))
 
-  // Negative (PY-R4-02, measured on the requests corpus): a Python HTTP client call with a
+  // Negative (PY-R4-XL02, measured on the requests corpus): a Python HTTP client call with a
   // DYNAMIC first argument (nested call, f-string, variable) is not a static route request;
   // the literal text of an f-string used to be normalized into a key like `GET /"`.
   const pyDynTree: any = await ASTEngine.parseTree("dyn_client.py",
@@ -160,7 +160,7 @@ async function main(): Promise<void> {
     pyHttpReqs.length === 1 && pyHttpReqs[0].contractKey === "GET /static/ok" && !pyHttpReqs.some((f: any) => (f.contractKey ?? "").includes('"') || (f.contractKey ?? "").includes("/status/204")),
     JSON.stringify(pyHttpReqs))
 
-  // PY-R4-04: a shell-command spawn (`spawn("sh", ["-c", "python3 tools/x.py"])` and
+  // PY-R4-XL04: a shell-command spawn (`spawn("sh", ["-c", "python3 tools/x.py"])` and
   // Python `os.system("python3 tools/x.py")`) must resolve the script TOKEN to the file
   // and infer its language, not store the whole command line as the target path.
   const shTree: any = await ASTEngine.parseTree("run.ts",
@@ -175,7 +175,7 @@ async function main(): Promise<void> {
   check("Python os.system shell command resolves the script token to the file",
     pyShSpawn?.to?.name === "tools/x.py" && pyShSpawn?.targetLanguage === "python", JSON.stringify(pyShSpawn))
 
-  // PY-R4-07: CPython extension entry points (PyInit_<module>) and pybind11 modules
+  // PY-R4-XL07: CPython extension entry points (PyInit_<module>) and pybind11 modules
   // (PYBIND11_MODULE(<module>, ...) -> PyInit_<module>) are abi-link exports keyed on the
   // generated entry symbol; the macro name itself is not a symbol. Cython .pyx/.pxd stay
   // unrouted (no grammar) — documented limit, not a silent parse.

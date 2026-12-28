@@ -353,7 +353,7 @@ function extractGeneratedBannerFacts(root: TSNode, filePath: string, lang: strin
   const found = bannerSource(root)
   if (!found) return
   const schema = found.schema
-  // PY-R4-05: protoc writes `# source: service.proto` next to the generated file, while the
+  // PY-R4-XL05: protoc writes `# source: service.proto` next to the generated file, while the
   // schema ships as `schema/service.proto` (or repo-relative `proto/service.proto`). A
   // relative banner token is anchored to the GENERATED FILE's own directory so the two
   // sides name one path; the unanchored token is not also stored (one contract key per
@@ -429,7 +429,7 @@ function extractGeneratedConventionFacts(filePath: string, lang: string, out: Br
 const TS_LANES = new Set(["typescript", "tsx", "javascript", "jsx", "mts", "cts", "mjs", "cjs"])
 
 /** Drop `generated-code` facts whose contractKey is already claimed by a banner fact
- *  (`bannerKeys`), keeping the earlier (banner) row. PY-R4-05. */
+ *  (`bannerKeys`), keeping the earlier (banner) row. PY-R4-XL05. */
 function out_dedupe(facts: BridgeFact[], bannerKeys: ReadonlySet<string>): BridgeFact[] {
   const seen = new Set<string>()
   const out: BridgeFact[] = []
@@ -460,7 +460,7 @@ export function extractBridgeSchemaFacts(input: BridgeSchemaExtractInput): Bridg
     // A malformed tree yields no schema facts, not a failed index.
   }
   if (!TS_LANES.has(lang)) {
-    // PY-R4-05: a file's generated-code fact is ONE contract per artifact. A generator
+    // PY-R4-XL05: a file's generated-code fact is ONE contract per artifact. A generator
     // banner is the exact source (`# source: x.proto`); the filename CONVENTION is only
     // the fallback when there is no banner. When both fire on the same file with the same
     // contract key (`gen:x.proto`) they used to emit two rows and two identical links.

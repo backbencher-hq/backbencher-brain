@@ -144,7 +144,7 @@ function pythonKwString(args: TSNode, name: string): string {
  *  grammar spells bytes, raw, unicode and f-strings as a `string` node too, so the
  *  node TEXT is read for its prefix: a bytes literal (`b'HTTP/1.1 200 OK'`), an
  *  f-string (`f'orders-{n}'`) or a raw literal is not a static topic and is refused.
- *  `PY-R4-01`: `sock.send(b'HTTP/1.1 200 OK\r\n\r\n')` in requests' own test suite was
+ *  `PY-R4-XL01`: `sock.send(b'HTTP/1.1 200 OK\r\n\r\n')` in requests' own test suite was
  *  stored as a Kafka topic because `directString` only checked the node type. */
 function pythonTopicString(node: TSNode): string {
   const s = directString(node)
@@ -173,7 +173,7 @@ function pythonReceiver(call: TSNode): string {
  *  message-contract fact needs the receiver (a full dotted chain, or one of its
  *  segments) to NAME a broker — or be assigned from a broker constructor in the
  *  same file. Segment-boundary matching, never a substring: `self.connection.send`
- *  is not a broker, `kafka_producer.send` is. `PY-R4-01`. */
+ *  is not a broker, `kafka_producer.send` is. `PY-R4-XL01`. */
 const PY_BROKER_SEGMENT = /^(?:producer|kafka|kafkaproducer|kafkaconnect|queue|queues|bus|broker|redis|strictredis|pubsub|channel|channels|sender|senders|publisher|publishers|amqp|rabbit|rabbitmq|sqs|sns|topic|topics|stream|streams)$/i
 const PY_BROKER_SEGMENT_HINT = /(producer|kafka|queue|broker|pubsub|redis|rabbit|amqp|sqs|sns)/i
 
@@ -326,7 +326,7 @@ function extractPythonMessages(root: TSNode, filePath: string, lang: string, emi
     const recv = pythonReceiver(node)
     // `send` / `consume` / `publish` / `subscribe` are ordinary method names on sockets,
     // HTTP responses and local emitters. Only a broker-named receiver (or one assigned from a
-    // broker constructor in this file) makes them a message contract. `PY-R4-01`:
+    // broker constructor in this file) makes them a message contract. `PY-R4-XL01`:
     // requests' `sock.send(b'HTTP/1.1 200 OK')`, cython's `self.produce('commentline')` and
     // `self.connection.send` were stored as Kafka topics.
     //

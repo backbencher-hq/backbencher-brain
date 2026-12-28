@@ -210,7 +210,7 @@ async function main(): Promise<void> {
   )
   check("Python comment/string only yields NO fact", negPy.length === 0, JSON.stringify(negPy))
 
-  // ── Python false-positive negatives (PY-R4-01, measured on the requests corpus) ──
+  // ── Python false-positive negatives (PY-R4-XL01, measured on the requests corpus) ──
   // `send`/`publish`/`subscribe`/`consume` are ordinary method names on sockets, HTTP
   // responses and local emitters; a bytes literal is not a topic. requests' own test suite
   // (`sock.send(b'HTTP/1.1 200 OK\r\n\r\n')`) was stored as two Kafka topics before the fix.
