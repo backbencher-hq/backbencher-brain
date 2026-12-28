@@ -68,6 +68,52 @@ would turn 10,667 honest NULLs into wrong bindings. The only honest route for th
 external-receiver claim (like TS's `externalReceiver` + `importedBinding` on `computed(…)`), which is
 a new claim kind and out of this wave's scope.
 
+## X-010 / JAVA-R2-L-008 — bounded-path narrowing REJECTED as unsafe (measured reasoning)
+
+The draft (pass `touchedFileIds` into `deriveBridgeEdges` and skip banner heads / file-text
+reads for files outside scope) was implemented and then REVERTED after reasoning about the
+withdrawal scope: `deriveBridgeEdges` withdraws a derived row when EITHER endpoint's file is in
+`_xl_scope` (`scopeClause`), so a bounded run that touches `user.proto` withdraws the
+`user.proto -> User.java` generated-code row — and if the untouched `User.java`'s banner head is
+no longer read, the row is NOT re-derived and the pair is LOST. A touched TS client would likewise
+withdraw its row and fail to re-derive the untouched Java controller's route text. Narrowing the
+READS without narrowing the WITHDRAWAL is therefore a data-loss bug, not a perf fix.
+
+Safe version for the shared owner: either (a) drive the *withdrawal* from the same touched set
+(only rows whose BOTH endpoints are unchanged survive; a one-sided touched pair must re-derive
+from the other side's persisted data), or (b) persist the banner/route facts at index time so a
+bounded run reads facts, not files. Both are shared-pass design decisions; the measured cost is
+16.2 ms/file and no regression was observed. Marked OPEN (shared owner).
+
 ## Fix log
 
 _Empty — wave just opened._
+
+
+## Wave-3 fix log (2026-12-28)
+
+Core (`real-java-analyzer.ts`):
+- `fe38eb8a8` C-001 method-reference operands are not bare member reads (uses fabrication)
+- `d0a123b47` C-003 primitive array bindings carry no class owner (`uses length` owner byte/int)
+- `4fda9db32` C-002 project method chains typed through each declaring type's return
+- `6f048ee49` A-016 leftover fixture (this::/super::, synchronized, finally, yield, text block) — suite 125
+- `592545e93` ROUND3-CORE.md + core-wave3-probe.ts
+
+Owner channel / gates (lead):
+- `aefbb8120` L-016 a READ names the field when the owner declares a field and a method (owner
+  channel + gate mirror + verify-resolution-fixes control arms)
+- `2b17d2009` ledger — C-005 adjudicated: withdrawal is CORRECT (name bindings would be wrong)
+- `9c6749429` ledger — baseline arm numbers and owner-channel model
+- `3cb93cfe2` X-008 remove unused pair-list binding + correct P02 comment
+- `a9f69a7ba` X-004 retireSynthetic suppression follows the pattern-route predicate (route duplicate gone)
+  + X-011 bridge-links "no such table" without a regex (regex policy back to PASS)
+- `cc1d24b9b` (xlang) X-001 JNI RegisterNatives canonical ABI key, X-002 Kotlin composed Spring routes,
+  X-003 FeignClient requests, X-005 Java graph-bridge fixture row
+
+## Open after wave 3
+
+- **X-010 / JAVA-R2-L-008** — bounded-path read narrowing rejected as unsafe (above); needs shared design.
+- **X-006** — Java gRPC new-plane extraction (new extractor arm + fixture); not a regression.
+- **C-004** — library fluent chains have no safe analyzer-side owner (no JDK signature table).
+- **C-005 (wave-3 id, nested `Outer.Inner` receiver)** — dotted owners dropped by A-004; resolving an
+  in-file nested type leaf when unique is a possible low-priority follow-up.
