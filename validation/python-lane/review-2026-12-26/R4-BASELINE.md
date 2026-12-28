@@ -21,3 +21,6 @@ Method: ./bin/bb index <repo> --force --no-setup (dist built from this tree).
 ## Cross-language (requests)
 - facts: http-contract requests 2; import-path imports 279; message-contract requests 2
 - links: 0 (all same-family python→python)
+
+## Gates (main 31f76505f baseline)
+- verify-bridge-contract 33/33, verify-bridge-broker 36/36, verify-bridge-langs 54/54
