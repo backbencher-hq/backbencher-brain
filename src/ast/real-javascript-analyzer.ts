@@ -717,6 +717,20 @@ function enclosingConstructorOwner(n: Node): string | undefined {
   return undefined
 }
 
+/** True when a non-arrow function boundary sits between `n` and its enclosing class — `this`
+ *  there is dynamic (`function inner(){ this.x = 1 }` inside a constructor), so a `this.x =`
+ *  assignment is not a class member. (JA-061) */
+function hasFunctionBoundaryAbove(n: Node): boolean {
+  let p: Node | null = n.parent
+  while (p) {
+    if (p.type === "function_declaration" || p.type === "function_expression" ||
+        p.type === "generator_function_declaration" || p.type === "generator_function") return true
+    if (p.type === "class_declaration" || p.type === "class") return false
+    p = p.parent
+  }
+  return false
+}
+
 /**
  * The OWNER of a member whose container is not a class scope.
  *
@@ -2187,12 +2201,18 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                 // surface uses rather than `prop.text`).
                 const segNode = writtenSegment(prop, left)
                 const memberName = segNode ? segmentName(segNode) : ""
-                // A class DECLARATION names its owner through the Class scope; a class EXPRESSION
-                // pushes no Class scope, so its constructor-assigned member would be dropped —
-                // use `containerOwnerName` (the binding identity its methods/fields use) as the
-                // fallback. `this` inside an arrow in a constructor is lexical, so the walk also
-                // accepts an arrow ancestor (function/function_expression stops it). (JA-059)
-                const cls = scopeOwnerName(scopeStack) ?? enclosingConstructorOwner(node)
+                // The owner is the class `this` binds to — NOT whatever Class scope happens to be
+                // on the stack: `scopeOwnerName` walked past nested FUNCTION scopes, so
+                // `constructor(){ function inner(){ this._notC = 1 } }` published `_notC` as a
+                // member of the class although `this` there is dynamic (the call walk already
+                // withdraws `this.run()` in the same spot — this collector disagreed with it).
+                // `enclosingConstructorOwner` walks the constructor/arrow chain to the class (or a
+                // class expression's binding) and stops at a non-arrow function boundary.
+                // (JA-061, 2026-12-27)
+                // A non-arrow function boundary between the assignment and the class means `this`
+                // is dynamic there and the member must NOT be collected at all (`_noOwner`), rather
+                // than falling back to whatever Class scope is on the stack.
+                const cls = enclosingConstructorOwner(node) ?? (hasFunctionBoundaryAbove(node) ? undefined : scopeOwnerName(scopeStack))
                 if (memberName && cls) {
                   const key = `${cls}\u0000${memberName}`
                   if (!ctorAssignedMembers.has(key)) ctorAssignedMembers.set(key, { owner: cls, name: memberName, node })
