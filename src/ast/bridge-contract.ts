@@ -473,10 +473,15 @@ export function pairBridgeFacts(
   for (const f of facts) {
     if (isCandidate(f)) continue
     const mechanism = f.fact.mechanism
-    if (mechanism === "subprocess" || mechanism === "import-path" || mechanism === "include-chain" || mechanism === "generated-code" || mechanism === "schema-contract") {
+    if (mechanism === "subprocess" || mechanism === "import-path" || mechanism === "include-chain" || mechanism === "generated-code") {
       selfPair(f)
       continue
     }
+    // `schema-contract` is a JOIN: a schema `defines` fact and a consumer `requests`
+    // fact share the contract key (`Query.user`, `GET /api/users`, ...). It used to
+    // self-pair, which meant a GraphQL consumer request could never link the schema
+    // that defines its field (TS-C4-001). Its `binds`/`generates` facts have no
+    // counterpart and simply produce no pair.
     // JAVA-R2-X-020 (round-2, 2026-12-27): `http-contract` and `platform-channel` pair by a
     // MATCH PREDICATE (`routeKeyMatches` / channel `*` wildcard), not by key equality — a
     // pattern definition `GET /api/users/{}` and a concrete request `GET /api/users/5` have
@@ -535,6 +540,8 @@ export function pairBridgeFacts(
           matches = (d.fact.contractKey ?? "") === (r.fact.contractKey ?? "")
         } else if (mech === "message-contract") {
           matches = (d.fact.contractKey ?? "") === (r.fact.contractKey ?? "")
+        } else if (mech === "schema-contract") {
+          matches = (d.fact.contractKey ?? "") !== "" && (d.fact.contractKey ?? "") === (r.fact.contractKey ?? "")
         }
         if (matches) {
           pairCount++

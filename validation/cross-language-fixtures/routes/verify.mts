@@ -50,6 +50,8 @@ const CASES: ReadonlyArray<{ label: string; client: string; handler: string }> =
   { label: "window.location = '/api/a' -> navigation request", client: "loadLocation", handler: "get_a" },
   { label: "api.get('/api/a') js client-instance request", client: "loadAFromJsClient", handler: "get_a" },
   { label: "requests.get('/api/items') py client -> JS route", client: "go_items", handler: "listItems" },
+  { label: "requests.get('/api/next/users') py client -> Next.js app-router route.ts GET", client: "go_next_users", handler: "GET" },
+  { label: "requests.get('/api/svelte/users/7') py client -> SvelteKit +server.ts GET [id]", client: "go_svelte_user", handler: "GET" },
 ]
 
 // NEGATIVE CASES: a client call is a REQUEST, never a route DEFINITION. `api.get(...)` was

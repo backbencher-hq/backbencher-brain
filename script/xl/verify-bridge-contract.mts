@@ -181,6 +181,21 @@ async function main(): Promise<void> {
   check("an export { x } from './util' re-export yields an import-path fact",
     reexpFacts.some((f: any) => f.mechanism === "import-path" && f.to?.name === "./util"), JSON.stringify(reexpFacts))
 
+  // Framework route-file conventions (TS-C4-002): SvelteKit `+server.ts` exports per-verb
+  // handlers like Next.js app-router `route.ts`; only EXPORTED handlers are routes (an
+  // unexported helper named GET inside the same file is not an HTTP handler).
+  const svelteTree: any = await ASTEngine.parseTree("src/routes/api/users/[id]/+server.ts",
+    `export async function GET({ params }) { return json({}) }\n` +
+      `export const POST = async (event) => new Response("ok")\n` +
+      `function DELETE() { return new Response(null) }\n`)
+  const svelteFacts: any[] = extractBridgeFacts({ language: "typescript", filePath: "src/routes/api/users/[id]/+server.ts", content: "", tree: svelteTree.tree.rootNode })
+  check("a SvelteKit +server.ts exported GET/POST defines the composed route",
+    svelteFacts.some((f: any) => f.mechanism === "http-contract" && f.role === "defines" && f.contractKey === "GET /api/users/{}" && f.to?.name === "GET") &&
+      svelteFacts.some((f: any) => f.contractKey === "POST /api/users/{}"),
+    JSON.stringify(svelteFacts))
+  check("a SvelteKit unexported helper named DELETE is NOT a route",
+    !svelteFacts.some((f: any) => f.contractKey === "DELETE /api/users/{}"), JSON.stringify(svelteFacts))
+
   // A wildcard route method (Express app.all / NestJS @All) answers every verb and must pair
   // with a specific-method request — the key must normalize to the `*` wildcard, not `ALL`.
   const { routeContractKey, routeKeyMatches, normalizeBridgeMethod } = await import(join(ROOT, "src/ast/bridge-contract.ts"))

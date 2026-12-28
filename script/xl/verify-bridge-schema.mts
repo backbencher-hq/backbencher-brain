@@ -188,6 +188,50 @@ async function main(): Promise<void> {
   check("graphql extend: Mutation.deleteUser key", gqlExtFacts.some((f) => f.contractKey === "Mutation.deleteUser"))
   check("graphql extend: witness names the extension", gqlExtFacts.some((f) => String(f.witness ?? "").startsWith("GraphQL extend ")))
 
+  // ── GraphQL consumer (TS/JS document tags) — TS-C4-001 ──────────────────
+  console.log("GraphQL consumers")
+  const gqlConsumer = await factsFor(
+    "typescript",
+    "src/consumer.ts",
+    `import { gql } from "@apollo/client"\n` +
+      `const GET_USER = gql\`query GetUser($id: ID!) {\n  user(id: $id) {\n    id\n    friends { name }\n  }\n}\`\n` +
+      `const CREATE = gql\`mutation CreateUser($name: String!) { createUser(name: $name) { id } }\`\n` +
+      `const SHORTHAND = gql\`{ users { id } }\`\n` +
+      `const ALIASED = gql\`query Q { me: user(id: "1") { id } }\`\n`,
+  )
+  collect("consumer.ts", gqlConsumer)
+  check("graphql consumer: Query.user request key", gqlConsumer.some((f) => f.mechanism === "schema-contract" && f.role === "requests" && f.contractKey === "Query.user"))
+  check("graphql consumer: Mutation.createUser request key", gqlConsumer.some((f) => f.contractKey === "Mutation.createUser"))
+  check("graphql consumer: shorthand `{ ... }` is a Query request", gqlConsumer.some((f) => f.contractKey === "Query.users"))
+  check("graphql consumer: alias `me: user` records the FIELD, not the alias", gqlConsumer.some((f) => f.contractKey === "Query.user" && !gqlConsumer.some((g) => g.contractKey === "Query.me")))
+  check("graphql consumer: nested selection fields do not become root requests", !gqlConsumer.some((f) => f.contractKey === "Query.friends"))
+  check("graphql consumer: one request per root field (no nested duplicates)", gqlConsumer.filter((f) => f.contractKey === "Query.user").length === 2, `got ${gqlConsumer.filter((f) => f.contractKey === "Query.user").length}`)
+  const gqlConsumerFn = await factsFor(
+    "typescript",
+    "src/request.ts",
+    `import { graphql } from "graphql-request"\nconst doc = graphql(\`query GetUser { user(id: 1) { id } }\`)\n`,
+  )
+  check("graphql consumer: graphql(...) function call yields a request fact", gqlConsumerFn.some((f) => f.contractKey === "Query.user" && f.role === "requests"))
+  const gqlConsumerBad = await factsFor(
+    "typescript",
+    "src/bad.ts",
+    `// gql\`query Fake { nope }\`\nconst s = "gql\`query Fake { nope }\`"\nconst x = notGql\`query Fake { nope }\`\nexport const y = 1\n`,
+  )
+  check("graphql consumer: comment / plain string / unknown tag yields NO request fact", gqlConsumerBad.filter((f) => f.mechanism === "schema-contract").length === 0, JSON.stringify(gqlConsumerBad))
+  // Pairing: SDL defines `Query.user` + TS requests `Query.user` => one cross-family link.
+  const { pairBridgeFacts } = await import(join(ROOT, "src/ast/bridge-contract.ts"))
+  const gqlPairs = pairBridgeFacts([
+    ...gqlFacts.map((f, i) => ({ id: `s${i}`, language: "graphql", fact: f })),
+    ...gqlConsumer.map((f, i) => ({ id: `c${i}`, language: "typescript", fact: f })),
+  ])
+  check(
+    "graphql consumer pairs with its SDL define on the same contract key",
+    gqlPairs.some((p) => p.mechanism === "schema-contract" && p.contractKey === "Query.user" && p.defineLanguage === "graphql" && p.requestLanguage === "typescript"),
+    JSON.stringify(gqlPairs),
+  )
+  const gqlSelfOnly = pairBridgeFacts(gqlConsumer.map((f, i) => ({ id: `x${i}`, language: "typescript", fact: f })))
+  check("graphql consumer requests alone do not self-pair (no schema, no link)", gqlSelfOnly.length === 0, JSON.stringify(gqlSelfOnly))
+
   // ── protobuf ────────────────────────────────────────────────────────────
   console.log("protobuf")
   const protoFacts = await factsFor(

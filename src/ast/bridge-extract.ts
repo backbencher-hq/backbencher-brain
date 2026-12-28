@@ -411,23 +411,33 @@ function extractJsRoutesAndRequests(root: TSNode, filePath: string, out: BridgeF
     }
   })
 
-  // Next.js route file convention: app/<segments>/route.ts exporting GET/POST...
-  if (filePath.includes("/route.") && (filePath.startsWith("app/") || filePath.includes("/app/"))) {
+  // Framework FILE-CONVENTION routes. Both Next.js app-router (`app/**/route.ts`) and
+  // SvelteKit (`src/routes/**/+server.ts`) export per-verb handlers; a `<script>`-embedded
+  // SvelteKit page is not a server route. The path comes from the file's directory, with
+  // dynamic segments normalized exactly like every other route ([id] -> {}, [...rest] -> {*}).
+  const isNextRoute = filePath.includes("/route.") && (filePath.startsWith("app/") || filePath.includes("/app/"))
+  const isSvelteKitServer = filePath.includes("/+server.") || filePath.startsWith("+server.")
+  if (isNextRoute || isSvelteKitServer) {
     let rel = filePath
-    const appIdx = rel.indexOf("app/")
-    if (appIdx >= 0) rel = rel.slice(appIdx + 4)
-    const noFile = rel.replace(/\/?route\.[a-z]+$/i, "")
+    if (isNextRoute) {
+      const appIdx = rel.indexOf("app/")
+      if (appIdx >= 0) rel = rel.slice(appIdx + 4)
+    } else {
+      const routesIdx = rel.indexOf("routes/")
+      rel = routesIdx >= 0 ? rel.slice(routesIdx + 7) : rel
+    }
+    const noFile = isNextRoute
+      ? rel.replace(/\/?route\.[a-z]+$/i, "")
+      : rel.replace(/\/?\+server\.[a-z]+$/i, "")
     const segments = noFile.split("/").filter((s) => s.length > 0 && !(s.startsWith("(") && s.endsWith(")")))
     const normalized = "/" + segments.map((s) => {
       if (s.startsWith("[") && s.endsWith("]")) return s.startsWith("[...") ? "{*}" : "{}"
       return s
     }).join("/")
     const path = normalizeBridgeRoutePath(normalized)
+    const routeFileKind = isNextRoute ? "Next.js" : "SvelteKit"
     if (path) {
-      walk(root, (n) => {
-        if (n.type !== "function_declaration" && n.type !== "function") return
-        const nameNode = childNodes(n).find((c) => c.type === "identifier")
-        const name = String(nameNode?.text ?? "")
+      const emit = (nameNode: TSNode, name: string, decl: TSNode): void => {
         const method = name.toUpperCase()
         if (!routeMethods.has(name.toLowerCase())) return
         out.push({
@@ -435,12 +445,46 @@ function extractJsRoutesAndRequests(root: TSNode, filePath: string, out: BridgeF
           role: "defines",
           evidenceKind: "ast",
           certainty: "declared",
-          from: { kind: "route", name: path, method, file: filePath, line: n.startPosition?.row + 1 },
-          to: { kind: "symbol", name, file: filePath, line: n.startPosition?.row + 1 },
+          from: { kind: "route", name: path, method, file: filePath, line: decl.startPosition?.row + 1 },
+          to: { kind: "symbol", name, file: filePath, line: decl.startPosition?.row + 1 },
           contractKey: routeContractKey(method, path) ?? undefined,
-          witness: `Next.js route handler export ${name} in ${filePath}`,
-          line: n.startPosition?.row + 1,
+          witness: `${routeFileKind} route handler export ${name} in ${filePath}`,
+          line: decl.startPosition?.row + 1,
         })
+      }
+      // Exported handlers only: `export async function GET` (function declaration) and
+      // `export const POST = ...` (a variable bound to a function/arrow). An internal
+      // unexported helper named GET is not an HTTP handler.
+      const visit = (n: TSNode, exported: boolean): void => {
+        if (!n) return
+        if (n.type === "export_statement") {
+          for (const c of childNodes(n)) visit(c, true)
+          return
+        }
+        if (n.type === "function_declaration" || n.type === "function") {
+          const nameNode = childNodes(n).find((c) => c.type === "identifier")
+          const name = String(nameNode?.text ?? "")
+          if (name && routeMethods.has(name.toLowerCase()) && exported) emit(nameNode, name, n)
+          return
+        }
+        if (n.type === "variable_declarator") {
+          const nameNode = childNodes(n).find((c) => c.type === "identifier")
+          const name = String(nameNode?.text ?? "")
+          const value = childNodes(n)[childNodes(n).length - 1]
+          const isFn = !!value && (value.type === "arrow_function" || value.type === "function_expression" || value.type === "function")
+          if (name && isFn && routeMethods.has(name.toLowerCase()) && exported) emit(nameNode, name, n)
+          return
+        }
+        if (n.type === "lexical_declaration" || n.type === "variable_declaration") {
+          for (const c of childNodes(n)) if (c.type === "variable_declarator") visit(c, exported)
+          return
+        }
+        for (const c of childNodes(n)) visit(c, exported)
+      }
+      walk(root, (n) => {
+        if (n.type === "export_statement") {
+          visit(n, true)
+        }
       })
     }
   }
