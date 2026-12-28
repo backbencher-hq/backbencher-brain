@@ -362,12 +362,13 @@ unexplained=0; svelte MISSING=0 unexplained=0. JS fixtures unchanged.
 
 ## Analyzer-gate status (round 13)
 
-`script/m14/verify-analyzer-gates.ts` → 76 gates: 54 PASS / 17 KNOWN-RED / 5 REGRESSION. The 5
-"regressions" (`verify-incremental-import-parity`, `verify-rust-ruby-endpoint-reconciliation`,
-`verify-swift-stored-overloads`, `verify-typescript-factory-mutations`,
-`verify-typescript-field-mutations`) were re-run on the pre-audit base commit `1589e93a5` in a
-separate worktree under the same fresh HOME and FAIL identically there — they are pre-existing
-environment/gate state, not caused by the JavaScript audit; no JS gate is among them.
+`script/m14/verify-analyzer-gates.ts` → 76 gates: 55 PASS / 17 KNOWN-RED / 4 REGRESSION (fresh
+HOME). The 4 "regressions" (`verify-rust-ruby-endpoint-reconciliation`, `verify-swift-stored-overloads`,
+`verify-typescript-factory-mutations`, `verify-typescript-field-mutations`) were re-run on the
+pre-audit base commit `1589e93a5` in a separate worktree under the same fresh HOME and FAIL
+identically there — they are pre-existing environment/gate state, not caused by the JavaScript
+audit; no JS gate is among them. (`verify-incremental-import-parity`, previously in the same list,
+now passes.)environment/gate state, not caused by the JavaScript audit; no JS gate is among them.
 
 ## Round 14 — corpus-wide differential sweep + analyzer/oracle alignment (2026-12-27)
 
