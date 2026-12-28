@@ -40,3 +40,9 @@ Method: ./bin/bb index <repo> --force --no-setup (dist built from this tree).
 | implements | 16 | 1 |
 | exports | 6 | 6 |
 Bridge facts: ffi 541 (Cython/ctypes externs — plausible), import-path 1752, message-contract 16 (FALSE POSITIVES: Cython Scanner `self.produce('commentline', text)` read as Kafka), subprocess 2. Links 0.
+
+## After PY-R4-01/02 (false-positive fixes), requests re-index
+Bridge facts: import-path 279 only (was import-path 279 + http-contract 2 + message-contract 2).
+The 2 http-contract facts were `requests.get(httpbin(...))` / f-string URL calls (dynamic); the 2
+message-contract were `sock.send(b'HTTP/1.1 200 OK')` bytes literals. All four were false positives
+and are gone; the true `requests.get("/api/users")`-style static literal facts are unchanged in fixtures.
