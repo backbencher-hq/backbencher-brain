@@ -4704,6 +4704,19 @@ currentPackage,
             parent?.type === "record_pattern" &&
             parent.namedChild(0)?.type === "identifier" &&
             parent.namedChild(0)?.startIndex === node.startIndex
+          // JAVA-W3-C-001 (wave-3 review, 2026-12-28): a METHOD REFERENCE's two operands —
+          // the receiver (`f::hashCode`, `A::staticWork`) and the method name — are not
+          // member READS. The bare-read block treated a field receiver and a method name that
+          // happen to match an enclosing declared member as reads of it: probe
+          // `Runnable a = this::childWork; Runnable b = f::hashCode; Runnable c = A::staticWork;`
+          // emitted `uses refs -> childWork` / `-> f` / `-> staticWork` (all `isBareRead`, owner
+          // this). A method reference publishes its own `calls` edge to the method; a bare read
+          // here is a fabrication. Only the `identifier` form is affected — `this`/`super` are
+          // already excluded by txt, and an expression receiver (`Widget.create()`) is memberish.
+          const methodRefOperand =
+            parent?.type === "method_reference" &&
+            (parent.namedChild(0)?.startIndex === node.startIndex ||
+              parent.namedChild(parent.namedChildCount - 1)?.startIndex === node.startIndex)
           const isDeclaredMember = !!owner && (membersByOwner.get(owner)?.has(txt) ?? false)
           // METHOD source, not type source. M49 W15 #814 is an OWNER RULING, not a
           // preference: the family (java/javascript/swift, with python/dart/cpp already
@@ -4730,6 +4743,7 @@ currentPackage,
             !declName &&
             !isWrite &&
             !recordPatternType &&
+            !methodRefOperand &&
             !locals.has(txt) &&
             isDeclaredMember &&
             readSource &&
