@@ -485,9 +485,18 @@ export function pairBridgeFacts(
     // (measured: TS fetch `/api/users/5` + Java `@GetMapping("/users/{id}")` produced facts
     // but no link). Those two mechanisms group by MECHANISM alone; the equality mechanisms
     // (ffi/abi-link/message-contract) keep the exact-key grouping.
+    // JAVA-W3-X-001: `ffi` and `abi-link` are the SAME symmetric ABI contract class
+    // (the doc: "`ffi` / `abi-link`: define (`binds` declaration) and `binds` native").
+    // A RegisterNatives entry (`abi-link`, keyed by the canonical `Java_…` ABI name)
+    // must pair with the Java `native` declaration (`ffi`, same ABI key), so the two
+    // mechanisms group together under one ABI group; an equality mechanism that is not
+    // an ABI one keeps its own mechanism-prefixed group.
+    const isAbi = mechanism === "ffi" || mechanism === "abi-link"
     const key = mechanism === "http-contract" || mechanism === "platform-channel"
       ? mechanism
-      : `${mechanism}|${f.fact.contractKey ?? ""}`
+      : isAbi
+        ? `abi|${f.fact.contractKey ?? ""}`
+        : `${mechanism}|${f.fact.contractKey ?? ""}`
     if (!grouped.has(key)) grouped.set(key, { defs: [], reqs: [] })
     const g = grouped.get(key)!
     if (f.fact.role === "defines" || f.fact.role === "binds") {
@@ -510,7 +519,7 @@ export function pairBridgeFacts(
     // Including it in the `binds` group made `reqs` the DEFINE list, so a `defines`+`requests`
     // message pair could never link (probe `msg-pair-probe.ts`: []). Only the ABI mechanisms
     // (ffi / abi-link) are symmetric binds pairs.
-    const isBindPair = g.defs[0]!.fact.mechanism === "ffi" || g.defs[0]!.fact.mechanism === "abi-link"
+    const isBindPair = g.defs.some((f) => f.fact.mechanism === "ffi" || f.fact.mechanism === "abi-link")
     const defs = g.defs
     const reqs = isBindPair ? g.defs : g.reqs
     if (defs.length === 0 || reqs.length === 0) continue

@@ -112,6 +112,20 @@ async function main(): Promise<void> {
   check("Rust → Python subprocess link", has("subprocess", "rust", "python"), JSON.stringify(links))
   // Java Kafka consumer ↔ Kotlin producer on the same topic key (message-contract).
   check("Java ↔ Kotlin message-contract link (Kafka topic)", has("message-contract", "java", "kotlin") || has("message-contract", "kotlin", "java"), JSON.stringify(links))
+  // JAVA-W3-X-004: the Kotlin Spring controller composes its class-level @RequestMapping
+  // with the method mapping (`/api/users/{id}`); the TS fetch of `/api/users/5` resolves
+  // through the composed route key (not the bare `/users/5`).
+  check(
+    "Kotlin composed Spring route links the TS fetch of the COMPOSED path",
+    links.some(
+      (l) =>
+        l.mechanism === "http-contract" &&
+        l.define_language === "kotlin" &&
+        l.request_language === "typescript" &&
+        String(l.contract_key ?? "").includes("/api/users/{}"),
+    ),
+    JSON.stringify(links.filter((l) => l.mechanism === "http-contract")),
+  )
 
   // No link may connect two endpoints in the SAME language family.
   const sameFamily = links.filter((l) => (l.define_language ?? "") === (l.request_language ?? ""))
