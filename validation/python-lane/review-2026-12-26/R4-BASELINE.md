@@ -46,3 +46,9 @@ Bridge facts: import-path 279 only (was import-path 279 + http-contract 2 + mess
 The 2 http-contract facts were `requests.get(httpbin(...))` / f-string URL calls (dynamic); the 2
 message-contract were `sock.send(b'HTTP/1.1 200 OK')` bytes literals. All four were false positives
 and are gone; the true `requests.get("/api/users")`-style static literal facts are unchanged in fixtures.
+
+## Unresolved by reason (baseline)
+requests: member-read 397, imports(no module meta) 335, dispatch-on-receiver 306, external-member-call 273,
+name-bound-in-local-scope 189, annotation-type 176, bare-name-callee 143, decorates 137.
+cython: member-read 4864, dispatch-on-parameter 3639, external-member-call 1658, dispatch-on-receiver 1550,
+bare-name-callee 1354, name-bound-in-local-scope 1344, imports 1323, annotation-type 327.
