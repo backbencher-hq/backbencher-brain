@@ -163,8 +163,9 @@ and loses none.
 **TS-C4-008 (low) — retired rows reported as extractor absence.** `scratch/xl4-reasons.ts`
 on the fixture with retirement ON: the outcome was all-zero `counts` with
 `unavailableReasons` saying "the evidence exists but names no counterpart in a different
-family", while `retiredDuplicates` showed 10 suppressed rows — the zero was caused by the
-retirement gate, not by an empty counterpart population. Fix: the reason now appends
+family", while `retiredDuplicates` showed 10 suppressed rows on the plain fixture (11 with a
+legacy-only probe pair) — the zero was caused by the retirement gate, not by an empty
+counterpart population. Fix: the reason now appends
 "`N legacy row(s) suppressed because the two-plane model already links the same
 mechanism + file pair (BB_XL_RETIRE_SYNTHETIC=0 opts out)`". Also corrected the
 `newPlaneLinks` doc (it reads facts, not links — it runs before link pairing on a fresh
