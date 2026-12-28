@@ -1,0 +1,45 @@
+# HTML / CSS / SCSS association bridges — audit (2026-12-28, js-wave3)
+
+**Question:** the stack clusters (`nextjs-fullstack`) name html/css/scss as cluster languages, but
+the two-plane bridge extractor (`src/ast/bridge-extract.ts`) had **no arm** for them — an html file
+emitted zero bridge facts and cluster coverage reported html/css/scss as languages without facts.
+
+## Measured before (probe `.tmp-report/htmlprobe.mts`, a 3-file html/css/scss project)
+
+- `index.html` (`<link rel=stylesheet href=./style.css>`, `<script src=./app.js>`) → **0** bridge facts
+- `style.css` (`@import "./reset.css"`) → **0** bridge facts
+- `main.scss` (`@use "./mixins"`, `@import "theme"`) → **0** bridge facts
+- `brain_bridge_link` after indexing: **0** links
+
+## Fix (commit e36f98261)
+
+- `extractHtmlResourceFacts` — `<link rel=stylesheet|preload|modulepreload|icon|manifest href>`,
+  `<script src>`, `<img src>` name a project file → one `import-path`/`imports` fact (HTML → file).
+  Only in-project paths are emitted: a scheme (`https:`, `//`, `mailto:`), an absolute root (`/x`),
+  or a non-asset extension is skipped (wrong-claim control probe `.tmp-report/htmlprobe2.mts`
+  returned only `./app.js` for a document with two CDN URLs and an `/abs.png`).
+- `extractStylesheetImportFacts` — CSS/SCSS `@import`/`@use` string literals → `import-path` facts
+  (stylesheet → stylesheet).
+- `stringLiterals` learns the CSS `string_value` node (only that grammar spells a quoted string so).
+- `inferLanguageFromFile` maps `html/htm/css/scss/sass/vue/svelte` so the self-pairing import-path
+  fact infers its target family and the link forms across families.
+- Rust/C#/Py/TS arms untouched.
+
+## Measured after
+
+- facts: 5 — `index.html -> ./style.css`, `index.html -> ./app.js`, `style.css -> ./reset.css`,
+  `main.scss -> ./mixins`, `main.scss -> theme`; links: **2** (`html -> css`, `html -> javascript`).
+- cluster coverage (html+css+scss+js project): `nextjs-fullstack` reports
+  `coveredLanguages: ["html","css","scss"]` (was all three missing).
+- gates: bridge-contract 33/33, bridge-langs 54/54, bridges fixture 12/12, JS/html/css/scss fixtures
+  all pass, tsc 0.
+
+## Still open / limits
+
+- Vue/Svelte `<script setup>` / `<style>` blocks are raw_text in the vue/svelte grammars, so their
+  imports remain the embedded-polyglot path (not re-parsed by `extractBridgeFacts`); the analyzer's
+  own dependency edges still cover them.
+- HTML `<link rel=preload as=font>` and `<source srcset>` are not emitted (only the six carriers
+  above); a corpus measurement would decide whether they earn a row.
+- The two-plane link layer pairs only DIFFERENT families, so a css `@import "./reset.css"` stays a
+  fact without a link (same family) — that is the shared pairing rule, not a gap.
