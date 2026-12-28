@@ -5618,7 +5618,6 @@ export function applyP02BindingGates(
 ): { unbound: number } {
   if (!P02_BINDING_POLICY.enabled) return { unbound: 0 }
   const nonCode = p02NonCodeSqlList()
-  const allowedPairs = p02AllowedPairSqlList()
   // AB-15 (Fix 1a, SECOND SITE): a refusal must clear the basis it overrides.
   //
   // Fix 1a taught the WITHDRAWAL path (`member-owner-resolution.ts`) to write both halves of what
@@ -5956,9 +5955,9 @@ export function applyP02BindingGates(
          WHERE ss.id = brain_relationship.source_symbol_id
            AND COALESCE(sf.language, '') <> '' AND COALESCE(tf.language, '') <> ''
            AND ${LANG_FAMILY_SF} <> ${LANG_FAMILY_TF})`,
-    // 4. NO LABEL BINDS ACROSS LANGUAGES except a DECLARED interop pair
-    //    (java-scala, ts-js, …). For every other pair the binding is a name
-    //    coincidence; leave it unresolved.
+    // 4. NO LABEL BINDS ACROSS LANGUAGES without evidence (an external bridge mechanism
+    //    or an import/module path). A declared interop pair is NOT itself evidence; see the
+    //    XL-4/XL-10 note on the SQL predicate below.
     //
     //    THE LABEL LIST USED TO BE `imports`/`calls`/`instantiates`, and the exclusion was
     //    not a rule about those three: it was the order the defect was found in. A `uses`
