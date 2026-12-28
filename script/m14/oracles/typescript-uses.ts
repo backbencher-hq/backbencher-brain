@@ -236,21 +236,14 @@ export function deriveTypeScriptUsesTruth(root: any): TruthEdge[] {
     }
 
     if (PUSHES.has(t)) {
-      // MEASURED AND REVERTED 2026-10-09. Reading the parameter node under the
-      // SINGULAR `parameter` field too (the fix the `references` oracle needed,
-      // and the analyzer needed) makes THIS label worse: truth 1331 -> 1314,
-      // covered 941 -> 924, unexplained 49 -> 50, cov% 70.7 -> 70.3 against the
-      // same corpus and matching rule. It is not a bug on this side: surface 3
-      // publishes a template read of a PARAMETER on purpose (the `interp-uses`
-      // fixture pins `greet -> name` for a template interpolation of its own
-      // parameter), so a nested arrow's parameter is a name this label WANTS to
-      // publish, and binding it deletes real edges. The `references` rule is the
-      // opposite one — a bound name is not a reference — which is why the same
-      // grammar fact is a fix on one label and an experiment here.
-      const next = new Set(bound)
-      const fp = n.childForFieldName?.("parameters")
-      if (fp) for (const b of paramNames(fp)) next.add(b)
-      for (const c of named(n)) walk(c, source, next)
+      // A FUNCTION-LIKE BODY DOES NOT BIND ITS PARAMETERS FOR THIS LABEL (fixed 2026-12-28).
+      // The rule above and the `interp-uses` fixture are explicit: a template substitution
+      // reading a PARAMETER PUBLISHES (`greet -> name`), while a local DECLARATOR suppresses.
+      // Seeding the parameter list here made `greet(name)`'s `${name}` vanish from the truth
+      // (probe `r4_oracle_param.ts`: direct-param -> []), so the analyzer's CORRECT row read as
+      // unexplained. The nested-arrow case is the same rule: its parameter is a name this label
+      // wants to publish, so it must not enter the bound set either.
+      for (const c of named(n)) walk(c, source, bound)
       return
     }
 
@@ -326,10 +319,10 @@ export function deriveTypeScriptUsesTruth(root: any): TruthEdge[] {
     let name: string | null = null
     if (SOURCES.has(n.type)) name = field(n, "name")
     if (name && isIdentifierToken(name)) {
-      const bound = new Set<string>()
-      const fp = n.childForFieldName?.("parameters")
-      if (fp) for (const b of paramNames(fp)) bound.add(b)
-      for (const c of named(n)) walk(c, name, new Set(bound))
+      // Parameter names are NOT seeded into `bound`: surface 3 publishes a template read of a
+      // parameter on purpose (see the rule above and the `interp-uses` fixture). Only local
+      // DECLARATORS suppress, and `walk` adds those itself.
+      for (const c of named(n)) walk(c, name, new Set())
     }
     for (const c of named(n)) visit(c)
   }
