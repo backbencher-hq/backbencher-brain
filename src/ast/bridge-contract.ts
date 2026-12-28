@@ -194,7 +194,10 @@ export function normalizeBridgeRoutePath(raw: string): string | null {
 export function normalizeBridgeMethod(method: string | undefined | null): string | null {
   if (typeof method !== "string") return null
   const m = method.trim().toUpperCase()
-  if (m === "" || m === "*" || m === "ANY") return null
+  // `ALL` is Express `app.all('/x', h)` / NestJS `@All()` — the route answers EVERY verb, the
+  // same wildcard as `*`/`ANY` in routeKeyMatches (`d.method !== "*"`). Returning the literal
+  // "ALL" made the key `ALL /api/x` never match a `GET /api/x` request.
+  if (m === "" || m === "*" || m === "ANY" || m === "ALL") return null
   return m
 }
 
@@ -314,7 +317,7 @@ export const LANGUAGE_CLUSTERS: readonly LanguageCluster[] = [
   {
     id: "idl-codegen",
     label: "Schema/IDL code generation (protobuf/GraphQL/OpenAPI → any consumer)",
-    languages: ["protobuf", "graphql", "json", "yaml", "typescript", "javascript", "python", "go", "java", "kotlin", "csharp", "cpp", "c", "ruby", "dart", "swift"],
+    languages: ["protobuf", "graphql", "json", "yaml", "typescript", "javascript", "python", "go", "java", "kotlin", "csharp", "cpp", "c", "ruby", "dart", "swift", "rust"],
     mechanisms: ["generated-code", "schema-contract", "http-contract"],
     triggers: ["protobuf", "graphql"],
   },
@@ -498,6 +501,7 @@ export function pairBridgeFacts(
   }
   for (const [, g] of grouped) {
     if (g.defs.length === 0) continue
+    // A candidate never reaches a group: the loader above skipped it (XL-C-001).
     // For `binds` (ffi/abi-link) BOTH sides are `binds` facts on the same ABI
     // name: pair every cross-language combination of them. For the route and
     // channel mechanisms the join is defines × requests.

@@ -193,3 +193,55 @@ class and handed to ts-review-b; its fix is recorded in round-3/B.md.
 
 **Verification**: TypeScript fixtures 147/0; tsc clean; no-regex gate 0; cross-language route gate
 22/22; bridges verify 22/22; chord of all 50 language fixture suites green.
+
+## Cross-language bridge contract (two-plane) — TypeScript review (2026-12-27)
+
+A new two-plane cross-language model merged into main (facts in `brain_bridge_fact`, pairs in
+`brain_bridge_link`; shared extractor `bridge-extract.ts`, pairing `bridge-pairing.ts`, contract
+`bridge-contract.ts`; gate `script/xl/verify-bridge-contract.mts`). Review page:
+`review-2026-12-26/round-3/XL-CONTRACT-REVIEW.md`.
+
+Fixed (lead):
+- **XL-1 client `api.get('/x')` is a request fact, not a route definition** (commit 239ad6acc):
+  a definition requires a handler argument and `api` is no longer a server-router name.
+- **XL-2 NestJS `@Controller`/`@Get` decorator routes** and **CommonJS `require()` import facts**
+  (commit 1f5ce7a3d / 7a243f520): the TS grammar puts a method decorator as a sibling of the
+  member in `class_body`; composed route `/users/{}` and the require path produce facts.
+- **XL-3 wildcard route method** (`app.all` / `@All`) normalizes to the wildcard `*` so it matches
+  every verb's request (commit f3b159ff4).
+- **XL-4 candidate-certainty facts never pair** (ts-review-b, XL-C-001, commit 1490830db).
+
+- **XL-C-002 TS native-addon FFI fact** (ts-review-b, commit 0758db98b): `require('./addon.node')`
+  / `import './addon.node'` emits an `ffi` fact keyed on the ABI stem, so the two-plane model pairs
+  a TypeScript addon boundary with a same-named native export (`ffi` TS→C link; fixture
+  `bridge-contract/native/addon.{ts,c}`).
+- **XL-C-003 dynamic `import()` and `export ... from` re-export import-path facts** (ts-review-b,
+  commit a273ecd08): `await import('./tool.py')` and `export { x } from './util'` now produce
+  `import-path` facts through the same extOk filter (AST-only).
+- **XL-C-004 bridge read-surface SQL pushdown** (lead, commit 876d91dc8):
+  `storedBridgeFactsForSymbol` loaded every `brain_bridge_fact` row in the project and filtered in
+  JS on every hover/`bb_cross_language` call; the union-over-copies predicate is now pushed into
+  SQL with `brain_bridge_fact(project_id, from_name)` indexed. Bridge-plane gate 10/10.
+
+Round-2 XL follow-ups landed by ts-review-b (`review-2026-12-26/round-3/XL-CONTRACT-ROUND2.md`):
+- **XL-C-004 generated-code fact for TS** (commit cb45d0098): a TS artifact whose comment banner
+  names its schema emits `generated-code generates contractKey "gen:proto/user.proto"` (pairs
+  `typescript → protobuf`); read from AST `comment` nodes only (a marker in a string yields none).
+- **XL-C-005** the banner comment trimming uses string helpers (no regex literal).
+- Truth audit: comment/string → no fact; candidate never pairs; same-family never links; no
+  duplicate facts; cardinality honest — all hold on the gate.
+- Python review's 11 findings re-audited: 8 fixed on main, 2 still true (import-path not
+  target-language filtered — by design; stale-fact delete in `parallel-indexer.ts` sits inside
+  `if (facts.length > 0)`), 1 is the old/new double-plane coexistence.
+
+Retirement recommendation (recorded, not removed): retire the old relationship-plane
+`deriveBridgeEdges` after one parallel release — readers `bb_cross_language` and hover are now
+migrated to `brain_bridge_link` (`src/lsp/bridge_facts.ts`). The old plane still runs alongside.
+
+Remaining TypeScript cross-language gaps: TS↔GraphQL (`gql` templates / Apollo client produce no
+fact — schema-contract/generated-code arm still needed); TS↔Java/Kotlin/Go/C#/Dart/Swift stays
+`http-contract` only (no package-import bridge); TS↔bash via subprocess; TS↔protobuf via
+generated-code.
+
+**Verification**: bridge contract gate 33/33; bridge-plane read gate 10/10; TypeScript fixtures
+147/0; `npx tsc --noEmit` clean; analyzer regex count 0.

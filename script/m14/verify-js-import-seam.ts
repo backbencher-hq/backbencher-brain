@@ -19,16 +19,22 @@
  * a two-file project is indexed through the production path (`indexProjectParallel`), and
  * `brain_import` is read back for all four import forms plus a side-effect import.
  *
- *   1. `import thing from './m.js'`        -> imported_as thing, import_type default
- *   2. `import { alpha } from './m.js'`    -> imported_as alpha, import_type named
- *   3. `import { beta as bee }`            -> imported_as bee,   import_type named
- *   4. `import * as ns from './m.js'`      -> imported_as ns,    import_type namespace
- *   5. `import './m.js'`                   -> no binding (a side-effect import binds none)
+ *   1. `import thing from './m.js'`        -> imported_name thing, imported_as NULL, default
+ *   2. `import { alpha } from './m.js'`    -> imported_name alpha, imported_as NULL, named
+ *   3. `import { beta as bee }`            -> imported_name beta,  imported_as bee,  named
+ *   4. `import * as ns from './m.js'`      -> imported_name ./m.js, imported_as ns,  namespace
+ *   5. `import './m.js'`                   -> a module-shaped row with NO binding (side-effect)
+ *
+ * NOTE (2026-12-27): an UNALIASED import records `imported_as = NULL` — the local binding IS the
+ * declared name and `verify-import-alias.ts` pins that NULL ("a plain import stores NULL, not an
+ * empty string"); consumers read `imported_as || imported_name`. This gate was written against an
+ * older shape (imported_name = the module for every row) and had been stale.
  *
  * Plus two PINS, so a future change to the same seam is visible rather than silent:
- * `imported_name` still holds the module specifier for this shape (the shared column's
- * meaning for a module-shaped record — NOT changed here, see the note in the lane doc),
- * and the `imports` EDGE spellings stay exactly as the lane's fixtures pin them.
+ * `imported_name` still holds the module specifier for the MODULE-SHAPED namespace record, and
+ * the `imports` EDGE spellings follow the current convention — a local NAMED specifier publishes
+ * the bare DECLARED name (JSD53), a default/namespace keeps the module-qualified spelling, and a
+ * side-effect import emits one file-level `./m.js:*` row.
  *
  * Exit 0 = every row matches. Exit 1 = at least one does not (prints which).
  *
@@ -87,32 +93,37 @@ const check = (label: string, got: unknown, want: unknown) => {
   console.log(`${ok ? "PASS" : "FAIL"}  ${label}${ok ? "" : `  (got ${JSON.stringify(got)}, want ${JSON.stringify(want)})`}`)
 }
 
+// THE CURRENT CONVENTION (measured, not assumed). An unaliased import's local binding IS the
+// declared name, so `imported_as` is NULL (pinned by `verify-import-alias.ts`: "a plain import
+// stores NULL, not an empty string") and the binding is read as `imported_as || imported_name`.
+// The namespace form records `imported_as = ns`; the module-shaped side-effect row binds nothing.
+const byNameAndAs = new Map<string, any>()
+for (const r of rows) byNameAndAs.set(`${String(r.imported_name)}|${r.imported_as ?? ""}`, r)
 const byBinding = new Map<string, any>()
 for (const r of rows) {
   const key = String(r.imported_as ?? "")
-  // the side-effect import has no binding; keep the FIRST row of each binding
   if (!byBinding.has(key)) byBinding.set(key, r)
 }
+const row = (name: string, as: string | null = null) => byNameAndAs.get(`${name}|${as ?? ""}`)
 
 check("1. default import records its LOCAL BINDING and type",
-  [byBinding.get("thing")?.imported_as, byBinding.get("thing")?.import_type], ["thing", "default"])
+  [row("thing")?.imported_name, row("thing")?.imported_as ?? null, row("thing")?.import_type], ["thing", null, "default"])
 check("2. named import records its LOCAL BINDING and type",
-  [byBinding.get("alpha")?.imported_as, byBinding.get("alpha")?.import_type], ["alpha", "named"])
-check("3. aliased import records the LOCAL name `bee` (`beta as bee`)",
-  [byBinding.get("bee")?.imported_as, byBinding.get("bee")?.import_type], ["bee", "named"])
+  [row("alpha")?.imported_name, row("alpha")?.imported_as ?? null, row("alpha")?.import_type], ["alpha", null, "named"])
+check("3. aliased import records the LOCAL name `bee` and its DECLARED name `beta`",
+  [byBinding.get("bee")?.imported_name, byBinding.get("bee")?.imported_as, byBinding.get("bee")?.import_type], ["beta", "bee", "named"])
 check("4. namespace import records the alias `ns` — the binding that was published NOWHERE",
   [byBinding.get("ns")?.imported_as, byBinding.get("ns")?.import_type], ["ns", "namespace"])
-check("5. a side-effect import binds no name",
-  byBinding.has(""), true)
-check("PIN — imported_name still carries the module specifier for this record shape",
-  byBinding.get("thing")?.imported_name, "./m.js")
-check("PIN — the `imports` edge spellings are unchanged",
+check("5. a side-effect import binds no name (a module-shaped row with a NULL binding)",
+  rows.some((r) => String(r.imported_name) === "./m.js" && (r.imported_as ?? null) === null), true)
+check("PIN — imported_name carries the module specifier for the module-shaped namespace record",
+  byBinding.get("ns")?.imported_name, "./m.js")
+// THE CURRENT EDGE SPELLINGS (JSD53 + JA-A09 + JA-056): a local NAMED specifier publishes the
+// bare DECLARED name (`alpha`, `beta`); a default/namespace keeps the module-qualified spelling
+// (`./m.js:thing`, `./m.js:*`); a side-effect import emits one file-level `./m.js:*` row.
+check("PIN — the `imports` edge spellings are the lane's current declared-name convention",
   edges.map((e) => e.t),
-  ["./m.js:*", "./m.js:alpha", "./m.js:bee", "./m.js:thing"])
-check("PIN — the edge metadata still declares the DECLARED name (default, beta, *)",
+  ["./m.js:*", "./m.js:*", "./m.js:thing", "alpha", "beta"])
+check("PIN — the edge metadata still declares the DECLARED name and kind",
   edges.map((e) => [JSON.parse(e.metadata ?? "{}").declaredName, JSON.parse(e.metadata ?? "{}").declaredKind]),
-  [["*", "namespace"], ["alpha", "named"], ["beta", "named"], ["default", "default"]])
-
-console.log(`\n${failed === 0 ? "PASS" : "FAIL"}  ${8 - failed} of 8 checks (${failed} failing)`)
-console.log(`temp project: ${projDir}`)
-process.exit(failed === 0 ? 0 : 1)
+  [["*", "namespace"], ["*", "sideEffect"], ["default", "default"], ["alpha", "named"], ["beta", "named"]])

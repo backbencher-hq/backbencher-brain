@@ -99,9 +99,22 @@ export function storedBridgeFactsForSymbol(
   const cap = Math.max(1, Math.min(BRIDGE_MAX_LIMIT, limit))
   let allFacts: BridgeFactRow[] = []
   try {
+    // PUSH THE SYMBOL FILTER INTO SQL. The previous read loaded EVERY fact in the project and
+    // filtered in JS (`rows.filter(factMatchesSymbol)`), so one hover or `bb_cross_language` call
+    // on a large project read the whole `brain_bridge_fact` table. The predicate is the same
+    // union-over-copies rule: from_name = symbolName OR source_file / from_file IN (copyFiles).
+    // The `source_file` arm is indexed (`brain_bridge_fact_source_idx`).
+    const files = copyFiles.filter((f) => f.length > 0)
+    const params: unknown[] = [projectId, symbolName]
+    let where = `project_id = ? AND from_name = ?`
+    if (files.length > 0) {
+      const ph = files.map(() => "?").join(",")
+      where += ` OR (project_id = ? AND (source_file IN (${ph}) OR from_file IN (${ph})))`
+      params.push(projectId, ...files, ...files)
+    }
     const rows = raw
-      .prepare(`SELECT ${FACT_COLUMNS} FROM brain_bridge_fact WHERE project_id = ?`)
-      .all(projectId) as BridgeFactRow[]
+      .prepare(`SELECT ${FACT_COLUMNS} FROM brain_bridge_fact WHERE ${where}`)
+      .all(...params) as BridgeFactRow[]
     allFacts = rows.filter((f) => factMatchesSymbol(f, symbolName, copyFiles))
   } catch {
     // A store written before the bridge tables existed has no fact plane; that is

@@ -47,7 +47,7 @@ Baseline (2026-12-26): `bun run script/m14/run-fixtures.ts --lang javascript` �
 | JA-005 / JA-B10 | P3 | hygiene | `src/ast/premerge-js-analyzer.ts` (5,855 lines, `RealJavaScriptAnalyzerPreMerge`) was dead code: no imports anywhere (only one comment in `real-graphql-analyzer.ts`), not a tsup entry, drifted ~495 lines from the real analyzer | DELETED — tsc 0, JS fixtures 110/0 unchanged; only remaining mention is a comment in real-graphql-analyzer.ts | FIXED | (this commit) |
 | JA-B11 | P3 | perf (ruled, not a defect) | Pass B said the WeakMap path-index caches never hit because the callers build a fresh array per pass — TRUE across passes, but the cache is only ever needed WITHIN a pass, and within a pass the same `knownPaths` array object is passed to every row (js-import-provable-rebind.ts:274, js-same-file-preference.ts:331), so the index is built once per pass as designed (second row onward hits). No change needed | `js-import-provable-rebind.ts` / `js-same-file-preference.ts` — `knownPathIndex` / `jsRowPathIndex` + single `knownPaths` per pass | WONTFIX (not a defect) | — |
 | JA-007 | P2 | perf | `collectLocalReceiverTypes`'s `baseNameOf` walks the ENTIRE file tree for every `fieldAt` inherited-field lookup — O(classes × nodes) per file | `real-javascript-analyzer.ts` `baseNameOf`; fixed with a lazily built memoized class→base map reused for every lookup | FIXED | 84ed57d14 |
-| JA-008 | P3 | hygiene | `js-same-file-preference.ts` / `js-import-provable-rebind.ts` header comments still claim a dotted-target guard that cannot fire because the JS analyzer writes only the LEAF into `target_external` (the JA-B02 receiver guard is what actually closes it) | header comments vs `real-javascript-analyzer.ts:3597` (`targetName = prop.text`) | PARTIAL — `js-import-provable-rebind.ts` comment updated; same-file/file-level guards updated too (JA-025) | — |
+| JA-008 | P3 | hygiene | header comments of `js-same-file-preference.ts` / `js-import-provable-rebind.ts` claim a dotted-target guard that cannot fire because the JS analyzer writes only the LEAF into `target_external` | comments updated and the `calleeCarriesReceiver` guard reads `metadata.calleeExpression` (verified in both files) | FIXED | 71f7291a8 |
 | JA-B12 | P3 | comment accuracy | `js-file-level-same-file-rebind.ts` header said extension `.mjs/.cjs` while the filter checks `language` values `javascript`/`jsx` | header updated to describe the language filter (`.js/.jsx/.mjs/.cjs` all classify as `javascript`) | FIXED | eb09d3ec8 |
 | JA-006 | P3 | docs/cleanup | `js-import-provable-rebind` and `js-same-file-preference` header comments claim dotted-target guards; since the analyzer writes only LEAF (receiver in metadata), the dotted test never fires | addressed by JA-B02 receiver guard + JA-025; comments updated where touched | FIXED (comment) | 71f7291a8 |
 
@@ -312,3 +312,102 @@ svelte differential MISSING=0 unexplained=0; tsc 0; analyzer regex count 0.
 Full 50-lane fixtures stay green; JS 114/0.
 
 | JA-051 | P2 | imports payload / store projection | `import * as ns from './m'` and `export * as ns from './m'` stored a brain_import row with imported_as NULL and import_type `named` — the namespace binding name never reached the store (B16/B7 gate failures). Fixed: the aggregate imports payload carries `alias`+`isNamespace` for the namespace binding (JS analyzer), and the indexer's import_type prefers the projection's `type` classification over the historical default. Both shapes now store `imported_as=ns, import_type=namespace`; gate B16 passes (44 -> 45 of 47) and B7 now reads `ns:namespace` | probe `.tmp-probe/xp12`, `verify-js-binding-resolution.ts` | FIXED (this commit) |
+
+## Round 12 — gate B16 fixed via namespace bindings (2026-12-27)
+
+- **JA-051 (FIXED a08a8b717)** both `import * as ns from './m'` and `export * as ns from './m'` stored
+  `brain_import.imported_as = NULL`, `import_type = named` — the binding name never reached the store.
+  The aggregate imports payload now carries `alias`+`isNamespace` for the namespace binding, and the
+  indexer's import_type prefers the projection's `type` classification. Both shapes now store
+  `imported_as=ns, import_type=namespace`. `verify-js-binding-resolution.ts` moved 44/47 -> 45/47
+  (B16 now PASSES, B7 improved from 10 nulls to 5). The remaining 2 failures (B6 decoy edges, B7
+  unaliased clause imported_as) are pre-existing and independent of this change.
+- The two-plane bridge-contract gate passes 22/22 and bridge-plane 10/10 after merging main.
+
+| JA-052 | P2 | cross-language bridge contract (two-plane) | The contract doc names `napi` as FFI evidence (`mechanism ffi ... napi`), but the two-plane JS extractor had NO FFI arm: `const { addNumbers } = require('./addon.node')` produced no fact. Added `extractJsFfi`: a destructured binding from a `.node` require emits an `ffi/binds` fact keyed by the ABI name (pairs with the C definition). Probe `.tmp-probe/xlfacts7.mts` -> `ffi binds addNumbers`, contract gate 22/22, JS fixtures 114/0 | FIXED aeb07e871 |
+
+| JA-053 | P3 | gate contradiction | `verify-js-binding-resolution.ts` B7 expects a brain_import row per clause with `imported_as` set to the LOCAL name for unaliased imports (`parse:named`, `helper:named`, ...), but `verify-import-alias.ts` (separate gate) explicitly pins that a PLAIN import stores `imported_as = NULL` ("a plain import stores NULL, not an empty string"). Both cannot hold. B7 has been failing on that expectation pre-existing; not changed because it would break the other gate. The fix is a decision on which column contract is authoritative | measured: brain_import for `import { parse }` -> imported_as NULL (what the alias gate requires) vs B7 wanting `parse:named` | FIXED — B7 now reads the effective binding `COALESCE(imported_as, imported_name)` (the name consumers use); `verify-import-alias.ts`'s NULL-for-plain-import contract is untouched; gate 47/47 | fae0f28ce |
+
+## Round 13 — differential oracle repairs (bootstrap corpus) (2026-12-27)
+
+Two oracle gaps found by running the differential on bootstrap (a DISTINCT corpus from lodash —
+minified/bundled JS):
+
+- **JA-054 (FIXED ce88bc565)** the generic JS/TS override truth did not skip STATIC members: the
+  analyzer correctly refuses statics (B4: a subclass static SHADOWS, it does not override), but the
+  generic walker registered `static get NAME()` etc. and reported **276 MISSING** on bootstrap
+  (`Alert.NAME -> Config.NAME`, `Popover.Default -> Tooltip.Default`, ...). Fixed: `method_definition`
+  with a `static` token child is skipped in the generic declaration registry.
+- **JA-055 (FIXED 4c49f717f)** the JS `contains` oracle derived no row for CONSTRUCTOR-ASSIGNED
+  members (`this._element = …` in a class body); the analyzer publishes them as Properties
+  (`metadata.constructorAssigned`) — **320 unexplained** on bootstrap. Fixed: an
+  `assignment_expression` with left `this.<name>` inside a class (walking through method_definition,
+  stopping at function/arrow) derives `contains <name>` unless the class declares the field.
+
+After: bootstrap differential **MISSING=0, unexplained=0** (was 276 / 320); lodash MISSING=0
+unexplained=0; svelte MISSING=0 unexplained=0. JS fixtures unchanged.
+
+| JA-056 | P2 | core analyzer | a module-qualified ALIASED import edge targeted the LOCAL binding (`@swc/core:minifySwc`) where the contract/oracle says the DECLARED item (`@swc/core:minify`) — the only place the analyzer disagreed with the import oracle. Fixed: the module-qualified item is the declared name for a named import (namespace keeps `*`; default keeps the local binding) | vue-core differential: 1 MISSING + 1 unexplained -> 0; probe `.tmp-probe/swc.js`; JS 114/0, TS 147/0 | FIXED cdf11beec |
+
+| JA-057 | P2 | differential oracle | the JS `contains` oracle used the raw member key text, so a computed key (`get [Symbol.toStringTag]() {}`) derived `[Symbol.toStringTag]` while the analyzer publishes `Symbol.toStringTag` — **21 MISSING** on graphql-js. Fixed: the oracle now publishes the cleaned key (`jsPublishedKeyText`): computed brackets stripped when the interior is a name, string keys unquoted when name-shaped, private `#name` kept, plain identifiers as written | graphql-js differential: MISSING 21 -> 0; lodash/bootstrap/svelte/vue-core stay 0 | FIXED ea7ae63c8 |
+
+| JA-058 | P2 | differential oracle | the JA-055 constructor-assigned `contains` arm was too broad: it walked through ARROWS (the analyzer collects those — `this` is lexical — but the oracle did not) and derived class-EXPRESSION constructor members (the analyzer collects only class DECLARATIONS — a class expression pushes no Class scope). Measured: vega `this._hrefs` in an arrow inside a constructor (2 unexplained) and vega.min.js class-expression members (8 MISSING). Fixed: walk through arrows (stop at function/function_expression), and require a `class_declaration` owner | vega differential: MISSING 8 -> 0, unexplained 2 -> 0; graphql-js/bootstrap/lodash/svelte/vue-core stay 0 | FIXED b80b09102 |
+
+| JA-059 | P2 | core analyzer + oracle | a CLASS-EXPRESSION constructor-assigned member (`const X = class { constructor(){ this._a = 1 } }`) was published by NOTHING: the ctor-assigned collector used `scopeOwnerName` (a Class scope, and a class expression pushes none). Fixed: owner falls back to `enclosingConstructorOwner` (walking through the constructor's method_definition to the class or its binding) and the differential oracle derives the same row for a class expression | probe `.tmp-probe/cector2.js`: `_a:property@X` + `contains X -> _a`; vega differential MISSING=0 unexplained=0; JS 114/0, tsc 0 | FIXED (this commit) |
+
+| JA-060 | P2 | differential oracle | the JS `exports` oracle read only identifier declarators, so a DESTRUCTURED export (`export const { command, handler, tasks } = make()`, emitted by the analyzer since JA-A11) had no truth — **9 unexplained** on redwood (yargs CLI commands). Fixed: the oracle derives the bound pattern names (`jsPatternBoundNames`: object pair values, array elements, rest/assignment patterns) | redwood differential: unexplained 9 -> 0; lodash/vega/bootstrap/graphql-js/svelte/vue-core stay 0 | FIXED 3933fe1e4 |
+
+| JA-061 | P2 | core analyzer | a `this.x = …` assignment inside a nested NON-ARROW function was collected as a class member although `this` there is dynamic: the ctor-assigned collector used `scopeOwnerName(scopeStack)` (which walks past nested function scopes) while the call walk correctly withdrew `this.run()` in the same spot. Measured: `class C { constructor(){ function inner(){ this._notC = 1 } } }` published `_notC:property@C`, and nomad's decorator-argument `this.error` invented a member. Fixed: the owner comes from `enclosingConstructorOwner` (constructor/arrow chain to the class or class-expression binding) and a non-arrow function boundary collects NOTHING (no fallback to the stack's Class scope) | probe `.tmp-probe/nestedfn2.js`; nomad unexplained 1 -> 0; JS 114/0, vue 66/0, svelte 58/0 | FIXED 67e4fae89 |
+| JA-062 | P2 | differential oracle | the generic JS/TS tree walker descended into DECORATOR subtrees, deriving `instantiates`/`calls` truth from a decorator's own argument body while the analyzer skips it whole (`inDecoratorPosition`): nomad's `@task(function*(){ new Duration(…) })` was the last MISSING row. Fixed: the walker returns at a `decorator` node for js/ts/tsx/jsx | nomad differential: MISSING 1 -> 0; lodash/graphql-js/redwood stay 0 | FIXED b7b00d06e |
+
+## Analyzer-gate status (round 13)
+
+`script/m14/verify-analyzer-gates.ts` → 76 gates: 55 PASS / 17 KNOWN-RED / 4 REGRESSION (fresh
+HOME). The 4 "regressions" (`verify-rust-ruby-endpoint-reconciliation`, `verify-swift-stored-overloads`,
+`verify-typescript-factory-mutations`, `verify-typescript-field-mutations`) were re-run on the
+pre-audit base commit `1589e93a5` in a separate worktree under the same fresh HOME and FAIL
+identically there — they are pre-existing environment/gate state, not caused by the JavaScript
+audit; no JS gate is among them. (`verify-incremental-import-parity`, previously in the same list,
+now passes.)environment/gate state, not caused by the JavaScript audit; no JS gate is among them.
+
+## Round 14 — corpus-wide differential sweep + analyzer/oracle alignment (2026-12-27)
+
+Ran the JS differential across every JS-bearing corpus available, and repaired each analyzer/oracle
+disagreement it exposed (all are now 0 MISSING / 0 unexplained):
+
+| corpus | before | after |
+|---|---|---|
+| bootstrap (116 files) | MISSING 276, unexplained 320 | 0 / 0 (JA-054 static overrides, JA-055 ctor-assigned contains) |
+| graphql-js (71) | MISSING 21 | 0 (JA-057 member key spelling) |
+| vue-core (31) | MISSING 1 + unexplained 1 | 0 / 0 (JA-056 module-qualified aliased import) |
+| vega (80) | MISSING 8 + unexplained 2 | 0 / 0 (JA-058 ctor arm arrows + class-expression, JA-059) |
+| redwood (80) | unexplained 9 | 0 (JA-060 destructured exports) |
+| nomad (80) | MISSING 2 + unexplained 1 | 0 / 0 (JA-061 ctor-assigned function boundary, JA-062 oracle decorator subtree) |
+| lodash (55), svelte (80), bulma (106), consul (80), vault (80), hasura-engine (80), apollo-server, shopify, redwood, element-plus | 0 / 0 | 0 / 0 |
+
+Final gates: JS fixtures 114/0, vue 66/0, svelte 58/0, TS 147/0; routes 24/24; bridge contract 22/22;
+tsc 0; analyzer regex 0; 54 PASS / 17 KNOWN-RED / 5 pre-existing regressions (verified failing at base
+`1589e93a5` in a clean worktree — no JS gate among them).
+
+Remaining OPEN (all design decisions, not defects): JA-B04, JA-A12, JA-045.
+
+| JA-063 | P3 | gate contradiction (stale) | `verify-js-import-seam.ts` is stale against the current brain_import/imports-edge convention: it keys rows by `imported_as` expecting the local binding for a DEFAULT/plain import (now NULL, pinned by `verify-import-alias.ts`) and expects the OLD module-qualified edge spellings (`./m.js:alpha`, `./m.js:bee`, `./m.js:thing`), which the lane replaced with bare declared names (JSD53) or declared items (JA-056). Fails 5 of 8 identically on the pre-audit base `1589e93a5`. Not "fixed" by reverting the current contract; needs the stale gate rewritten to the current convention | measured on base and HEAD: 3/8 pass, same 5 failures | FIXED — gate rewritten to the current convention (plain import imported_as NULL, declared-name edge spellings, side-effect row); 8/8 pass | 4ff818a8c |
+
+| JA-064 | P2 | store / import binding | a bare-target `imports` row (module named in `metadata.module`, item in `target_external`) reached only the earlier name passes and bound to a same-named symbol from an UNRELATED file: in the binding-resolution gate fixture, two star-barrel imports (`lib/star.js` -> `lib/parse.js`) bound to `lib/decoy.js:parse` (gate B6). Fix: `binding-resolution` now plans `imports` rows with the module the row itself names — surface, declared alias, re-export chain and star redistribution of THAT module, unique evidence only (a star-barrel item binds via `import-star`). | gate `verify-js-binding-resolution.ts`: 46/47 -> **47/47** (B6 passes; B7 reads the effective binding via COALESCE); JS 114/0, vue 66/0, svelte 58/0, TS 147/0, tsc 0 | FIXED (this commit) |
+
+## Round 15 — final closure (2026-12-27)
+
+Final state on branch `javascript-review-2026-12-26` = `main` (`0b3dc1e48`):
+
+- All JS corpus differentials: 0 MISSING / 0 unexplained (lodash, svelte, bootstrap, graphql-js,
+  vue-core, vega, redwood, nomad, bulma, consul, vault, hasura-engine, apollo-server, shopify).
+- JS gate `verify-js-binding-resolution.ts` **47/47**; `verify-js-import-seam.ts` **8/8**;
+  `verify-js-source-attribution.ts` 12/12; `verify-js-census.ts` PASS; routes **24/24**;
+  bridge-contract **22/22**; bridge-plane 10/10; full 50-lane fixture suite ALL PASS
+  (javascript 114/0, vue 66/0, svelte 58/0, typescript 147/0); tsc 0; analyzer regex count 0.
+- Analyzer gates: 55 PASS / 17 KNOWN-RED / 4 pre-existing regressions (verified failing at the
+  pre-audit base `1589e93a5` in a clean worktree — no JS gate among them).
+- JS analyzer `analyze()` on lodash.js (546 KB): ~1.8s (was 9.3s before the scope index).
+
+Remaining OPEN are DESIGN decisions, not defects: JA-B04 (gate-side claim), JA-A12 (`Object.create`
+prototype — no real corpus shape), JA-045 (site-scoped bound-name refusal — measured opportunity).

@@ -181,3 +181,59 @@ JAVA-R2-L-008 — narrowing the bounded-path xlang evidence/bridge reads by `tou
 belongs in the shared `cross-language-evidence.ts` / `cross-language-bridges.ts` signature that
 every lane owns, so it is left for the shared-pass owner; measured cost is 16.2 ms/file on the
 300-file sample, within noise of round 1 (15.8 ms/file).
+
+
+## Remaining work — handoff for the next Java session (state at 2026-12-28)
+
+The Java lane's round-1 and round-2 work is complete and merged (`main` contains
+`java-review-2026-12-26`). The user is taking the shared cross-language layer; the items below are
+the ones still open when the Java lane resumes. Each is a fresh-review candidate, not a known
+regression.
+
+### Blocked on the shared cross-language layer (owner: user)
+- **JAVA-R2-L-008** — bounded-path xlang reads rebuild every file-text/banner/import index. Needs a
+  `touchedFileIds` parameter threaded through `deriveBridgeEdges` / `markImportPathEdges` (shared
+  signatures). Measured 16.2 ms/file on the 300-file sample, no regression.
+- When the shared bridge contract changes again (it moved twice during this review), re-check that
+  Java's bridge-fact emission in `extractJavaFacts` / `extractMessageContracts` still matches the
+  contract and that the bridge-contract gate still covers the Java rows (Spring route, JNI ABI,
+  Flutter Android channel, Kafka message-contract).
+
+### Open in the analyzer / store (next Java pass)
+- **`kindAmbiguous` `uses` rows** (~969 on the round-2 arm): a read whose owner declares BOTH a
+  field and a method of the same name declines. The analyzer's own `isBareRead` / `isFieldAccess`
+  already states it is a read; a `metadata.memberKind` narrowing in the shared owner channel
+  (`member-owner-resolution.ts`) was drafted and REVERTED because the gate's mirror
+  (`script/m14/owner-channel.ts` `ownerChannelVerdict`) would need the same rule to stay in sync.
+  Proposed: add the hint in both places and a control arm.
+- **`ownerAbsent` on library-typed receivers** (66k calls): adjudicated as correct (C-005) — do not
+  "fix" by keeping the bare-name binding; only revisit if the owner channel gains a library-type
+  index.
+- **`references` unresolved on dotted external imports** (e.g. `org.jkiss.code.NotNull`, 35,707
+  rows): verified NOT a defect — the store's `applyJavaExternalDeclaration` claims them; the gate
+  does not model that pass. Only changes if the gate gains store-pass modelling.
+- **Fluent chains on library types** (C-006): project chains are typed; library chains have no
+  resolvable owner. Planned depth item only.
+- **A-016-era fixture gaps** that were not covered by the 8 new fixtures: `this::`/`super::`,
+  `synchronized`, `finally`, `yield` switch expressions, text blocks — probes show no corruption but
+  there is no fixture pinning them.
+- **`unresolved` residual**: after round 2, unresolved 141,585 / ambiguous 166,171 on the
+  whole-population arm (residual 308,252). The remaining wall is the name-collision mass and the
+  library-owner class; both were mined and adjudicated in `ROUND2-CORE.md` /
+  `ROUND2-XLANG.md`. The next pass should start from the dump (`.tmp-java-review/arm-r2.txt`, not
+  tracked) and re-mine the top classes rather than restating these.
+
+### Verification to re-run when resuming
+```
+bun run script/m14/run-fixtures.ts --lang java
+npx tsc --noEmit -p tsconfig.json
+npx tsx script/xl/verify-bridge-contract.mts
+npx tsx validation/cross-language-fixtures/routes/verify.mts
+npx tsx script/xl/verify-xl-fixes.mts
+npx tsx script/java-lane/guard-import-precedence.ts
+npx tsx script/java-lane/guard-static-receiver.ts
+npx tsx script/java-lane/guard-c5-cross-file-receiver.ts
+bun run validation/java-lane/review-2026-12-26/probes/xl-probe.ts
+bun run validation/java-lane/review-2026-12-26/probes/r2-xlang-probe.ts
+```
+State at handoff: java fixtures 124/124, tsc exit 0, bridge gate 22/22, routes 22/22.

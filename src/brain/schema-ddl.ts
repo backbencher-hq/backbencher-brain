@@ -754,6 +754,7 @@ export const BRIDGE_FACT_DDL = `
     CREATE INDEX IF NOT EXISTS brain_bridge_fact_mech_idx ON brain_bridge_fact(project_id, mechanism);
     CREATE INDEX IF NOT EXISTS brain_bridge_fact_key_idx ON brain_bridge_fact(project_id, contract_key);
     CREATE INDEX IF NOT EXISTS brain_bridge_fact_source_idx ON brain_bridge_fact(project_id, source_file);
+    CREATE INDEX IF NOT EXISTS brain_bridge_fact_from_name_idx ON brain_bridge_fact(project_id, from_name);
     CREATE TABLE IF NOT EXISTS brain_bridge_link (
       id TEXT PRIMARY KEY NOT NULL,
       project_id TEXT NOT NULL,

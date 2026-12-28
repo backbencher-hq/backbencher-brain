@@ -112,6 +112,10 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
       extractJsRoutesAndRequests(root, input.filePath, facts)
       extractJsPlatformChannels(root, input.filePath, facts)
       extractJsSubprocess(root, input.filePath, facts)
+      extractJsFfi(root, input.filePath, facts)
+      extractTsDecoratorRoutes(root, input.filePath, facts)
+      extractTsNodeAddonFacts(root, input.filePath, facts)
+      extractTsGeneratedFacts(root, input.filePath, facts)
     } else if (lang === "python") {
       extractPythonRoutesAndRequests(root, input.filePath, facts)
       extractPythonSubprocess(root, input.filePath, facts)
@@ -316,7 +320,24 @@ function extractJsRoutesAndRequests(root: TSNode, filePath: string, out: BridgeF
     if (calleeType === "identifier" && clientNames.has(calleeText)) {
       const path = normalizeBridgeRoutePath(first)
       if (path) {
-        const method = "GET"
+        // `fetch(url, { method: 'POST' })` — read the method from the options object's `method`
+        // pair instead of assuming GET; an axios/ky config object is the same shape. Without
+        // this a POST request was paired with a GET route definition (wrong contract).
+        let method = "GET"
+        const argsNode = childNodes(node).find((c) => c.type === "arguments")
+        if (argsNode) {
+          const opt = childNodes(argsNode).find((c) => c.type === "object")
+          if (opt) {
+            for (const pair of childNodes(opt)) {
+              if (pair.type !== "pair") continue
+              const key = childNodes(pair)[0]
+              if (key && String(key.text ?? "") === "method") {
+                const lit = stringLiterals(pair)[0]
+                if (lit) method = lit.toUpperCase()
+              }
+            }
+          }
+        }
         out.push(requestFact(node, filePath, method, path, `fetch(${JSON.stringify(first)})`))
         return
       }
@@ -378,6 +399,50 @@ function requestFact(node: TSNode, filePath: string, method: string, path: strin
   }
 }
 
+
+/**
+ * JS NATIVE-ADDON FFI (the contract doc names `napi` as FFI evidence; there was no JS arm).
+ * `const { addNumbers } = require('./addon.node')` binds a native export by its ABI name; the
+ * declared name is the contract key, which is what pairs with the C `addNumbers` definition.
+ * Only a `.node` require is admitted: an ordinary virtual module is not a native boundary.
+ */
+function extractJsFfi(root: TSNode, filePath: string, out: BridgeFact[]): void {
+  walk(root, (node) => {
+    if (node.type !== "variable_declarator") return
+    const kids = childNodes(node)
+    const nameNode = kids[0]
+    const value = kids[kids.length - 1]
+    if (!nameNode || !value || value.type !== "call_expression") return
+    const callee = String(childNodes(value)[0]?.text ?? "")
+    if (callee !== "require") return
+    const lits = stringLiterals(value)
+    const spec = lits[0] ?? ""
+    if (!spec.endsWith(".node")) return
+    // Destructured bindings `{ addNumbers }` name the ABI symbols directly.
+    const declared: string[] = []
+    if (nameNode.type === "object_pattern") {
+      for (const c of childNodes(nameNode)) {
+        if (c.type === "shorthand_property_identifier_pattern" || c.type === "identifier") declared.push(String(c.text ?? ""))
+      }
+    }
+    for (const name of declared) {
+      if (!name) continue
+      out.push({
+        mechanism: "ffi",
+        role: "binds",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "symbol", name, file: filePath, line: node.startPosition?.row + 1 },
+        to: { kind: "external", name, file: filePath, line: node.startPosition?.row + 1 },
+        contractKey: name,
+        witness: `require(${JSON.stringify(spec)}) destructures native export ${name}`,
+        line: node.startPosition?.row + 1,
+        sourceLanguage: "javascript",
+      })
+    }
+  })
+}
+
 function extractJsPlatformChannels(root: TSNode, filePath: string, out: BridgeFact[]): void {
   // JS/TS has no Flutter platform channels in the Dart/Kotlin/Swift sense;
   // Electron/Tauri message channels are out of the first contract. Leave empty.
@@ -420,6 +485,127 @@ function extractJsSubprocess(root: TSNode, filePath: string, out: BridgeFact[]):
   })
 }
 
+/**
+ * TypeScript/JS NATIVE ADDON BOUNDARY: a `require('./x.node')` / `import './x.node'`
+ * specifier names a compiled addon whose ABI name is the `.node` stem. Emitted as an
+ * `ffi` fact (`binds`, contractKey = stem) so the two-plane model sees the boundary even
+ * though the binary itself is not an indexed language. The native side may declare a
+ * definition with the same ABI name; if not, the fact simply stays unpaired — an honest
+ * "declared boundary, no counterpart", never a name guess. AST-only: the specifier is read
+ * from the string literal node, so a comment cannot produce a fact.
+ */
+function extractTsNodeAddonFacts(root: TSNode, filePath: string, out: BridgeFact[]): void {
+  const specs: Array<{ spec: string; line: number }> = []
+  walk(root, (n) => {
+    if (n.type !== "call_expression") return
+    const fn = n.childForFieldName?.("function") ?? childNodes(n)[0]
+    if (!fn || fn.type !== "identifier" || String(fn.text ?? "") !== "require") return
+    const args = n.childForFieldName?.("arguments") ?? childNodes(n).find((c) => c.type === "arguments")
+    for (const l of args ? stringLiterals(args) : []) {
+      if (l.endsWith(".node")) specs.push({ spec: l, line: (n.startPosition?.row ?? 0) + 1 })
+    }
+  })
+  walk(root, (n) => {
+    if (n.type !== "import_statement") return
+    for (const l of stringLiterals(n)) {
+      if (l.endsWith(".node")) specs.push({ spec: l, line: (n.startPosition?.row ?? 0) + 1 })
+    }
+  })
+  const seen = new Set<string>()
+  for (const { spec, line } of specs) {
+    if (seen.has(spec)) continue
+    seen.add(spec)
+    const base = spec.slice(spec.lastIndexOf("/") + 1)
+    const stem = base.endsWith(".node") ? base.slice(0, base.length - ".node".length) : base
+    if (!stem) continue
+    out.push({
+      mechanism: "ffi",
+      role: "binds",
+      evidenceKind: "ast",
+      certainty: "declared",
+      from: { kind: "file", name: filePath, file: filePath },
+      to: { kind: "external", name: spec, file: filePath },
+      contractKey: stem,
+      witness: `.node addon require ${JSON.stringify(spec)} (ABI stem ${stem})`,
+      line,
+      sourceLanguage: "typescript",
+      targetLanguage: undefined,
+    })
+  }
+}
+
+/**
+ * GENERATED ARTIFACT facts (TS/JS): a file whose own leading COMMENT node carries a
+ * generator banner naming the schema it was generated from is a `generated-code` fact
+ * `generates` -> that schema file. AST-only: the banner is read from tree-sitter `comment`
+ * nodes (so a marker inside a string literal is not a comment node and cannot match), and
+ * the source path is parsed with string helpers, never regex over source.
+ *
+ * The banner shapes read (the ones real generators write):
+ *   // Generated by protoc-gen-ts. DO NOT EDIT.  +  // source: proto/user.proto
+ *   // @generated by protobuf-ts 2.9.1           +  // @generated from file user.proto (package x)
+ *   // Code generated by graphql-codegen. DO NOT EDIT.
+ * A banner with no named source yields no fact (a "generated" claim with no counterpart is
+ * not a link, and inventing one would be a guess).
+ */
+function extractTsGeneratedFacts(root: TSNode, filePath: string, out: BridgeFact[]): void {
+  const comments: Array<{ text: string; line: number }> = []
+  walk(root, (n) => {
+    if (n.type === "comment") comments.push({ text: String(n.text ?? ""), line: (n.startPosition?.row ?? 0) + 1 })
+  })
+  if (comments.length === 0) return
+  let marked = false
+  let schema: string | null = null
+  for (const c of comments) {
+    // Strip the comment delimiters with string helpers (the text came from an AST comment
+    // node; no regex literal is needed to read its banner).
+    let body = c.text
+    if (body.startsWith("//")) body = body.slice(2)
+    else if (body.startsWith("/*")) body = body.slice(2)
+    while (body.endsWith("*") || body.endsWith("/")) body = body.slice(0, -1)
+    body = body.trim()
+    const lower = body.toLowerCase()
+    if (
+      lower.includes("code generated by") ||
+      lower.includes("generated by the protocol buffer compiler") ||
+      lower.startsWith("@generated") ||
+      lower.includes("do not edit") ||
+      lower.includes("auto-generated")
+    ) {
+      marked = true
+    }
+    for (const marker of ["source:", "@generated from file ", "generated from file ", "from file "]) {
+      const at = lower.indexOf(marker)
+      if (at < 0) continue
+      const rest = body.slice(at + marker.length).trim()
+      let token = ""
+      for (let i = 0; i < rest.length; i++) {
+        const ch = rest[i]!
+        if (ch === " " || ch === "\t" || ch === "(" || ch === "," || ch === ";") break
+        token += ch
+      }
+      token = token.replace(/^["'`]+/, "").replace(/["'`]+$/, "")
+      if (token.includes(".") && !token.includes("://")) {
+        schema = token
+        break
+      }
+    }
+    if (schema) break
+  }
+  if (!marked || !schema) return
+  out.push({
+    mechanism: "generated-code",
+    role: "generates",
+    evidenceKind: "marker-comment",
+    certainty: "declared",
+    from: { kind: "file", name: filePath, file: filePath },
+    to: { kind: "file", name: schema, file: schema },
+    contractKey: `gen:${schema}`,
+    witness: `generated banner names source ${JSON.stringify(schema)}`,
+    line: 1,
+    sourceLanguage: "typescript",
+  })
+}
 /** Python keyword argument values read as AST children: `url_prefix="/api"` and
  *  `methods=["POST", "PUT"]` both arrive as `keyword_argument` nodes; the list is
  *  read from the value's `string` children, never from the node's text. */
@@ -1479,6 +1665,87 @@ function extractGoRoutes(root: TSNode, filePath: string, out: BridgeFact[]): voi
   })
 }
 
+/** TypeScript/JavaScript NestJS-style decorator routes: `@Controller('prefix')` on a class and
+ *  `@Get(':id')` / `@Post()` / ... on a method. The route path is the composed
+ *  `prefix + methodPath`; the contract key is `METHOD path`. Parsed from AST nodes only. */
+function extractTsDecoratorRoutes(root: TSNode, filePath: string, out: BridgeFact[]): void {
+  const decMethods: Record<string, string> = {
+    Get: "GET", Post: "POST", Put: "PUT", Patch: "PATCH", Delete: "DELETE", Options: "OPTIONS", Head: "HEAD", All: "ALL",
+  }
+  const decoratorParts = (node: TSNode): { name: string; literals: string[] } | null => {
+    if (!node || node.type !== "decorator") return null
+    const call = childNodes(node).find((c) => c.type === "call_expression")
+    const target = call ? childNodes(call)[0] : childNodes(node)[0]
+    if (!target) return null
+    let name = ""
+    if (target.type === "identifier") name = String(target.text ?? "")
+    else if (target.type === "member_expression") {
+      const parts = childNodes(target)
+      name = String(parts[parts.length - 1]?.text ?? "")
+    }
+    if (!name) return null
+    const args = call ? childNodes(call).find((c) => c.type === "arguments") : null
+    return { name, literals: args ? stringLiterals(args) : [] }
+  }
+  const decoratorsOf = (classNode: TSNode, cls: TSNode): TSNode[] => {
+    const direct = childNodes(classNode).filter((c) => c.type === "decorator")
+    // In the TS grammar a decorated exported class keeps its decorator on the wrapping
+    // export_statement (`export_statement decorator: (decorator) declaration: (class_declaration)`).
+    const parent = cls.parent
+    const onParent = parent && parent.type === "export_statement" ? childNodes(parent).filter((c) => c.type === "decorator") : []
+    return [...direct, ...onParent]
+  }
+  walk(root, (node) => {
+    if (node.type !== "class_declaration" && node.type !== "class") return
+    const clsDecorators = decoratorsOf(node, node)
+    if (clsDecorators.length === 0) return
+    let prefix = ""
+    for (const d of clsDecorators) {
+      const info = decoratorParts(d)
+      if (info && info.name === "Controller" && info.literals.length > 0) {
+        prefix = info.literals[0]!
+        break
+      }
+    }
+    const body = node.childForFieldName?.("body") ?? childNodes(node).find((c) => c.type === "class_body")
+    if (!body) return
+    // In the TS grammar a method/field DECORATOR is a SIBLING of the member inside
+    // `class_body`, not a child of `method_definition`. Attach a pending decorator to the
+    // member that follows it.
+    let pendingDecs: TSNode[] = []
+    for (const member of childNodes(body)) {
+      if (member.type === "decorator") { pendingDecs.push(member); continue }
+      if (member.type !== "method_definition" && member.type !== "public_field_definition") { pendingDecs = []; continue }
+      const nameNode = member.childForFieldName?.("name") ?? childNodes(member).find((c) => c.type === "property_identifier" || c.type === "identifier")
+      const methodName = String(nameNode?.text ?? "")
+      const memberDecs = [...pendingDecs, ...childNodes(member).filter((c) => c.type === "decorator")]
+      pendingDecs = []
+      if (!methodName) continue
+      for (const d of memberDecs) {
+        const info = decoratorParts(d)
+        if (!info || !(info.name in decMethods)) continue
+        const verb = decMethods[info.name]!
+        const sub = info.literals.length > 0 ? info.literals[0]! : ""
+        const rawPath = (prefix || "") + (sub.startsWith("/") || prefix === "" ? sub : "/" + sub)
+        if (!prefix && !sub) continue
+        const path = normalizeBridgeRoutePath(rawPath.startsWith("/") ? rawPath : "/" + rawPath)
+        if (!path) continue
+        out.push({
+          mechanism: "http-contract",
+          role: "defines",
+          evidenceKind: "ast",
+          certainty: "declared",
+          from: { kind: "route", name: path, method: verb, file: filePath, line: d.startPosition?.row + 1 },
+          to: { kind: "symbol", name: methodName, file: filePath, line: member.startPosition?.row + 1 },
+          contractKey: routeContractKey(verb, path) ?? undefined,
+          witness: `@${info.name}(${JSON.stringify(sub)}) on ${methodName}${prefix ? ` (Controller ${JSON.stringify(prefix)})` : ""}`,
+          line: d.startPosition?.row + 1,
+          sourceLanguage: "typescript",
+        })
+      }
+    }
+  })
+}
 /** Rust (axum/actix) route attributes: `#[get("/users")]` / `#[post]` / `#[put]` /
  *  `#[delete]` / `#[patch]` / `#[head]` / `#[options]` / `#[route("/x", get)]` on the
  *  NEXT item. The path/method come from the string literal and the attribute's own name
@@ -1766,6 +2033,30 @@ function extractImportFacts(root: TSNode, filePath: string, lang: string, out: B
   if (lang === "typescript" || lang === "tsx" || lang === "javascript" || lang === "jsx") {
     walk(root, (n) => {
       if (n.type !== "import_statement") return
+      for (const l of stringLiterals(n)) if (extOk(l)) specs.push(l)
+    })
+    // CommonJS `require('./tool.py')` loads a project file; the AST callee is the identifier
+    // `require` (member calls like `foo.require(...)` are a different API and excluded).
+    walk(root, (n) => {
+      if (n.type !== "call_expression") return
+      const fn = n.childForFieldName?.("function") ?? childNodes(n)[0]
+      if (fn && fn.type === "identifier" && String(fn.text ?? "") === "require") {
+        const args = n.childForFieldName?.("arguments") ?? childNodes(n).find((c) => c.type === "arguments")
+        for (const l of args ? stringLiterals(args) : []) if (extOk(l)) specs.push(l)
+        return
+      }
+      // DYNAMIC import(): `await import('./tool.py')` / `import('./mod')` — the AST callee is an
+      // `import` node (not an identifier), so the require arm above never saw it. (XL-C-003)
+      if (fn && fn.type === "import") {
+        const args = n.childForFieldName?.("arguments") ?? childNodes(n).find((c) => c.type === "arguments")
+        for (const l of args ? stringLiterals(args) : []) if (extOk(l)) specs.push(l)
+      }
+    })
+    // RE-EXPORT: `export { x } from './util'` / `export * from './util2'` loads the module the
+    // same way an import does, and an `import-path` fact is owed for it (the file's own edge
+    // names the target). AST-only: only string literals inside `export_statement` nodes read.
+    walk(root, (n) => {
+      if (n.type !== "export_statement") return
       for (const l of stringLiterals(n)) if (extOk(l)) specs.push(l)
     })
   } else if (lang === "python") {

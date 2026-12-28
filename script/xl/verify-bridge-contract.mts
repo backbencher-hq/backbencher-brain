@@ -88,12 +88,21 @@ async function main(): Promise<void> {
   check("Dart ↔ Swift platform channel links", has("platform-channel", "swift", "dart"), JSON.stringify(links))
   check("TypeScript ↔ Python HTTP links", has("http-contract", "python", "typescript"), JSON.stringify(links))
   check("Kotlin Spring route ↔ TypeScript client link", has("http-contract", "kotlin", "typescript"), JSON.stringify(links))
-  check("C# ↔ C FFI link", has("ffi", "csharp", "c"), JSON.stringify(links))
+  check("C# ↔ C FFI link", has("ffi", "csharp", "c") || has("ffi", "c", "csharp"), JSON.stringify(links))
   check("TypeScript → Python subprocess link", has("subprocess", "typescript", "python"), JSON.stringify(links))
   // JAVA lane (round-2): a Java Spring `@GetMapping("/api/orders/{id}")` ↔ TS fetch, and a Java
   // `native` method ↔ its mangled C JNI export. Both pair through the two-plane contract.
   check("Java Spring route ↔ TypeScript client link", has("http-contract", "java", "typescript"), JSON.stringify(links))
   check("Java JNI native ↔ C mangled export link", has("ffi", "c", "java") || has("ffi", "java", "c"), JSON.stringify(links))
+  // TypeScript native addon: a `require('./addon.node')` specifier contributes an `ffi` fact
+  // keyed on the .node stem; the C side declares the same ABI name. The two-plane model pairs
+  // them by contract key (never by a name-collision heuristic).
+  check("TypeScript .node addon ↔ C FFI link", has("ffi", "typescript", "c") || has("ffi", "c", "typescript"), JSON.stringify(links))
+  // Generated artifact: a TS file whose comment banner names the .proto schema contributes a
+  // generated-code fact; the payload type is inferred from the target extension (protobuf).
+  check("TypeScript generated artifact ↔ protobuf schema link",
+    has("generated-code", "typescript", "protobuf") || has("generated-code", "protobuf", "typescript"),
+    JSON.stringify(links))
   // Flutter MethodChannel on Android: Dart `invokeMethod('getUser')` ↔ Java `setMethodCallHandler`
   // handling `getUser` on the same channel name.
   check("Dart ↔ Java platform channel link", has("platform-channel", "java", "dart"), JSON.stringify(links))
@@ -136,6 +145,65 @@ async function main(): Promise<void> {
   // Negative: the extractor does not self-match its own source.
   const selfFacts = extractBridgeFacts({ language: "typescript", filePath: "self.ts", content: "", tree: (await ASTEngine.parseTree("app.ts", `export const s = "ROUTE_REQUESTS";`)).tree.rootNode })
   check("a plain constant string yields NO fact", selfFacts.length === 0, JSON.stringify(selfFacts))
+
+  // Negative (TypeScript lane, TS-B3-001 class): a CLIENT call `api.get('/x')` is a request,
+  // never a route DEFINITION — a definition needs a handler argument (`app.get('/x', h)`).
+  // A definition fact here would register the client function as the server side and make a
+  // foreign client bridge to another client across families.
+  const apiTree: any = await ASTEngine.parseTree("api.ts", `async function loadB(){ return api.get('/api/b') }\napp.get('/api/a', h)\nexport function h(){}\n`)
+  const apiFacts: any[] = extractBridgeFacts({ language: "typescript", filePath: "api.ts", content: "", tree: apiTree.tree.rootNode })
+  const apiClientAsDef = apiFacts.filter((f: any) => f.role === "defines" && (f.from?.name === "/api/b"))
+  const apiClientReq = apiFacts.filter((f: any) => f.role === "requests" && (f.to?.name === "/api/b"))
+  check("a client api.get('/x') is a request, not a route definition", apiClientAsDef.length === 0 && apiClientReq.length === 1, JSON.stringify(apiFacts))
+  check("a server app.get('/x', handler) still defines a route", apiFacts.some((f: any) => f.role === "defines" && f.from?.name === "/api/a"), JSON.stringify(apiFacts))
+
+  // TypeScript NestJS decorator routes and CommonJS require facts (lead round-3 add-on).
+  const nestTree: any = await ASTEngine.parseTree("users.controller.ts",
+    `@Controller('users')\nexport class UsersController {\n  @Get(':id')\n  findOne() {}\n}\nconst tool = require('./tool.py')\n`)
+  const nestFacts: any[] = extractBridgeFacts({ language: "typescript", filePath: "users.controller.ts", content: "", tree: nestTree.tree.rootNode })
+  check("a NestJS @Controller/@Get decorator pair defines a composed route",
+    nestFacts.some((f: any) => f.mechanism === "http-contract" && f.role === "defines" && f.contractKey === "GET /users/{}" && f.to?.name === "findOne"),
+    JSON.stringify(nestFacts))
+  check("a CommonJS require('./tool.py') yields an import-path fact",
+    nestFacts.some((f: any) => f.mechanism === "import-path" && f.role === "imports" && f.to?.name === "./tool.py"),
+    JSON.stringify(nestFacts))
+
+  // Dynamic import() and `export ... from` re-exports load a project module the same way an
+  // import does; both must contribute an import-path fact (XL-C-003).
+  const dynTree: any = await ASTEngine.parseTree("dyn.ts",
+    `export async function load(){ const m = await import('./tool.py'); return m }\n`)
+  const dynFacts: any[] = extractBridgeFacts({ language: "typescript", filePath: "dyn.ts", content: "", tree: dynTree.tree.rootNode })
+  check("a dynamic import('./tool.py') yields an import-path fact",
+    dynFacts.some((f: any) => f.mechanism === "import-path" && f.to?.name === "./tool.py"), JSON.stringify(dynFacts))
+  const reexpTree: any = await ASTEngine.parseTree("reexp.ts",
+    `export { x } from './util'\nexport * from './util2'\n`)
+  const reexpFacts: any[] = extractBridgeFacts({ language: "typescript", filePath: "reexp.ts", content: "", tree: reexpTree.tree.rootNode })
+  check("an export { x } from './util' re-export yields an import-path fact",
+    reexpFacts.some((f: any) => f.mechanism === "import-path" && f.to?.name === "./util"), JSON.stringify(reexpFacts))
+
+  // A wildcard route method (Express app.all / NestJS @All) answers every verb and must pair
+  // with a specific-method request — the key must normalize to the `*` wildcard, not `ALL`.
+  const { routeContractKey, routeKeyMatches, normalizeBridgeMethod } = await import(join(ROOT, "src/ast/bridge-contract.ts"))
+  const allKey = routeContractKey("all", "/api/x")
+  const getKey = routeContractKey("GET", "/api/x")
+  check("app.all/@All normalizes to the wildcard and matches a GET request",
+    normalizeBridgeMethod("ALL") === null && allKey === "* /api/x" && getKey === "GET /api/x" &&
+      routeKeyMatches(allKey!, getKey!),
+    `ALL=${normalizeBridgeMethod("ALL")} all=${allKey} get=${getKey}`)
+
+  // XL-C-001: a `candidate` fact must NEVER pair — the contract says "If the only evidence is
+  // a shared name, the fact must be `candidate` and must not pair." Proves BOTH pairing paths
+  // (the cross-family defines×requests join and the self-pairing file facts) refuse a candidate.
+  const { pairBridgeFacts } = await import(join(ROOT, "src/ast/bridge-contract.ts"))
+  const candidatePair = pairBridgeFacts([
+    { id: "c1", language: "typescript", fact: { mechanism: "http-contract", role: "defines", evidenceKind: "ast", certainty: "candidate", from: { kind: "route", name: "/api/x", method: "GET", file: "a.ts" }, to: { kind: "symbol", name: "h", file: "a.ts" }, contractKey: "GET /api/x" } },
+    { id: "c2", language: "python", fact: { mechanism: "http-contract", role: "requests", evidenceKind: "ast", certainty: "candidate", from: { kind: "symbol", name: "c", file: "b.py" }, to: { kind: "route", name: "/api/x", method: "GET", file: "b.py" }, contractKey: "GET /api/x" } },
+  ] as any)
+  check("a candidate-certainty fact never pairs (http-contract)", candidatePair.length === 0, JSON.stringify(candidatePair))
+  const candidateSelf = pairBridgeFacts([
+    { id: "c3", language: "typescript", fact: { mechanism: "subprocess", role: "spawns", evidenceKind: "ast", certainty: "candidate", from: { kind: "symbol", name: "run", file: "a.ts" }, to: { kind: "file", name: "tool.py", file: "tool.py" }, targetLanguage: "python" } },
+  ] as any)
+  check("a candidate-certainty fact never self-pairs (subprocess)", candidateSelf.length === 0, JSON.stringify(candidateSelf))
 
   db.close()
   report()

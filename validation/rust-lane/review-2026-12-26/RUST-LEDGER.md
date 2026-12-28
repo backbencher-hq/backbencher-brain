@@ -64,8 +64,8 @@ Baseline (2026-12-26, this worktree): `bun run script/m14/run-fixtures.ts --lang
 | RUST-E-15 | P2 | cross-language | Rust had zero bridge facts on the shared two-plane contract (http/subprocess/ffi/generated-code) | 2026-12-27 main landed the bridge-contract; analyze bridge-extract had no rust branch | FIXED (034280e15, b0e82c6da, 857291599, e20122ce3) | Rust extraction added: route attributes + axum Router::route, reqwest/ureq client calls, Command::new, #[no_mangle]/#[export_name], extern-C block declarations, prost/tonic generated-code; gate carries rust-ts/http, rust-c/ffi, rust-python/subprocess links (21/21) |
 | RUST-E-16 | P2 | receiver evidence | metadata.receiverType (store 'receiver proven' evidence) was set from a written type even when no in-file member was bound, so the name-only refusal skipped genuinely ambiguous bindings | probe `fn f(x: crate::ext::Bar) { x.m() }` → receiverType Bar though Bar not declared here | FIXED (d4d1c7f4f) | receiverType is set only for calls re-spelled onto a file-declared member; written types are a candidate marker only |
 | RUST-E-17 | P2 | symbols/receiver | `field_declaration` has no `type` field in the grammar, so same-file field types were never recorded | probe `self.f.m()` with `Bar { f: Foo }` | FIXED (d4d1c7f4f) | field type read from the second named child; self.f/x.f chain types resolve |
-| RUST-E-06/E-13 | P2/P3 | performance | ~11 whole-tree passes and per-identifier climbs; measured ~129 ms/file analyze | PASS-D-DEEP.md | OPEN | — |
-| RUST-E-09/E-10/E-11 | P3 | claims/docs | unmemoised manifest reads, src/bin crate-root claim, stale uses prose in ledger | PASS-D-DEEP.md | OPEN (low) | — |
+| RUST-E-06/E-13 | P2/P3 | performance | ~11 whole-tree passes and per-identifier climbs; two per-function passes each walked the whole tree for the function list | PASS-D-DEEP.md | PARTIAL (9a63e8de9) | function-item list collected once and shared between the two passes (E-13); remaining whole-tree passes not merged (E-06) |
+| RUST-E-09/E-10/E-11 | P3 | claims/docs | unmemoised manifest reads, src/bin crate-root claim, stale uses prose in ledger | PASS-D-DEEP.md | E-10/E-11 FIXED (8c8b2347b, efe251e01); E-09 OPEN | src/bin/<name>/ crate root fixed; ledger numbers corrected; manifest memo already present for facts (E-09 low) |
 | RUST-C-02 | P1 | uses | qualified-path intermediate segments (`io` in `std::io::stdout`) and type-path segments (`io` in `impl io::Write`, `gitignore` in `gitignore::Glob`) published `uses` rows once a `use` bound the module name | differential unexplained `uses io`/`uses gitignore` rows; probe `use std::io::{self}; impl io::Write` | FIXED (ce7965b2f) | intermediate segments and every `scoped_type_identifier` segment are refused as reads; uses oracle mirrors the rule |
 | RUST-C-03 | P1 | uses | the leaf of a scoped call path (`E::io(e)`, `CommandError::io(err)`) published `uses` beside `calls` when the name resolved | differential unexplained `uses stderr_to_command_error -> io`; probe `E::io(e)` → both `calls` and `uses` | FIXED (59edc7a9b) | the scoped path's leaf that is a call callee is refused; oracle mirrors |
 | RUST-C-04 | P3 | oracle | the differential `uses` oracle did not mirror RUST-D40 (turbofish callee) and `exports` truth did not publish `#[macro_export]` macros | 25/60-file samples showed `uses`/`exports` unexplained rows | FIXED (31f0d3143, ce7965b2f, 59edc7a9b) | oracle climbs generics; macro_export export truth added; after: 60-file samples ripgrep+cargo MISSING=0 unexplained=0 |
@@ -79,10 +79,12 @@ Baseline (2026-12-26, this worktree): `bun run script/m14/run-fixtures.ts --lang
 on the worktree HEAD after batches 1-12 (`validation/rust-lane/review-2026-12-26/` was run from the
 worktree; the gate is read-only and writes no evidence file):
 
-| type | before (2026-11-28 arm) | after | note |
-| --- | ---: | ---: | --- |
-| calls | 180,486 | 180,486 | `receiverType` evidence on self/written-type calls; still the method-receiver wall |
-| uses | 27,717 | 28,043 | scope-correct uses restored (+326) |
+| type | before (2026-11-28 arm) | round-1 arm | round-2 arm | note |
+| --- | ---: | ---: | ---: | --- |
+| calls | 180,486 | 180,486 | 180,486 | `receiverType` proof only on re-spelled calls; still the method-receiver wall |
+| uses | 27,717 | 28,043 | 23,088 | scope-correct uses restored, then qualified-path/callee segments stopped publishing (C-02/C-03) |
+| references | 39,278 | 39,278 | 40,384 | where-bound trait side now emitted (E-02) |
+| contains | 22,503 | 26,420 | 26,258 | tuple/enum-variant fields (A-11) |
 | contains | 22,503 | 26,420 | tuple/enum-variant field symbols (+3,917) |
 | imports | 13,495 | 13,747 | scope-identity dedupe (no loss) |
 | exports | 6,183 | 6,210 | `#[macro_export]` (+27) |
