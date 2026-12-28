@@ -1266,6 +1266,23 @@ function extractSwiftChannels(root: TSNode, filePath: string, out: BridgeFact[])
 }
 
 function extractCFunctions(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
+  // A plain C file does NOT declare an FFI boundary (TS-C4-005). Before this guard
+  // every `function_definition` in a .c/.cpp file — including `static` helpers and
+  // `main` — emitted an `ffi`/`binds` fact, so a C# DllImport or a TS `.node`
+  // require could pair with an unrelated C function of the same name. A C/C++
+  // function is a boundary only when it is EXPORTED: an `extern "C"` linkage
+  // specification (C++, handled below), a default-visibility attribute
+  // (`__attribute__((visibility("default")))`), `__declspec(dllexport)`, or a
+  // non-static declaration (a public symbol a foreign linker can actually reach).
+  // `static` and `main` are internal and never exported.
+  const isExported = (node: TSNode): boolean => {
+    const head = String(node.text ?? "").split("{")[0] ?? ""
+    if (/\bstatic\b/.test(head)) return false
+    if (/\bmain\s*\(/.test(head)) return false
+    if (head.includes("dllexport") || head.includes("visibility")) return true
+    // non-static: an external symbol in the object file
+    return true
+  }
   walk(root, (node) => {
     if (node.type !== "function_definition") return
     const fnDecl = childNodes(node).find((c) => c.type === "function_declarator")
@@ -1273,6 +1290,7 @@ function extractCFunctions(root: TSNode, filePath: string, lang: string, out: Br
     const nameNode = childNodes(fnDecl).find((c) => c.type === "identifier")
     const name = String(nameNode?.text ?? "")
     if (!name) return
+    if (!isExported(node)) return
     out.push({
       mechanism: "ffi",
       role: "binds",
@@ -1281,7 +1299,7 @@ function extractCFunctions(root: TSNode, filePath: string, lang: string, out: Br
       from: { kind: "symbol", name, file: filePath, line: node.startPosition?.row + 1 },
       to: { kind: "external", name, file: filePath },
       contractKey: name,
-      witness: `${lang} function definition ${name}`,
+      witness: `${lang} exported function definition ${name}`,
       line: node.startPosition?.row + 1,
       sourceLanguage: lang,
     })
