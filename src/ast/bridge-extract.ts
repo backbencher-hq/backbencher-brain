@@ -2205,9 +2205,14 @@ function extractHtmlResourceFacts(root: TSNode, filePath: string, out: BridgeFac
     const tagNameNode = childNodes(tagNode).find((c) => c.type === "tag_name")
     const tag = String(tagNameNode?.text ?? n.type).toLowerCase()
     const attrs = readAttrs(tagNode)
+    // `<a href>` / `<area href>` is a HYPERLINK, not a fetch: the analyzer's carrier table
+    // records it as a navigation, never an import. An `href` names a loaded resource only on
+    // <link> (rel-filtered), <script>, <style> and the SVG carriers.
+    const HREF_CARRIER_TAGS = new Set(["link", "script", "style", "use", "image", "base"])
     for (const a of attrs) {
       if (!RESOURCE_ATTRS.has(a.name)) continue
       if (a.name === "href") {
+        if (!HREF_CARRIER_TAGS.has(tag)) continue
         const rel = attrs.find((x) => x.name === "rel")?.value.toLowerCase() ?? ""
         const rels = rel.split(/\s+/).filter(Boolean)
         if (rels.length > 0 && !rels.some((r) => RESOURCE_RELS.has(r))) continue

@@ -41,6 +41,11 @@ const htmlNeg = `<html><head><link rel="stylesheet" href="https://cdn.example.co
 const hn = await factsOf("neg.html", "html", htmlNeg)
 check("html: scheme/protocol/absolute URLs yield no fact", hn.length === 0, JSON.stringify(hn.map((f: any) => f.to?.name)))
 
+// 2b. NEGATIVE: <a href> / <area href> are hyperlinks (navigation), never a resource load.
+const htmlAnchor = `<html><body><a href="./page.html">go</a><area href="./other.html"><link rel="stylesheet" href="./a.css"></body></html>`
+const ha = await factsOf("anchor.html", "html", htmlAnchor)
+check("html: <a href>/<area href> are hyperlinks, not resource facts", ha.length === 1 && ha[0].to?.name === "./a.css", JSON.stringify(ha.map((f: any) => f.to?.name)))
+
 // 3. CSS + SCSS imports.
 const css = `@import "./reset.css";\n.btn { color: red; }\n`
 const cf = await factsOf("site.css", "css", css)
