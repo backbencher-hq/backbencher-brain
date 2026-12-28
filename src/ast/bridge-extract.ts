@@ -513,6 +513,22 @@ function extractJsPlatformChannels(root: TSNode, filePath: string, out: BridgeFa
   void out
 }
 
+/** The script-like token of a spawned command string: `"python3 tools/x.py"` ->
+ *  `tools/x.py`; `sh -c "python3 x.py"` -> `x.py` (the shell's command literal is the
+ *  nested string, and the script token is read from it). A token with no script extension
+ *  and no path separator is not accepted (a bare program name is not a file). */
+function spawnScriptToken(lit: string): string {
+  if (!lit) return ""
+  if (!/\s/.test(lit)) return lit
+  const tokens = lit.trim().split(/\s+/)
+  // `sh -c "python3 x.py"` arrives as one literal in some call shapes; when the command
+  // carries a nested expression the last script-like token is still the script path.
+  for (const token of tokens) {
+    if (token.includes(".") || token.includes("/")) return token
+  }
+  return ""
+}
+
 function extractJsSubprocess(root: TSNode, filePath: string, out: BridgeFact[]): void {
   const spawnNames = new Set(["spawn", "spawnSync", "execFile", "execFileSync", "execSync", "exec", "fork"])
   walk(root, (node) => {
@@ -528,8 +544,24 @@ function extractJsSubprocess(root: TSNode, filePath: string, out: BridgeFact[]):
     if (!spawnNames.has(name)) return
     const argNode = kids[kids.length - 1]
     const lits = argNode ? stringLiterals(argNode) : []
+    // PY-R4-04: a shell command string (`exec("python3 tools/x.py")`,
+    // `spawn("sh", ["-c", "python3 tools/x.py"])`) carries the script path inside ONE
+    // literal with the interpreter as the first token; the old code stored the whole
+    // command line as the target file and never gave it a targetLanguage. The script token
+    // is the one with a path separator or script extension, and its language comes from the
+    // extension so the self-pair can cross families.
     for (const lit of lits) {
-      if (!lit.includes(".") && !lit.includes("/")) continue
+      const script = spawnScriptToken(lit)
+      if (!script || (!script.includes(".") && !script.includes("/"))) continue
+      const dot = script.lastIndexOf(".")
+      const ext = dot >= 0 ? script.slice(dot + 1).toLowerCase() : ""
+      const langMap: Record<string, string> = {
+        py: "python", sh: "bash", bash: "bash", zsh: "bash", rb: "ruby", pl: "perl",
+        js: "javascript", mjs: "javascript", cjs: "javascript", ts: "typescript", tsx: "typescript",
+        go: "go", rs: "rust", lua: "lua", php: "php", ps1: "powershell", bat: "batch", cmd: "batch",
+        jar: "java", groovy: "groovy", scala: "scala", jl: "julia", nim: "nim", zig: "zig",
+      }
+      const targetLanguage = langMap[ext]
       const caller = enclosingFunctionName(node) ?? "(module)"
       out.push({
         mechanism: "subprocess",
@@ -537,10 +569,10 @@ function extractJsSubprocess(root: TSNode, filePath: string, out: BridgeFact[]):
         evidenceKind: "ast",
         certainty: "declared",
         from: { kind: "symbol", name: caller, file: filePath, line: node.startPosition?.row + 1 },
-        to: { kind: "file", name: lit, file: lit },
+        to: { kind: "file", name: script, file: script },
         witness: `${name}(${JSON.stringify(lit)})`,
         line: node.startPosition?.row + 1,
-        targetLanguage: undefined,
+        targetLanguage,
       })
       break
     }
@@ -938,9 +970,12 @@ function extractPythonSubprocess(root: TSNode, filePath: string, out: BridgeFact
     walk(argList, (n) => {
       if (n.type === "string") lits.push(unquote(String(n.text ?? "")))
     })
-    // A direct script literal with a known extension.
-    for (const lit of lits) {
-      if (!PY_SCRIPT_EXT.test(lit)) continue
+    // A direct script literal with a known extension — or a shell command string
+    // (`subprocess.run(["sh", "-c", "python3 tools/x.py"])`, `os.system("python3 x.py")`),
+    // where the script token is the path inside the command literal (PY-R4-04).
+    for (const raw of lits) {
+      const lit = /\s/.test(raw) ? spawnScriptToken(raw) : raw
+      if (!lit || !PY_SCRIPT_EXT.test(lit)) continue
       const targetLanguage = inferLanguageOfScript(lit)
       out.push({
         mechanism: "subprocess",
@@ -949,7 +984,7 @@ function extractPythonSubprocess(root: TSNode, filePath: string, out: BridgeFact
         certainty: "declared",
         from: { kind: "symbol", name: caller, file: filePath, line },
         to: { kind: "file", name: lit, file: lit },
-        witness: `${callee}(${JSON.stringify(lit)})`,
+        witness: `${callee}(${JSON.stringify(raw)})`,
         line,
         sourceLanguage: "python",
         ...(targetLanguage ? { targetLanguage } : {}),

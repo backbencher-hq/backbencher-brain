@@ -160,6 +160,21 @@ async function main(): Promise<void> {
     pyHttpReqs.length === 1 && pyHttpReqs[0].contractKey === "GET /static/ok" && !pyHttpReqs.some((f: any) => (f.contractKey ?? "").includes('"') || (f.contractKey ?? "").includes("/status/204")),
     JSON.stringify(pyHttpReqs))
 
+  // PY-R4-04: a shell-command spawn (`spawn("sh", ["-c", "python3 tools/x.py"])` and
+  // Python `os.system("python3 tools/x.py")`) must resolve the script TOKEN to the file
+  // and infer its language, not store the whole command line as the target path.
+  const shTree: any = await ASTEngine.parseTree("run.ts",
+    `import { spawn } from "node:child_process"\nspawn("sh", ["-c", "python3 tools/x.py"])\n`)
+  const shFacts: any[] = extractBridgeFacts({ language: "typescript", filePath: "run.ts", content: "", tree: shTree.tree.rootNode })
+  const shSpawn = shFacts.find((f: any) => f.mechanism === "subprocess")
+  check("sh -c spawn resolves the script token and infers its language",
+    shSpawn?.to?.name === "tools/x.py" && shSpawn?.targetLanguage === "python", JSON.stringify(shSpawn))
+  const pyShTree: any = await ASTEngine.parseTree("run.py", `import os\nos.system("python3 tools/x.py")\n`)
+  const pyShFacts: any[] = extractBridgeFacts({ language: "python", filePath: "run.py", content: "", tree: pyShTree.tree.rootNode })
+  const pyShSpawn = pyShFacts.find((f: any) => f.mechanism === "subprocess")
+  check("Python os.system shell command resolves the script token to the file",
+    pyShSpawn?.to?.name === "tools/x.py" && pyShSpawn?.targetLanguage === "python", JSON.stringify(pyShSpawn))
+
   // Negative (TypeScript lane, TS-B3-001 class): a CLIENT call `api.get('/x')` is a request,
   // never a route DEFINITION — a definition needs a handler argument (`app.get('/x', h)`).
   // A definition fact here would register the client function as the server side and make a
