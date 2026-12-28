@@ -77,7 +77,7 @@ async function run(label: string, files: Array<{ rel: string; lang: string; cont
     for (const s of f.symbols) sym(fid, s.name, s.kind, s.body, s.line, s.line + 2, s.qn ?? null)
     const facts = await collectFacts(db, f.rel, f.lang, f.content)
     for (const fact of facts) {
-      factRows.push({ id: `fact:${f.rel}:${factRows.length}`, fact, language: f.lang })
+      factRows.push({ id: `fact:${f.rel}:${factRows.length}`, fact: { ...fact, sourceLanguage: fact.sourceLanguage ?? f.lang }, language: f.lang })
     }
   }
   // store facts + pair
