@@ -22358,6 +22358,14 @@ export function deriveTreeEdges(root: any, lang: string): TreeEdge[] {
       if (leaf && leafIsTypeStyle && !qualified) edges.push({ label: "instantiates", from: "(expr)", target: leaf })
       }
     }
+    // A DECORATOR SUBTREE is metadata, not an expression the enclosing code evaluates: the
+    // analyzer skips it whole (`inDecoratorPosition`: a call/instantiation inside `@task(function*()
+    // { new Duration(…) })` is the decorator's own argument body). This walker did not, so
+    // `new Duration` inside a decorator argument derived `instantiates` truth the analyzer (rightly)
+    // never emits — the last MISSING row on nomad. (JA-062, 2026-12-27)
+    if ((lang === "javascript" || lang === "typescript" || lang === "tsx" || lang === "jsx") && t === "decorator") {
+      return
+    }
     for (let i = 0; i < n.namedChildCount; i++) walk(n.namedChild(i))
   }
   walk(root)
