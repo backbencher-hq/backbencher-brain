@@ -133,11 +133,63 @@ function pythonKwString(args: TSNode, name: string): string {
     const kids = childNodes(c)
     const k = String(kids[0]?.text ?? "").trim()
     if (k === name) {
-      const s = directString(kids[1])
+      const s = pythonTopicString(kids[1])
       if (s) return s
     }
   }
   return ""
+}
+
+/** A Python string literal that can name a message topic / queue / channel. The
+ *  grammar spells bytes, raw, unicode and f-strings as a `string` node too, so the
+ *  node TEXT is read for its prefix: a bytes literal (`b'HTTP/1.1 200 OK'`), an
+ *  f-string (`f'orders-{n}'`) or a raw literal is not a static topic and is refused.
+ *  `PY-R4-01`: `sock.send(b'HTTP/1.1 200 OK\r\n\r\n')` in requests' own test suite was
+ *  stored as a Kafka topic because `directString` only checked the node type. */
+function pythonTopicString(node: TSNode): string {
+  const s = directString(node)
+  if (!s) return ""
+  const raw = String(node?.text ?? "")
+  let i = 0
+  while (i < raw.length && raw[i] !== "'" && raw[i] !== '"') i++
+  const prefix = raw.slice(0, i).toLowerCase()
+  if (prefix.includes("b") || prefix.includes("f") || prefix.includes("r")) return ""
+  return s
+}
+
+/** The receiver chain of a Python member call: `producer.send(...)` -> "producer",
+ *  `self.connection.send(...)` -> "self.connection", a bare call -> "". */
+function pythonReceiver(call: TSNode): string {
+  const callee = calleeNode(call)
+  if (!callee) return ""
+  if (callee.type !== "attribute") return ""
+  const kids = childNodes(callee)
+  if (kids.length < 2) return ""
+  return String(kids[0]?.text ?? "")
+}
+
+/** Broker-ish receiver names. `send`/`consume`/`publish`/`subscribe` are ordinary
+ *  method names on sockets, HTTP responses and event emitters; a message-contract
+ *  fact needs the receiver to name a broker (or be assigned from a broker
+ *  constructor in the same file). `PY-R4-01`. */
+const PY_BROKER_RECEIVER = /(producer|kafka|q|queue|bus|broker|redis|pubsub|channel|sender|publisher|amqp|rabbit|sqs|sns|topic)/i
+
+/** Python broker-client constructors whose result is a broker handle, so the
+ *  assigned variable (`p = KafkaProducer(...)`) is accepted as a receiver. */
+const PY_BROKER_CTOR = /(?:^|\.)(KafkaProducer|KafkaConsumer|Producer|Consumer|Redis|StrictRedis|SQS|SNS|Channel|Connection|BlockingConnection|App|Celery)$/
+
+function pythonBrokerVars(root: TSNode): Set<string> {
+  const vars = new Set<string>()
+  walk(root, (node) => {
+    if (!node || node.type !== "assignment") return
+    const kids = childNodes(node)
+    const left = kids[0]
+    const right = kids[1]
+    if (!left || left.type !== "identifier" || !right || right.type !== "call") return
+    const callee = String(calleeNode(right)?.text ?? "")
+    if (PY_BROKER_CTOR.test(callee)) vars.add(String(left.text ?? ""))
+  })
+  return vars
 }
 
 /** TS/JS object property value: `{ topic: 'x' }` / `{ QueueUrl: 'q' }`. */
@@ -263,56 +315,71 @@ function extractTsJsMessages(root: TSNode, filePath: string, lang: string, emit:
 // ── Python ──────────────────────────────────────────────────────────────────
 
 function extractPythonMessages(root: TSNode, filePath: string, lang: string, emit: (f: BridgeFact) => void): void {
+  const brokerVars = pythonBrokerVars(root)
   walk(root, (node) => {
     if (!node || node.type !== "call") return
     const name = calleeName(node)
     const args = argsNode(node)
+    const recv = pythonReceiver(node)
+    // `send` / `consume` / `publish` / `subscribe` are ordinary method names on sockets,
+    // HTTP responses and local emitters. Only a broker-named receiver (or one assigned from a
+    // broker constructor in this file) makes them a message contract. `PY-R4-01`:
+    // requests' `sock.send(b'HTTP/1.1 200 OK')` and `self.send(...)` were stored as Kafka topics.
+    const brokerRecv = recv !== "" && (PY_BROKER_RECEIVER.test(recv) || brokerVars.has(recv.split(".")[0]!))
     const add = (role: "defines" | "requests", topic: string, api: string) => {
       const f = messageFact(role, topic, node, api, lang, filePath)
       if (f) emit(f)
     }
     if (name === "send") {
-      const s = firstDirectStringArg(args)
+      if (!brokerRecv) return
+      const s = pythonTopicString(argChildren(args)[0])
       if (s) add("requests", s, "producer.send(topic)")
       return
     }
     if (name === "produce") {
-      const s = firstDirectStringArg(args)
+      if (!brokerRecv) return
+      const s = pythonTopicString(argChildren(args)[0])
       if (s) add("requests", s, "producer.produce(topic)")
       return
     }
     if (name === "KafkaConsumer") {
-      const s = firstDirectStringArg(args)
+      const s = pythonTopicString(argChildren(args)[0])
       if (s) add("defines", s, "KafkaConsumer(topic)")
       return
     }
     if (name === "basic_publish") {
+      if (!brokerRecv) return
       const rk = pythonKwString(args, "routing_key")
       if (rk) add("requests", rk, "basic_publish(routing_key=...)")
       return
     }
     if (name === "basic_consume") {
+      if (!brokerRecv) return
       const q = pythonKwString(args, "queue")
       if (q) add("defines", q, "basic_consume(queue=...)")
       return
     }
     if (name === "publish") {
-      const s = firstDirectStringArg(args)
+      if (!brokerRecv) return
+      const s = pythonTopicString(argChildren(args)[0])
       if (s) add("requests", s, "redis.publish(channel)")
       return
     }
     if (name === "subscribe" || name === "psubscribe") {
-      const s = firstDirectStringArg(args)
+      if (!brokerRecv) return
+      const s = pythonTopicString(argChildren(args)[0])
       if (s) add("defines", s, `redis.${name}(channel)`)
       return
     }
     if (name === "send_message") {
+      if (!brokerRecv) return
       const q = pythonKwString(args, "QueueUrl")
       if (q) add("requests", q, "sqs.send_message(QueueUrl=...)")
       return
     }
     if (name === "consume") {
-      const q = pythonKwString(args, "queue") || firstDirectStringArg(args)
+      if (!brokerRecv) return
+      const q = pythonKwString(args, "queue") || pythonTopicString(argChildren(args)[0])
       if (q) add("defines", q, "consume(queue)")
       return
     }
