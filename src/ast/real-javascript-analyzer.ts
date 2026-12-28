@@ -698,6 +698,40 @@ function scopeOwnerName(scopes: JSScopeEntry[]): string | undefined {
 }
 
 /**
+ * The CLASS an assignment inside a constructor belongs to — the owner a `this.x = …` member is
+ * collected under when the enclosing class is a class EXPRESSION (which pushes no Class scope).
+ * Walks through the constructor's `method_definition` to the class node; a class declaration names
+ * itself, a class expression names its BINDING (the same identity its methods/fields already carry
+ * via `containerOwnerName`). Any other function form (a nested `function`/arrow outside the
+ * constructor) ends the walk: `this` there is not the instance. (JA-059, 2026-12-27)
+ */
+function enclosingConstructorOwner(n: Node): string | undefined {
+  let p: Node | null = n.parent
+  while (p) {
+    if (p.type === "class_declaration") return p.childForFieldName("name")?.text
+    if (p.type === "class") return bindingNameAbove(p)
+    if (p.type === "function_declaration" || p.type === "function_expression" ||
+        p.type === "generator_function_declaration" || p.type === "generator_function") return undefined
+    p = p.parent
+  }
+  return undefined
+}
+
+/** True when a non-arrow function boundary sits between `n` and its enclosing class — `this`
+ *  there is dynamic (`function inner(){ this.x = 1 }` inside a constructor), so a `this.x =`
+ *  assignment is not a class member. (JA-061) */
+function hasFunctionBoundaryAbove(n: Node): boolean {
+  let p: Node | null = n.parent
+  while (p) {
+    if (p.type === "function_declaration" || p.type === "function_expression" ||
+        p.type === "generator_function_declaration" || p.type === "generator_function") return true
+    if (p.type === "class_declaration" || p.type === "class") return false
+    p = p.parent
+  }
+  return false
+}
+
+/**
  * The OWNER of a member whose container is not a class scope.
  *
  * `scopeOwnerName` reports CLASS scopes only, and only `class_declaration` pushes
@@ -2167,7 +2201,18 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                 // surface uses rather than `prop.text`).
                 const segNode = writtenSegment(prop, left)
                 const memberName = segNode ? segmentName(segNode) : ""
-                const cls = scopeOwnerName(scopeStack)
+                // The owner is the class `this` binds to — NOT whatever Class scope happens to be
+                // on the stack: `scopeOwnerName` walked past nested FUNCTION scopes, so
+                // `constructor(){ function inner(){ this._notC = 1 } }` published `_notC` as a
+                // member of the class although `this` there is dynamic (the call walk already
+                // withdraws `this.run()` in the same spot — this collector disagreed with it).
+                // `enclosingConstructorOwner` walks the constructor/arrow chain to the class (or a
+                // class expression's binding) and stops at a non-arrow function boundary.
+                // (JA-061, 2026-12-27)
+                // A non-arrow function boundary between the assignment and the class means `this`
+                // is dynamic there and the member must NOT be collected at all (`_noOwner`), rather
+                // than falling back to whatever Class scope is on the stack.
+                const cls = enclosingConstructorOwner(node) ?? (hasFunctionBoundaryAbove(node) ? undefined : scopeOwnerName(scopeStack))
                 if (memberName && cls) {
                   const key = `${cls}\u0000${memberName}`
                   if (!ctorAssignedMembers.has(key)) ctorAssignedMembers.set(key, { owner: cls, name: memberName, node })
@@ -2505,12 +2550,18 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
               // (`default` is in the symbol denylist and names no declaration);
               // a NAMESPACE import keeps `<module>:*` (no member is named).
               const localNamedTarget = item.kind === "named" ? (item.declared || jsItemName) : jsItemName
+              // THE ITEM IN A MODULE-QUALIFIED SPELLING IS THE DECLARED NAME, NOT THE LOCAL ALIAS.
+              // `import { minify as minifySwc } from '@swc/core'` names the module's `minify` export,
+              // and the oracle (and every other lane) spells it `@swc/core:minify`; only the
+              // receiver/binding is `minifySwc`. Emitting the local alias there was the ONE place the
+              // analyzer disagreed with the oracle (`vue-core` differential: 1 MISSING + 1 unexplained).
+              // (JA-056, 2026-12-27)
+              const qualifiedItem = isNamespaceItem ? "*" : (item.kind === "named" ? (item.declared || jsItemName) : jsItemName)
               relationships.push({
                 source: moduleName,
                 // FOR A LOCAL MODULE the target is the symbol the edge refers to;
-                // for an external one it stays `<specifier>:<local binding>`,
-                // which is what the importing fixtures pin.
-                target: bareLocalItem ? localNamedTarget : `${srcPath}:${isNamespaceItem ? "*" : jsItemName}`,
+                // for an external one it stays `<specifier>:<item>`, with the DECLARED item.
+                target: bareLocalItem ? localNamedTarget : `${srcPath}:${qualifiedItem}`,
                 type: ASTEngine.RelationshipType.Imports,
                 confidence: isNamespaceItem ? 0.6 : 1.0,
                 ...this.lineField(item.node),

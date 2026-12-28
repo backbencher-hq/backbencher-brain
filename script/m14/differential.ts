@@ -5829,6 +5829,26 @@ export function deriveTypeScriptEdges(root: any): { label: string; from: string;
  *  identifier name or an `assignment_expression` with an identifier LEFT — and STOP at the first
  *  terminator. `jsContainerIsNameable` is broader (it walks past a member-expression assignment),
  *  so the pair arm uses this stricter rule to avoid deriving a contains row the analyzer cannot. */
+
+/** The BINDING a class expression is assigned to (`const K = class {}` / `K = class {}`), or "". */
+function jsClassExpressionBinding(cls: any): string {
+  let q: any = cls.parent
+  while (q) {
+    if (q.type === "variable_declarator") {
+      const nm = q.childForFieldName("name")
+      return nm && nm.type === "identifier" ? String(nm.text ?? "") : ""
+    }
+    if (q.type === "assignment_expression") {
+      const l = q.childForFieldName("left")
+      return l && l.type === "identifier" ? String(l.text ?? "") : ""
+    }
+    if (q.type === "pair" || q.type === "object" || q.type === "return_statement" ||
+        q.type === "expression_statement" || q.type === "export_statement") { q = q.parent; continue }
+    return ""
+  }
+  return ""
+}
+
 function jsBindingNameableForPair(objNode: any): boolean {
   let q: any = objNode.parent
   while (q) {
@@ -5847,6 +5867,26 @@ function jsBindingNameableForPair(objNode: any): boolean {
   return false
 }
 
+
+/** The BOUND identifiers of a destructuring pattern (`{ a, b: c }`/`[d, e]`), in order,
+ *  used to derive the analyzer's destructured export rows (JA-A11 mirror). */
+function jsPatternBoundNames(pat: any): string[] {
+  const out: string[] = []
+  const walkPattern = (p: any): void => {
+    if (!p) return
+    if (p.type === "identifier") { out.push(String(p.text ?? "")); return }
+    if (p.type === "shorthand_property_identifier_pattern") { out.push(String(p.text ?? "")); return }
+    if (p.type === "object_pattern" || p.type === "array_pattern") {
+      for (const c of (p.namedChildren ?? [])) walkPattern(c)
+      return
+    }
+    if (p.type === "pair") { walkPattern(p.childForFieldName("value") ?? p.namedChildren?.[1]); return }
+    if (p.type === "rest_pattern" || p.type === "assignment_pattern") { walkPattern(p.namedChildren?.[0]); return }
+  }
+  walkPattern(pat)
+  return out
+}
+
 function jsPublishedKeyText(key: any): string {
   const text = String(key?.text ?? "")
   if (key?.type === "property_identifier" || key?.type === "shorthand_property_identifier_pattern") return text
@@ -5862,7 +5902,9 @@ function jsPublishedKeyText(key: any): string {
     const inner = text.length >= 2 && text.startsWith("[") && text.endsWith("]") ? text.slice(1, -1).trim() : text
     return jsNameShaped(inner) ? inner : ""
   }
-  return ""
+  // A private field's node is `private_property_identifier` and its `#` is PART of the published
+  // spelling (the analyzer keeps it); a plain identifier/string is itself.
+  return text
 }
 function jsNameShaped(v: string): boolean {
   const body = v.startsWith("#") ? v.slice(1) : v
@@ -6930,16 +6972,31 @@ export function deriveJavaScriptEdges(root: any, options: { callSources?: boolea
   }
   // `@a.b.c(args)` -> "a.b.c"; `@plain` -> "plain". Mirrors the language's
   // spelling of a decorator, written out rather than shared.
+  // MIRROR OF THE ANALYZER'S `jsDecoratorName`: unwrap parentheses, walk the callee chain to the
+  // BASE name; a member on a NAME keeps its dotted spelling (`@action.bound` -> `action.bound`),
+  // a member on an EXPRESSION keeps only the base (`@task(function*(){...}).drop()` -> `task`).
+  // Reading the raw call text gave the whole multi-line chain and 2 MISSING rows on nomad.
   const jsDecoratorNameTruth = (dec: any): string => {
-    const inner = dec.namedChild(0)
-    const nameText =
-      inner && (inner.type === "call_expression" || inner.type === "member_expression" || inner.type === "identifier")
-        ? inner.type === "call_expression"
-          ? (inner.childForFieldName("function")?.text ?? inner.text.split("(")[0])
-          : inner.text.split("(")[0]
-        : dec.text
-    const strip = (s: string) => (s.startsWith("@") ? s.slice(1) : s)
-    return strip(nameText) || strip(dec.text)
+    const baseName = (n: any, depth = 0): string => {
+      if (!n || depth > 16) return ""
+      if (n.type === "identifier" || n.type === "property_identifier") return String(n.text ?? "")
+      if (n.type === "parenthesized_expression") return baseName(n.namedChild?.(0), depth + 1)
+      if (n.type === "call_expression") return baseName(n.childForFieldName("function"), depth + 1)
+      if (n.type === "member_expression") {
+        const obj = n.childForFieldName("object")
+        if (obj && obj.type === "identifier") return String(n.text ?? "")
+        return baseName(obj, depth + 1)
+      }
+      if (n.type === "subscript_expression") return baseName(n.childForFieldName("object"), depth + 1)
+      return ""
+    }
+    const derived = baseName(dec.namedChild(0))
+    if (derived) return derived.replace(/^@/, "")
+    // Mirrors the analyzer: a decorator whose expression names nothing (a parenthesized chain the
+    // grammar reports as an ERROR child — `@(task(function*(){…}).drop())`) publishes NOTHING
+    // rather than its whole body as a key. Only a NAME-SHAPED fallback is admissible.
+    const fallback = String(dec.text ?? "").replace(/^@/, "")
+    return /^#?[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$/.test(fallback) ? fallback : ""
   }
   // A decorator is a DIRECT named child of the symbol it decorates. The
   // export_statement case (`@sealed export class A {}`) is spelled out because
@@ -7159,7 +7216,62 @@ export function deriveJavaScriptEdges(root: any, options: { callSources?: boolea
     // the language's nameability rule, not the analyzer's owner logic.
     if (t === "method_definition" || t === "field_definition") {
       const nm = t === "field_definition" ? n.childForFieldName("property") : n.childForFieldName("name")
-      if (nm && nm.text && jsContainerIsNameable(n)) push("contains", nm.text)
+      // JA-057 (2026-12-27): the PUBLISHED name, not the raw key text. A computed key
+      // (`get [Symbol.toStringTag]() {}`) is published by the analyzer as `Symbol.toStringTag`
+      // (brackets stripped when the interior is a name), a string key unquoted only when name-shaped.
+      // Reading `nm.text` gave `[Symbol.toStringTag]` and 21 MISSING rows on graphql-js.
+      // `nm` is already the key node: the `name` field for a method (a computed key arrives as
+      // `computed_property_name`) or the `property` field for a field.
+      const published = nm ? jsPublishedKeyText(nm) : ""
+      if (published && jsContainerIsNameable(n)) push("contains", published)
+    }
+    // JA-054 (2026-12-27): a CONSTRUCTOR-ASSIGNED member (`this._element = …` inside a class
+    // constructor) is a member too — the analyzer publishes it as a Property owned by the class
+    // (`metadata.constructorAssigned`), so `contains Owner -> _element` is emitted. The oracle
+    // derived no contains for it, reading 320 unexplained rows on bootstrap. The RULE: an
+    // assignment_expression whose LEFT is `this.<name>` INSIDE a class body, and whose name the
+    // class does not already declare as a field (the analyzer skips a declared field). Owner is
+    // the class's name (a declaration) or its binding (a class expression).
+    if (t === "assignment_expression") {
+      const l = n.childForFieldName("left")
+      const obj = l?.childForFieldName?.("object")
+      const prop = l?.childForFieldName?.("property")
+      if (l && l.type === "member_expression" && obj && obj.type === "this" && prop) {
+        // nearest enclosing class (a class_declaration or a class expression with a binding)
+        // walk up to the enclosing CLASS (the constructor is a method_definition INSIDE the class
+        // body, so a method_definition must be stepped THROUGH; a function_expression/arrow is a
+        // different `this` and ends the walk).
+        // `this` in an ARROW is lexical — an arrow inside a constructor still sees the class
+        // instance (`p.then(e => { this._hrefs = e })`), which the analyzer collects too
+        // (measured: vega core.min.js derived 2 unexplained rows while the analyzer published them).
+        // Only a non-arrow function/arrow-less function ends the walk.
+        let p: any = n.parent
+        while (p && p.type !== "class_declaration" && p.type !== "class") {
+          if (p.type === "function_declaration" || p.type === "function_expression" || p.type === "generator_function") { p = null; break }
+          p = p.parent
+        }
+        // A class DECLARATION names itself; a class EXPRESSION names its BINDING — the same
+        // identity JA-059 made the analyzer publish a class-expression constructor-assigned member
+        // under (`const X = class { constructor(){ this._a = 1 } }` -> contains X -> _a). (JA-059)
+        if (p && (p.type === "class_declaration" || p.type === "class")) {
+          const ownerName = p.type === "class_declaration" ? (p.childForFieldName("name")?.text ?? "") : jsClassExpressionBinding(p)
+          const member = String(prop.text ?? "")
+          if (ownerName && member) {
+            // skip when the class declares that field itself (the analyzer leaves it to the field)
+            let declared = false
+            const body = p.childForFieldName("body")
+            if (body) {
+              for (const c of (body.namedChildren ?? [])) {
+                if (c.type === "field_definition") {
+                  const k = c.childForFieldName("property")
+                  if (k && String(k.text ?? "") === member) { declared = true; break }
+                }
+              }
+            }
+            if (!declared) push("contains", member)
+          }
+        }
+      }
     }
     // JA-044 (2026-12-27): an OBJECT-LITERAL FUNCTION PROPERTY is a member too — the analyzer
     // publishes it (kind Method, owner the literal's binding) so `api.fetchUser()` resolves, and
@@ -7265,6 +7377,14 @@ export function deriveJavaScriptEdges(root: any, options: { callSources?: boolea
             if (d && d.type === "variable_declarator") {
               const nm = d.childForFieldName("name")
               if (nm && nm.type === "identifier") { sawNamed = true; push("exports", nm.text) }
+              else if (nm && (nm.type === "object_pattern" || nm.type === "array_pattern")) {
+                // JA-A11 (2026-12-27): a DESTRUCTURED export binds named exports
+                // (`export const { command, handler } = make()` -> command, handler) — the
+                // analyzer publishes them; this oracle only read identifier declarators, so
+                // redwood's destructured exports read 9 unexplained. The bound names are the
+                // pattern's identifiers (object_pattern pair values / array_pattern elements).
+                for (const bound of jsPatternBoundNames(nm)) { sawNamed = true; push("exports", bound) }
+              }
             }
           }
         }
@@ -22238,6 +22358,14 @@ export function deriveTreeEdges(root: any, lang: string): TreeEdge[] {
       if (leaf && leafIsTypeStyle && !qualified) edges.push({ label: "instantiates", from: "(expr)", target: leaf })
       }
     }
+    // A DECORATOR SUBTREE is metadata, not an expression the enclosing code evaluates: the
+    // analyzer skips it whole (`inDecoratorPosition`: a call/instantiation inside `@task(function*()
+    // { new Duration(…) })` is the decorator's own argument body). This walker did not, so
+    // `new Duration` inside a decorator argument derived `instantiates` truth the analyzer (rightly)
+    // never emits — the last MISSING row on nomad. (JA-062, 2026-12-27)
+    if ((lang === "javascript" || lang === "typescript" || lang === "tsx" || lang === "jsx") && t === "decorator") {
+      return
+    }
     for (let i = 0; i < n.namedChildCount; i++) walk(n.namedChild(i))
   }
   walk(root)
@@ -22550,6 +22678,13 @@ export function deriveTreeEdges(root: any, lang: string): TreeEdge[] {
             // itself requires — had no truth to match and registered as an
             // unexplained FABRICATION. A typescript-grammar type name, so no
             // other lane's member set can gain anything from it.
+            // B4 (JA-054, 2026-12-27): a JS/TS STATIC member never virtually dispatches — a subclass
+            // static SHADOWS the base static, it does not override it. The analyzer refuses these
+            // (its own B4 ruling), and this generic walker must refuse them too or it derives
+            // truth rows the analyzer never emits (measured on bootstrap: `Alert.NAME -> Config.NAME`
+            // and 276 others MISSING — every one a static accessor/method). `static` is an UNNAMED
+            // token child, so it is found among `children`, not `namedChildren`.
+            if (m?.type === "method_definition" && (m.children ?? []).some((k: any) => k.type === "static")) continue
             if (/function_definition|function_declaration|method_declaration|method_definition|method_signature|abstract_method_signature|property_signature|field_declaration/.test(m?.type ?? "")) {
               // cpp class members are field_declaration > function_declarator;
               // other families keep the name as a direct identifier child.
