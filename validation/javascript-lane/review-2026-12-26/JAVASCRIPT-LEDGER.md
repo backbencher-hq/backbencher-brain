@@ -394,3 +394,20 @@ Remaining OPEN (all design decisions, not defects): JA-B04, JA-A12, JA-045.
 | JA-063 | P3 | gate contradiction (stale) | `verify-js-import-seam.ts` is stale against the current brain_import/imports-edge convention: it keys rows by `imported_as` expecting the local binding for a DEFAULT/plain import (now NULL, pinned by `verify-import-alias.ts`) and expects the OLD module-qualified edge spellings (`./m.js:alpha`, `./m.js:bee`, `./m.js:thing`), which the lane replaced with bare declared names (JSD53) or declared items (JA-056). Fails 5 of 8 identically on the pre-audit base `1589e93a5`. Not "fixed" by reverting the current contract; needs the stale gate rewritten to the current convention | measured on base and HEAD: 3/8 pass, same 5 failures | FIXED — gate rewritten to the current convention (plain import imported_as NULL, declared-name edge spellings, side-effect row); 8/8 pass | 4ff818a8c |
 
 | JA-064 | P2 | store / import binding | a bare-target `imports` row (module named in `metadata.module`, item in `target_external`) reached only the earlier name passes and bound to a same-named symbol from an UNRELATED file: in the binding-resolution gate fixture, two star-barrel imports (`lib/star.js` -> `lib/parse.js`) bound to `lib/decoy.js:parse` (gate B6). Fix: `binding-resolution` now plans `imports` rows with the module the row itself names — surface, declared alias, re-export chain and star redistribution of THAT module, unique evidence only (a star-barrel item binds via `import-star`). | gate `verify-js-binding-resolution.ts`: 46/47 -> **47/47** (B6 passes; B7 reads the effective binding via COALESCE); JS 114/0, vue 66/0, svelte 58/0, TS 147/0, tsc 0 | FIXED (this commit) |
+
+## Round 15 — final closure (2026-12-27)
+
+Final state on branch `javascript-review-2026-12-26` = `main` (`0b3dc1e48`):
+
+- All JS corpus differentials: 0 MISSING / 0 unexplained (lodash, svelte, bootstrap, graphql-js,
+  vue-core, vega, redwood, nomad, bulma, consul, vault, hasura-engine, apollo-server, shopify).
+- JS gate `verify-js-binding-resolution.ts` **47/47**; `verify-js-import-seam.ts` **8/8**;
+  `verify-js-source-attribution.ts` 12/12; `verify-js-census.ts` PASS; routes **24/24**;
+  bridge-contract **22/22**; bridge-plane 10/10; full 50-lane fixture suite ALL PASS
+  (javascript 114/0, vue 66/0, svelte 58/0, typescript 147/0); tsc 0; analyzer regex count 0.
+- Analyzer gates: 55 PASS / 17 KNOWN-RED / 4 pre-existing regressions (verified failing at the
+  pre-audit base `1589e93a5` in a clean worktree — no JS gate among them).
+- JS analyzer `analyze()` on lodash.js (546 KB): ~1.8s (was 9.3s before the scope index).
+
+Remaining OPEN are DESIGN decisions, not defects: JA-B04 (gate-side claim), JA-A12 (`Object.create`
+prototype — no real corpus shape), JA-045 (site-scoped bound-name refusal — measured opportunity).
