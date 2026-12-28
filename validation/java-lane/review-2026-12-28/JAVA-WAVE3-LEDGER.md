@@ -14,8 +14,13 @@ carry over (`JAVA-R2-*`) where they are the same item; new findings get `JAVA-W3
 
 - `bun run script/m14/run-fixtures.ts --lang java` → `{"java":{"pass":124,"fail":0}}`.
 - Bridge gates: contract 33/33 · langs 54/54 · broker 36/36 · graph-bridges 17/17.
-- Whole-population arm (`.tmp-java-w3/arm-w3-before.txt`) — in flight when the wave opened;
-  numbers appended below when it lands.
+- Whole-population arm (`.tmp-java-w3/arm-w3-before.txt`): edges 1,539,757 · resolved 663,228 ·
+  ambiguous 166,667 · unresolved 141,585 · residual 308,252 · extOK 565,377. This reproduces the
+  round-2 end state exactly (the 0.3.0 XL merge did not move the Java lane's gate numbers).
+- Owner channel model: 266,424 rows carried `metadata.owner`; resolved 159,561; declined 106,863 —
+  ownerAbsent 86,520 · kindAmbiguous 969 · ownerAmbiguous 6,384 · chainAmbiguous 5,416 ·
+  noMember 7,574 · sameKindDuplicate 13,585 · inherited 9,905 · direct 136,071.
+  Of the ownerAbsent rows, **10,667 would resolve by name** in the name model — the C-005 class.
 
 ## Work items
 
@@ -23,7 +28,7 @@ carry over (`JAVA-R2-*`) where they are the same item; new findings get `JAVA-W3
 |---|---|---|---|---|
 | JAVA-R2-C-005 | P1 | owner channel | library-typed receiver owners withdraw 10,299 name-resolvable rows (66k `ownerAbsent`) — decide + implement with the gate mirror | IN PROGRESS |
 | JAVA-R2-C-006 | P2 | receiver typing | fluent chains on library types have no owner (12k ambiguous calls) — after C-005 measurement | PENDING |
-| JAVA-R2-L-016 | P2 | owner channel | `kindAmbiguous` `uses` rows (~969): field+method name clash; analyzer's `isBareRead`/`isFieldAccess` already states the read — add `memberKind` narrowing to channel + gate mirror | IN PROGRESS |
+| JAVA-R2-L-016 | P2 | owner channel | `kindAmbiguous` `uses` rows (~969): field+method name clash; analyzer's `isBareRead`/`isFieldAccess` already states the read — add `memberKind` narrowing to channel + gate mirror | FIXED `aefbb8120` — read-flag narrowing in `member-owner-resolution.ts` + `owner-channel.ts` mirror + `verify-resolution-fixes.mts` control arms (48/48) |
 | JAVA-W3-X-001 | P2 | xlang bridge | broker `JNI RegisterNatives` facts keyed by BARE Java method name vs `extractJavaFacts` keyed by mangled ABI name → the two shapes cannot pair | IN PROGRESS |
 | JAVA-R2-X-015..019 | P3 | xlang bridge | duplicate http request sites; JAX-RS hosts set; protobuf `.java` convention; unused `allowedPairs` | PENDING |
 | JAVA-R2-L-008 | P2 | xlang perf | bounded-path narrowing of xlang evidence reads (`touchedFileIds` through shared signatures) — only if entry points are stable after XL | PENDING |
