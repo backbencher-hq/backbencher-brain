@@ -126,6 +126,43 @@ async function main(): Promise<void> {
     none.links.length === 0 && none.storeReadable === true,
     JSON.stringify({ links: none.links.length, readable: none.storeReadable }))
 
+  // 4. bb_cross_language consumer exposes the Python bridge plane (not only the legacy rows).
+  process.env.BB_DATA_DIR = dataDir
+  const { createToolHandlers } = await import(join(ROOT, "src/mcp/tool-handlers.ts"))
+  const handlers: Record<string, (a: any, c: any) => Promise<any>> = createToolHandlers()
+  const cl = await handlers.bb_cross_language!({ symbol: "get_user", file: "flask_api.py" }, { projectId })
+  // The MCP tool handler returns `{ content: [{ type: "text", text: <JSON> }] }`; a direct
+  // handler call in a gate may also return the parsed object.
+  const clText = typeof cl === "string" ? cl : cl?.content?.[0]?.text
+  const clJson = typeof clText === "string" ? JSON.parse(clText) : cl
+  check("bb_cross_language exposes the Python route fact under bridge.facts (not absent)",
+    clJson?.bridge?.declaredAbsent === false && (clJson?.bridge?.facts ?? []).some((f: any) => f.mechanism === "http-contract"),
+    JSON.stringify(clJson?.bridge))
+
+  // 5. includeBridges is opt-in on graph and impact, with declared absence vs empty.
+  const { graphTraversal } = await import(join(ROOT, "src/intelligence/graph/graph-engine.ts"))
+  const def = await (graphTraversal as any)(projectId, "get_user", { direction: "both", maxDepth: 2 })
+  const on = await (graphTraversal as any)(projectId, "get_user", { direction: "both", maxDepth: 2, includeBridges: true })
+  const bridgeEdges = (r: any) => [...(r.callers ?? []), ...(r.callees ?? [])].filter((e: any) => e.relationshipType === "bridge")
+  check("graph default: no bridge edges and the plane is declared NOT searched",
+    bridgeEdges(def).length === 0 && def.summary?.bridgesIncluded === false && def.summary?.bridgeEdgesExcluded?.notSearched === true,
+    JSON.stringify({ n: bridgeEdges(def).length, s: def.summary?.bridgesIncluded, ns: def.summary?.bridgeEdgesExcluded }))
+  check("graph includeBridges: the Python route hand-off appears as a labelled bridge edge",
+    bridgeEdges(on).length >= 1 && bridgeEdges(on).every((e: any) => e.bridgeMechanism === "http-contract") && on.summary?.bridgesIncluded === true,
+    JSON.stringify(bridgeEdges(on).map((e: any) => [e.bridgeMechanism, e.contractKey])))
+
+  const { computeImpact } = await import(join(ROOT, "src/lsp/impact.ts"))
+  const { BrainDatabase } = await import(join(ROOT, "src/brain/database.ts"))
+  const raw: any = await (BrainDatabase as any).getRawInstance(projectId)
+  const iDef = await (computeImpact as any)(raw, projectId, "get_user", {})
+  const iOn = await (computeImpact as any)(raw, projectId, "get_user", {}, undefined, { includeBridges: true })
+  check("impact default: bridgeDependents empty, bridge plane not established",
+    (iDef.bridgeDependents ?? []).length === 0 && iDef.bridgeDeclaration?.included === false,
+    JSON.stringify(iDef.bridgeDeclaration))
+  check("impact includeBridges: Python route hand-off is a bridgeDependent, not mixed into impact",
+    (iOn.bridgeDependents ?? []).length >= 1 && (iOn.bridgeDependents ?? []).every((d: any) => d.mechanism === "http-contract"),
+    JSON.stringify(iOn.bridgeDependents))
+
   db.close()
   finish(work)
 }
