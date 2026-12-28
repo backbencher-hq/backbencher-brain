@@ -739,6 +739,38 @@ function composePythonRoutePrefix(prefix: string, rawPath: string): string {
   return `${a.replace(/\/+$/, "")}/${b.replace(/^\/+/, "")}`
 }
 
+/** The FIRST positional argument of a Python call as a STATIC literal path, or null.
+ *  `PY-R4-02`: `requests.get(httpbin("/status/204"))` (a nested call producing the URL) and
+ *  `requests.get(f"https://localhost:{port}/")` (an f-string — its literal text is
+ *  `f"https://..."`, so normalizing it kept a quote and produced key `GET /"`) were both
+ *  stored as HTTP requests. Only an un-prefixed string literal (or adjacent static literals)
+ *  proves a static route path; a call / variable / f-string / bytes literal is refused. */
+function pythonStaticPathArg(argList: TSNode): string | null {
+  const first = childNodes(argList)[0]
+  if (!first) return null
+  if (first.type === "keyword_argument") return null
+  const staticLiteral = (node: TSNode): string | null => {
+    if (node.type !== "string") return null
+    const raw = String(node.text ?? "")
+    let i = 0
+    while (i < raw.length && raw[i] !== "'" && raw[i] !== '"') i++
+    const prefix = raw.slice(0, i).toLowerCase()
+    if (prefix.includes("f") || prefix.includes("b") || prefix.includes("r")) return null
+    return unquote(raw)
+  }
+  if (first.type === "string") return staticLiteral(first)
+  if (first.type === "concatenated_string") {
+    let s = ""
+    for (const p of childNodes(first)) {
+      const part = staticLiteral(p)
+      if (part === null) return null
+      s += part
+    }
+    return s
+  }
+  return null
+}
+
 function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: BridgeFact[]): void {
   const routeNames = new Set(["route", "get", "post", "put", "patch", "delete"])
   const clientMethods = new Set(["get", "post", "put", "patch", "delete", "head", "options"])
@@ -825,9 +857,10 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
       }
       if (!clientMethods.has(prop) || !/^(requests|httpx|session|client|http)$/i.test(recv)) return
       const argList = kids[1]
-      const lits = argList ? stringLiterals(argList) : []
-      if (lits.length === 0) return
-      const path = normalizeBridgeRoutePath(lits[0]!)
+      // PY-R4-02: a STATIC literal path only — see pythonStaticPathArg.
+      const lit = argList ? pythonStaticPathArg(argList) : null
+      if (lit === null) return
+      const path = normalizeBridgeRoutePath(lit)
       if (!path) return
       const caller = enclosingFunctionName(node) ?? "(module)"
       out.push({
@@ -838,7 +871,7 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
         from: { kind: "symbol", name: caller, file: filePath, line: node.startPosition?.row + 1 },
         to: { kind: "route", name: path, method: prop.toUpperCase(), file: filePath },
         contractKey: routeContractKey(prop.toUpperCase(), path) ?? undefined,
-        witness: `${recv}.${prop}(${JSON.stringify(lits[0])})`,
+        witness: `${recv}.${prop}(${JSON.stringify(lit)})`,
         line: node.startPosition?.row + 1,
       })
     }

@@ -146,6 +146,20 @@ async function main(): Promise<void> {
   const selfFacts = extractBridgeFacts({ language: "typescript", filePath: "self.ts", content: "", tree: (await ASTEngine.parseTree("app.ts", `export const s = "ROUTE_REQUESTS";`)).tree.rootNode })
   check("a plain constant string yields NO fact", selfFacts.length === 0, JSON.stringify(selfFacts))
 
+  // Negative (PY-R4-02, measured on the requests corpus): a Python HTTP client call with a
+  // DYNAMIC first argument (nested call, f-string, variable) is not a static route request;
+  // the literal text of an f-string used to be normalized into a key like `GET /"`.
+  const pyDynTree: any = await ASTEngine.parseTree("dyn_client.py",
+    `r = requests.get(httpbin("/status/204"))\n` +
+    `requests.get(f"https://localhost:{port}/", verify=x)\n` +
+    `url = "/status/200"\nrequests.get(url)\n` +
+    `requests.get("/static/ok")\n`)
+  const pyDynFacts: any[] = extractBridgeFacts({ language: "python", filePath: "dyn_client.py", content: "", tree: pyDynTree.tree.rootNode })
+  const pyHttpReqs = pyDynFacts.filter((f: any) => f.mechanism === "http-contract" && f.role === "requests")
+  check("a Python request with a dynamic/f-string argument yields NO http-contract fact (static literal only)",
+    pyHttpReqs.length === 1 && pyHttpReqs[0].contractKey === "GET /static/ok" && !pyHttpReqs.some((f: any) => (f.contractKey ?? "").includes('"') || (f.contractKey ?? "").includes("/status/204")),
+    JSON.stringify(pyHttpReqs))
+
   // Negative (TypeScript lane, TS-B3-001 class): a CLIENT call `api.get('/x')` is a request,
   // never a route DEFINITION — a definition needs a handler argument (`app.get('/x', h)`).
   // A definition fact here would register the client function as the server side and make a
