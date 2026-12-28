@@ -223,10 +223,25 @@ Fixed (lead):
   JS on every hover/`bb_cross_language` call; the union-over-copies predicate is now pushed into
   SQL with `brain_bridge_fact(project_id, from_name)` indexed. Bridge-plane gate 10/10.
 
-Open for the two-plane model: TS generated-code facts for schema siblings, a dedicated reader
-beyond `storedBridgeFactsForSymbol`, and the retirement decision for the old relationship-plane
-`deriveBridgeEdges` (it still runs alongside the new plane). The TS↔X coverage table for the two-plane
-model lives in `review-2026-12-26/round-3/B.md`.
+Round-2 XL follow-ups landed by ts-review-b (`review-2026-12-26/round-3/XL-CONTRACT-ROUND2.md`):
+- **XL-C-004 generated-code fact for TS** (commit cb45d0098): a TS artifact whose comment banner
+  names its schema emits `generated-code generates contractKey "gen:proto/user.proto"` (pairs
+  `typescript → protobuf`); read from AST `comment` nodes only (a marker in a string yields none).
+- **XL-C-005** the banner comment trimming uses string helpers (no regex literal).
+- Truth audit: comment/string → no fact; candidate never pairs; same-family never links; no
+  duplicate facts; cardinality honest — all hold on the gate.
+- Python review's 11 findings re-audited: 8 fixed on main, 2 still true (import-path not
+  target-language filtered — by design; stale-fact delete in `parallel-indexer.ts` sits inside
+  `if (facts.length > 0)`), 1 is the old/new double-plane coexistence.
 
-**Verification**: bridge contract gate 28/28; bridge-plane read gate 10/10; TypeScript fixtures
-147/0; `npx tsc --noEmit` clean.
+Retirement recommendation (recorded, not removed): retire the old relationship-plane
+`deriveBridgeEdges` after one parallel release — readers `bb_cross_language` and hover are now
+migrated to `brain_bridge_link` (`src/lsp/bridge_facts.ts`). The old plane still runs alongside.
+
+Remaining TypeScript cross-language gaps: TS↔GraphQL (`gql` templates / Apollo client produce no
+fact — schema-contract/generated-code arm still needed); TS↔Java/Kotlin/Go/C#/Dart/Swift stays
+`http-contract` only (no package-import bridge); TS↔bash via subprocess; TS↔protobuf via
+generated-code.
+
+**Verification**: bridge contract gate 33/33; bridge-plane read gate 10/10; TypeScript fixtures
+147/0; `npx tsc --noEmit` clean; analyzer regex count 0.
