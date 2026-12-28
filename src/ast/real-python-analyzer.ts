@@ -486,6 +486,14 @@ interface PythonContext {
    */
   functionScopes: Array<{ startLine: number; endLine: number; bound: Set<string> }>
   /**
+   * THE RETURN-ANNOTATION OWNER MAP, keyed `${function}` / `${Class.method}` (PY-R4-03).
+   * Read by the call emitter for a CHAINED receiver: `Svc.create().send()` names the
+   * member `send` on the value `create()` returns. The map is filled by
+   * `collectReceiverTypeHints` (the same reader that types `w = Svc.create()`), so the
+   * two render one fact one way. Absent in files with no annotated returns.
+   */
+  returnAnnotationOwner?: Map<string, string>
+  /**
    * THE RECEIVER-TYPED OWNER LOOKUP — "what class-like type does this receiver name have AT
    * THIS LINE", from static evidence only, or nothing.
    *
@@ -3751,6 +3759,14 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     const fieldInfo = ownerInfo === undefined || ownerInfo === null
       ? this.dottedFieldOwner(fullCallee, ctx)
       : undefined
+    // CHAINED CALL RECEIVER (`Svc.create().send()`, `make_widget().render()`, PY-R4-03): the
+    // receiver is a CALL whose callee's written return annotation names the type. `fullCallee`
+    // is `Svc.create().send`; the receiver text is `Svc.create()` (a balanced call expression
+    // up to the last dot), and the same `returnAnnotationOwner` map that types
+    // `w = Svc.create()` answers it. Only when every cheaper proof abstained.
+    const chainInfo = ownerInfo === undefined && fieldInfo === undefined
+      ? this.chainedCallReceiverOwner(fullCallee, ctx, ctx.currentClass)
+      : undefined
     // `super().member` — the MRO successor that DECLARES the member, proven inside this file by
     // `collectSuperMemberOwners`. Only when neither cheaper proof applied, and only for a receiver
     // that IS a `super(...)` call: `super` is an instruction about the hierarchy, so the class it
@@ -3797,6 +3813,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       ...(localBindingTarget ? { localBinding: true } : {}),
       ...(ownerInfo ? { owner: ownerInfo.owner, ownerEvidence: ownerInfo.evidence }
         : fieldInfo ? { owner: fieldInfo.owner, ownerEvidence: fieldInfo.evidence }
+        : chainInfo ? { owner: chainInfo.owner, ownerEvidence: chainInfo.evidence }
         : superInfo ? { owner: superInfo.owner, ownerEvidence: superInfo.evidence } : {}),
     }, this.nodeLine(calleeLeaf), localBindingTarget ? targetName : undefined)
   }
@@ -4664,6 +4681,65 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
    * a fixture's `meta.owner: null` ("this edge must NOT carry an owner") is a real assertion about
    * the absent case rather than a vacuous one — the same contract php's `withMemberOwner` states.
    */
+  /**
+   * PY-R4-03 — THE CHAINED-CALL RECEIVER: `Svc.create().send()` / `make_widget().render()`.
+   *
+   * `fullCallee` is the whole chain text (a call's function child); the member is after the
+   * LAST top-level dot, and the receiver is everything before it. When that receiver ends in
+   * `)` it is a CALL, whose callee's written return annotation names the member's owner —
+   * `def create(cls) -> Payload` makes `Svc.create()` a Payload, so `send` is Payload's
+   * member. Refused unless the receiver text is a single call followed by nothing (balanced
+   * parentheses, no expression operators at depth 0): a `foo(x).bar(baz).m()` chain's text
+   * does not parse as one simple callee and is left unowned, which is the safe direction.
+   */
+  private chainedCallReceiverOwner(
+    fullCallee: string,
+    ctx: PythonContext,
+    enclosingClass: string | undefined,
+  ): { owner: string; evidence: "return-annotation" } | undefined {
+    const owners = ctx.returnAnnotationOwner
+    if (!owners || owners.size === 0) return undefined
+    // Last top-level dot (outside call parens/subscripts) separates the member from the receiver.
+    let depth = 0
+    let lastDot = -1
+    for (let i = 0; i < fullCallee.length; i++) {
+      const ch = fullCallee[i]
+      if (ch === "(" || ch === "[" || ch === "{") depth++
+      else if (ch === ")" || ch === "]" || ch === "}") depth--
+      else if (ch === "." && depth === 0) lastDot = i
+    }
+    if (lastDot <= 0) return undefined
+    const recv = fullCallee.slice(0, lastDot).trim()
+    if (!recv.endsWith(")")) return undefined
+    const open = recv.indexOf("(")
+    if (open <= 0) return undefined
+    const callee = recv.slice(0, open).trim()
+    // The receiver must be ONE call: `callee(...)` with nothing after the matching `)`.
+    let d = 0
+    let closeAt = -1
+    for (let i = open; i < recv.length; i++) {
+      if (recv[i] === "(") d++
+      else if (recv[i] === ")") { d--; if (d === 0) { closeAt = i; break } }
+    }
+    if (closeAt !== recv.length - 1) return undefined
+    // `callee` must be a plain dotted chain of identifiers (`create`, `Svc.create`,
+    // `self.create`, `cls.create`) — a nested call or operator is left unowned.
+    if (!/^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*$/.test(callee)) return undefined
+    const dot = callee.lastIndexOf(".")
+    let key: string | undefined
+    if (dot >= 0) {
+      const root = callee.slice(0, dot)
+      const leaf = callee.slice(dot + 1)
+      if ((root === "self" || root === "cls") && enclosingClass) key = `${enclosingClass}.${leaf}`
+      else if (!root.includes(".") && ctx.declaredTypes.has(root)) key = `${root}.${leaf}`
+    } else {
+      key = callee
+    }
+    if (key === undefined) return undefined
+    const owner = owners.get(key)
+    return owner ? { owner, evidence: "return-annotation" } : undefined
+  }
+
   private memberOwnerOf(receiverName: string | undefined, enclosingClass: string | undefined): string | undefined {
     if (!enclosingClass || !receiverName) return undefined
     return receiverName === "self" || receiverName === "cls" ? enclosingClass : undefined
@@ -6446,6 +6522,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       for (const [key, count] of defCount) if (count > 1) ambiguous.add(key)
       for (const key of ambiguous) returnOwnerByKey.delete(key)
     }
+    ctx.returnAnnotationOwner = returnOwnerByKey
 
     /**
      * THE ELEMENT TYPE OF AN ANNOTATED CONTAINER RETURN — `def widgets() -> list[Widget]:` says a
