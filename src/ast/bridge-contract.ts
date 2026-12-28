@@ -430,10 +430,14 @@ export interface BridgePairing {
  *     definition share the ABI name; cross-family only; ambiguity is left
  *     unpaired rather than guessed.
  *   - `message-contract`: define/requests share the topic key.
+ *   - `schema-contract`: a schema `defines` fact and a consumer `requests` fact
+ *     share the contract key (`Query.user`, `GET /api/users/{}`); a schema route
+ *     define also joins an `http-contract` `requests` fact via the route predicate.
  *   - `generated-code`: the fact itself pairs generated file → schema; each
  *     fact is its own pairing (1:1 per artifact, 1:N per schema across artifacts).
  *   - `subprocess` / `import-path` / `include-chain`: the fact itself IS the
- *     pairing (from → to).
+ *     pairing (from → to); with `knownFiles` supplied the target must be one of
+ *     the project's files.
  */
 export function pairBridgeFacts(
   facts: ReadonlyArray<{ id: string; fact: BridgeFact; language: string | null }>,
