@@ -1176,6 +1176,13 @@ continued here. No `1.0.x` artifact was ever published to npm, and the `1.0.x`
 installer line is retired — the installers in this repository install
 `backbencher-brain` from npm.
 
+**Release scheme (owner, from 0.2.9):** the sequence continues as `0.3.0`, `0.3.1`
+… `0.3.9`, then `0.4.0`, `0.4.1` … `0.4.9`, then `0.5.0` and so on. The middle
+number is the release wave and the last is a single digit (0–9); a wave's tenth
+release opens the next wave (`0.3.9` → `0.4.0`). The next release after `0.2.9`
+is therefore **`0.3.0`**. This is a deliberate choice over `0.2.10`: the project
+keeps the last field single-digit so the next wave is a minor bump.
+
 ## Unreleased
 
 ### The editor surfaces stopped disagreeing with each other

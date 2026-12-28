@@ -7,17 +7,19 @@ name: Publish to npm
 # version agree, and it is idempotent: an already-published version is skipped.
 # Contract: script/verify/ci-contract.json, enforced by verify-ci-config.ts.
 #
-# ONE-TIME SETUP (owner):
-#   1. Preferred — trusted publishing (no token): enable 2FA on the npm account,
-#      then from the repo:  npm trust github @backbencher/brain --file publish.yml \
-#        --repo backbencher-hq/backbencher-brain --allow-publish
-#      (with `permissions: id-token: write` the npm CLI exchanges GitHub's OIDC
-#      token for a short-lived npm token; the NPM_TOKEN secret is not needed).
-#   2. Alternative — repository secret NPM_TOKEN: a granular npm token with the
-#      "publish" permission for @backbencher/brain. Set it once at
-#      Settings -> Secrets and variables -> Actions.
-# The publish is refused when the release tag and package.json version disagree,
-# and skipped when that version is already on npm.
+# AUTH: npm Trusted Publishing is configured for this repository — trust id
+# `367fa387-11c7-42d5-b304-6a7d9e999699`, repository
+# `backbencher-hq/backbencher-brain`, workflow file `publish.yml`, permissions
+# `publish, stage publish`. The npm CLI exchanges GitHub's OIDC token (the
+# `id-token: write` permission below) for a short-lived npm token, so no
+# NPM_TOKEN secret is needed. The trust entry is keyed on the WORKFLOW FILE
+# NAME and the repository, not on the file's contents: this file can be edited
+# freely; only renaming or deleting `publish.yml` would require re-running
+# `npm trust github ... --file <newname>`.
+#
+# The publish is refused when the release tag and package.json version disagree
+# or when the version does not follow the release scheme (see CHANGELOG.md,
+# "Version numbering"), and skipped when that version is already on npm.
 on:
   release:
     types: [published]
@@ -50,6 +52,12 @@ jobs:
           cache: "npm"
           registry-url: "https://registry.npmjs.org"
 
+      # OIDC trusted publishing needs npm >= 11.5.1; Node 22 ships npm 10.x.
+      - name: npm 11+ for Trusted Publishing
+        run: |
+          npm install -g npm@latest
+          npm --version
+
       - name: Install dependencies
         run: npm ci
 
@@ -69,6 +77,16 @@ jobs:
           fi
           echo "release $TAG matches package version $PKG"
 
+      - name: Version follows the release scheme
+        run: |
+          PKG="$(node -p "require('./package.json').version")"
+          if ! printf '%s' "$PKG" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]$'; then
+            echo "package version $PKG is not of the form X.Y.Z with a single-digit Z" >&2
+            echo "the release scheme is 0.3.0..0.3.9, then 0.4.0..0.4.9, ... (CHANGELOG.md, Version numbering)" >&2
+            exit 1
+          fi
+          echo "version $PKG follows the single-digit release scheme"
+
       - name: Skip when the version is already on npm
         id: exists
         run: |
@@ -83,5 +101,3 @@ jobs:
       - name: Publish to npm
         if: steps.exists.outputs.already == 'false'
         run: npm publish --access public --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
