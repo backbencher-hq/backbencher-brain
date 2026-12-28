@@ -4,13 +4,21 @@
 // asserts the facts the module emits for:
 //   - OpenAPI JSON: `paths` → path keys → method keys → schema-contract defines
 //   - OpenAPI YAML: the same through block_mapping_pair
-//   - GraphQL SDL: Query/Mutation fields with their arguments
-//   - protobuf: rpc + message
+//   - OpenAPI `$ref`: same-document alias resolution (`{"$ref": "#/..."}` and a
+//     bare `#/...` string), and no fact when the target does not exist
+//   - JSON Schema: `properties` names when the root carries a `$schema` URL
+//   - GraphQL SDL: Query/Mutation fields with their arguments, including
+//     `extend type Query` / `extend type Mutation`
+//   - protobuf: rpc + message, and `import` → import-path fact
 //   - generated-code: leading comment banner (source named in the banner) and
 //     filename conventions (`_pb2.py`, `.pb.go`, `.freezed.dart`, ...)
 // Plus the negatives:
 //   - a plain JSON/YAML object with `paths` but no openapi/swagger marker is
 //     NOT a schema (tsconfig's `paths` must not produce route facts)
+//   - a JSON object with `properties` but NO `$schema` marker is NOT a schema
+//   - a `$ref` string that appears only in a JSON value (comment/prose) does
+//     not resolve anything and yields no fact
+//   - an unresolvable `$ref` (missing target, external file) yields no fact
 //   - a comment-only file without a banner produces NO generated-code fact
 //   - a string literal that looks like a banner inside code is not a comment
 //     node and produces NO fact
@@ -82,6 +90,44 @@ async function main(): Promise<void> {
   )
   check("json: facts come from the schema file endpoint", jsonFacts.every((f) => f.from.kind === "file" && f.from.name === "openapi.json"))
 
+  // ── OpenAPI `$ref` resolution ───────────────────────────────────────────
+  console.log("OpenAPI ($ref)")
+  const refJson = await factsFor(
+    "json",
+    "refs.json",
+    JSON.stringify(
+      {
+        openapi: "3.0.0",
+        paths: {
+          "/api/users": { $ref: "#/components/paths/Users" },
+          "/api/orders": "#/x-paths/Orders",
+          "/api/missing": { $ref: "#/components/paths/Nope" },
+          "/api/external": { $ref: "other.json#/components/paths/Ext" },
+        },
+        components: { paths: { Users: { get: {}, post: {} } } },
+        "x-paths": { Orders: { delete: {} } },
+      },
+      null,
+      2,
+    ),
+  )
+  collect("refs.json", refJson)
+  check("ref json: $ref mapping resolved to two operations", refJson.filter((f) => f.to.name === "/api/users").length === 2, `got ${refJson.length} total`)
+  check("ref json: GET /api/users via $ref", refJson.some((f) => f.contractKey === "GET /api/users"))
+  check("ref json: POST /api/users via $ref", refJson.some((f) => f.contractKey === "POST /api/users"))
+  check("ref json: bare string alias resolved", refJson.some((f) => f.contractKey === "DELETE /api/orders"))
+  check("ref json: witness names the resolved reference", refJson.some((f) => String(f.witness ?? "").includes("#/components/paths/Users")))
+  check("ref json: missing and external refs emit nothing", !refJson.some((f) => f.to.name === "/api/missing" || f.to.name === "/api/external"))
+
+  const refYaml = await factsFor(
+    "yaml",
+    "refs.yaml",
+    'openapi: 3.0.0\npaths:\n  /api/users:\n    $ref: "#/components/paths/Users"\n  /api/orders:\n    $ref: "#/components/paths/Nope"\ncomponents:\n  paths:\n    Users:\n      get: {}\n',
+  )
+  collect("refs.yaml", refYaml)
+  check("ref yaml: GET /api/users via $ref", refYaml.some((f) => f.contractKey === "GET /api/users"))
+  check("ref yaml: unresolved $ref emits nothing", refYaml.length === 1, `got ${refYaml.length}`)
+
   // ── OpenAPI YAML ────────────────────────────────────────────────────────
   console.log("OpenAPI (yaml)")
   const yamlFacts = await factsFor(
@@ -94,6 +140,27 @@ async function main(): Promise<void> {
   check("yaml: GET /api/users", yamlFacts.some((f) => f.contractKey === "GET /api/users"))
   check("yaml: POST /api/users", yamlFacts.some((f) => f.contractKey === "POST /api/users"))
   check("yaml: PATCH /api/orders", yamlFacts.some((f) => f.contractKey === "PATCH /api/orders"))
+
+  // ── JSON Schema ─────────────────────────────────────────────────────────
+  console.log("JSON Schema")
+  const jsonschemaFacts = await factsFor(
+    "json",
+    "user.schema.json",
+    JSON.stringify(
+      {
+        $schema: "https://json-schema.org/draft/2020-12/schema",
+        type: "object",
+        properties: { id: { type: "string" }, name: { type: "string" }, address: { type: "object" } },
+      },
+      null,
+      2,
+    ),
+  )
+  collect("user.schema.json", jsonschemaFacts)
+  check("json schema: three property facts", jsonschemaFacts.length === 3, `got ${jsonschemaFacts.length}`)
+  check("json schema: contract key is the property name", jsonschemaFacts.some((f) => f.contractKey === "id") && jsonschemaFacts.some((f) => f.contractKey === "name"))
+  check("json schema: consumer endpoint is the property name", jsonschemaFacts.every((f) => f.to.kind === "symbol" && f.to.name === f.contractKey))
+  check("json schema: witness carries the draft URL", jsonschemaFacts.every((f) => String(f.witness ?? "").includes("2020-12")))
 
   // ── GraphQL SDL ─────────────────────────────────────────────────────────
   console.log("GraphQL SDL")
@@ -108,6 +175,19 @@ async function main(): Promise<void> {
   check("graphql: Query.users", gqlFacts.some((f) => f.contractKey === "Query.users"))
   check("graphql: Mutation.createUser", gqlFacts.some((f) => f.contractKey === "Mutation.createUser"))
 
+  // ── GraphQL `extend type` ───────────────────────────────────────────────
+  console.log("GraphQL extend type")
+  const gqlExtFacts = await factsFor(
+    "graphql",
+    "extend.graphql",
+    "extend type Query {\n  profile(id: ID!): Profile\n}\nextend type Mutation {\n  deleteUser(id: ID!): Boolean\n}\n",
+  )
+  collect("extend.graphql", gqlExtFacts)
+  check("graphql extend: two fields read", gqlExtFacts.length === 2, `got ${gqlExtFacts.length}`)
+  check("graphql extend: Query.profile key + argument witness", gqlExtFacts.some((f) => f.contractKey === "Query.profile" && String(f.witness ?? "").includes("id")))
+  check("graphql extend: Mutation.deleteUser key", gqlExtFacts.some((f) => f.contractKey === "Mutation.deleteUser"))
+  check("graphql extend: witness names the extension", gqlExtFacts.some((f) => String(f.witness ?? "").startsWith("GraphQL extend ")))
+
   // ── protobuf ────────────────────────────────────────────────────────────
   console.log("protobuf")
   const protoFacts = await factsFor(
@@ -119,6 +199,21 @@ async function main(): Promise<void> {
   check("protobuf: rpc + message read", protoFacts.length === 2, `got ${protoFacts.length}`)
   check("protobuf: rpc key UserService.GetUser", protoFacts.some((f) => f.contractKey === "UserService.GetUser"))
   check("protobuf: message key User", protoFacts.some((f) => f.contractKey === "User"))
+
+  // ── protobuf `import` ───────────────────────────────────────────────────
+  console.log("protobuf imports")
+  const protoImportFacts = await factsFor(
+    "protobuf",
+    "order.proto",
+    'syntax = "proto3";\nimport "common/types.proto";\nimport public "shared/ids.proto";\nmessage Order { string id = 1; }\n',
+  )
+  collect("order.proto", protoImportFacts)
+  const importFacts = protoImportFacts.filter((f) => f.mechanism === "import-path")
+  check("protobuf: two import-path facts", importFacts.length === 2, `got ${importFacts.length}`)
+  check("protobuf: import fact is import-row with imports role", importFacts.every((f) => f.evidenceKind === "import-row" && f.role === "imports"))
+  check("protobuf: import target is the imported relative name", importFacts.some((f) => f.to.kind === "file" && f.to.name === "common/types.proto"))
+  check("protobuf: public import read", importFacts.some((f) => f.to.name === "shared/ids.proto"))
+  check("protobuf: import line anchor", importFacts.some((f) => f.line === 2 && f.to.name === "common/types.proto"))
 
   // ── generated-code: leading comment banner ─────────────────────────────
   console.log("generated-code banners")
@@ -153,6 +248,27 @@ async function main(): Promise<void> {
   console.log("negatives")
   const tsconfig = await factsFor("json", "tsconfig.json", JSON.stringify({ compilerOptions: { paths: { "@/*": ["./src/*"] } } }, null, 2))
   check("json: a non-OpenAPI object with `paths` yields no schema fact", tsconfig.length === 0, `got ${tsconfig.length}`)
+
+  const bareProperties = await factsFor("json", "pkg.json", JSON.stringify({ name: "pkg", properties: { id: { type: "string" } } }, null, 2))
+  check("json: `properties` without a `$schema` marker is not a schema (no fact)", bareProperties.length === 0, `got ${bareProperties.length}`)
+
+  const refInValue = await factsFor(
+    "json",
+    "prose.json",
+    JSON.stringify(
+      { openapi: "3.0.0", paths: { "/x": { get: { summary: "$ref #/components/paths/Users" } } }, description: "$ref" },
+      null,
+      2,
+    ),
+  )
+  check("json: a `$ref` mentioned only in a value/comment does not resolve anything", refInValue.length === 1 && refInValue[0].contractKey === "GET /x", `got ${refInValue.length}`)
+
+  const schemaRef = await factsFor(
+    "json",
+    "unresolved.json",
+    JSON.stringify({ openapi: "3.0.0", paths: { "/api/x": { $ref: "other.json#/paths/X" } } }, null, 2),
+  )
+  check("json: a non-local `$ref` is not followed and emits nothing", schemaRef.length === 0, `got ${schemaRef.length}`)
 
   const plainComment = await factsFor("python", "plain.py", "# just prose about this file\n# source: foo.proto\nprint(1)\n")
   check("python: a comment naming a source without a generator marker yields no generated-code fact", plainComment.filter((f) => f.mechanism === "generated-code").length === 0)

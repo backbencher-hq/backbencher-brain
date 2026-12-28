@@ -78,6 +78,18 @@ Query index counts at any time \(em files, symbols, relationships, embeddings
 .B health
 this is a count, not an assessment: use it to check what is stored.
 .TP
+.BI bridges " [dir]"
+Report the cross-language bridge census for a project: stored bridge facts by
+mechanism, bridge links by mechanism and cardinality, and cluster coverage for
+the stack clusters in scope \(em which present languages have a stored bridge
+fact and which are
+.BR MISSING .
+A store without the bridge tables is reported as
+.B available: false
+rather than as zero counts.
+.B \-\-json
+prints the machine-readable report.
+.TP
 .BI status " [dir]"
 Show in-flight and last-run index state with per-phase timings (discovery,
 worker startup, parse, database flush), which parse mode ran, and how many

@@ -33,6 +33,7 @@ import { resolveRowsFreshnessDetailed } from "../brain/freshness"
 // See src/util/project-id.ts.
 export { getProjectId } from "../util/project-id"
 import { getProjectId } from "../util/project-id"
+import { cmdBridges } from "./bridges"
 
 /** Commander collector: `--exclude a,b --exclude c` → ["a","b","c"]. Plain string ops, no regex. */
 function collectList(value: string, previous: string[] | undefined): string[] {
@@ -1777,6 +1778,20 @@ After upgrading, re-index:  $ bb index --changed
     .option("--json", "machine-readable JSON output (stable keys for scripts)")
     .action(async (dir: string | undefined, opts: any) => {
       await cmdStats(dir, opts)
+    })
+
+  program
+    .command("bridges")
+    .description("cross-language bridge report: facts/links by mechanism + cluster coverage (default: cwd)")
+    .argument("[dir]", "project directory (default: current directory)")
+    .option("--json", "machine-readable JSON output (stable keys for scripts)")
+    .addHelpText("after", `
+Examples:
+  $ bb bridges                # bridge census + cluster coverage for the current project
+  $ bb bridges --json         # same report as a JSON object
+`)
+    .action(async (dir: string | undefined, opts: any) => {
+      await cmdBridges(dir, opts)
     })
 
   program
