@@ -6214,6 +6214,71 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     type Hint = { owner: string; evidence: "annotation" | "assignment" | "annotation-element" | "return-annotation" }
     type Scope = { startLine: number; endLine: number; hints: Map<string, Hint> }
     const scopes: Scope[] = []
+    /**
+     * PY-R4-02: the element type of an ANNOTATED SELF ATTRIBUTE (`self.orders: list[Order]`),
+     * keyed `${enclosingClass}.${field}`. This types the loop ELEMENT of `for o in self.orders`
+     * only — the attribute's own member access (`self.orders.append`) keeps no owner, which is
+     * the pinned negative of the owner channel.
+     */
+    const selfAttrElement = new Map<string, string>()
+    // Scan EVERY `self.<field>: <container>` annotation in the file first (any method), keyed
+    // `Class.field` by the enclosing class — an attribute annotated in `__init__` is read in
+    // every method of the same class.
+    {
+      const scanSelf = (n: Node, cls: string | undefined): void => {
+        if (n.type === "function_definition") {
+          const nm = n.childForFieldName("name")?.text ?? ""
+          if (nm) {
+            const body = n.childForFieldName("body") ?? this.findChildByType(n, "block")
+            const visitBody = (m: Node): void => {
+              if (m.type === "function_definition" || m.type === "lambda" || m.type === "class_definition") return
+              if (m.type === "assignment") {
+                const lhs = m.childForFieldName("left")
+                const annType = m.childForFieldName("type")
+                if (lhs?.type === "attribute" && annType && cls) {
+                  const obj = lhs.childForFieldName("object") ?? lhs.namedChild(0)
+                  const attr = lhs.childForFieldName("attribute") ?? lhs.namedChild(lhs.namedChildCount - 1)
+                  if (obj?.type === "identifier" && (obj.text === "self" || obj.text === "cls") && attr?.text) {
+                    const el = this.annotationElementOwnerFn(annType)
+                    if (el !== undefined && classLike(el)) selfAttrElement.set(`${cls}.${attr.text}`, el)
+                  }
+                }
+              }
+              for (let i = 0; i < m.namedChildCount; i++) {
+                const c = m.namedChild(i)
+                if (c) visitBody(c)
+              }
+            }
+            if (body) visitBody(body)
+          }
+        }
+        let nextCls = cls
+        if (n.type === "class_definition") {
+          nextCls = n.childForFieldName("name")?.text ?? cls
+          // CLASS-BODY ANNOTATED ATTRIBUTE: `class Service: items: list[Order]` names the same
+          // container element for every `for o in self.items:` in the class.
+          const cbody = n.childForFieldName("body")
+          if (cbody && nextCls) {
+            for (let i = 0; i < cbody.namedChildCount; i++) {
+              const st = cbody.namedChild(i)
+              if (!st) continue
+              const a = st.type === "expression_statement" ? st.namedChild(0) : st
+              if (a?.type !== "assignment") continue
+              const left = a.childForFieldName("left")
+              const annType = a.childForFieldName("type")
+              if (left?.type !== "identifier" || !left.text || !annType) continue
+              const el = this.annotationElementOwnerFn(annType)
+              if (el !== undefined && classLike(el)) selfAttrElement.set(`${nextCls}.${left.text}`, el)
+            }
+          }
+        }
+        for (let i = 0; i < n.namedChildCount; i++) {
+          const c = n.namedChild(i)
+          if (c) scanSelf(c, nextCls)
+        }
+      }
+      scanSelf(rootNode, undefined)
+    }
 
     /**
      * THE CLASS AN ANNOTATION NAMES, when it names exactly ONE — or undefined.
@@ -6508,6 +6573,11 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         // name entirely.
         if (n.type === "function_definition" || n.type === "lambda" || n.type === "class_definition") return
         if (n.type === "assignment") {
+          // AN ANNOTATED ASSIGNMENT TO A SELF ATTRIBUTE (`self.orders: list[Order] = []`)
+          // states a container element type for a later `for o in self.orders:` loop
+          // (PY-R4-02). This only types the loop ELEMENT, never the attribute's own member
+          // access — `self.orders.append` keeps NO owner (pinned). Recorded separately from
+          // the identifier-binding map because `self.x` is not a local name.
           // AN ANNOTATED ASSIGNMENT STATES THE TYPE IN THE SOURCE: `z: Foo = make()` proves the
           // receiver as squarely as a parameter annotation does, so it is ANNOTATION evidence and
           // it outranks the constructor reading of the right-hand side (which may be a factory
@@ -6628,7 +6698,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (body) noteElementsFromBody(body)
       // The loop-element pass runs whenever the body exists: a `for w in widgets()` loop needs
       // the call-return element map even when NO container-annotated name lives in this scope.
-      if ((elementOf.size > 0 || returnElementByKey.size > 0) && body) {
+      if ((elementOf.size > 0 || returnElementByKey.size > 0 || selfAttrElement.size > 0) && body) {
         const addLoopElements = (n: Node): void => {
           if (n.type === "function_definition" || n.type === "lambda" || n.type === "class_definition") return
           if (n.type === "for_statement") {
@@ -6642,6 +6712,16 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
               let el: string | undefined
               if (right?.type === "identifier") el = elementOf.get(right.text)
               else if (right?.type === "call") el = callReturnElementOwner(right, enclosingClass)
+              else if (right?.type === "attribute") {
+                // `for o in self.orders:` where `self.orders: list[Order]` was annotated in this
+                // method (PY-R4-02). Only the `self.<field>` spelling, and only when the field's
+                // annotated container was seen in THIS body's own class.
+                const obj = right.namedChild(0)
+                const attr = right.namedChild(right.namedChildCount - 1)
+                if (obj?.type === "identifier" && (obj.text === "self" || obj.text === "cls") && attr?.text) {
+                  el = selfAttrElement.get(`${enclosingClass ?? ""}.${attr.text}`)
+                }
+              }
               if (el !== undefined) {
                 // ONE target identifier, ONE binding event: `for a, b in xs` has two targets whose
                 // elements the annotation does not distinguish, so it is refused rather than shared.
@@ -6652,6 +6732,34 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
                   if (t0.type === "identifier" && known !== undefined && known.count === 1 && known.owner === undefined) {
                     hints.set(t0.text, { owner: el, evidence: "annotation-element" })
                   }
+                }
+              }
+            }
+          }
+          // COMPREHENSION ELEMENT TYPING (PY-R4-02): `[w.render() for w in xs]` binds `w` to
+          // the element type of `xs` exactly as a `for` statement does, and the comprehension
+          // target is a local of the comprehension scope (never a member). The target is read
+          // from the `for_in_clause`'s `left`; the owner is the same annotation-derived element.
+          if (n.type === "for_in_clause" && n.parent && (n.parent.type === "list_comprehension" || n.parent.type === "set_comprehension" ||
+              n.parent.type === "dictionary_comprehension" || n.parent.type === "generator_expression")) {
+            const right = n.childForFieldName("right") ?? n.namedChild(n.namedChildCount - 1)
+            const left = n.childForFieldName("left") ?? n.namedChild(0)
+            let el: string | undefined
+            if (right?.type === "identifier") el = elementOf.get(right.text)
+            else if (right?.type === "call") el = callReturnElementOwner(right, enclosingClass)
+            else if (right?.type === "attribute") {
+              const obj = right.namedChild(0)
+              const attr = right.namedChild(right.namedChildCount - 1)
+              if (obj?.type === "identifier" && (obj.text === "self" || obj.text === "cls") && attr?.text) {
+                el = selfAttrElement.get(`${enclosingClass ?? ""}.${attr.text}`)
+              }
+            }
+            if (el !== undefined && left) {
+              const targets = this.patternTargetNodes(left)
+              if (targets.length === 1) {
+                const t0 = targets[0]!
+                if (t0.type === "identifier" && !hints.has(t0.text)) {
+                  hints.set(t0.text, { owner: el, evidence: "annotation-element" })
                 }
               }
             }
