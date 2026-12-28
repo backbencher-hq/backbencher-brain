@@ -147,6 +147,18 @@ export interface BindingIndex {
    * guess would be wrong about.
    */
   starsByFile: Map<string, string[]>
+  /**
+   * The project's OWN workspace package names -> project-relative directory, read from the
+   * project's own declaration (`package.json#workspaces` / `pnpm-workspace.yaml`) by
+   * `buildBindingIndex` from the store's root path. A bare specifier naming a workspace
+   * member is PROJECT code: `@element-plus/utils` is the sibling `packages/utils` of the
+   * monorepo, not an npm dependency. Without this map `bindingCandidateFiles` refuses every
+   * bare specifier as "a package is not a file of the project", so a workspace import's
+   * binding (`import { isString } from '@element-plus/utils'`) leaves its call rows as
+   * declared-external-import / unbound. Optional and absent = no declaration = historical
+   * behaviour (nothing claimed internal).
+   */
+  workspacePackages?: ReadonlyMap<string, string>
 }
 
 export interface BindingResolution {
@@ -214,8 +226,40 @@ export function bindingCandidateFiles(
     }
     return []
   }
-  // A non-relative specifier cannot be placed by this pass: without a resolver it is a
-  // package, and a package is not a file of the project.
+  // ── WORKSPACE PACKAGE MEMBERS (TS-R-055) ────────────────────────────────────────────────
+  //
+  // A PROJECT MONOREPO imports its own packages BY NAME: `import { isString } from
+  // '@element-plus/utils'` names the sibling `packages/utils` member the root manifest
+  // declares in `workspaces` / `pnpm-workspace.yaml`. Those are project code, exactly like a
+  // relative specifier — but a bare specifier cannot be placed by path algebra, so the old
+  // rule refused every one of them ("a package is not a file of the project"). The member
+  // set is the project's OWN declaration (`buildBindingIndex` reads it), never a package
+  // list, so a project that merely DEPENDS on a package claims nothing internal.
+  const ws = index.workspacePackages
+  if (ws && ws.size > 0 && !modulePath.startsWith(".") && !modulePath.startsWith("/")) {
+    const spec = modulePath.replace(/^node:/, "")
+    // Longest member name wins, so `@scope/ui` is not shadowed by a member literally named `ui`.
+    let bestName = ""
+    for (const name of ws.keys()) {
+      if ((spec === name || spec.startsWith(name + "/")) && name.length > bestName.length) bestName = name
+    }
+    if (bestName) {
+      const dir = String(ws.get(bestName) ?? "").replace(/\\/g, "/").replace(/^\/+|\/+$/g, "")
+      const subpath = spec.slice(bestName.length).replace(/^\//, "")
+      const base = subpath ? `${dir}/${subpath}` : dir
+      for (const suffix of PROBE_SUFFIXES) {
+        const hit = index.fileIdByPath.get(base + suffix)
+        if (hit) return [hit]
+      }
+      for (const name of INDEX_BASENAMES) {
+        const hit = index.fileIdByPath.get(`${base}/${name}`)
+        if (hit) return [hit]
+      }
+      return []
+    }
+  }
+  // A non-relative specifier that names no workspace member cannot be placed by this pass:
+  // without a resolver it is a package, and a package is not a file of the project.
   return null
 }
 

@@ -95,6 +95,7 @@ import type {
   BindingIndex,
   BindingReexport,
 } from "./binding-resolution"
+import { loadWorkspacePackages } from "./workspace-packages"
 
 /** Rows this builder reads from one store. Declared so a wire can log what it projected. */
 export interface BindingIndexBuildStats {
@@ -168,6 +169,32 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
 } {
   const filePath = new Map<string, string>()
   const fileIdByPath = new Map<string, string>()
+
+  // [TS-R-055] THE PROJECT'S OWN WORKSPACE PACKAGES. A monorepo imports its own members by
+  // name (`@element-plus/utils` -> `packages/utils`); those are project code, but a bare
+  // specifier is not relative so the old rule discarded the binding and every call through it
+  // was left declared-external-import. The member set comes from the project's OWN manifest
+  // declaration (workspace-packages.ts reads package.json#workspaces / pnpm-workspace.yaml),
+  // never from a package list; the root is the difference between any brain_file's absolute
+  // path and its relative_path. No root -> empty map -> historical behaviour (nothing claimed).
+  const workspacePackages = new Map<string, string>()
+  try {
+    const rootRow = rawDb
+      .prepare(`SELECT path, relative_path FROM brain_file WHERE project_id = ? AND path IS NOT NULL LIMIT 1`)
+      .get(projectId) as { path?: string | null; relative_path?: string | null } | undefined
+    const abs = String(rootRow?.path ?? "")
+    const rel = String(rootRow?.relative_path ?? "")
+    if (abs.length > 0 && rel.length > 0 && abs.endsWith(rel)) {
+      const root = abs.slice(0, abs.length - rel.length).replace(/\/+$/, "")
+      if (root.length > 0) {
+        for (const m of loadWorkspacePackages(root)) {
+          if (m.name && m.directory) workspacePackages.set(m.name, m.directory)
+        }
+      }
+    }
+  } catch {
+    /* no readable manifest is not a declaration; the map stays empty (historical rule) */
+  }
 
   // [TRAP 2] `relative_path` is what the resolver probes against, so the map is keyed on it
   // verbatim — no "./" prefix, no leading slash. `relative_path` is already project-relative and
@@ -293,10 +320,19 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
     const spec = specifierOf(md, r.tgt)
     if (spec.length === 0) continue
     if (!isRelative(spec)) {
-      // A package is not a file of this project; `bindingCandidateFiles` refuses it by rule, so
-      // filing it would only add noise. Counted so a caller can see the population.
-      stats.externalSpecifiers++
-      continue
+      // A PACKAGE THAT IS NOT A WORKSPACE MEMBER is not a file of this project;
+      // `bindingCandidateFiles` refuses it by rule, so filing it would only add noise.
+      // A WORKSPACE MEMBER (`@element-plus/utils` -> `packages/utils`) IS project code and
+      // MUST be filed, or every call through the member import stays `refused-external-claim`
+      // / unbound (TS-R-055). The member set is the project's OWN declaration.
+      let isWorkspaceMember = false
+      for (const name of workspacePackages.keys()) {
+        if (spec === name || spec.startsWith(name + "/")) { isWorkspaceMember = true; break }
+      }
+      if (!isWorkspaceMember) {
+        stats.externalSpecifiers++
+        continue
+      }
     }
     const srcFile = importerFileOf(String(r.id), projectId, filePath, symbolFile)
     if (!srcFile) continue
@@ -483,6 +519,7 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
     exportsByFile,
     reexportsByFile,
     starsByFile,
+    workspacePackages,
   }
 
   return { index, stats }
