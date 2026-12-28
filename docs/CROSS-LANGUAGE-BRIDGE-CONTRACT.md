@@ -134,6 +134,15 @@ numbers shifted to the host file).
   `generated-code` from non-TS generator banners (`source:`/`generated from` +
   marker) and filename conventions (`_pb2.py`, `_pb2_grpc.py`, `.pb.go/.ts/.js/
   .cs`, `.g.cs`, `.Designer.cs`, `.g.dart`, `.freezed.dart`, `.mocks.dart`).
+- **Web associations (HTML/CSS/SCSS, shared extractor)**: an HTML document's
+  `<link rel=stylesheet|preload|modulepreload|icon|manifest|prefetch href>`,
+  `<script src>`, `<img src|srcset>`, `<source src|srcset>`, `<video src|poster>`,
+  `<audio>`, `<track>`, `<embed>`, `<iframe>/<frame>` and `<object data>` name an
+  in-project file → one `import-path` fact; the same carriers are read from Vue/Svelte
+  SFCs (`<script src>`, `<style src>`, `<img src>`), and CSS/SCSS `@import` / `@use`
+  literals emit stylesheet → stylesheet `import-path` facts. Only in-project paths are
+  emitted (a scheme, `//`, absolute root, or unknown extension is skipped). `inferLanguageFromFile`
+  maps html/css/scss/vue/svelte so an html→css or html→js fact links across families.
 - **`bridge-extract-broker.ts`**: `message-contract` producer/consumer for
   TS/JS, Python, Go, Rust and C# broker APIs with literal topics (consumer =
   defines, producer = requests); `abi-link` for built-artifact tables (JNI
