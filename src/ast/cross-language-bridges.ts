@@ -1792,6 +1792,11 @@ const ROUTE_REQUESTS: ReadonlyArray<{ test: RegExp; hosts: readonly string[] }> 
   // matched on the other side by a route definition.
   { test: /(?:RestTemplate|restTemplate|WebClient|webClient|OkHttpClient|HttpClient)\s*\.\s*(?:getForObject|getForEntity|postForObject|postForEntity|put|delete|exchange|get|post|target|uri|send)\s*\(\s*(?:[^,)]{0,80},\s*)?["']([^"'\n]{1,160})["']/i, hosts: ["java", "kotlin", "scala"] },
   { test: /Uri\s*\.\s*parse\s*\(\s*["']([^"'\n]{1,160})["']/i, hosts: ["dart"] },
+  // RUST (wave-3, RUST-W3-X-10): reqwest/ureq/surf path-qualified client calls and the
+  // `Client::new().get("…")` builder chain — the legacy plane had no Rust client pattern at all.
+  { test: /\b(?:reqwest|ureq|surf|isahc|hyper)\s*::\s*(?:get|post|put|patch|delete)\s*\(\s*["']([^"'\n]{1,160})["']/i, hosts: ["rust"] },
+  { test: /Client\s*::\s*new\s*\(\s*\)\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["']([^"'\n]{1,160})["']/i, hosts: ["rust"] },
+  { test: /\b(?:client|c)\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["']([^"'\n]{1,160})["']/i, hosts: ["rust"] },
   // Vue/React component-level instance call: `api.get('/x')` was covered above.
 ]
 
@@ -2572,7 +2577,12 @@ function deriveHttpContract(
                OR s.source_text LIKE '%HandleFunc%'
                OR s.source_text LIKE '%RestTemplate%' OR s.source_text LIKE '%WebClient%'
                OR s.source_text LIKE '%OkHttpClient%' OR s.source_text LIKE '%HttpClient%'
-               OR s.source_text LIKE '%RestClient%' OR s.source_text LIKE '%Unirest%')`,
+               OR s.source_text LIKE '%RestClient%' OR s.source_text LIKE '%Unirest%'
+               -- RUST request prefilter (wave-3, RUST-W3-X-10): the client-call rows the
+               -- ROUTE_REQUESTS Rust arms match on (reqwest::get / Client::new().get).
+               OR s.source_text LIKE '%reqwest%' OR s.source_text LIKE '%ureq%'
+               OR s.source_text LIKE '%hyper%' OR s.source_text LIKE '%surf::%'
+               OR s.source_text LIKE '%isahc%')`,
     )
     .all(projectId) as Array<{
       id: string
