@@ -437,7 +437,35 @@ export interface BridgePairing {
  */
 export function pairBridgeFacts(
   facts: ReadonlyArray<{ id: string; fact: BridgeFact; language: string | null }>,
+  opts: { knownFiles?: ReadonlySet<string> } = {},
 ): BridgePairing[] {
+  const knownFiles = opts.knownFiles
+  /** A self-pair names a target FILE; if the project's file census is supplied, the
+   *  target must be one of those files. Without this an external package specifier
+   *  like `dayjs/plugin/localeData.js` or an unresolved glob string in a config
+   *  produced a cross-language link to a file the project does not contain (TS-C4-006). */
+  const targetExists = (f: { fact: BridgeFact; language: string | null }): boolean => {
+    if (!knownFiles) return true
+    const raw = String(f.fact.to.file ?? f.fact.to.name ?? "").trim().replace(/\\/g, "/")
+    if (raw === "") return false
+    const candidates = new Set<string>()
+    const clean = raw.replace(/^\.\//, "")
+    candidates.add(clean)
+    if (raw.startsWith("./") || raw.startsWith("../")) {
+      const src = String(f.fact.from.file ?? "").replace(/\\/g, "/")
+      const dir = src.includes("/") ? src.slice(0, src.lastIndexOf("/")) : ""
+      const parts = (dir ? `${dir}/${raw}` : raw).split("/")
+      const out: string[] = []
+      for (const seg of parts) {
+        if (seg === "" || seg === ".") continue
+        if (seg === "..") { out.pop(); continue }
+        out.push(seg)
+      }
+      candidates.add(out.join("/"))
+    }
+    for (const c of candidates) if (knownFiles.has(c)) return true
+    return false
+  }
   const out: BridgePairing[] = []
   const differentFamily = (a: string | null, b: string | null): boolean => {
     const fa = bridgeLanguageFamily(a)
@@ -456,6 +484,7 @@ export function pairBridgeFacts(
     // artifact → schema) are only cross-language when the target side is known
     // to be a DIFFERENT language family. Same-family edges are not this layer's
     // business — the ordinary resolver already records them.
+    if (!targetExists(f)) return
     const targetLanguage = f.fact.targetLanguage ?? inferLanguageFromFile(f.fact.to.file)
     if (!differentFamily(f.language, targetLanguage)) return
     out.push({
