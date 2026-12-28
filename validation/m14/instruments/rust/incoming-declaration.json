@@ -387,7 +387,7 @@
     "calls": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
       "count": 112084,
-      "what": "a METHOD call's leaf names a member of a receiver whose type a per-file analyzer cannot know (the `arbitraryTwin` class the indexer measures ~75% wrong), plus foreign/qualified callees — 180,486 edges, 52,694 resolved, 26,796 unresolved carry only `qualified` and no claim",
+      "what": "a METHOD call's leaf names a member of a receiver whose type a per-file analyzer cannot know (the `arbitraryTwin` class the indexer measures ~75% wrong), plus foreign/qualified callees — 180,486 edges, 52,782 resolved, 28,442 unresolved carry only `qualified` and no claim",
       "falsifier": {
         "run": "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's calls row: amb(decl)+unresolved is the count; the marker-set table shows how much of it carries only `qualified`",
         "wouldFail": "a `calls` row whose target the project DOES declare, or a per-type unresolved count above the census's call-site construct count — this lane's 27,774 unresolved calls are method leaves with no receiver type in the file, and a run that resolves one without new evidence has fabricated a receiver"
@@ -396,7 +396,7 @@
     "uses": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
       "count": 5555,
-      "what": "a non-call field READ (`self.counter`) whose owning type this file may not declare, plus bare value reads a wildcard or foreign `use` binds — 27,717 edges",
+      "what": "a non-call field READ (`self.counter`) whose owning type this file may not declare, plus bare value reads a wildcard or foreign `use` binds — 23,040 edges",
       "falsifier": {
         "run": "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's uses row",
         "wouldFail": "a `uses` edge whose field read names a type the SAME file declares, or a uses unresolved count above the census's field-read sites"
@@ -422,7 +422,7 @@
     "imports": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
       "count": 1440,
-      "what": "a `crate::` path from a BINARY target whose module lives in the library crate, a path into a workspace member whose module file does not exist, a single-segment `std`, a crate the manifest does not declare, and the self-circular one-segment `super`/`self` case (RUST-D39's own refusal) — 13,495 edges, 2,071 resolved, 9,986 extOK",
+      "what": "a `crate::` path from a BINARY target whose module lives in the library crate, a path into a workspace member whose module file does not exist, a single-segment `std`, a crate the manifest does not declare, and the self-circular one-segment `super`/`self` case (RUST-D39's own refusal) — 13,747 edges, 2,301 resolved, 10,006 extOK",
       "falsifier": {
         "run": "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's imports row, and the census's manifest readers",
         "wouldFail": "an `imports` row whose written path names a module file that EXISTS in the project and the analyzer did not resolve, or a manifest-declared dependency the row could not claim"
@@ -431,7 +431,7 @@
     "references": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
       "count": 10203,
-      "what": "a declared-type / where-bound / generic-bound target that is a foreign or qualified leaf, plus the `std::`-rooted leaf handle (`std::fmt::Formatter` -> `Formatter`, whose root the claim cannot reach) — 39,278 edges",
+      "what": "a declared-type / where-bound / generic-bound target that is a foreign or qualified leaf, plus the `std::`-rooted leaf handle (`std::fmt::Formatter` -> `Formatter`, whose root the claim cannot reach) — 40,384 edges",
       "falsifier": {
         "run": "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's references row",
         "wouldFail": "a `references` row whose target type is declared in the SAME file and left ambiguous/unresolved — that is a resolution defect, not structural reach"
@@ -440,7 +440,7 @@
     "exports": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
       "count": 338,
-      "what": "a `pub`-re-exported FOREIGN item whose module this file does not hold; the 338 ambiguous rows are a bare name with 2+ declarations project-wide (the key-space property, not a lane defect) — 6,183 edges, 5,809 resolved",
+      "what": "a `pub`-re-exported FOREIGN item whose module this file does not hold; the 338 ambiguous rows are a bare name with 2+ declarations project-wide (the key-space property, not a lane defect) — 6,210 edges, 5,836 resolved",
       "falsifier": {
         "run": "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's exports row",
         "wouldFail": "an `exports` row whose re-exported item is declared in THIS file and left unresolved, or a `pub` item the symbol table holds but no export row names"
@@ -493,7 +493,7 @@
     "decorates": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
       "count": 6520,
-      "what": "an ATTRIBUTE NAME is not a symbol: the row's target is the attribute's own name (`derive`, `tokio::main`), so it resolves only when the file declares something of that name. The 16,195 outer attribute sites split 5,950 builtin_directive (a `languageNamespace` claim, strict-absent) / 10,245 applied_callable_candidate — 15,930 edges",
+      "what": "an ATTRIBUTE NAME is not a symbol: the row's target is the attribute's own name (`derive`, `tokio::main`), so it resolves only when the file declares something of that name. The 16,195 outer attribute sites split 5,950 builtin_directive (a `languageNamespace` claim, strict-absent) / 10,245 applied_callable_candidate — 14,912 edges",
       "falsifier": {
         "run": "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's decorates row; the census's outer/inner attribute counters are the construct count",
         "wouldFail": "a corpus file carrying a declared render macro, or an attribute whose NAME is also a declaration in the SAME file left unresolved — the applied_callable_candidate split is the count that would move"
@@ -519,7 +519,7 @@
     "mixes_in": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
       "count": 1024,
-      "what": "the target is a DERIVED TRAIT NAME (`#[derive(Serialize)]` -> `Serialize`): 11,176 derive args over 32 distinct traits, and the arm counts 11,176 edges — EXACT agreement. A derived trait resolves only when the file declares it, which a derive arg rarely does (6,925 extOK via the prelude/namespace claim)",
+      "what": "the target is a DERIVED TRAIT NAME (`#[derive(Serialize)]` -> `Serialize`): the arm counts 11,129 edges after the duplicate-attribute dedupe (pre-dedupe census 11,176 derive args) — EXACT agreement. A derived trait resolves only when the file declares it, which a derive arg rarely does (6,925 extOK via the prelude/namespace claim)",
       "falsifier": {
         "run": "bun script/m14/rust-extended-types-census.ts --json=<out>   # derive_args_total must equal the arm's mixes_in edge count",
         "wouldFail": "an `include_string_literal`/`derive_args_total` census count that differs from the arm's `mixes_in` edge count — the two are byte-identical at HEAD (11,176), so any divergence fires this"
