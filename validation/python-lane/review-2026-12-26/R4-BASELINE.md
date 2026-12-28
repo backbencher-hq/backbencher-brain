@@ -52,3 +52,10 @@ requests: member-read 397, imports(no module meta) 335, dispatch-on-receiver 306
 name-bound-in-local-scope 189, annotation-type 176, bare-name-callee 143, decorates 137.
 cython: member-read 4864, dispatch-on-parameter 3639, external-member-call 1658, dispatch-on-receiver 1550,
 bare-name-callee 1354, name-bound-in-local-scope 1344, imports 1323, annotation-type 327.
+
+## After PY-R4-01 import-bound resolution (requests re-index)
+- calls 1125 → 1138 resolved (+13), uses 1066 (unchanged), references 265 → 267 (+2).
+- New rows carry bindingBasis `import-alias` / `import-binding`; spot-checked against source:
+  `_is_prepared` → `._types.is_prepared` (adapters.py:77 import line confirms),
+  `RequestsSSLError` → `exceptions.SSLError`, `RequestsJSONDecodeError` → `exceptions.JSONDecodeError`,
+  `info` → `requests/help.py:info`. All match the file's own import statement.
