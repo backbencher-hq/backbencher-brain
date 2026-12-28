@@ -14849,7 +14849,7 @@ export async function runPostProcessing(
         const bindingIndex = buildBindingIndex(rawDb as any, projectId)
         const bound = resolveImportBoundTargets(rawDb as any, projectId, {
           index: bindingIndex.index,
-          languages: ["javascript", "jsx", "typescript", "tsx"],
+          languages: ["javascript", "jsx", "typescript", "tsx", "python"],
         })
         if (bound.attached + bound.corrected > 0) {
           _log.log(

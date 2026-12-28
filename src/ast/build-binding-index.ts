@@ -124,6 +124,48 @@ export interface BindingIndexBuildStats {
  * of the store's 332 star re-exports while the counter for them sat at 332 — a silent
  * half-projection that would have made the redistribution route unreachable.
  */
+/**
+ * The project file a Python module specifier names, or null when it names no project file.
+ *
+ * Satisfies the SAME rule `bindingCandidateFiles` uses, against the index's own file map, so a
+ * specifier judged internal here is one the resolver can place. A dotted absolute module
+ * resolves from the project root or any layout root (`src/`). A relative specifier follows
+ * PEP 328: one leading dot is the importer's package, each further dot climbs one.
+ */
+function resolvePythonModuleFile(
+  spec: string,
+  importerFileId: string,
+  filePath: Map<string, string>,
+  fileIdByPath: Map<string, string>,
+): string | null {
+  const importerPath = filePath.get(importerFileId)
+  if (!importerPath) return null
+  let base: string | null = null
+  if (spec.startsWith(".")) {
+    const dots = spec.length - spec.replace(/^\.+/, "").length
+    const rest = spec.slice(dots)
+    const parts = importerPath.includes("/") ? importerPath.slice(0, importerPath.lastIndexOf("/")).split("/").filter(Boolean) : []
+    for (let i = 1; i < dots; i++) {
+      if (parts.length === 0) return null
+      parts.pop()
+    }
+    base = [...parts, ...(rest ? rest.split(".") : [])].join("/")
+    return fileIdByPath.get(`${base}.py`) ?? fileIdByPath.get(`${base}/__init__.py`) ?? null
+  }
+  base = spec.replace(/\./g, "/")
+  for (const rel of fileIdByPath.keys()) {
+    if (
+      rel === `${base}.py` ||
+      rel === `${base}/__init__.py` ||
+      rel.endsWith(`/${base}.py`) ||
+      rel.endsWith(`/${base}/__init__.py`)
+    ) {
+      return fileIdByPath.get(rel) ?? null
+    }
+  }
+  return null
+}
+
 const specifierOf = (md: any, targetExternal: unknown): string => {
   const fromMeta = typeof md?.module === "string" ? md.module.trim() : ""
   if (fromMeta.length > 0) return fromMeta
@@ -173,14 +215,16 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
   // verbatim — no "./" prefix, no leading slash. `relative_path` is already project-relative and
   // POSIX-spelled by the indexer; normalising it here would break the join in a way that only
   // shows up as every row being refused.
+  const languageByFile = new Map<string, string>()
   for (const r of rawDb
-    .prepare(`SELECT id, relative_path FROM brain_file WHERE project_id = ?`)
+    .prepare(`SELECT id, relative_path, COALESCE(language, '') AS language FROM brain_file WHERE project_id = ?`)
     .all(projectId) as any[]) {
     const id = String(r.id)
     let p = String(r.relative_path ?? "").replace(/\\/g, "/")
     if (p.startsWith("./")) p = p.slice(2)
     if (p.length === 0) continue
     filePath.set(id, p)
+    languageByFile.set(id, String(r.language ?? "").toLowerCase())
     // A later duplicate overwrites; two files cannot share a relative path inside one project.
     fileIdByPath.set(p, id)
   }
@@ -191,6 +235,16 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
   // cannot tell from `symbolsByFile` alone whether a declaration is a lexical binding or a class
   // member, and GATE 1 must not refuse a bare reference on the strength of a member.
   const memberSymbols = new Set<string>()
+  // A symbol owned by a MODULE is a TOP-LEVEL declaration in the module's lexical scope, not a
+  // class/object member. Python gives every top-level function the module's owner symbol, so
+  // without this the Python import-bound route would refuse the very functions it must bind
+  // (`is_prepared` in `_types.py` is a `function` owned by the `_types` module).
+  const moduleOwned = new Set<string>()
+  for (const r of rawDb
+    .prepare(`SELECT id FROM brain_symbol WHERE project_id = ? AND symbol_type = 'module'`)
+    .all(projectId) as any[]) {
+    moduleOwned.add(String(r.id))
+  }
   // OBJECT-LITERAL METHODS: symbols of a member kind with NO owner. `export default { alpha(){} }`
   // declares `alpha` as a member of the module, not of a class, and the store records it with
   // `owner_symbol_id` NULL — so `memberSymbols` (which keys on an owner) does not carry it.
@@ -203,7 +257,7 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
     const name = String(r.name ?? "")
     if (name.length === 0) continue
     symbolFile.set(sid, fid)
-    if (r.owner_symbol_id) memberSymbols.add(sid)
+    if (r.owner_symbol_id && !moduleOwned.has(String(r.owner_symbol_id))) memberSymbols.add(sid)
     else if (["method", "property"].includes(String(r.symbol_type ?? ""))) objectLiteralMembers.add(sid)
     let byName = symbolsByFile.get(fid)
     if (!byName) symbolsByFile.set(fid, (byName = new Map()))
@@ -292,14 +346,59 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
 
     const spec = specifierOf(md, r.tgt)
     if (spec.length === 0) continue
+    const srcFile = importerFileOf(String(r.id), projectId, filePath, symbolFile)
+    if (!srcFile) continue
+    // ── PYTHON (R4): a Python import's specifier is a module path, not a relative path ──────
+    //
+    // `import requests` / `from requests.structures import CaseInsensitiveDict` spell a DOTTED
+    // module path, and a relative import (`from .compat import x`, `from .. import y`) counts
+    // LEADING DOTS (PEP 328). `isRelative` below accepts neither, so every Python import was
+    // refused as a package. The Python branch files exactly the internal ones (relative, or a
+    // dotted path that reaches a project file) — an external package stays excluded
+    // (`externalSpecifiers`), and `bindingCandidateFiles` resolves the module to a project file.
+    if (languageByFile.get(srcFile) === "python") {
+      const isPythonRelative = spec.startsWith(".")
+      const isPythonDotted = isPythonRelative || /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+$/.test(spec)
+      if (isPythonDotted) {
+        // Resolve the module path to the project file it names, using the oracle the indexer
+        // already trusts: the file table. A dotted module is internal only when it names a real
+        // project file (or a package directory with `__init__.py`); otherwise it is a package.
+        const resolvedId = resolvePythonModuleFile(spec, srcFile, filePath, fileIdByPath)
+        if (!resolvedId) {
+          stats.externalSpecifiers++
+          continue
+        }
+      } else if (!isRelative(spec)) {
+        stats.externalSpecifiers++
+        continue
+      }
+      const importedAs = typeof md.importedAs === "string" && md.importedAs.length > 0 ? md.importedAs : ""
+      // The item name the row's target carries: `module:item` (external spelling) or the bare
+      // item (the analyzer's local spelling), or `module:*` for a namespace import.
+      const tgt = String(r.tgt ?? "")
+      const colon = tgt.lastIndexOf(":")
+      const item = colon > 0 ? tgt.slice(colon + 1) : tgt.includes(":") ? tgt : tgt
+      const declared = item && item !== "*" ? item : ""
+      const local = importedAs || declared
+      if (local.length === 0) continue
+      const list = importsByFile.get(srcFile) ?? (importsByFile.set(srcFile, []), importsByFile.get(srcFile)!)
+      if (item === "*" || item.length === 0) {
+        // `import pkg` / `import pkg.sub` binds the module namespace under the root name.
+        const rootBind = importedAs || spec.split(".")[0] || spec
+        list.push({ module: spec, local: rootBind, declared: "*", kind: "namespace" })
+        stats.importBindings++
+        continue
+      }
+      list.push({ module: spec, local, declared, kind: "named" })
+      stats.importBindings++
+      continue
+    }
     if (!isRelative(spec)) {
       // A package is not a file of this project; `bindingCandidateFiles` refuses it by rule, so
       // filing it would only add noise. Counted so a caller can see the population.
       stats.externalSpecifiers++
       continue
     }
-    const srcFile = importerFileOf(String(r.id), projectId, filePath, symbolFile)
-    if (!srcFile) continue
 
     const bindings = Array.isArray(md.importedBindings) ? md.importedBindings : []
     // The analyzer publishes `declaredName` / `declaredKind` beside each clause member; when the
@@ -471,6 +570,7 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
   const index: BindingIndex = {
     filePath,
     fileIdByPath,
+    languageByFile,
     symbolsByFile,
     symbolFile,
     memberSymbols,
