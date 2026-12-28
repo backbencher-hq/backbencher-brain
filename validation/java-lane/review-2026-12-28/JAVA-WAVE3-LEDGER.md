@@ -26,7 +26,7 @@ carry over (`JAVA-R2-*`) where they are the same item; new findings get `JAVA-W3
 
 | ID | Sev | Area | Item | State |
 |---|---|---|---|---|
-| JAVA-R2-C-005 | P1 | owner channel | library-typed receiver owners withdraw 10,299 name-resolvable rows (66k `ownerAbsent`) — decide + implement with the gate mirror | IN PROGRESS |
+| JAVA-R2-C-005 | P1 | owner channel | library-typed receiver owners withdraw ~10,667 name-resolvable rows (86,520 `ownerAbsent`) — decide + implement with the gate mirror | **ADJUDICATED — NOT A DEFECT (keep the withdrawal)** — proof below |
 | JAVA-R2-C-006 | P2 | receiver typing | fluent chains on library types have no owner (12k ambiguous calls) — after C-005 measurement | PENDING |
 | JAVA-R2-L-016 | P2 | owner channel | `kindAmbiguous` `uses` rows (~969): field+method name clash; analyzer's `isBareRead`/`isFieldAccess` already states the read — add `memberKind` narrowing to channel + gate mirror | FIXED `aefbb8120` — read-flag narrowing in `member-owner-resolution.ts` + `owner-channel.ts` mirror + `verify-resolution-fixes.mts` control arms (48/48) |
 | JAVA-W3-X-001 | P2 | xlang bridge | broker `JNI RegisterNatives` facts keyed by BARE Java method name vs `extractJavaFacts` keyed by mangled ABI name → the two shapes cannot pair | IN PROGRESS |
@@ -53,6 +53,20 @@ npx tsx script/java-lane/guard-static-receiver.ts
 npx tsx script/java-lane/guard-c5-cross-file-receiver.ts
 npx tsx script/tools/verify-regex-policy.ts
 ```
+
+## C-005 adjudication — keep the withdrawal (proof)
+
+`outputStream.toByteArray()` (clojure `ClassReader.java:331`, receiver `ByteArrayOutputStream` — a
+JDK type) is one of the 10,667 rows the name model calls `resolved` after the owner channel declines
+`ownerAbsent` (decls=1). The only declaration named `toByteArray` in the repo is
+`ClassWriter.java:489` — binding the row there would be a WRONG edge. The owner channel's withdrawal
+is exactly what prevents that. Same for `list.add(x)` -> `PersistentList.add` /
+`ASeq.add` / `APersistentVector.add` (26 `add` declarations across clojure).
+
+So option (b) ("keep the name binding when the owner names no project class") is REJECTED: it
+would turn 10,667 honest NULLs into wrong bindings. The only honest route for these rows is an
+external-receiver claim (like TS's `externalReceiver` + `importedBinding` on `computed(…)`), which is
+a new claim kind and out of this wave's scope.
 
 ## Fix log
 
