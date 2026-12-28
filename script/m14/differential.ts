@@ -6972,16 +6972,31 @@ export function deriveJavaScriptEdges(root: any, options: { callSources?: boolea
   }
   // `@a.b.c(args)` -> "a.b.c"; `@plain` -> "plain". Mirrors the language's
   // spelling of a decorator, written out rather than shared.
+  // MIRROR OF THE ANALYZER'S `jsDecoratorName`: unwrap parentheses, walk the callee chain to the
+  // BASE name; a member on a NAME keeps its dotted spelling (`@action.bound` -> `action.bound`),
+  // a member on an EXPRESSION keeps only the base (`@task(function*(){...}).drop()` -> `task`).
+  // Reading the raw call text gave the whole multi-line chain and 2 MISSING rows on nomad.
   const jsDecoratorNameTruth = (dec: any): string => {
-    const inner = dec.namedChild(0)
-    const nameText =
-      inner && (inner.type === "call_expression" || inner.type === "member_expression" || inner.type === "identifier")
-        ? inner.type === "call_expression"
-          ? (inner.childForFieldName("function")?.text ?? inner.text.split("(")[0])
-          : inner.text.split("(")[0]
-        : dec.text
-    const strip = (s: string) => (s.startsWith("@") ? s.slice(1) : s)
-    return strip(nameText) || strip(dec.text)
+    const baseName = (n: any, depth = 0): string => {
+      if (!n || depth > 16) return ""
+      if (n.type === "identifier" || n.type === "property_identifier") return String(n.text ?? "")
+      if (n.type === "parenthesized_expression") return baseName(n.namedChild?.(0), depth + 1)
+      if (n.type === "call_expression") return baseName(n.childForFieldName("function"), depth + 1)
+      if (n.type === "member_expression") {
+        const obj = n.childForFieldName("object")
+        if (obj && obj.type === "identifier") return String(n.text ?? "")
+        return baseName(obj, depth + 1)
+      }
+      if (n.type === "subscript_expression") return baseName(n.childForFieldName("object"), depth + 1)
+      return ""
+    }
+    const derived = baseName(dec.namedChild(0))
+    if (derived) return derived.replace(/^@/, "")
+    // Mirrors the analyzer: a decorator whose expression names nothing (a parenthesized chain the
+    // grammar reports as an ERROR child — `@(task(function*(){…}).drop())`) publishes NOTHING
+    // rather than its whole body as a key. Only a NAME-SHAPED fallback is admissible.
+    const fallback = String(dec.text ?? "").replace(/^@/, "")
+    return /^#?[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$/.test(fallback) ? fallback : ""
   }
   // A decorator is a DIRECT named child of the symbol it decorates. The
   // export_statement case (`@sealed export class A {}`) is spelled out because
