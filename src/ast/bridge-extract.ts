@@ -1121,26 +1121,13 @@ const GENERATED_ARTIFACT_PATTERNS: ReadonlyArray<{ suffix: string; sourceExt: st
 ]
 
 function extractGeneratedCodeFacts(filePath: string, lang: string, out: BridgeFact[]): void {
-  const base = filePath.includes("/") ? filePath.slice(filePath.lastIndexOf("/") + 1) : filePath
-  const dir = filePath.includes("/") ? filePath.slice(0, filePath.lastIndexOf("/") + 1) : ""
-  for (const pat of GENERATED_ARTIFACT_PATTERNS) {
-    if (!base.toLowerCase().endsWith(pat.suffix.toLowerCase())) continue
-    const stem = base.slice(0, base.length - pat.suffix.length)
-    const source = pat.sourceExt ? `${dir}${stem}.${pat.sourceExt}` : ""
-    out.push({
-      mechanism: "generated-code",
-      role: "generates",
-      evidenceKind: "ast",
-      certainty: "declared",
-      from: { kind: "file", name: filePath, file: filePath },
-      to: { kind: "file", name: source || stem, file: source || undefined },
-      contractKey: source ? stem : undefined,
-      witness: `generated artifact convention ${JSON.stringify(base)} from ${JSON.stringify(source || "(unknown)")}`,
-      sourceLanguage: lang,
-      ...(pat.sourceExt ? { targetLanguage: pat.sourceExt === "proto" ? "protobuf" : pat.sourceExt === "resx" ? "" : "" } : {}),
-    })
-    return
-  }
+  // PY-R4-05: the generated-code convention is owned by bridge-extract-schema (it carries
+  // the single contract key `gen:<schema>` and the language inference). Reading it here
+  // too stored a SECOND fact per artifact with a bare-stem key (`service`), so one
+  // `service_pb2.py` produced three generated-code links against "a proto". This file keeps
+  // only the TS generator BANNER (extractTsGeneratedFacts); the filename conventions live
+  // in exactly one place.
+  void filePath; void lang; void out
 }
 
 function extractDartChannels(root: TSNode, filePath: string, out: BridgeFact[]): void {
