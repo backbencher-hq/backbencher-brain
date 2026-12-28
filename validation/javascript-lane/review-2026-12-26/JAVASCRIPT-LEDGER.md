@@ -359,3 +359,12 @@ unexplained=0; svelte MISSING=0 unexplained=0. JS fixtures unchanged.
 
 | JA-061 | P2 | core analyzer | a `this.x = …` assignment inside a nested NON-ARROW function was collected as a class member although `this` there is dynamic: the ctor-assigned collector used `scopeOwnerName(scopeStack)` (which walks past nested function scopes) while the call walk correctly withdrew `this.run()` in the same spot. Measured: `class C { constructor(){ function inner(){ this._notC = 1 } } }` published `_notC:property@C`, and nomad's decorator-argument `this.error` invented a member. Fixed: the owner comes from `enclosingConstructorOwner` (constructor/arrow chain to the class or class-expression binding) and a non-arrow function boundary collects NOTHING (no fallback to the stack's Class scope) | probe `.tmp-probe/nestedfn2.js`; nomad unexplained 1 -> 0; JS 114/0, vue 66/0, svelte 58/0 | FIXED 67e4fae89 |
 | JA-062 | P2 | differential oracle | the generic JS/TS tree walker descended into DECORATOR subtrees, deriving `instantiates`/`calls` truth from a decorator's own argument body while the analyzer skips it whole (`inDecoratorPosition`): nomad's `@task(function*(){ new Duration(…) })` was the last MISSING row. Fixed: the walker returns at a `decorator` node for js/ts/tsx/jsx | nomad differential: MISSING 1 -> 0; lodash/graphql-js/redwood stay 0 | FIXED b7b00d06e |
+
+## Analyzer-gate status (round 13)
+
+`script/m14/verify-analyzer-gates.ts` → 76 gates: 54 PASS / 17 KNOWN-RED / 5 REGRESSION. The 5
+"regressions" (`verify-incremental-import-parity`, `verify-rust-ruby-endpoint-reconciliation`,
+`verify-swift-stored-overloads`, `verify-typescript-factory-mutations`,
+`verify-typescript-field-mutations`) were re-run on the pre-audit base commit `1589e93a5` in a
+separate worktree under the same fresh HOME and FAIL identically there — they are pre-existing
+environment/gate state, not caused by the JavaScript audit; no JS gate is among them.
