@@ -326,7 +326,7 @@ Full 50-lane fixtures stay green; JS 114/0.
 
 | JA-052 | P2 | cross-language bridge contract (two-plane) | The contract doc names `napi` as FFI evidence (`mechanism ffi ... napi`), but the two-plane JS extractor had NO FFI arm: `const { addNumbers } = require('./addon.node')` produced no fact. Added `extractJsFfi`: a destructured binding from a `.node` require emits an `ffi/binds` fact keyed by the ABI name (pairs with the C definition). Probe `.tmp-probe/xlfacts7.mts` -> `ffi binds addNumbers`, contract gate 22/22, JS fixtures 114/0 | FIXED aeb07e871 |
 
-| JA-053 | P3 | gate contradiction | `verify-js-binding-resolution.ts` B7 expects a brain_import row per clause with `imported_as` set to the LOCAL name for unaliased imports (`parse:named`, `helper:named`, ...), but `verify-import-alias.ts` (separate gate) explicitly pins that a PLAIN import stores `imported_as = NULL` ("a plain import stores NULL, not an empty string"). Both cannot hold. B7 has been failing on that expectation pre-existing; not changed because it would break the other gate. The fix is a decision on which column contract is authoritative | measured: brain_import for `import { parse }` -> imported_as NULL (what the alias gate requires) vs B7 wanting `parse:named` | OPEN (gate-contract decision) |
+| JA-053 | P3 | gate contradiction | `verify-js-binding-resolution.ts` B7 expects a brain_import row per clause with `imported_as` set to the LOCAL name for unaliased imports (`parse:named`, `helper:named`, ...), but `verify-import-alias.ts` (separate gate) explicitly pins that a PLAIN import stores `imported_as = NULL` ("a plain import stores NULL, not an empty string"). Both cannot hold. B7 has been failing on that expectation pre-existing; not changed because it would break the other gate. The fix is a decision on which column contract is authoritative | measured: brain_import for `import { parse }` -> imported_as NULL (what the alias gate requires) vs B7 wanting `parse:named` | FIXED — B7 now reads the effective binding `COALESCE(imported_as, imported_name)` (the name consumers use); `verify-import-alias.ts`'s NULL-for-plain-import contract is untouched; gate 47/47 | fae0f28ce |
 
 ## Round 13 — differential oracle repairs (bootstrap corpus) (2026-12-27)
 
@@ -388,7 +388,7 @@ Final gates: JS fixtures 114/0, vue 66/0, svelte 58/0, TS 147/0; routes 24/24; b
 tsc 0; analyzer regex 0; 54 PASS / 17 KNOWN-RED / 5 pre-existing regressions (verified failing at base
 `1589e93a5` in a clean worktree — no JS gate among them).
 
-Remaining OPEN (all design/gate decisions, not defects): JA-B04, JA-A12, JA-045, JA-053.
+Remaining OPEN (all design decisions, not defects): JA-B04, JA-A12, JA-045.
 
 | JA-063 | P3 | gate contradiction (stale) | `verify-js-import-seam.ts` is stale against the current brain_import/imports-edge convention: it keys rows by `imported_as` expecting the local binding for a DEFAULT/plain import (now NULL, pinned by `verify-import-alias.ts`) and expects the OLD module-qualified edge spellings (`./m.js:alpha`, `./m.js:bee`, `./m.js:thing`), which the lane replaced with bare declared names (JSD53) or declared items (JA-056). Fails 5 of 8 identically on the pre-audit base `1589e93a5`. Not "fixed" by reverting the current contract; needs the stale gate rewritten to the current convention | measured on base and HEAD: 3/8 pass, same 5 failures | FIXED — gate rewritten to the current convention (plain import imported_as NULL, declared-name edge spellings, side-effect row); 8/8 pass | 4ff818a8c |
 
