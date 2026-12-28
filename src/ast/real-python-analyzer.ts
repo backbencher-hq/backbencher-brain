@@ -7568,6 +7568,20 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
               if (c?.type === "identifier") rebinds.add(c.text)
             }
             break
+          case "case_clause": {
+            // A `match`/`case` CAPTURE binds in the enclosing function scope — the same rule a
+            // `for` target follows. Without this, `case x:` then `x(1)` was reported
+            // `bare-name-callee` (PY-R4-04), claiming the name belongs to no local scope; the
+            // pattern reader is the shared `collectCasePatternBinderNames` so the local and
+            // the module/class publication cannot disagree about what a pattern binds.
+            const captures: Array<{ name: string; node: Node; boundBy: string; className: string | null }> = []
+            for (let i = 0; i < n.namedChildCount; i++) {
+              const c = n.namedChild(i)
+              if (c && c.type === "case_pattern") this.collectCasePatternBinderNames(c, null, captures)
+            }
+            for (const nm of captures) names.add(nm.name)
+            break
+          }
           default:
             break
         }

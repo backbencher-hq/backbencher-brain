@@ -1,0 +1,33 @@
+{
+ "fixtureId": "python/match-capture-is-a-function-local",
+ "language": "python",
+ "authoredBeforeAnalyzerRun": false,
+ "rationale": "R4-04: `collectFunctionLocals` did not read `case_clause` captures, so `case x:` then `x(1)` inside a function was published as `bare-name-callee` \u2014 a claim that no local binding exists \u2014 instead of the local-binding claim `local-callee` (the family contract for a name bound in an enclosing function's scope). The capture is read through `collectCasePatternBinderNames`, the same reader that publishes a module/class-level capture, so the two cannot disagree about what a pattern binds.",
+ "expectRelationships": [
+  {
+   "type": "calls",
+   "from": "dispatch",
+   "target": "dispatch\u0000x",
+   "meta.reasonCode": "local-callee",
+   "meta.localBinding": true,
+   "note": "case [x]: binds x locally; x(1) is a local callee"
+  },
+  {
+   "type": "calls",
+   "from": "dispatch",
+   "target": "dispatch\u0000v",
+   "meta.reasonCode": "local-callee",
+   "meta.localBinding": true,
+   "note": "dict-pattern capture binds v locally"
+  }
+ ],
+ "forbidRelationships": [
+  {
+   "type": "calls",
+   "from": "dispatch",
+   "target": "dispatch\u0000x",
+   "meta.reasonCode": "bare-name-callee",
+   "note": "NOT a bare-name callee: x is bound in this function's scope by the case capture"
+  }
+ ]
+}
