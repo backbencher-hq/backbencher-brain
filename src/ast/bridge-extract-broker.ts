@@ -237,6 +237,18 @@ function extractTsJsMessages(root: TSNode, filePath: string, lang: string, emit:
       return
     }
     if (name === "subscribe" || name === "psubscribe") {
+      // KafkaJS: consumer.subscribe({ topic: 'orders' }) / { topics: ['a','b'] }
+      const topicObj = objectPropString(args, "topic")
+      if (topicObj) { add("defines", topicObj, `kafkajs consumer.subscribe({topic})`); return }
+      let topicsArr: string[] = []
+      walk(args, (n) => {
+        if (topicsArr.length || !n || n.type !== "pair") return
+        const kids = childNodes(n)
+        if (kids.length < 2 || String(kids[0]?.text ?? "").trim() !== "topics") return
+        topicsArr = stringLiterals(kids[1]).filter((x) => x !== "")
+      })
+      for (const t of topicsArr) add("defines", t, `kafkajs consumer.subscribe({topics})`)
+      if (topicsArr.length > 0) return
       const s = firstDirectStringArg(args)
       if (s) add("defines", s, `redis.${name}(channel)`)
       return
