@@ -136,6 +136,23 @@ function isPyIdentifier(text: string): boolean {
   return true
 }
 
+/** A dotted chain of python identifiers: `name`, `pkg.name`, `self.create`. Char scan, regex-free
+ *  (the fleet's no-regex gate counts literals in the analyzer). Each segment must be a valid
+ *  identifier (`isPyIdentifier`); the separator is a single `.`. */
+function isPyDottedChain(text: string): boolean {
+  if (text.length === 0) return false
+  // Split on dots without a regex: a segment is between separators.
+  let start = 0
+  for (let i = 0; i <= text.length; i++) {
+    if (i === text.length || text[i] === ".") {
+      if (i === start) return false
+      if (!isPyIdentifier(text.slice(start, i))) return false
+      start = i + 1
+    }
+  }
+  return true
+}
+
 function pyStringLiteralContent(text: string): string | null {
   let i = 0
   while (i < text.length) {
@@ -4724,7 +4741,8 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     if (closeAt !== recv.length - 1) return undefined
     // `callee` must be a plain dotted chain of identifiers (`create`, `Svc.create`,
     // `self.create`, `cls.create`) — a nested call or operator is left unowned.
-    if (!/^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*$/.test(callee)) return undefined
+    // Char scan (the analyzer is regex-free): a plain dotted chain of identifiers only.
+    if (!isPyDottedChain(callee)) return undefined
     const dot = callee.lastIndexOf(".")
     let key: string | undefined
     if (dot >= 0) {
