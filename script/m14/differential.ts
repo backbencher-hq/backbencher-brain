@@ -5867,6 +5867,26 @@ function jsBindingNameableForPair(objNode: any): boolean {
   return false
 }
 
+
+/** The BOUND identifiers of a destructuring pattern (`{ a, b: c }`/`[d, e]`), in order,
+ *  used to derive the analyzer's destructured export rows (JA-A11 mirror). */
+function jsPatternBoundNames(pat: any): string[] {
+  const out: string[] = []
+  const walkPattern = (p: any): void => {
+    if (!p) return
+    if (p.type === "identifier") { out.push(String(p.text ?? "")); return }
+    if (p.type === "shorthand_property_identifier_pattern") { out.push(String(p.text ?? "")); return }
+    if (p.type === "object_pattern" || p.type === "array_pattern") {
+      for (const c of (p.namedChildren ?? [])) walkPattern(c)
+      return
+    }
+    if (p.type === "pair") { walkPattern(p.childForFieldName("value") ?? p.namedChildren?.[1]); return }
+    if (p.type === "rest_pattern" || p.type === "assignment_pattern") { walkPattern(p.namedChildren?.[0]); return }
+  }
+  walkPattern(pat)
+  return out
+}
+
 function jsPublishedKeyText(key: any): string {
   const text = String(key?.text ?? "")
   if (key?.type === "property_identifier" || key?.type === "shorthand_property_identifier_pattern") return text
@@ -7342,6 +7362,14 @@ export function deriveJavaScriptEdges(root: any, options: { callSources?: boolea
             if (d && d.type === "variable_declarator") {
               const nm = d.childForFieldName("name")
               if (nm && nm.type === "identifier") { sawNamed = true; push("exports", nm.text) }
+              else if (nm && (nm.type === "object_pattern" || nm.type === "array_pattern")) {
+                // JA-A11 (2026-12-27): a DESTRUCTURED export binds named exports
+                // (`export const { command, handler } = make()` -> command, handler) — the
+                // analyzer publishes them; this oracle only read identifier declarators, so
+                // redwood's destructured exports read 9 unexplained. The bound names are the
+                // pattern's identifiers (object_pattern pair values / array_pattern elements).
+                for (const bound of jsPatternBoundNames(nm)) { sawNamed = true; push("exports", bound) }
+              }
             }
           }
         }
