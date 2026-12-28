@@ -156,30 +156,52 @@ which contract hand-offs connect this symbol across a language boundary:
 
 - **`bridge.facts`** — rows from `brain_bridge_fact`: analyzer-emitted contract facts
   (route definition/request, channel invoke/handler, FFI declaration/definition,
-  spawn, generated artifact, import) that name this symbol or its file. Each carries
-  `mechanism`, `role`, `evidenceKind` (ast / import-row / marker-comment /
-  regex-fallback), `certainty` (declared / resolved / derived / candidate), the two
-  endpoints (`fromKind`/`fromName`/`fromFile`/`fromLine` and the `to*` mirror),
-  `contractKey`, `witness` and `line`.
+  spawn, generated artifact, import) whose `from_name` is the symbol or whose
+  `source_file` / `from_file` is one of the symbol's copies. Each carries
+  `mechanism` (closed vocabulary: `import-path`, `include-chain`, `ffi`, `abi-link`,
+  `subprocess`, `http-contract`, `generated-code`, `platform-channel`,
+  `message-contract`, `schema-contract`), `role`, `evidenceKind` (ast / import-row /
+  marker-comment / regex-fallback), `certainty` (declared / resolved / derived /
+  candidate), the two endpoints (`fromKind`/`fromName`/`fromFile`/`fromLine`/
+  `fromMethod` and the `to*` mirror), `contractKey`, `witness` and `line`.
 - **`bridge.links`** — rows from `brain_bridge_link`, the cross-language pairings the
   shared pass derived from facts on the same contract key: `defineFactId`,
-  `requestFactId`, the two endpoint languages and `cardinality` (`1:1` or `M:N`).
-  A link is a contract relationship, never a synthetic call edge.
-- **`bridge.declaredAbsent`** / **`bridge.absenceNote`** — whether any stored bridge
-  fact names the symbol, kept separate from `declaredAbsent` (which is about the
-  resolved-edge rows). A symbol with no bridge fact is absent on THIS plane even if
-  the resolved-edge plane holds rows, and the reverse.
+  `requestFactId`, `defineLanguage`/`requestLanguage` and `cardinality` (`1:1` or
+  `M:N`). A link is a contract relationship, never a synthetic call edge. Only facts
+  in different language families pair (`tsx` folds to `typescript`).
+- **`bridge.factCount`**, **`bridge.linkCount`** and **`bridge.truncated`** — the
+  fact total before the `limit` (the same limit as the facts budget), the link count
+  among the shown facts, and whether the limit cut. **`bridge.declaredAbsent`** /
+  **`bridge.absenceNote`** — whether any stored bridge fact names the symbol, kept
+  separate from `declaredAbsent` (which is about the resolved-edge rows). A symbol
+  with no bridge fact is absent on THIS plane even if the resolved-edge plane holds
+  rows, and the reverse.
 - **`bridge.clusterCoverage`** — the project's stack clusters (Flutter mobile,
-  Next.js full-stack, web backend, JVM interop, native bridge, IDL codegen, Node
-  tooling): the cluster's present `languagesPresent`, its `coveredLanguages` and
-  `missingLanguages`, plus project-wide `languagesWithoutFacts` and
-  `factsByMechanism`. A present language that emitted no bridge fact is NAMED, never
-  left to look like "no bridges exist". `available` is false (not established, never
-  zero) on a store written before the bridge tables existed.
+  Flutter verification, Next.js full-stack, web backend, JVM interop, native
+  bridge, IDL codegen, Node tooling): the cluster's present `languagesPresent`, its
+  `mechanisms`, `coveredLanguages` and `missingLanguages`, plus project-wide
+  `languagesWithoutFacts`, `factsByMechanism` and `linkCount`. A present language
+  that emitted no bridge fact is NAMED, never left to look like "no bridges exist".
+  `available` is false (not established, never zero) on a store written before the
+  bridge tables existed.
 
 `limit` bounds `bridge.facts` by the same value as the facts budget; `bridge.truncated`
 says when it cut. The editor hover renders the same stored bridge facts in a separate
-**bridge facts** section.
+**bridge facts** section (both read through `src/lsp/bridge_facts.ts`).
 
-Gate: `validation/tools/bb_cross_language/verify-bridge-plane.ts` (seeded store,
-10 checks) and the shared contract gate `script/xl/verify-bridge-contract.mts`.
+For a whole project rather than one symbol, `bb bridges [dir] [--json]` prints the
+bridge census: facts and links by mechanism, links by mechanism + cardinality,
+activated clusters with covered and MISSING languages, and `languagesWithoutFacts`;
+a store with no bridge tables reports `available: false` with `null` counts. The
+mapping of what a bridge is and which languages emit facts is in
+[`CROSS-LANGUAGE-BRIDGE-CONTRACT.md`](./CROSS-LANGUAGE-BRIDGE-CONTRACT.md). Bridge
+hand-offs are also opt-in to the graph and impact tools: `bb_graph` and `bb_impact`
+take `includeBridges: true` (default false — the call graph stays clean), which
+emits labelled `bridge` edges / a separate `bridgeDependents` list and declares
+whether the bridge plane was searched.
+
+Gates: `validation/tools/bb_cross_language/verify-bridge-plane.ts` (seeded store,
+10 checks), the shared contract gate `script/xl/verify-bridge-contract.mts` (33),
+the lane gates (`verify-bridge-langs` 54, `verify-bridge-schema` 80,
+`verify-bridge-broker` 36), `verify-graph-bridges` (17), `verify-cli-bridges` (19)
+and the end-to-end fixture walk `verify-bridge-flow` (45).

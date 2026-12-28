@@ -42,9 +42,14 @@ changes — that information lives in the parse tree, not in the text.
 - **Freshness** — every answer declares `fresh`, `stale` or `missing` against
   the files currently on disk, and reads can refresh stale files within a
   declared budget.
-- **Cross-language facts** — bridges derived from already-indexed evidence
-  (generated code, subprocess, FFI, HTTP contracts, import paths, includes)
-  are stored as ordinary edges with their own evidence class.
+- **Cross-language bridges** — contract hand-offs (HTTP routes, platform
+  channels, FFI, subprocess, generated code, message/schema contracts, imports)
+  are stored on a bridge plane of their own (`brain_bridge_fact` +
+  `brain_bridge_link`) and paired across language families, never as synthetic
+  call edges; the resolved cross-language rows stay in `brain_relationship`.
+  `bb_cross_language` reads both planes for a symbol, `bb bridges` reports a
+  project's bridges and stack-cluster coverage, and `bb_graph`/`bb_impact` take
+  `includeBridges: true` to traverse them.
 
 The intended result is simple: an agent or an editor asks "what breaks if I
 change this?" or "who calls this?" and gets an answer from the index, with the
@@ -102,7 +107,7 @@ One indexer feeds three front-ends (CLI, MCP, LSP). The facts it stores:
 | **Grammars** | Vendored Tree-sitter WASM grammars, pinned by digest; the engine runs under Node and Bun |
 | **Structure** | Symbols with parameters, return types, visibility, docstrings, byte ranges, line ranges and qualified names |
 | **Relationships** | 14 emitted kinds: `calls`, `extends`, `implements`, `uses`, `imports`, `exports`, `contains`, `references`, `overrides`, `instantiates`, `decorates`, `renders`, `mixes_in`, `part_of` |
-| **Cross-language** | Bridges between languages from generated code, subprocess, FFI, HTTP contracts, import paths and includes |
+| **Cross-language** | A bridge plane (`brain_bridge_fact` + `brain_bridge_link`) for HTTP, platform-channel, FFI/ABI, subprocess, generated-code, message and schema contracts, paired across language clusters; resolved cross-language rows stay ordinary edges |
 | **Indexing** | Parallel, incremental (`--changed`), resumable (`--resume`), file-scoped (`--file`), bounded post-pass for changed files, full rebuild (`--force`) |
 | **Search** | Lexical search over symbols/content (FTS5) and optional semantic search over embeddings; hybrid ranking in `bb_ask` |
 | **Analysis** | Callers/callees graph, impact, complexity, coupling, inventory, test-linkage, patterns (dead code, orphans), security leads, documentation generation, migration planning |

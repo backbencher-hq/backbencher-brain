@@ -5,10 +5,10 @@
   "counts": {
     "product-map": 22,
     "shipped-reference": 23,
-    "internal-record": 237,
+    "internal-record": 242,
     "per-tool-evidence": 73
   },
-  "total": 355,
+  "total": 360,
   "entries": [
     {
       "path": "AGENTS.md",
@@ -184,6 +184,11 @@
       "path": "docs/BB_VISUALIZE.md",
       "cls": "product-map",
       "reason": "hand-written deep guide, linked from the tool's shipped page"
+    },
+    {
+      "path": "docs/CROSS-LANGUAGE-BRIDGE-CONTRACT.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
     },
     {
       "path": "docs/EMBEDDINGS.md",
@@ -1391,6 +1396,16 @@
       "reason": "unshipped repository documentation"
     },
     {
+      "path": "validation/python-lane/review-2026-12-26/REMAINING-WORK.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/python-lane/review-2026-12-26/XL-CONTRACT-REVIEW.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
       "path": "validation/release/GATE-CLASSIFICATION.md",
       "cls": "internal-record",
       "reason": "unshipped repository documentation"
@@ -1784,6 +1799,16 @@
       "path": "validation/tools/bb_visualize/evidence/VIZ011-sweep-report.md",
       "cls": "per-tool-evidence",
       "reason": "proves one tool; measurements, not contracts"
+    },
+    {
+      "path": "validation/typescript-lane/TS-REVIEW-LEDGER.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/typescript-lane/review-2026-12-26/round-3/XL-CONTRACT-ROUND2.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
     }
   ],
   "perTool": [
@@ -1924,6 +1949,7 @@
       "referencePage": "docs/tools/bb_graph.md",
       "handGuides": [
         "docs/BB_ANALYZE.md",
+        "docs/BB_CROSS_LANGUAGE.md",
         "docs/BB_GRAPH.md",
         "docs/BB_IMPACT.md",
         "docs/BB_PATTERNS.md",
@@ -1931,19 +1957,20 @@
       ],
       "evidenceDir": "validation/tools/bb_graph",
       "evidenceDirExists": true,
-      "filesNaming": 145
+      "filesNaming": 147
     },
     {
       "tool": "bb_impact",
       "referencePage": "docs/tools/bb_impact.md",
       "handGuides": [
         "docs/BB_ANALYZE.md",
+        "docs/BB_CROSS_LANGUAGE.md",
         "docs/BB_IMPACT.md",
         "docs/BB_TEST_INTEL.md"
       ],
       "evidenceDir": "validation/tools/bb_impact",
       "evidenceDirExists": true,
-      "filesNaming": 110
+      "filesNaming": 112
     },
     {
       "tool": "bb_cross_language",
@@ -1953,7 +1980,7 @@
       ],
       "evidenceDir": "validation/tools/bb_cross_language",
       "evidenceDirExists": true,
-      "filesNaming": 53
+      "filesNaming": 58
     },
     {
       "tool": "bb_annotate",

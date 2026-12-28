@@ -25,23 +25,24 @@
 //             (flow_node key, value); the same pair shape at every level.
 //   graphql   source_file → Document → Definition → TypeSystemDefinition →
 //             TypeDefinition → ObjectTypeDefinition(Name, FieldsDefinition →
-//             FieldDefinition(Name, ArgumentsDefinition → InputValueDefinition))).
-//   protobuf  source_file → service(service_name, rpc(rpc_name, message_or_enum_type…))
-//             and message(message_name, message_body).
+//             FieldDefinition(Name, ArgumentsDefinition → InputValueDefinition)))
+//             and the same shape under Definition → TypeSystemExtension →
+//             TypeExtension → ObjectTypeExtension for `extend type ...`.
+//   protobuf  source_file → service(service_name, rpc(rpc_name, message_or_enum_type…)),
+//             message(message_name, message_body), and import(string).
+//   json      an OpenAPI path item may be a `$ref` pair (`{"$ref": "#/..."}`)
+//             or a bare `#/...` string; the target is resolved by walking the
+//             SAME document's pair tree with a JSON Pointer. A JSON Schema is
+//             any document whose root object has a `$schema` draft URL; its
+//             `properties` pair keys are the contract keys.
 //   every language tested (python, go, csharp) exposes `comment` nodes as the
 //   first children of the root node, so the leading banner is readable without
 //   walking the whole file.
 //
 // SKIPPED (measured reasons):
-//   - OpenAPI `paths` values reached through `$ref` (a pair whose value is a
-//     string, not a mapping) are not resolved: resolving refs needs a document
-//     graph this bounded extractor does not build.
-//   - JSON Schema (the `$schema`/`properties` family) is not covered: the task
-//     scopes schema-contract to OpenAPI/Swagger, GraphQL SDL and protobuf, and
-//     a JSON Schema `properties` key is indistinguishable from any other JSON
-//     object without a draft marker we would have to guess.
-//   - GraphQL `extend type Query` is skipped: the grammar's Extension node is
-//     not the ObjectTypeDefinition shape probed above.
+//   - OpenAPI `$ref` values that do not start with `#/` (external files, remote
+//     documents) are not followed: there is no cross-document graph here, and
+//     guessing a file path would invent a target.
 //   - YAML anchors/aliases that hide the path mapping (an alias node instead
 //     of a block_mapping) are not resolved — no mapping pairs to read.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -50,7 +51,7 @@ import {
   routeContractKey,
   type BridgeFact,
 } from "./bridge-contract"
-import { childNodes, unquote, walk, type TSNode } from "./bridge-ast-util"
+import { childNodes, stringLiterals, unquote, walk, type TSNode } from "./bridge-ast-util"
 
 export interface BridgeSchemaExtractInput {
   language: string
@@ -102,6 +103,16 @@ function mappingPairs(mapping: TSNode | null): TSNode[] {
   return childNodes(mapping).filter((c) => c.type === "pair" || c.type === "block_mapping_pair")
 }
 
+/** The mapping pairs with their key, value and pair node, in source order. */
+function mappingEntries(mapping: TSNode | null): Array<{ key: string; value: TSNode | null; pair: TSNode }> {
+  const out: Array<{ key: string; value: TSNode | null; pair: TSNode }> = []
+  for (const pair of mappingPairs(mapping)) {
+    const kv = pairKeyValue(pair)
+    if (kv) out.push({ key: kv.key, value: kv.value, pair })
+  }
+  return out
+}
+
 /** The document's root mapping: the first object / block_mapping in the tree. */
 function firstMapping(root: TSNode): TSNode | null {
   let found: TSNode | null = null
@@ -109,6 +120,24 @@ function firstMapping(root: TSNode): TSNode | null {
     if (!found && (n.type === "object" || n.type === "block_mapping")) found = n
   })
   return found
+}
+
+/** Resolve a same-document JSON Pointer (`#/components/paths/Users`) by walking
+ *  the document's own pair tree. Returns the target node, or null when the
+ *  pointer is not local (`#/...` only) or any segment does not exist. Never
+ *  guesses: an unresolved ref emits no fact. */
+function resolveJsonPointer(doc: TSNode, ref: string): TSNode | null {
+  if (!ref.startsWith("#/")) return null
+  const segments = ref.slice(2).split("/").map((s) => s.split("~1").join("/").split("~0").join("~"))
+  let current: TSNode | null = doc
+  for (const seg of segments) {
+    const mapping = resolveMapping(current)
+    if (!mapping) return null
+    const entry = mappingEntries(mapping).find((e) => e.key === seg)
+    if (!entry) return null
+    current = entry.value
+  }
+  return current
 }
 
 // ── 1. schema-contract: OpenAPI / Swagger (JSON and YAML) ───────────────────
@@ -144,14 +173,43 @@ function extractOpenApiFacts(root: TSNode, filePath: string, lang: string, out: 
       break
     }
   }
+  /** Resolve a path-item mapping through `$ref` / bare `#/...` aliases. The
+   *  returned node is the resolved path-item mapping; an alias that cannot be
+   *  resolved (external ref, missing segment, cycle) returns null and emits
+   *  nothing. */
+  const resolvePathItem = (node: TSNode | null, depth = 0): { mapping: TSNode; via: string } | null => {
+    if (depth > 12) return null
+    const direct = resolveMapping(node)
+    if (direct) {
+      // A mapping that is itself a `$ref` alias: `{"$ref": "#/components/paths/Users"}`.
+      const entries = mappingEntries(direct)
+      const refEntry = entries.find((e) => e.key === "$ref")
+      if (refEntry) {
+        const ref = scalarText(refEntry.value)
+        const target = resolveJsonPointer(doc, ref)
+        const resolved = resolvePathItem(target, depth + 1)
+        return resolved ? { mapping: resolved.mapping, via: ref } : null
+      }
+      return { mapping: direct, via: "" }
+    }
+    // A bare string alias: `"/api/users": "#/components/paths/Users"`.
+    const scalar = scalarText(node)
+    if (scalar.startsWith("#/")) {
+      const target = resolveJsonPointer(doc, scalar)
+      const resolved = resolvePathItem(target, depth + 1)
+      return resolved ? { mapping: resolved.mapping, via: scalar } : null
+    }
+    return null
+  }
   const pathsMapping = resolveMapping(pathsValue)
   if (!pathsMapping) return
   for (const pathPair of mappingPairs(pathsMapping)) {
     const pathKv = pairKeyValue(pathPair)
     if (!pathKv || !pathKv.key.startsWith("/")) continue
     const path = pathKv.key
-    const methodsMapping = resolveMapping(pathKv.value)
-    for (const methodPair of mappingPairs(methodsMapping)) {
+    const resolved = resolvePathItem(pathKv.value)
+    if (!resolved) continue
+    for (const methodPair of mappingPairs(resolved.mapping)) {
       const methodKv = pairKeyValue(methodPair)
       if (!methodKv) continue
       const method = methodKv.key.toLowerCase()
@@ -165,7 +223,7 @@ function extractOpenApiFacts(root: TSNode, filePath: string, lang: string, out: 
         from: { kind: "file", name: filePath, file: filePath, line: pathsLine },
         to: { kind: "route", name: path, method: method.toUpperCase(), file: filePath, line: lineOf(methodPair) },
         ...(contractKey ? { contractKey } : {}),
-        witness: `${marker} schema path ${JSON.stringify(path)} ${method.toUpperCase()}`,
+        witness: `${marker} schema path ${JSON.stringify(path)} ${method.toUpperCase()}${resolved.via ? ` via ${resolved.via}` : ""}`,
         line: lineOf(methodPair),
         sourceLanguage: lang,
       })
@@ -173,46 +231,93 @@ function extractOpenApiFacts(root: TSNode, filePath: string, lang: string, out: 
   }
 }
 
+// ── 1b. schema-contract: JSON Schema ────────────────────────────────────────
+
+/** JSON Schema documents are JSON objects whose root has a `$schema` key
+ *  holding a draft URL. The marker is required: an arbitrary JSON object with
+ *  a `properties` key (package.json, tsconfig, a fixture) is not a schema and
+ *  must not emit facts. Each property of the root `properties` pair becomes a
+ *  `defines` fact keyed by the property name. */
+function extractJsonSchemaFacts(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
+  if (lang !== "json") return
+  const doc = firstMapping(root)
+  if (!doc) return
+  const entries = mappingEntries(doc)
+  const schemaEntry = entries.find((e) => e.key === "$schema")
+  if (!schemaEntry) return
+  const schemaUrl = scalarText(schemaEntry.value)
+  if (!schemaUrl.startsWith("http://") && !schemaUrl.startsWith("https://")) return
+  const propsEntry = entries.find((e) => e.key === "properties")
+  if (!propsEntry) return
+  const propsMapping = resolveMapping(propsEntry.value)
+  if (!propsMapping) return
+  const line = lineOf(propsEntry.pair)
+  for (const prop of mappingEntries(propsMapping)) {
+    if (prop.key === "") continue
+    out.push({
+      mechanism: "schema-contract",
+      role: "defines",
+      evidenceKind: "ast",
+      certainty: "declared",
+      from: { kind: "file", name: filePath, file: filePath, line },
+      to: { kind: "symbol", name: prop.key, file: filePath, line: lineOf(prop.pair) },
+      contractKey: prop.key,
+      witness: `JSON Schema property ${JSON.stringify(prop.key)} (${schemaUrl})`,
+      line: lineOf(prop.pair),
+      sourceLanguage: lang,
+    })
+  }
+}
+
 // ── 2. schema-contract: GraphQL SDL ─────────────────────────────────────────
 
 const GRAPHQL_OPERATION_TYPES = new Set(["Query", "Mutation", "Subscription"])
 
-/** GraphQL SDL root operation fields: `type Query { field(arg: T): U }` and the
- *  `Mutation`/`Subscription` roots. Contract key is `<RootType>.<field>` so a
- *  Query.user and a Mutation.user do not collide. Argument names are recorded
- *  in the witness, not split into separate facts (the contract pairs per field). */
+/** Emit `Query.<field>` facts for one GraphQL object type node. The grammar
+ *  puts `extend type Query { ... }` under Definition → TypeSystemExtension →
+ *  TypeExtension → ObjectTypeExtension, which carries the same Name +
+ *  FieldsDefinition shape as ObjectTypeDefinition, so one reader serves both. */
+function extractGraphQlObjectFields(node: TSNode, filePath: string, lang: string, out: BridgeFact[], extension: boolean): void {
+  const typeName = String(childNodes(node).find((c) => c.type === "Name")?.text ?? "")
+  if (!GRAPHQL_OPERATION_TYPES.has(typeName)) return
+  const fieldsDef = childNodes(node).find((c) => c.type === "FieldsDefinition")
+  if (!fieldsDef) return
+  for (const field of childNodes(fieldsDef)) {
+    if (field.type !== "FieldDefinition") continue
+    const fieldName = String(childNodes(field).find((c) => c.type === "Name")?.text ?? "")
+    if (fieldName === "") continue
+    const argsDef = childNodes(field).find((c) => c.type === "ArgumentsDefinition")
+    const args = argsDef
+      ? childNodes(argsDef)
+          .filter((c) => c.type === "InputValueDefinition")
+          .map((a) => String(childNodes(a).find((c) => c.type === "Name")?.text ?? ""))
+          .filter((a) => a !== "")
+      : []
+    const contractKey = `${typeName}.${fieldName}`
+    out.push({
+      mechanism: "schema-contract",
+      role: "defines",
+      evidenceKind: "ast",
+      certainty: "declared",
+      from: { kind: "file", name: filePath, file: filePath },
+      to: { kind: "symbol", name: fieldName, file: filePath, line: lineOf(field) },
+      contractKey,
+      witness: `GraphQL ${extension ? "extend " : ""}${typeName}.${fieldName}(${args.join(", ")})`,
+      line: lineOf(field),
+      sourceLanguage: lang,
+    })
+  }
+}
+
+/** GraphQL SDL root operation fields: `type Query { field(arg: T): U }`, the
+ *  `Mutation`/`Subscription` roots, and their `extend type` shapes. Contract
+ *  key is `<RootType>.<field>` so a Query.user and a Mutation.user do not
+ *  collide. Argument names are recorded in the witness, not split into
+ *  separate facts (the contract pairs per field). */
 function extractGraphQlFacts(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
   walk(root, (n) => {
-    if (n.type !== "ObjectTypeDefinition") return
-    const typeName = String(childNodes(n).find((c) => c.type === "Name")?.text ?? "")
-    if (!GRAPHQL_OPERATION_TYPES.has(typeName)) return
-    const fieldsDef = childNodes(n).find((c) => c.type === "FieldsDefinition")
-    if (!fieldsDef) return
-    for (const field of childNodes(fieldsDef)) {
-      if (field.type !== "FieldDefinition") continue
-      const fieldName = String(childNodes(field).find((c) => c.type === "Name")?.text ?? "")
-      if (fieldName === "") continue
-      const argsDef = childNodes(field).find((c) => c.type === "ArgumentsDefinition")
-      const args = argsDef
-        ? childNodes(argsDef)
-            .filter((c) => c.type === "InputValueDefinition")
-            .map((a) => String(childNodes(a).find((c) => c.type === "Name")?.text ?? ""))
-            .filter((a) => a !== "")
-        : []
-      const contractKey = `${typeName}.${fieldName}`
-      out.push({
-        mechanism: "schema-contract",
-        role: "defines",
-        evidenceKind: "ast",
-        certainty: "declared",
-        from: { kind: "file", name: filePath, file: filePath },
-        to: { kind: "symbol", name: fieldName, file: filePath, line: lineOf(field) },
-        contractKey,
-        witness: `GraphQL ${typeName}.${fieldName}(${args.join(", ")})`,
-        line: lineOf(field),
-        sourceLanguage: lang,
-      })
-    }
+    if (n.type === "ObjectTypeDefinition") extractGraphQlObjectFields(n, filePath, lang, out, false)
+    else if (n.type === "ObjectTypeExtension") extractGraphQlObjectFields(n, filePath, lang, out, true)
   })
 }
 
@@ -223,6 +328,26 @@ function extractGraphQlFacts(root: TSNode, filePath: string, lang: string, out: 
  *  services may both have `Get`); a message's is its name. */
 function extractProtobufFacts(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
   walk(root, (n) => {
+    if (n.type === "import") {
+      // protobuf `import "other.proto";` (public/weak modifiers are anonymous in
+      // this grammar; the path is the import's own string node). A file-level
+      // import row is exactly what `import-path` / `import-row` means, so the
+      // shared import pairing covers it the same way it covers TS `import`.
+      const spec = stringLiterals(n).find((s) => s !== "") ?? ""
+      if (spec === "") return
+      out.push({
+        mechanism: "import-path",
+        role: "imports",
+        evidenceKind: "import-row",
+        certainty: "declared",
+        from: { kind: "file", name: filePath, file: filePath },
+        to: { kind: "file", name: spec, file: spec },
+        witness: `${lang} import ${JSON.stringify(spec)}`,
+        line: lineOf(n),
+        sourceLanguage: lang,
+      })
+      return
+    }
     if (n.type === "service") {
       const serviceName = String(childNodes(n).find((c) => c.type === "service_name")?.text ?? "").trim()
       if (serviceName === "") return
@@ -429,8 +554,10 @@ export function extractBridgeSchemaFacts(input: BridgeSchemaExtractInput): Bridg
   const filePath = String(input.filePath ?? "")
   const facts: BridgeFact[] = []
   try {
-    if (lang === "json" || lang === "yaml") extractOpenApiFacts(root, filePath, lang, facts)
-    else if (lang === "graphql") extractGraphQlFacts(root, filePath, lang, facts)
+    if (lang === "json" || lang === "yaml") {
+      extractOpenApiFacts(root, filePath, lang, facts)
+      extractJsonSchemaFacts(root, filePath, lang, facts)
+    } else if (lang === "graphql") extractGraphQlFacts(root, filePath, lang, facts)
     else if (lang === "protobuf") extractProtobufFacts(root, filePath, lang, facts)
   } catch {
     // A malformed tree yields no schema facts, not a failed index.
