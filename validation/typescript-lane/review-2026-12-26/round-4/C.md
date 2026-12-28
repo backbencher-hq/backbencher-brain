@@ -142,7 +142,7 @@ requests with the same `routeKeyMatches` predicate (path patterns included) and 
 the link under `schema-contract`. Gate: schema 97 checks, 0 failed (3 new OpenAPI
 pair checks, including the negative GET-vs-POST).
 
-**Commit.** `[pending]`.
+**Commit.** `05fe60426` (TS-C4-007).
 
 ## Retirement default (task item 1) — PASS
 
@@ -168,7 +168,7 @@ retirement gate, not by an empty counterpart population. Fix: the reason now app
 "`N legacy row(s) suppressed because the two-plane model already links the same
 mechanism + file pair (BB_XL_RETIRE_SYNTHETIC=0 opts out)`". Also corrected the
 `newPlaneLinks` doc (it reads facts, not links — it runs before link pairing on a fresh
-index) and the stale `BB_XL_RETIRE_SYNTHETIC=1` phrasing. Commit `[pending]`.
+index) and the stale `BB_XL_RETIRE_SYNTHETIC=1` phrasing. Commit `93e088170`.
 
 ## False-claim audit (task item 2) — summary
 
@@ -216,10 +216,56 @@ Recorded here as the written decision; no code.
   candidates}`, default reports not included.
 - the fresh store run (below) exercises the real path end to end.
 
-## Fresh store (task items 6 & 8)
+## Fresh store (task items 6 & 8) — DONE
 
-Indexed `vue-core` (636 files) and `element-plus` (2,583 files) into
-`scratch/xl4-store` … see run output … (to be finalised).
+Indexed `vue-core` (636 files) and `element-plus` (2,583 files) from
+`/home/ishaq2321/bb_tests/repositories` through the real CLI into a worktree-local
+`BB_DATA_DIR` (`.ts-xl4-store`, never vscode), with the fixes above in the code.
+Both projects indexed cleanly; then `pairStoredBridgeFacts` was re-run after TS-C4-006
+(the initial full index was written before the census fix, so the repair pass demonstrates
+the corrected pairing on the same facts).
+
+### Per-pair matrix (TS↔X) — mechanisms that fired in these two TS/Vue projects
+
+| TS ↔ X | mechanism | vue-core facts (links) | element-plus facts (links) | truth check |
+|---|---|---|---|---|
+| TS ↔ JS/TSX/Vue | `import-path` | 1 link (`vitest.config.ts → scripts/aliases.js`) | 2 links (`skeleton-item.vue → skeleton-item.ts`, `skeleton.vue → skeleton.ts`) | each target exists; same-family (ts↔tsx) excluded by family collapse |
+| TS ↔ HTML/CSS/SCSS/JSON | — | html 1 (no fact), css/scss 0 | html/scss ~50 each (no bridge fact) | cluster report names them `missingLanguages`; no false link |
+| TS ↔ Python | `http-contract` | 3 requests facts (GitHub API/absolute URLs); 0 links | 4 requests facts (docs fetches); 0 links | no project route defines those paths; no link |
+| TS ↔ GraphQL/OpenAPI | `schema-contract` | 0 (no schema file) | 0 | fixture gates cover both arms (TS-C4-001/007) |
+| TS ↔ message broker | `message-contract` | 88 facts (73 requests/15 defines; emitter events), 0 links | 315 facts (all emitter events), 0 links | no cross-language topic; emitter facts stay under the contract's "event name" wording |
+| TS ↔ C/C++ | `ffi` | 0 | 0 | no `.node` addon |
+| TS ↔ Java/Kotlin/Go/C#/Dart/Swift | — | 0 | 0 | no such languages present; package/import bridge declared not-in-contract (above) |
+
+Before TS-C4-006 the same stores held 20 (`element-plus`) and 8 (`vue-core`) `import-path`
+links, all but a handful pointing at files the project does not contain (external package
+specifiers/globs). After the census filter: 2 and 1, all real (element-plus 18 of 20 were
+non-project; vue-core 7 of 8).
+
+`bb bridges /home/ishaq2321/bb_tests/repositories/element-plus --json` on the fresh store:
+`available: true`, facts `{import-path:2418, message-contract:315, http-contract:4}`,
+links `{import-path:2}` (1:1 ×2), active clusters `nextjs-fullstack`, `node-tooling`
+with `missingLanguages` naming html/css/scss/json (no facts) and `languagesWithoutFacts`
+listing the non-emitting present languages — absence is named, not zeroed.
+
+### Gates after all fixes (fresh code, all green)
+
+| gate | result |
+|---|---|
+| `verify-bridge-contract` | 38/38 (was 33/33) |
+| `verify-bridge-langs` | 54/54 |
+| `verify-bridge-schema` | 97 checks, 0 failed (was 80) |
+| `verify-bridge-broker` | 40/40 (was 36) |
+| `verify-graph-bridges` | 17/17 |
+| `verify-bridge-flow` | 46/46 (was 45) |
+| `verify-cli-bridges` | 19 checks |
+| `verify-rvb1-3-bridges` | 11/11 |
+| `route` fixture | 27/27 (was 24/24) |
+| `bridges` fixture default | 12/12 |
+| `bridges` fixture `BB_XL_RETIRE_SYNTHETIC=0` | 23/23 |
+| `validation/tools/bb_cross_language/verify-bridge-plane.ts` | 10/10 |
+| `npx tsc --noEmit` | clean |
+| `bun run script/m14/run-fixtures.ts --lang typescript` | 147/0 |
 
 ## Remaining / open items
 
