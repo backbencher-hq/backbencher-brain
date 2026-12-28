@@ -245,3 +245,33 @@ generated-code.
 
 **Verification**: bridge contract gate 33/33; bridge-plane read gate 10/10; TypeScript fixtures
 147/0; `npx tsc --noEmit` clean; analyzer regex count 0.
+
+## Remaining work after this pause (handoff 2026-12-28)
+
+Nothing is unmerged (all lane branches are in main, the four stale stashes were verified as
+already-in-main and dropped). What is left, in priority order:
+
+1. **TS-R-003 (BLOCKED, P1)** — criterion-7 wrong-rate re-measure. The alias nested-pick fix
+   landed (`2a751e755`); the re-measure needs the generated `.tmp-ts-lane` store, which is not in
+   this worktree. Rebuild that store, then re-measure: alias nested picks (was 32) and
+   index-signature overrides (was 1). See `TYPESCRIPT-CERTIFICATION-RECONCILIATION.md` §4.
+2. **TS ↔ GraphQL bridge fact (OPEN)** — the two-plane model has no TypeScript consumer fact for
+   GraphQL: `gql\`...\`` templates and Apollo client calls produce nothing, though `.graphql`
+   schema files are indexed. Needs a `schema-contract` / `generated-code` arm in
+   `src/ast/bridge-extract.ts` for TS GraphQL consumers; pair with schema operation names.
+3. **TS ↔ Java/Kotlin/Go/C#/Dart/Swift package-import bridge (OPEN)** — currently `http-contract`
+   only (plus `ffi` where the native side declares the boundary). No TS→Java package-import
+   bridge exists; decide if one is in contract, then implement (import-path pairs same-family
+   only, so this needs a real cross-language consumer fact).
+4. **Old/new bridge-plane retirement (DECISION)** — `deriveBridgeEdges` (old relationship-plane
+   synthetic rows) still runs alongside `brain_bridge_link`. Recommendation recorded: keep the
+   old plane one release, then delete its call from `applyCrossLanguageEvidence` with a ledger
+   entry. `bb_cross_language` and hover already read `brain_bridge_link`.
+5. **Stale bridge-fact delete guard (P3, main audit)** — in `parallel-indexer.ts` the stale-fact
+   delete sits inside `if (facts.length > 0)`; verify main's PY-R3-04 sweep covers the file
+   deletion / zero-fact case end-to-end.
+6. **Residual unmarked-gap classification (P3)** — TS-B3-011: stdlib calls without an owner
+   (`expect`, `requestAnimationFrame`) stay unmarked; would need the shared gap classifier.
+7. **TS↔X per-pair coverage table** — the current table (which mechanisms fire per language pair)
+   is in `review-2026-12-26/round-3/XL-CONTRACT-ROUND2.md` and `B.md`; extend it when new arms
+   land.
