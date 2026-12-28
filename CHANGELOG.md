@@ -1,5 +1,81 @@
 # Changelog
 
+## 0.3.0 — the cross-language bridge contract, and the six-lane review
+
+The biggest analyzer-review round so far: six language lanes (Java, JavaScript, Python,
+TypeScript, Rust, Dart) audited and merged, a new two-plane bridge model that stops the
+cross-language layer claiming calls that never happened, and a large cleanup of leftover scratch
+files. 296 commits since 0.2.9 (244 non-merge).
+
+### The cross-language bridge contract — a new two-plane model
+
+A cross-language hand-off is no longer written into the call graph. The previous implementation
+wrote synthetic `uses` rows into `brain_relationship` for file-level imports, so the graph
+claimed calls that never happened (measured on the reference store: 57/57 flagged rows touched
+fixtures/scripts). The model is now two planes:
+
+1. **Resolved symbol edges (`brain_relationship`, unchanged)** — a binding the resolver proved.
+   Cross-language is an attribute of the two endpoints, never evidence about the binding.
+2. **Bridge facts (`brain_bridge_fact` + `brain_bridge_link`, new)** — analyzer-emitted facts
+   about a contract (a route, a channel+method, an ABI name, a script path, a generated
+   artifact); the shared pairing pass joins two facts on their contract key.
+
+- New shared model: `src/ast/bridge-contract.ts`, `bridge-extract.ts`, `bridge-pairing.ts`;
+  `ParseResult.bridgeFacts` flows through the engine and pool-worker; schema tables
+  `brain_bridge_fact` / `brain_bridge_link` with their indexes.
+- `bb_cross_language` serves a second plane: stored bridge facts and their pairings rendered
+  separately from the resolved-edge facts (`docs/CROSS-LANGUAGE-BRIDGE-CONTRACT.md`,
+  `docs/BB_CROSS_LANGUAGE.md`).
+- Gate: `script/xl/verify-bridge-contract.mts`; the contract doc is the hand-off for every
+  analyzer lane.
+
+### The six-lane review — findings fixed per lane
+
+Every lane has its own durable ledger under `validation/<lane>-lane/review-2026-12-26/`.
+Totals as recorded there:
+
+- **Java** — 37 findings FIXED, 1 REJECTED, 1 OPEN-BLOCKED (plus 2 extension findings closed).
+  Receiver typing (anonymous-class
+  `super`/`this`, inner shadowing, field/param/local/return owners, pattern variables), static
+  receivers and rebinds, import guard, Java model discovery from annotation/record shapes.
+- **JavaScript** — 67 FIXED, 2 WONTFIX, 3 OPEN (decided). Object-literal receivers,
+  mixin `this`-resolution, ES5 function-typed owners, namespace chains, default-parameter `new`
+  typing, static vs instance field slots, the import redistribution path (a star-barrel import
+  no longer binds to an unrelated decoy), `verify-js-binding-resolution` 47/47.
+- **Python** — 53 FIXED, 10 WONTFIX, 1 OPEN (plus round-3 bridge-contract fixes).
+  Attribute-write reads, intermediate
+  receivers, nested-`self` scoping, enum bases, class-body calls, module/class-body member
+  reads, receiver-root refusal on ambiguity, ctypes/cffi FFI bridge pairs, return-annotation
+  owner evidence, receiver-type perf.
+- **TypeScript** — 46 rows: 42 FIXED, 3 WONTFIX, 1 BLOCKED (plus round-3 fixes).
+  Node stdlib never refuted by a
+  same-named project declaration, path-alias original name, array-method callback typing, enum
+  receiver member owner, anonymous callback locals, NAPI `.node` FFI links, object-literal
+  accessors; a client `api.get('/path')` is not a route definition.
+- **Rust** — 45 FIXED, 2 DUPLICATE. Visibility surface, fn modifiers, macro_export,
+  attribute decorates, scope-correct use bindings, macro claims, store wiring, member-call
+  refusal, override lines, cross-file rebind caller file.
+- **Dart** — the review ledger landed (lane in progress; no fixes in this release).
+
+### Repository hygiene
+
+- 82 unreferenced `_tmp` scratch files dropped (140 MB, mostly the Julia lane);
+  `script/m14/_tmp-mix.ts` removed.
+- Root scratch directories removed (`.agents`, `.worktrees`, `.tools`, `.xf-resfix`,
+  `.tmp-review-b`); the pre-filter backup of the repo lives outside the tree.
+- `.ts-store/` (a 328 MB measurement database accidentally tracked by a merge) removed from
+  the unpushed history and ignored.
+- `docs/data/public-tools.json` regenerated, `docs/M10-PUBLIC-CONTRACT-ATTESTATION.md`
+  points at the archived migration guide.
+- Release policy recorded in `CHANGELOG.md` → "Version numbering": the sequence continues
+  `0.3.0 → 0.3.9 → 0.4.0 → …` (single-digit last field), enforced by the publish workflow.
+
+### Verification
+
+`tsc --noEmit` and `npm test` green; the `pr` tier 35/35; CI, OS matrix and lane-protection
+green; all 50 language fixture suites pass; `verify-review-recall-and-gaps` 25/25; the
+bridge-contract gate passes.
+
 ## 0.2.9 — the JS, TS, Python and Java review fixes
 
 A large analyzer review round: four language lanes were audited in parallel, and their
