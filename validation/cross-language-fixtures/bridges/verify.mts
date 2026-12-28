@@ -79,7 +79,77 @@ const main = async (): Promise<void> => {
 
   try {
     const outcome = (applyCrossLanguageEvidence as any)(raw, projectId)
+    const retireOn = process.env.BB_XL_RETIRE_SYNTHETIC !== "0"
 
+    // ── TWO-PLANE ARM (BB_XL_RETIRE_SYNTHETIC=1) ─────────────────────────────
+    //
+    // With the legacy synthetic writer retired, the hand-offs live in
+    // `brain_bridge_link` (mechanism + endpoint languages, joined over two facts)
+    // and `brain_bridge_fact` (source_file / to_file / from_name). Every assertion
+    // below measures THAT plane; the legacy-only invariants (owned marker, confidence
+    // floor, re-derive of brain_relationship) describe the retired writer and are not
+    // asserted here.
+    if (retireOn) {
+      const relPath = (p: unknown): string => {
+        const str = String(p ?? "").replace(/\\/g, "/")
+        if (str === "") return ""
+        const known = raw
+          .prepare(`SELECT relative_path AS r FROM brain_file WHERE project_id = ? AND (relative_path = ? OR path = ?)`)
+          .get(projectId, str, str) as any
+        return known?.r ? String(known.r) : str
+      }
+      const links = raw
+        .prepare(
+          `SELECT l.mechanism AS m, l.define_fact_id AS df, l.request_fact_id AS rf,
+                  l.define_language AS dl, l.request_language AS rl
+             FROM brain_bridge_link l WHERE l.project_id = ?`,
+        )
+        .all(projectId) as Array<{ m: string; df: string; rf: string; dl: string | null; rl: string | null }>
+      const factStmt = raw.prepare(`SELECT source_file AS sf, to_file AS tf, from_name AS fn, to_kind AS tk FROM brain_bridge_fact WHERE id = ?`)
+      const npRows: Array<{ m: string; sourceFile: string; targetFile: string; sourceLang: string; targetLang: string }> = []
+      for (const l of links) {
+        const df = factStmt.get(l.df) as any
+        const rf = factStmt.get(l.rf) as any
+        if (!df || !rf) continue
+        const isSelf = l.df === l.rf
+        npRows.push({
+          m: l.m,
+          sourceFile: relPath(isSelf ? df.sf : rf.sf),
+          targetFile: relPath(isSelf ? df.tf : df.sf),
+          sourceLang: l.dl ?? "",
+          targetLang: l.rl ?? "",
+        })
+      }
+      console.log(`  (legacy synthetic writer retired by BB_XL_RETIRE_SYNTHETIC — measuring the two-plane links: ${npRows.length})`)
+      // Pair checks are direction-agnostic for symmetric mechanisms (ffi binds × binds): the
+      // link's define/request order follows fact insertion, not the mechanism's meaning.
+      const npHas = (m: string, source: string, target: string): boolean =>
+        npRows.some((r) => r.m === m && ((r.sourceFile === source && r.targetFile === target) || (r.sourceFile === target && r.targetFile === source)))
+      check("TWO-PLANE the bridge population is NON-EMPTY", npRows.length > 0, `links=${npRows.length}`)
+      for (const mech of ["generated-code", "subprocess", "ffi", "http-contract"]) {
+        check(`TWO-PLANE the ${mech} link FIRES`, npRows.some((r) => r.m === mech), JSON.stringify(npRows.map((r) => r.m)))
+      }
+      check("TWO-PLANE generated-code links the artifact to the schema",
+        npHas("generated-code", "schema/service_pb2.py", "schema/service.proto"),
+        JSON.stringify(npRows.map((r) => [r.m, r.sourceFile, r.targetFile])))
+      check("TWO-PLANE subprocess links the spawner to the script file",
+        npHas("subprocess", "scripts/runner.ts", "scripts/tool.py"),
+        JSON.stringify(npRows.map((r) => [r.m, r.sourceFile, r.targetFile])))
+      check("TWO-PLANE ffi links the C# DllImport to the C definition",
+        npHas("ffi", "native/Interop.cs", "native/native.c"),
+        JSON.stringify(npRows.map((r) => [r.m, r.sourceFile, r.targetFile])))
+      check("TWO-PLANE ffi links the NAPI addon to the C source",
+        npHas("ffi", "native/addon.ts", "native/addon.c"),
+        JSON.stringify(npRows.map((r) => [r.m, r.sourceFile, r.targetFile])))
+      check("TWO-PLANE ffi links the Python ctypes binding to the C definition",
+        npHas("ffi", "native/pybind.py", "native/native.c"),
+        JSON.stringify(npRows.map((r) => [r.m, r.sourceFile, r.targetFile])))
+      check("TWO-PLANE http-contract links the caller to the defining file",
+        npHas("http-contract", "api/client.py", "api/Endpoints.cs"),
+        JSON.stringify(npRows.map((r) => [r.m, r.sourceFile, r.targetFile])))
+      const sameFamNP = npRows.filter((r) => family(r.sourceLang) === family(r.targetLang))
+      check("TWO-PLANE no link joins the same language family", sameFamNP.length === 0, JSON.stringify(sameFamNP))
+    } else {
     // ── The store census this gate reads. ─────────────────────────────────────
     const files = raw
       .prepare(`SELECT id, relative_path, COALESCE(language, '') AS language FROM brain_file WHERE project_id = ?`)
@@ -353,6 +423,7 @@ const main = async (): Promise<void> => {
       (CROSS_LANGUAGE_BRIDGE_MECHANISMS as readonly string[]).every((m) => m in (outcome.marked ?? {})),
       JSON.stringify(outcome.marked),
     )
+    }
   } finally {
     if (prevData === undefined) delete process.env.BB_DATA_DIR
     else process.env.BB_DATA_DIR = prevData

@@ -16,6 +16,9 @@ import {
   type BridgeFact,
   type BridgeEndpoint,
 } from "./bridge-contract"
+import { extractBridgeFactsForLangs } from "./bridge-extract-langs"
+import { extractBridgeSchemaFacts } from "./bridge-extract-schema"
+import { extractBridgeBrokerFacts } from "./bridge-extract-broker"
 
 type TSNode = any
 
@@ -151,6 +154,16 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
     }
     extractImportFacts(root, input.filePath, lang, facts)
     extractGeneratedCodeFacts(input.filePath, lang, facts)
+    // The three extension lanes (all AST-node driven, each wrapped in its own try):
+    //   - `bridge-extract-langs`   Swift/ObjC/Julia/PHP/Ruby/Lua/Zig/Nim/JVM/C++ subprocess,
+    //                              Go routes+HTTP+cgo, FFI exports
+    //   - `bridge-extract-schema`  schema-contract (OpenAPI/GraphQL/proto) + generated-code
+    //                              for non-TS generator conventions and banners
+    //   - `bridge-extract-broker`  message-contract producer/consumer beyond Java/Kotlin,
+    //                              abi-link built-artifact tables (JNI RegisterNatives, exports)
+    try { facts.push(...extractBridgeFactsForLangs({ language: lang, filePath: input.filePath, content: input.content, root })) } catch {}
+    try { facts.push(...extractBridgeSchemaFacts({ language: lang, filePath: input.filePath, content: input.content, root })) } catch {}
+    try { facts.push(...extractBridgeBrokerFacts({ language: lang, filePath: input.filePath, content: input.content, root })) } catch {}
   } catch {
     // A malformed tree yields no facts, not a failed index.
   }
@@ -223,10 +236,48 @@ function stepOuterChain(node: TSNode, filePath: string, out: BridgeFact[]): bool
 
 function extractJsRoutesAndRequests(root: TSNode, filePath: string, out: BridgeFact[]): void {
   const routeMethods = new Set(["get", "post", "put", "patch", "delete", "all", "options", "head"])
-  const clientNames = new Set(["fetch", "axios", "ky", "got", "superagent"])
+  // The Node / Nuxt / Deno client vocabulary (JA-B06): the same names the legacy routes
+  // fixture exercises. `$fetch` is a valid identifier in JS (a `$` is a name character).
+  const clientNames = new Set(["fetch", "axios", "ky", "got", "superagent", "ofetch", "request", "$fetch"])
   const clientMembers = new Set(["get", "post", "put", "patch", "delete", "request"])
+  const clientReceivers = /^(api|axios|client|http|service|got|superagent|request|ky|ofetch|\$fetch)$/i
+
+  // MOUNTED ROUTERS (JA-B05): `app.use('/api2', mountedRouter)` serves every route the
+  // named router registers under that prefix. Read the (prefix path -> router variable)
+  // pairs from the AST first, so a `mountedRouter.get('/mounted', h)` is registered at
+  // `/api2/mounted` — the same composition the legacy route pass performs.
+  const mountPrefixByRouter = new Map<string, string>()
+  walk(root, (node) => {
+    if (node.type !== "call_expression") return
+    const kids = childNodes(node)
+    const callee = kids[0]
+    if (!callee || callee.type !== "member_expression") return
+    const parts = childNodes(callee)
+    const prop = String(parts[parts.length - 1]?.text ?? "")
+    if (prop !== "use") return
+    const argNode = kids[kids.length - 1]
+    const args = argNode ? childNodes(argNode) : []
+    if (args.length < 2) return
+    const prefix = stringLiterals(args[0]!)[0]
+    const routerVar = args[1] && args[1].type === "identifier" ? String(args[1].text ?? "") : ""
+    if (!prefix || !routerVar) return
+    const norm = normalizeBridgeRoutePath(prefix)
+    if (norm) mountPrefixByRouter.set(routerVar, norm)
+  })
 
   walk(root, (node) => {
+    // NAVIGATION REQUEST (JA-B06): `window.location = '/api/a'` is a client request the browser
+    // issues to the route — an assignment, not a call. Read it from the assignment AST.
+    if (node.type === "assignment_expression") {
+      const kids = childNodes(node)
+      const lhs = String(kids[0]?.text ?? "")
+      if (/^(window\.)?location(\.href)?$/i.test(lhs)) {
+        const lits = stringLiterals(kids[kids.length - 1])
+        const path = lits.length > 0 ? normalizeBridgeRoutePath(lits[0]!) : null
+        if (path) out.push(requestFact(node, filePath, "GET", path, `navigation ${lhs} = ${JSON.stringify(lits[0]!)}`))
+      }
+      return
+    }
     if (node.type !== "call_expression") return
     const kids = childNodes(node)
     const callee = kids[0]
@@ -254,14 +305,25 @@ function extractJsRoutesAndRequests(root: TSNode, filePath: string, out: BridgeF
       const serverRecv = /^(app|router|server|fastify|koa|kr|routes?)$/i.test(recv) ||
         /(?:Router|App|Server)$/.test(recv)
       if (routeMethods.has(prop) && serverRecv && hasHandlerArg) {
-        const path = normalizeBridgeRoutePath(first)
+        // MOUNTED ROUTER prefix composition: `app.use('/api2', mountedRouter)` +
+        // `mountedRouter.get('/mounted', h)` -> `/api2/mounted`.
+        const mountPrefix = mountPrefixByRouter.get(recv)
+        const path = normalizeBridgeRoutePath(mountPrefix ? `${mountPrefix.replace(/\/+$/, "")}/${first.replace(/^\/+/, "")}` : first)
         if (path) {
           // The HANDLER is the LAST argument (Express/Fastify/Koa: `(path, ...middleware, handler)`),
           // not the first identifier after the path — the first is middleware (JA-B05).
           const argKids = childNodes(argNode!)
           const lastArg = argKids[argKids.length - 1]
-          const handlerText = lastArg ? String(lastArg.text ?? "").trim() : (lits.length > 1 ? lits[lits.length - 1]! : undefined)
-          const handler = handlerText ? handlerText.replace(/[^A-Za-z0-9_$].*$/, "") : undefined
+          // An INLINE handler (arrow / function expression) has no name of its own. The
+          // truthful owner is the ENCLOSING function that registers it (`function
+          // registerRoutes(router) { router.get('/x', function(){}) }` -> registerRoutes),
+          // never the literal word `function`.
+          const lastType = String(lastArg?.type ?? "")
+          let handlerText = lastArg ? String(lastArg.text ?? "").trim() : (lits.length > 1 ? lits[lits.length - 1]! : undefined)
+          let handler = handlerText ? handlerText.replace(/[^A-Za-z0-9_$].*$/, "") : undefined
+          if (!handler || handler === "function" || handler === "async" || handler === "(" || lastType === "arrow_function" || lastType === "function_expression" || lastType === "function") {
+            handler = enclosingFunctionName(node) ?? handler ?? "(anonymous)"
+          }
           out.push({
             mechanism: "http-contract",
             role: "defines",
@@ -270,14 +332,14 @@ function extractJsRoutesAndRequests(root: TSNode, filePath: string, out: BridgeF
             from: { kind: "route", name: path, method: prop.toUpperCase(), file: filePath, line: node.startPosition?.row + 1 },
             to: { kind: "symbol", name: handler || "(anonymous)", file: filePath, line: node.startPosition?.row + 1 },
             contractKey: routeContractKey(prop, path) ?? undefined,
-            witness: `route registration ${recv}.${prop}(${JSON.stringify(first)})`,
+            witness: `route registration ${recv}.${prop}(${JSON.stringify(first)})${mountPrefix ? ` mounted at ${mountPrefix}` : ""}`,
             line: node.startPosition?.row + 1,
           })
           return
         }
       }
       // --- Client request: fetch('/x') is an identifier callee, not a member ---
-      if (clientMembers.has(prop) && /^(api|axios|client|http|service)$/i.test(recv)) {
+      if (clientMembers.has(prop) && clientReceivers.test(recv)) {
         const path = normalizeBridgeRoutePath(first)
         if (path) {
           out.push(requestFact(node, filePath, prop.toUpperCase(), path, `client ${recv}.${prop}(${JSON.stringify(first)})`))
@@ -530,6 +592,49 @@ function extractTsNodeAddonFacts(root: TSNode, filePath: string, out: BridgeFact
       line,
       sourceLanguage: "typescript",
       targetLanguage: undefined,
+    })
+  }
+  // ABI MEMBER ACCESS (TS-R-041): `const addon = require('./addon.node'); addon.add(a, b)`
+  // calls the native export by its ABI NAME (`add`), which is what the C definition
+  // declares. Bind the addon variable from its `require` declarator, then emit one
+  // `ffi`/`binds` fact per member name accessed on it, contractKey = that member — the
+  // name the far side declares. This is the symbol-level pair the stem-only fact cannot
+  // express; the stem fact remains as the file-level boundary declaration.
+  const addonVarBySpec = new Map<string, string>()
+  walk(root, (n) => {
+    if (n.type !== "variable_declarator") return
+    const kids = childNodes(n)
+    const varName = String(kids[0]?.text ?? "")
+    const value = kids[kids.length - 1]
+    if (!varName || !value || value.type !== "call_expression") return
+    const callee = childNodes(value)[0]
+    if (!callee || callee.type !== "identifier" || String(callee.text ?? "") !== "require") return
+    const args = childNodes(value).find((c) => c.type === "arguments")
+    const spec = args ? stringLiterals(args)[0] : undefined
+    if (spec && spec.endsWith(".node")) addonVarBySpec.set(varName, spec)
+  })
+  for (const [varName, spec] of addonVarBySpec) {
+    walk(root, (n) => {
+      if (n.type !== "call_expression") return
+      const callee = childNodes(n)[0]
+      if (!callee || callee.type !== "member_expression") return
+      const parts = childNodes(callee)
+      const recv = String(parts[0]?.text ?? "")
+      const member = String(parts[parts.length - 1]?.text ?? "")
+      if (recv !== varName || member === "" || member === "default") return
+      const caller = enclosingFunctionName(n) ?? "(module)"
+      out.push({
+        mechanism: "ffi",
+        role: "binds",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "symbol", name: caller, file: filePath, line: (n.startPosition?.row ?? 0) + 1 },
+        to: { kind: "external", name: member, file: filePath },
+        contractKey: member,
+        witness: `.node addon member ${varName}.${member} from ${JSON.stringify(spec)}`,
+        line: (n.startPosition?.row ?? 0) + 1,
+        sourceLanguage: "typescript",
+      })
     })
   }
 }

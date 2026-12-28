@@ -8968,6 +8968,26 @@ const insertFile = rawDb.prepare(`
              }
          }
 
+         // A file-level target (`./tool.py`, `../web/api.ts`, a sibling header) is stored
+         // project-relative when it resolves against this file's directory; an absolute path
+         // is made project-relative when under the project root. The pairing/read layer keys
+         // on project-relative paths (the same spelling `brain_file.relative_path` uses), so
+         // the same script is one endpoint however the spawn wrote it.
+         const normalizeBridgeFilePath = (p: unknown): string => {
+           const raw = String(p ?? "").replace(/\\/g, "/")
+           if (raw === "") return ""
+           if (raw.startsWith("./") || raw.startsWith("../")) {
+             const base = relativePath.includes("/") ? relativePath.slice(0, relativePath.lastIndexOf("/")) : ""
+             const norm = path.posix.normalize(base === "" ? raw : `${base}/${raw}`)
+             return norm.startsWith("..") ? raw : norm
+           }
+           if (raw.startsWith("/")) {
+             const root = String(projectPath ?? "").replace(/\\/g, "/").replace(/\/+$/, "")
+             if (root !== "" && raw.startsWith(root + "/")) return raw.slice(root.length + 1)
+           }
+           return raw
+         }
+
          // ── CROSS-LANGUAGE BRIDGE FACTS (two-plane model) ───────────────────
          //
          // The analyzer emitted `bridgeFacts` on its ParseResult (AST-derived by
@@ -9001,8 +9021,8 @@ const insertFile = rawDb.prepare(`
                const id = `${projectId}:bridge:${relativePath}:${f.mechanism}:${f.role}:${f.from?.name ?? ""}:${f.to?.name ?? ""}:${f.contractKey ?? ""}:${f.line ?? 0}`
                insBridge.run(
                  id, projectId, f.mechanism, f.role, f.evidenceKind, f.certainty, f.contractKey ?? null,
-                 f.from?.kind ?? "symbol", f.from?.name ?? "", f.from?.file ?? relativePath, f.from?.line ?? null, f.from?.method ?? null,
-                 f.to?.kind ?? "external", f.to?.name ?? "", f.to?.file ?? null, f.to?.line ?? null, f.to?.method ?? null,
+                 f.from?.kind ?? "symbol", f.from?.name ?? "", f.from?.file ? normalizeBridgeFilePath(f.from.file) : relativePath, f.from?.line ?? null, f.from?.method ?? null,
+                 f.to?.kind ?? "external", f.to?.name ?? "", f.to?.file ? normalizeBridgeFilePath(f.to.file) : null, f.to?.line ?? null, f.to?.method ?? null,
                  f.witness ?? null, f.line ?? null, relativePath, result.language ?? null, f.targetLanguage ?? null,
                  now, now, now,
                )

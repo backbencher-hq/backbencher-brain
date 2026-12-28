@@ -53,6 +53,11 @@ export const descriptor: ToolDescriptor = {
         description:
           "include edges the indexer marked cross-language (default true). Set false for a single-language view; the rows removed BY REQUEST are counted in `summary.crossLanguageExcluded` per direction, so an empty set beside a non-zero count is a request, not an empty store.",
       },
+      includeBridges: {
+        type: "boolean",
+        description:
+          "OPT-IN bridge plane (default false). When true, every symbol the walk visits is also checked against stored `brain_bridge_link` + `brain_bridge_fact` rows, and each link touching it is emitted as a labelled `bridge` edge (`relationshipType: \"bridge\"`, with `bridgeMechanism`, `contractKey`, `cardinality`, `bridgeEndpoint`, `bridgeWitness` and `bridgeFactLine`) in the callers/callees lists, counted under `summary.edgesByType.bridge` and `summary.bridgeEdges`. The default call graph is untouched: `summary.bridgesIncluded: false` and `summary.bridgeEdgesExcluded.notSearched: true` say the plane was NOT searched, so `bridgeEdges: 0` is never read as 'no bridges exist'. A bridge is a contract hand-off, not a resolved call, and `rowId` on a bridge edge is the stored `brain_bridge_link` id, not a `brain_relationship` row.",
+      },
       timeBudgetMs: {
         type: "number",
         description:

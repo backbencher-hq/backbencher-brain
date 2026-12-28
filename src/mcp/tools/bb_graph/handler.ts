@@ -158,6 +158,13 @@ export const handler: ToolHandler = async (args, { projectId }) => {
       return textResult("bb_graph relationshipTypes must name at least one relationship kind", true)
     }
     const crossLangArg = args.includeCrossLanguage === undefined ? undefined : args.includeCrossLanguage !== false
+    // OPT-IN bridge plane. A non-boolean is REFUSED (like includeTests in
+    // bb_analyze), not coerced: `includeBridges: "false"` must not silently
+    // mean true.
+    if (args.includeBridges !== undefined && typeof args.includeBridges !== "boolean") {
+      return textResult("bb_graph includeBridges must be a boolean", true)
+    }
+    const includeBridgesArg = args.includeBridges === true
     // The one bound that is a function of the clock. It is exposed because it is
     // the one bound that can be turned off: 0 is how a caller says "I accept the
     // runtime and I need a reproducible answer".
@@ -181,6 +188,7 @@ export const handler: ToolHandler = async (args, { projectId }) => {
         direction: directionArg as any,
         relationshipTypes: relTypesArg,
         includeCrossLanguage: crossLangArg,
+        includeBridges: includeBridgesArg,
       })
     } catch (error) {
       return textResult(`bb_graph: ${error instanceof Error ? error.message : String(error)}`, true)
@@ -300,6 +308,25 @@ export const handler: ToolHandler = async (args, { projectId }) => {
         // The stored brain_relationship row this edge traces to, so every claim is
         // auditable against the index.
         rowId: compactRowId(e.rowId),
+        // ── OPT-IN BRIDGE PLANE ────────────────────────────────────────────
+        //
+        // Present ONLY on a `bridge` edge (includeBridges: true). A bridge
+        // edge traces to a stored `brain_bridge_link` row, not to
+        // `brain_relationship`, and carries the link's own columns: mechanism,
+        // contract key, cardinality, the matched endpoint and the fact witness.
+        // Absent on every call-graph edge, so a consumer can subtract bridge
+        // edges by `relationshipType === "bridge"` or by these fields' presence.
+        ...(e.relationshipType === "bridge"
+          ? {
+              bridgeLinkId: e.bridgeLinkId ?? null,
+              contractKey: e.contractKey ?? null,
+              cardinality: e.cardinality ?? null,
+              bridgeEndpoint: e.bridgeEndpoint ?? null,
+              bridgeFactId: e.bridgeFactId ?? null,
+              bridgeWitness: e.bridgeWitness ?? null,
+              bridgeFactLine: e.bridgeFactLine ?? null,
+            }
+          : {}),
       }))
 
     const callerEdges = edgesOf(result.callers as any[], "caller")
@@ -368,6 +395,12 @@ export const handler: ToolHandler = async (args, { projectId }) => {
         // can show them in either direction. `null` = not counted, never zero.
         unattributed: result.summary?.unattributed ?? null,
         crossLanguageExcluded: result.summary?.crossLanguageExcluded ?? { callers: 0, callees: 0 },
+        // OPT-IN BRIDGE PLANE declarations. `bridgesIncluded: false` means the
+        // plane was NOT searched (the default), so `bridgeEdges: 0` is not "no
+        // bridges exist" — `bridgeEdgesExcluded.notSearched` says so.
+        bridgesIncluded: result.summary?.bridgesIncluded === true,
+        bridgeEdges: result.summary?.bridgeEdges ?? 0,
+        bridgeEdgesExcluded: result.summary?.bridgeEdgesExcluded ?? { notSearched: true, noMatchingLink: false, bridgesInStore: null, bridgesNotEmitted: 0, storeReadable: false },
         // A DECLARED BOUND bit only: a filter is a request and reports through
         // filterNarrowed/filterReason below, never here.
         truncated: result.summary?.truncated === true,
@@ -458,6 +491,7 @@ export const handler: ToolHandler = async (args, { projectId }) => {
           // The engine's RESOLVED list, not a copy of a default kept here.
           relationshipTypes: result.summary?.relationshipTypesUsed ?? [],
           includeCrossLanguage: crossLangArg !== false,
+          includeBridges: includeBridgesArg,
           // GRPH-007: WHOSE edges these are, and how much of the name they cover.
           // `aggregation` names the rule (`single-copy` = the picked root's own
           // edge sets; the copies are counted, never unioned), and

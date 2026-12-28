@@ -101,7 +101,15 @@ console.log("RV-B-1 / RV-B-3 — a bridge row cites the SITE, and names its targ
       .split("\n")
       .filter(Boolean)
 
-    check("a bridge row was recorded at all", rows.length > 0, "none — the arm would be vacuous")
+    // The legacy plane may be RETIRED (BB_XL_RETIRE_SYNTHETIC=1) once the new plane owns
+    // the hand-off; the arm below then checks the new plane instead. When retirement is
+    // OFF, the legacy row must exist or this arm would be vacuous.
+    const retireOn = process.env.BB_XL_RETIRE_SYNTHETIC !== "0"
+    if (!retireOn) {
+      check("a bridge row was recorded at all", rows.length > 0, "none — the arm would be vacuous")
+    } else if (rows.length === 0) {
+      console.log("  (legacy bridge rows retired by BB_XL_RETIRE_SYNTHETIC — the new-plane arm below carries the citation proof)")
+    }
 
     for (const row of rows) {
       const [mech, lineNum, evLine, evDecl, target] = row.split("|")
@@ -138,6 +146,54 @@ console.log("RV-B-1 / RV-B-3 — a bridge row cites the SITE, and names its targ
         `target_external = ${JSON.stringify(target)} — a location where a name belongs`,
       )
     }
+  }
+
+  // ── RV-B-1 on the TWO-PLANE model (link-based equivalent) ─────────────────
+  //
+  // A retired legacy writer leaves no bridge row to cite, so the citation defect
+  // must be checkable on the plane that owns the hand-off: the `brain_bridge_fact`
+  // row carries the SITE line (`line`), and the pairing pass links it by contract
+  // key — a link has no line of its own. This arm asserts the fact-side site line
+  // is the SPAWN (9), the declaration line is not used as the site, and the fact
+  // pairs into a link.
+  try {
+    const factRows = execFileSync(
+      "sqlite3",
+      [
+        dbPath,
+        `SELECT mechanism || '|' || line || '|' || from_line || '|' || COALESCE(to_kind,'') || '|' || COALESCE(to_name,'')
+           FROM brain_bridge_fact WHERE mechanism = 'subprocess';`,
+      ],
+      { encoding: "utf8" },
+    )
+      .trim()
+      .split("\n")
+      .filter(Boolean)
+    check("the new plane recorded a subprocess fact at all", factRows.length > 0, "none — the arm would be vacuous")
+    for (const fact of factRows) {
+      const [mech, lineNum, fromLine, toKind, targetName] = fact.split("|")
+      check(
+        `RV-B-1 new-plane ${mech}: the fact cites the SPAWN site, not the declaration`,
+        Number(lineNum) === 9,
+        `fact.line = ${lineNum}; declaration is 6 and the real spawn is 9`,
+      )
+      // RV-B-3 on the new plane: the endpoint is DECLARED as a file, and the path it
+      // carries is the script the spawn names — not a fabricated symbol name.
+      check(
+        `RV-B-1 new-plane ${mech}: the fact names the spawned script file truthfully`,
+        toKind === "file" && typeof targetName === "string" && targetName.endsWith("tool.sh"),
+        `to_kind=${JSON.stringify(toKind)} to_name=${JSON.stringify(targetName)}`,
+      )
+      void fromLine
+    }
+    const linkRows = execFileSync(
+      "sqlite3",
+      [dbPath, `SELECT COUNT(*) FROM brain_bridge_link WHERE mechanism = 'subprocess';`],
+      { encoding: "utf8" },
+    ).trim()
+    check("the new plane paired the subprocess fact into a link", Number(linkRows) > 0, `links=${linkRows}`)
+  } catch (e: any) {
+    check("the two-plane bridge tables are queryable", false, String(e?.message ?? e).slice(0, 200))
   }
 
   rmSync(work, { recursive: true, force: true })

@@ -25,6 +25,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import { BrainDatabase } from "../../brain/database"
 import { AnalysisExclusions } from "../../ast/analysis-exclusions"
+// The bridge plane is a SECOND plane: `brain_bridge_link` + `brain_bridge_fact`,
+// never `brain_relationship`. This module only READS it (through the project's
+// raw handle) when a caller opts in with `includeBridges: true`.
+import { getBridgeLinkCounts } from "../../brain/bridge-links"
 import type { ProjectID } from "../../project/schema"
 import type { GraphEdge, GraphNode, GraphRootMatch, GraphTraversalOptions, GraphTraversalResult, RootResolutionStep } from "../contracts"
 import { makeProvenance } from "../evidence"
@@ -814,6 +818,197 @@ function nodeFromEdge(row: EdgeRow): GraphNode {
   }
 }
 
+/**
+ * The bridge plane, read for ONE symbol.
+ *
+ * A stored `brain_bridge_link` row pairs a define-side fact and a request-side
+ * fact. A link TOUCHES a symbol when either fact's `from_name` is the symbol's
+ * name, or either fact's `from_file` / `source_file` is the symbol's file —
+ * the same union-over-copies rule `bb_cross_language` uses. Nothing is inferred
+ * from a shared name: only the stored link rows are returned.
+ *
+ * `storeReadable: false` means the store carries no bridge tables (older
+ * schema) or the statement failed — never a silent empty. The caller declares
+ * that as `bridgesIncluded: true` + `bridgeEdgesExcluded.notSearched: false`
+ * + `storeReadable: false`, so "searched, none" and "could not read" stay
+ * distinct.
+ */
+type BridgeFactRow = {
+  factId: string | null
+  fromKind: string | null
+  fromName: string | null
+  fromFile: string | null
+  sourceFile: string | null
+  toKind: string | null
+  toName: string | null
+  toFile: string | null
+  witness: string | null
+  line: number | null
+  certainty: string | null
+}
+type BridgeLinkRow = {
+  linkId: string
+  mechanism: string
+  contractKey: string | null
+  cardinality: string
+  defineLanguage: string | null
+  requestLanguage: string | null
+  define: BridgeFactRow
+  request: BridgeFactRow
+}
+type BridgeSideMatch = { side: "define" | "request"; matchedOn: "from_name" | "from_file" }
+
+function readBridgeLinksForSymbol(
+  db: unknown,
+  projectId: string,
+  symbolName: string,
+  symbolFile: string,
+): { links: BridgeLinkRow[]; storeReadable: boolean } {
+  try {
+    const rows = prepared(
+      db,
+      `SELECT l.id AS linkId, l.mechanism AS mechanism, l.contract_key AS contractKey,
+              l.cardinality AS cardinality, l.define_language AS defineLanguage, l.request_language AS requestLanguage,
+              df.id AS dfId, df.from_kind AS dfFromKind, df.from_name AS dfFromName, df.from_file AS dfFromFile,
+              df.source_file AS dfSourceFile, df.to_kind AS dfToKind, df.to_name AS dfToName, df.to_file AS dfToFile,
+              df.witness AS dfWitness, df.line AS dfLine, df.certainty AS dfCertainty,
+              rf.id AS rfId, rf.from_kind AS rfFromKind, rf.from_name AS rfFromName, rf.from_file AS rfFromFile,
+              rf.source_file AS rfSourceFile, rf.to_kind AS rfToKind, rf.to_name AS rfToName, rf.to_file AS rfToFile,
+              rf.witness AS rfWitness, rf.line AS rfLine, rf.certainty AS rfCertainty
+         FROM brain_bridge_link l
+         LEFT JOIN brain_bridge_fact df ON df.id = l.define_fact_id AND df.project_id = l.project_id
+         LEFT JOIN brain_bridge_fact rf ON rf.id = l.request_fact_id AND rf.project_id = l.project_id
+        WHERE l.project_id = ?
+          AND (
+            df.from_name = ? OR rf.from_name = ?
+            OR (df.from_file IS NOT NULL AND df.from_file = ?)
+            OR (rf.from_file IS NOT NULL AND rf.from_file = ?)
+            OR df.source_file = ? OR rf.source_file = ?
+          )
+        ORDER BY l.mechanism, l.contract_key, l.id`,
+    ).all(projectId, symbolName, symbolName, symbolFile, symbolFile, symbolFile, symbolFile) as any[]
+    const links: BridgeLinkRow[] = rows.map((r) => ({
+      linkId: String(r.linkId),
+      mechanism: String(r.mechanism),
+      contractKey: r.contractKey ?? null,
+      cardinality: String(r.cardinality ?? ""),
+      defineLanguage: r.defineLanguage ?? null,
+      requestLanguage: r.requestLanguage ?? null,
+      define: {
+        factId: r.dfId ?? null,
+        fromKind: r.dfFromKind ?? null,
+        fromName: r.dfFromName ?? null,
+        fromFile: r.dfFromFile ?? null,
+        sourceFile: r.dfSourceFile ?? null,
+        toKind: r.dfToKind ?? null,
+        toName: r.dfToName ?? null,
+        toFile: r.dfToFile ?? null,
+        witness: r.dfWitness ?? null,
+        line: r.dfLine ?? null,
+        certainty: r.dfCertainty ?? null,
+      },
+      request: {
+        factId: r.rfId ?? null,
+        fromKind: r.rfFromKind ?? null,
+        fromName: r.rfFromName ?? null,
+        fromFile: r.rfFromFile ?? null,
+        sourceFile: r.rfSourceFile ?? null,
+        toKind: r.rfToKind ?? null,
+        toName: r.rfToName ?? null,
+        toFile: r.rfToFile ?? null,
+        witness: r.rfWitness ?? null,
+        line: r.rfLine ?? null,
+        certainty: r.rfCertainty ?? null,
+      },
+    }))
+    return { links, storeReadable: true }
+  } catch {
+    // No bridge tables (older store) or an unreadable statement: report it as
+    // not readable, which the summary declares — never as zero links.
+    return { links: [], storeReadable: false }
+  }
+}
+
+/**
+ * Resolve a fact endpoint to a stored symbol, or synthesize an EXTERNAL node
+ * for a bridge endpoint the store cannot identify (a route path, a native
+ * module, a generated file). Never invents a symbol id for one that is absent.
+ */
+function resolveBridgeEndpointNode(
+  db: unknown,
+  projectId: string,
+  fact: BridgeFactRow | null,
+  side: "define" | "request",
+  fallbackName: string,
+  fallbackFile: string | null,
+): GraphNode {
+  const name = fact?.fromName ?? fallbackName
+  const file = fact?.fromFile ?? fact?.sourceFile ?? fallbackFile ?? ""
+  try {
+    if (name) {
+      const row = (file
+        ? prepared(
+            db,
+            "SELECT s.id AS id, s.name AS name, s.symbol_type AS symbolType, s.line_start AS line, " +
+              "s.line_end AS lineEnd, s.complexity AS complexity, f.relative_path AS file, f.path AS filePath, " +
+              "COALESCE(f.language,'unknown') AS language FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id " +
+              "WHERE s.project_id = ? AND s.name = ? AND (f.relative_path = ? OR f.path = ?) " +
+              "ORDER BY s.gravity_score DESC, s.id ASC LIMIT 1",
+          ).all(projectId, name, file, file)
+        : prepared(
+            db,
+            "SELECT s.id AS id, s.name AS name, s.symbol_type AS symbolType, s.line_start AS line, " +
+              "s.line_end AS lineEnd, s.complexity AS complexity, f.relative_path AS file, f.path AS filePath, " +
+              "COALESCE(f.language,'unknown') AS language FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id " +
+              "WHERE s.project_id = ? AND s.name = ? ORDER BY s.gravity_score DESC, s.id ASC LIMIT 1",
+          ).all(projectId, name))[0] as any
+      if (row?.id) {
+        return {
+          id: String(row.id),
+          name: String(row.name ?? name),
+          symbolType: String(row.symbolType ?? "symbol"),
+          file: String(row.file ?? ""),
+          filePath: String(row.filePath ?? ""),
+          line: Number(row.line ?? 0),
+          lineEnd: Number(row.lineEnd ?? 0),
+          language: String(row.language ?? "unknown"),
+          complexity: Number(row.complexity ?? 0),
+          isExternal: false,
+        }
+      }
+    }
+  } catch {
+    // fall through to the external node — never throw for a display endpoint
+  }
+  return {
+    id: `bridge:${side}:${fact?.factId ?? name ?? "unknown"}`,
+    name: name || "unknown",
+    symbolType: "external",
+    file,
+    filePath: file,
+    line: fact?.line ?? 0,
+    lineEnd: fact?.line ?? 0,
+    language: "unknown",
+    complexity: 0,
+    isExternal: true,
+  }
+}
+
+/** Which side(s) of a link a symbol matches, using the stored fact columns only. */
+function bridgeSideMatch(link: BridgeLinkRow, symbolName: string, symbolFile: string): BridgeSideMatch | null {
+  const matchesFact = (fact: BridgeFactRow | null): "from_name" | "from_file" | null => {
+    if (!fact) return null
+    if (fact.fromName === symbolName) return "from_name"
+    if (symbolFile && (fact.fromFile === symbolFile || fact.sourceFile === symbolFile)) return "from_file"
+    return null
+  }
+  const dm = matchesFact(link.define)
+  if (dm) return { side: "define", matchedOn: dm }
+  const rm = matchesFact(link.request)
+  if (rm) return { side: "request", matchedOn: rm }
+  return null
+}
+
 // Single bounded, ID-keyed graph traversal engine. Callers and callees each get
 // an independent fan-out budget so one direction cannot starve the other.
 export async function traverseGraph(
@@ -979,6 +1174,16 @@ export async function traverseGraph(
   dedupedAtToolLayer: {
     cascadeRepeatsCollapsed: number
     spellingVariantsCollapsed: number
+  }
+  /** OPT-IN BRIDGE PLANE declarations — see `GraphTraversalResult.summary`. */
+  bridgesIncluded: boolean
+  bridgeEdges: number
+  bridgeEdgesExcluded: {
+    notSearched: boolean
+    noMatchingLink: boolean
+    bridgesInStore: number | null
+    bridgesNotEmitted: number
+    storeReadable: boolean
   }
 }> {
   // READ-ONLY OPEN: a graph question must not mutate the index by being asked.
@@ -1742,6 +1947,126 @@ export async function traverseGraph(
   if (options.direction !== "callees") traceCallers(root.id, 0)
   if (options.direction !== "callers") traceCallees(root.id, root.relativePath, root.line, 0)
 
+  // ── OPT-IN BRIDGE PLANE ────────────────────────────────────────────────────
+  //
+  // `brain_bridge_link` is a SECOND PLANE, and it is traversed only when the
+  // caller asks (`includeBridges: true`). The default call graph stays clean:
+  // a bridge is a contract hand-off, never a resolved call, and mixing it into
+  // `calls` is exactly the defect the two-plane model exists to prevent.
+  //
+  // WHEN ON, every symbol the walk visited (the root and every discovered node)
+  // is checked for stored links that TOUCH it (either fact's `from_name` is the
+  // symbol's name, or its `from_file`/`source_file` is the symbol's file).
+  // Each matching link becomes ONE labelled `bridge` edge, counted under
+  // `edgesByType.bridge` and `summary.bridgeEdges`; the callers/callees arrays
+  // receive it ONLY under the opt-in. The declaration path (`bridgesIncluded`,
+  // `bridgeEdgesExcluded`) lets a reader tell "searched, none" from
+  // "not searched": `notSearched: true` on the default call.
+  let bridgesIncluded = false
+  let bridgeStoreReadable = false
+  let bridgesInStore: number | null = null
+  const emittedBridgeRows = new Set<string>()
+  const bridgeEdges: GraphEdge[] = []
+  if (options.includeBridges === true) {
+    bridgesIncluded = true
+    try {
+      const counts = getBridgeLinkCounts(raw as any, projectId)
+      bridgeStoreReadable = counts.storeReadable
+      bridgesInStore = counts.storeReadable ? counts.total : null
+    } catch {
+      bridgeStoreReadable = false
+      bridgesInStore = null
+    }
+    // Visited symbols, from the one node registry the walk already fills — the
+    // root plus everything the traversal discovered (external nodes cannot have
+    // stored links, so they are skipped below by their `bridge:`/`ext:` id).
+    for (const node of Object.values(nodes)) {
+      if (node.isExternal) continue
+      if (!node.name || !node.file) continue
+      const { links, storeReadable } = readBridgeLinksForSymbol(raw, projectId, node.name, node.file)
+      if (storeReadable) bridgeStoreReadable = true
+      for (const link of links) {
+        const match = bridgeSideMatch(link, node.name, node.file)
+        if (!match) continue
+        // One link row emits at most ONE bridge edge for the walk.
+        if (emittedBridgeRows.has(link.linkId)) continue
+        emittedBridgeRows.add(link.linkId)
+        const matchedFact = match.side === "define" ? link.define : link.request
+        const otherFact = match.side === "define" ? link.request : link.define
+        const otherSide = match.side === "define" ? "request" : "define"
+        const otherNode = resolveBridgeEndpointNode(
+          raw,
+          projectId,
+          otherFact,
+          otherSide,
+          otherFact?.fromName ?? "",
+          otherFact?.fromFile ?? otherFact?.sourceFile ?? null,
+        )
+        registerNode(otherNode)
+        // The matched side's fact is the PROOF of the hand-off (witness + line).
+        const proof = matchedFact
+        const proofLine = proof?.line ?? null
+        bridgeEdges.push({
+          from: node.id,
+          to: otherNode.id,
+          relationshipType: "bridge",
+          confidence: 1,
+          isCrossLanguage: true,
+          // The mechanism IS the label: a `bridge` edge names how the
+          // hand-off was made, from the link's own row.
+          bridgeMechanism: link.mechanism,
+          bridgeLinkId: link.linkId,
+          contractKey: link.contractKey,
+          cardinality: link.cardinality,
+          bridgeEndpoint: {
+            side: match.side,
+            matchedOn: match.matchedOn,
+            fromName: proof?.fromName ?? node.name,
+            fromFile: proof?.fromFile ?? proof?.sourceFile ?? node.file,
+            toKind: proof?.toKind ?? "",
+            toName: proof?.toName ?? "",
+            toFile: proof?.toFile ?? null,
+            counterpartName: otherFact?.fromName ?? null,
+            counterpartFile: otherFact?.fromFile ?? otherFact?.sourceFile ?? null,
+            counterpartFactId: otherFact?.factId ?? null,
+          },
+          bridgeFactId: proof?.factId ?? undefined,
+          bridgeWitness: proof?.witness ?? null,
+          bridgeFactLine: proofLine,
+          // The site is the fact's own stored line, passed through the ONE
+          // address owner — never a raw number.
+          callSite: deriveCallSiteAddress({
+            storedLine: proofLine,
+            file: proof?.fromFile ?? proof?.sourceFile ?? node.file,
+            callerDeclaration: { line: node.line },
+          }),
+          depth: 0,
+          rowId: link.linkId,
+        })
+      }
+    }
+    // Include the bridge edges in the direction lists ONLY under the opt-in.
+    // The link is a hand-off between two endpoints; the `callers` list reads
+    // "what hands off TO this symbol's side" (counterpart -> matched) and the
+    // `callees` list reads "what this symbol hands off to" (matched ->
+    // counterpart). One link row therefore lands in each list as an ORIENTED
+    // edge with the same link id and mechanism, so a reader can subtract the
+    // opt-in edges by `relationshipType === "bridge"` from either list. The
+    // `direction` filter still applies: a callers-only walk publishes no
+    // callee list.
+    const bridgeFrom = (edge: GraphEdge): GraphEdge => ({
+      ...edge,
+      sourceMatch: undefined,
+      targetMatch: undefined,
+    })
+    if (options.direction !== "callees") {
+      for (const edge of bridgeEdges) callers.push({ ...bridgeFrom(edge), from: edge.to, to: edge.from } as GraphEdge)
+    }
+    if (options.direction !== "callers") {
+      for (const edge of bridgeEdges) callees.push(bridgeFrom(edge))
+    }
+  }
+
   // A stored row is one fact; being an incoming AND an outgoing edge of the
   // same family does not make it two. Counted from the emitted edges rather
   // than from the rowId sets, because the sets also absorb cross-depth repeats
@@ -1755,8 +2080,32 @@ export async function traverseGraph(
   // walk every edge to learn how many are calls — and the walk is per-call
   // work an agent will not always do.
   const edgesByType: Record<string, number> = {}
+  // A bridge link appears in BOTH direction lists (oriented each way), so the
+  // composition counts LINKS, not list rows: `edgesByType.bridge` must equal
+  // `summary.bridgeEdges` or a reader adding the composition gets a number
+  // that disagrees with the bridge declaration beside it.
+  const seenBridgeTypes = new Set<string>()
   for (const edge of [...callers, ...callees]) {
+    if (edge.relationshipType === "bridge") {
+      if (seenBridgeTypes.has(edge.rowId)) continue
+      seenBridgeTypes.add(edge.rowId)
+    }
     edgesByType[edge.relationshipType] = (edgesByType[edge.relationshipType] ?? 0) + 1
+  }
+  // The opt-in bridge declarations. `bridgeEdges` counts LINKS emitted (each
+  // link may appear once per direction list, so this is the link count, not
+  // the sum of both lists). `bridgeEdgesExcluded` distinguishes:
+  //   notSearched    the plane was never looked at (the default)
+  //   noMatchingLink the plane WAS searched and the visited symbols touched
+  //                  no stored link
+  //   bridgesNotEmitted  stored links not emitted by this answer
+  const bridgeEdgesEmitted = bridgeEdges.length
+  const bridgeEdgesExcluded = {
+    notSearched: !bridgesIncluded,
+    noMatchingLink: bridgesIncluded && bridgeEdgesEmitted === 0,
+    bridgesInStore,
+    bridgesNotEmitted: bridgesInStore === null ? 0 : Math.max(0, bridgesInStore - bridgeEdgesEmitted),
+    storeReadable: bridgeStoreReadable,
   }
 
   // ── ONE DERIVATION FOR "THE COUNTS BELOW ARE FLOORS" ─────────────────────
@@ -1845,6 +2194,9 @@ export async function traverseGraph(
       cascadeRepeatsCollapsed: collapsedCascadeRepeats,
       spellingVariantsCollapsed: collapsedSpellingVariants,
     },
+    bridgesIncluded,
+    bridgeEdges: bridgeEdgesEmitted,
+    bridgeEdgesExcluded,
   }
 }
 
@@ -2176,6 +2528,9 @@ export async function graphTraversal(
     edgeKindPriority,
     relationshipTypesUsed,
     dedupedAtToolLayer,
+    bridgesIncluded,
+    bridgeEdges,
+    bridgeEdgesExcluded,
   } = await traverseGraph(projectId, root, options)
   const rootNode = nodes[root.id]!
   const crossLanguageEdges = [...callers, ...callees].filter((e) => e.isCrossLanguage).length
@@ -2259,6 +2614,14 @@ export async function graphTraversal(
         // reads only `provenance.unknowns` must still learn that the answer is
         // about one copy, and that the copies are not interchangeable. Two
         // channels because the product publishes both and they must agree.
+        // ── OPT-IN BRIDGE PLANE: a declaration, not a silent zero ──────────
+        ...(bridgesIncluded
+          ? bridgeEdgesExcluded.storeReadable === false
+            ? [`bridge-plane: the caller asked for stored bridge links (includeBridges: true) but the store could not be read for them (older schema, or a failed statement), so this answer carries NO bridge edges — that is NOT evidence the project has none.`]
+            : bridgeEdges === 0 && bridgeEdgesExcluded.bridgesInStore !== null && bridgeEdgesExcluded.bridgesInStore > 0
+              ? [`bridge-plane: includeBridges was true and the store holds ${bridgeEdgesExcluded.bridgesInStore} bridge link(s), but none touches the symbols this walk visited, so this answer carries none — "searched, none" rather than "not searched".`]
+              : []
+          : [`bridge-plane: stored bridge links were NOT searched (includeBridges defaults to false). The edge sets above describe brain_relationship only; a cross-language contract hand-off would not appear here. Re-run with includeBridges: true to include stored brain_bridge_link rows as labelled "bridge" edges.`]),
         ...(ambiguousCrossCopies
           ? [`root-scope: ${crossCopy.nameMatches} stored symbols carry the name "${name}" and this answer is about ONE of them (${root.relativePath}:${root.line}). Its edge sets are that copy's dependents, not the name's: across ${crossCopy.copiesMeasured}${crossCopy.copiesMeasuredCapped ? "+ (capped)" : ""} measured copies there are ${crossCopy.callersAcrossCopies} incoming rows of the searched kinds, of which this copy accounts for ${crossCopy.pickedCallers}. The copies are separate declarations and their callers are NOT interchangeable, so do not read these totals as the name's. Re-ask with \`file\` to name another copy.`]
           : []),
@@ -2363,6 +2726,16 @@ export async function graphTraversal(
       // by a deeper cascade. spellingVariantsCollapsed: same call site + same
       // resolved target stored under different spellings, emitted once.
       dedupedAtToolLayer,
+      // ── OPT-IN BRIDGE PLANE, DECLARED ────────────────────────────────────
+      //
+      // `bridgesIncluded: false` is the default and means the plane was NOT
+      // searched, so `bridgeEdges: 0` is not "there are none". `bridgeEdges`
+      // counts emitted LINK rows (a link appears in both direction lists, so
+      // this is smaller than `edgesByType.bridge`). `bridgeEdgesExcluded`
+      // carries the reason a zero is a zero.
+      bridgesIncluded,
+      bridgeEdges,
+      bridgeEdgesExcluded,
       // ── GRPH-007: THE SCOPE OF THIS ANSWER, DECLARED ─────────────────────
       //
       // These edge sets describe ONE stored symbol. When the name is stored N

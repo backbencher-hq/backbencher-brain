@@ -384,11 +384,46 @@ export interface GraphEdge {
   confidence: number
   isCrossLanguage: boolean
   bridgeMechanism?: string
+  /** OPT-IN BRIDGE PLANE (`includeBridges: true`). A bridge edge is NOT a
+   *  resolved call: its `relationshipType` is `"bridge"` and it traces to a
+   *  stored `brain_bridge_link` row (two paired `brain_bridge_fact` rows), not
+   *  to `brain_relationship`. The link's OWN columns are published here so a
+   *  reader never has to join back to decide what hand-off it describes. All
+   *  four are absent on a call-graph edge. */
+  bridgeLinkId?: string
+  /** The link's mechanism (closed vocabulary: `http-contract`, `ffi`,
+   *  `platform-channel`, `subprocess`, `generated-code`, …). */
+  contractKey?: string | null
+  /** The link's measured cardinality (`1:1` / `1:N` / `M:N`). */
+  cardinality?: string
+  /** Which side of the link the traced symbol matched, and what the link's
+   *  two endpoint facts point at. */
+  bridgeEndpoint?: {
+    side: "define" | "request"
+    matchedOn: "from_name" | "from_file"
+    fromName: string
+    fromFile: string | null
+    toKind: string
+    toName: string
+    toFile: string | null
+    /** The OTHER fact's from-side endpoint — the counterpart symbol of the
+     *  hand-off. Present so a consumer (bb_impact) can name both ends without
+     *  a second query or a second matching rule. */
+    counterpartName: string | null
+    counterpartFile: string | null
+    counterpartFactId: string | null
+  }
+  /** The stored `brain_bridge_fact` row on the matched side that proves the
+   *  hand-off (fact id, witness literal, site line). */
+  bridgeFactId?: string
+  bridgeWitness?: string | null
+  bridgeFactLine?: number | null
   callSite: CallSiteAddress // source-side location of the edge (M62.A1)
   depth: number
   /** brain_relationship row id. Every edge traces to its stored row
    *  (M26.W2 evidence requirement); an edge without one must never be
-   *  emitted, never rendered. */
+   *  emitted, never rendered. A bridge edge carries its `brain_bridge_link`
+   *  id here (and in `bridgeLinkId`). */
   rowId: string
   /** Callers: whether the stored row names the TRACED symbol ("exact") or one
    *  of its members, folded onto it by the owner cascade ("owner-cascade").
@@ -445,12 +480,83 @@ export interface GraphEdge {
   }
 }
 
+/**
+ * One stored bridge link joined to the two `brain_bridge_fact` rows it pairs.
+ * The shape `src/brain/bridge-links.ts` reads raw; this is the graph-facing
+ * projection of a link row (facts resolved, so each side carries its
+ * evidence). `null` fields are honest absences, never synthesized.
+ */
+export interface StoredBridgeLink {
+  linkId: string
+  mechanism: string
+  contractKey: string | null
+  cardinality: string
+  defineFactId: string
+  requestFactId: string
+  defineLanguage: string | null
+  requestLanguage: string | null
+  define: {
+    fromKind: string
+    fromName: string
+    fromFile: string | null
+    toKind: string
+    toName: string
+    toFile: string | null
+  } | null
+  request: {
+    fromKind: string
+    fromName: string
+    fromFile: string | null
+    toKind: string
+    toName: string
+    toFile: string | null
+  } | null
+}
+
+/**
+ * A bridge link as an IMPACT dependency. Deliberately a SEPARATE list from the
+ * call-graph dependents: a bridge is a contract hand-off, not a resolved call,
+ * and a refactoring decision must be able to read the two without confusing
+ * them. `direction` says which side of the link the impacted symbol sits on:
+ * `define` = the symbol is the contract DEFINER and the request side calls it,
+ * `request` = the symbol is the requester of the contract the define side
+ * provides.
+ */
+export interface BridgeDependent {
+  mechanism: string
+  contractKey: string | null
+  cardinality: string
+  linkId: string
+  /** Which side of the bridge the impacted symbol sits on. */
+  direction: "define" | "request"
+  /** The impacted symbol (the one the impact question is about). */
+  symbol: { name: string | null; file: string | null }
+  /** The OTHER endpoint of the link — the counterpart that depends on /
+   *  provides the contract. */
+  counterpart: { name: string | null; file: string | null }
+  /** The fact's evidence: witness literal and site line. */
+  witness: string | null
+  line: number | null
+}
+
 export interface GraphTraversalOptions {
   rootFile?: string
   direction?: "callers" | "callees" | "both"
   maxDepth?: number
   relationshipTypes?: string[]
   includeCrossLanguage?: boolean
+  /** OPT-IN BRIDGE PLANE (default FALSE). When true, each visited symbol is
+   *  ALSO checked against the stored `brain_bridge_link` + `brain_bridge_fact`
+   *  rows, and every link whose define/request fact names the symbol
+   *  (`from_name`) or lives in its file (`from_file` / `source_file`) is
+   *  emitted as a clearly-labelled `bridge` edge, counted under
+   *  `edgesByType.bridge` and `summary.bridgeEdges`. The plain call graph is
+   *  untouched by default. The declaration path exists in both directions:
+   *  `bridgesIncluded` says whether the bridge plane was searched at all, and
+   *  `bridgeEdgesExcluded` is the count of stored links NOT emitted (either
+   *  because the plane was not searched or because the symbol had none), so
+   *  "searched, none" and "not searched" are distinguishable. */
+  includeBridges?: boolean
   callerBudget?: number
   calleeBudget?: number
   /** M59.A12 (#888): per-symbol site limit for one edge query (default 200, max
@@ -723,6 +829,33 @@ export interface GraphTraversalResult {
     dedupedAtToolLayer: {
       cascadeRepeatsCollapsed: number
       spellingVariantsCollapsed: number
+    }
+    /** OPT-IN BRIDGE PLANE. TRUE when this run searched the stored
+     *  `brain_bridge_link` plane (`includeBridges: true`); FALSE means the
+     *  bridge plane was NOT searched, so `bridgeEdges: 0` is not evidence that
+     *  none exist. */
+    bridgesIncluded: boolean
+    /** Bridge edges this answer carries, counted from the emitted edges. */
+    bridgeEdges: number
+    /** Stored bridge links that were NOT emitted, and why. `not-searched` is
+     *  the default (the plane was never looked at); `no-matching-link` is
+     *  "searched and this symbol has none". Kept SEPARATE from `bridgeEdges`
+     *  so an empty count can never be read as "there are no bridges". */
+    bridgeEdgesExcluded: {
+      /** TRUE when the bridge plane was not searched at all. */
+      notSearched: boolean
+      /** TRUE when the plane was searched and the visited symbols touched no
+       *  stored link. */
+      noMatchingLink: boolean
+      /** Stored `brain_bridge_link` rows in the project, counted regardless of
+       *  the request. `null` when the table could not be read. */
+      bridgesInStore: number | null
+      /** Total stored links that were NOT emitted by this answer. A number,
+       *  never a silent zero. */
+      bridgesNotEmitted: number
+      /** TRUE when the bridge tables were readable. FALSE means the store has
+       *  no bridge plane (older schema) and `bridgesInStore` is null. */
+      storeReadable: boolean
     }
     /** GRPH-007 (SYS-010): WHOSE edges this answer is about.
      *

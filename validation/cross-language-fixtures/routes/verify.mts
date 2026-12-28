@@ -80,6 +80,10 @@ const main = async (): Promise<void> => {
   process.env.BB_DATA_DIR = dataDir
   const { BrainDatabase } = await import(join(ROOT, "src/brain/database.ts"))
   const raw: any = await (BrainDatabase as any).getRawInstance(projectId)
+  // The gate checks BOTH planes: the legacy synthetic rows (brain_relationship) and the
+  // two-plane model's stored links (brain_bridge_link joined to its two facts). The
+  // legacy writer is retired by default once the new plane covers the fixture, so a gate
+  // that read only `brain_relationship` would report 0/24 on a correct two-plane store.
   const rows = raw
     .prepare(
       `SELECT ss.name AS src, ts.name AS tgt
@@ -95,6 +99,25 @@ const main = async (): Promise<void> => {
     if (!byClient.has(r.src)) byClient.set(r.src, new Set())
     byClient.get(r.src)!.add(r.tgt)
   }
+  // New plane: link's define fact names the handler (to_name), request fact names the
+  // client (from_name). Read only when the bridge tables exist.
+  let linkRows: Array<{ src: string; tgt: string }> = []
+  try {
+    linkRows = raw
+      .prepare(
+        `SELECT rf.from_name AS src, df.to_name AS tgt
+           FROM brain_bridge_link l
+           JOIN brain_bridge_fact df ON df.id = l.define_fact_id AND df.role = 'defines'
+           JOIN brain_bridge_fact rf ON rf.id = l.request_fact_id AND rf.role = 'requests'
+          WHERE l.mechanism = 'http-contract'`,
+      )
+      .all() as Array<{ src: string; tgt: string }>
+  } catch { linkRows = [] }
+  for (const r of linkRows) {
+    if (!byClient.has(r.src)) byClient.set(r.src, new Set())
+    byClient.get(r.src)!.add(r.tgt)
+  }
+  console.log(`  (new-plane http-contract links: ${linkRows.length})`)
 
   let linked = 0
   for (const c of CASES) {

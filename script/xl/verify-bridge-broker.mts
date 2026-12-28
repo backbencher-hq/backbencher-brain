@@ -1,0 +1,230 @@
+// verify-bridge-broker.mts — gate for the broker / built-artifact extractor
+// (`src/ast/bridge-extract-broker.ts`).
+//
+// Asserts, per language, AST-derived bridge facts:
+//   TS/JS   KafkaJS produce, amqplib sendToQueue/consume, Redis publish/subscribe,
+//           emitter emit/on, SQS sendMessage, SNS publish
+//   Python  kafka send/produce/KafkaConsumer, amqplib routing_key/queue, redis, sqs
+//   Go      sarama SendMessage/Topics, NATS Publish/Subscribe, kafka NewReader
+//   Rust    rdkafka FutureRecord send / subscribe array, NATS publish
+//   C#      RabbitMQ BasicPublish/BasicConsume, MassTransit Publish literal
+//   C/C++   JNI RegisterNatives table, __declspec(dllexport), visibility default
+//   `.def`   no grammar -> skipped (documented), no guess emitted
+//   Negative: comment / string-only input produces NO fact.
+//
+// Run: npx tsx script/xl/verify-bridge-broker.mts
+
+import { join, resolve } from "node:path"
+
+const ROOT = resolve(import.meta.dirname, "..", "..")
+const { ASTEngine } = await import(join(ROOT, "src/ast/engine.ts"))
+const { extractBridgeBrokerFacts } = await import(join(ROOT, "src/ast/bridge-extract-broker.ts"))
+const { bridgeFactRefusal } = await import(join(ROOT, "src/ast/bridge-contract.ts"))
+
+let checks = 0
+const failures: string[] = []
+function check(label: string, ok: boolean, detail = ""): void {
+  checks++
+  if (ok) console.log(`  ok: ${label}`)
+  else {
+    failures.push(detail ? `${label} — ${detail}` : label)
+    console.log(`  FAIL: ${label}${detail ? ` — ${detail}` : ""}`)
+  }
+}
+
+async function factsFor(filePath: string, content: string): Promise<any[]> {
+  const parsed: any = await ASTEngine.parseTree(filePath, content)
+  const facts = extractBridgeBrokerFacts({
+    language: parsed.language,
+    filePath,
+    content,
+    root: parsed.tree.rootNode,
+  })
+  // Every emitted fact must be admissible under the shared contract.
+  for (const f of facts) {
+    const refused = bridgeFactRefusal(f)
+    if (refused) check(`fact in ${filePath} is admissible`, false, `${refused} :: ${JSON.stringify(f)}`)
+  }
+  return facts
+}
+
+const hasMsg = (facts: any[], role: string, key: string): boolean =>
+  facts.some((f) => f.mechanism === "message-contract" && f.role === role && f.contractKey === key && f.to?.kind === "external" && f.to?.name === key)
+
+const hasAbi = (facts: any[], key: string): boolean =>
+  facts.some((f) => f.mechanism === "abi-link" && f.role === "binds" && f.contractKey === key)
+
+async function main(): Promise<void> {
+  // ── TypeScript ────────────────────────────────────────────────────────────
+  const ts = await factsFor(
+    "broker.ts",
+    [
+      `producer.send({ topic: 'orders.created', messages: [] })`,
+      `channel.sendToQueue('jobs', Buffer.from(x))`,
+      `channel.consume('jobs', cb)`,
+      `redis.publish('events', payload)`,
+      `redis.subscribe('events')`,
+      `emitter.emit('user.created')`,
+      `emitter.on('user.created', h)`,
+      `sqs.sendMessage({ QueueUrl: 'https://sqs/q', MessageBody: 'x' })`,
+      `sns.publish({ TopicArn: 'arn:aws:sns:us:1:topic-x', Message: 'y' })`,
+    ].join("\n"),
+  )
+  check("TS KafkaJS producer.send({topic}) -> requests", hasMsg(ts, "requests", "orders.created"), JSON.stringify(ts))
+  check("TS amqplib sendToQueue -> requests", hasMsg(ts, "requests", "jobs"), JSON.stringify(ts))
+  check("TS amqplib consume -> defines", hasMsg(ts, "defines", "jobs"), JSON.stringify(ts))
+  check("TS redis publish -> requests / subscribe -> defines", hasMsg(ts, "requests", "events") && hasMsg(ts, "defines", "events"), JSON.stringify(ts))
+  check("TS emitter emit -> requests / on -> defines", hasMsg(ts, "requests", "user.created") && hasMsg(ts, "defines", "user.created"), JSON.stringify(ts))
+  check("TS SQS sendMessage QueueUrl -> requests", hasMsg(ts, "requests", "https://sqs/q"), JSON.stringify(ts))
+  check("TS SNS publish TopicArn -> requests", hasMsg(ts, "requests", "arn:aws:sns:us:1:topic-x"), JSON.stringify(ts))
+
+  // ── Python ────────────────────────────────────────────────────────────────
+  const py = await factsFor(
+    "broker.py",
+    [
+      `from kafka import KafkaConsumer`,
+      `producer.send('orders', b'x')`,
+      `producer.produce('orders2', value=b'x')`,
+      `consumer = KafkaConsumer('orders3')`,
+      `channel.basic_publish(exchange='', routing_key='qjobs', body='x')`,
+      `channel.basic_consume(queue='qjobs', on_message_callback=cb)`,
+      `redis.publish('events', 'x')`,
+      `redis.subscribe('events')`,
+      `sqs.send_message(QueueUrl='https://sqs/q', MessageBody='x')`,
+    ].join("\n"),
+  )
+  check("Python kafka send -> requests", hasMsg(py, "requests", "orders"), JSON.stringify(py))
+  check("Python kafka produce -> requests", hasMsg(py, "requests", "orders2"), JSON.stringify(py))
+  check("Python KafkaConsumer -> defines", hasMsg(py, "defines", "orders3"), JSON.stringify(py))
+  check("Python amqplib routing_key -> requests", hasMsg(py, "requests", "qjobs"), JSON.stringify(py))
+  check("Python amqplib queue -> defines", hasMsg(py, "defines", "qjobs"), JSON.stringify(py))
+  check("Python redis publish -> requests / subscribe -> defines", hasMsg(py, "requests", "events") && hasMsg(py, "defines", "events"), JSON.stringify(py))
+  check("Python sqs send_message QueueUrl -> requests", hasMsg(py, "requests", "https://sqs/q"), JSON.stringify(py))
+
+  // ── Go ────────────────────────────────────────────────────────────────────
+  const go = await factsFor(
+    "broker.go",
+    [
+      `producer.SendMessage(&sarama.ProducerMessage{Topic: "orders", Value: sarama.StringEncoder("x")})`,
+      `consumer.Topics = []string{"orders"}`,
+      `nc.Publish("subject", []byte("x"))`,
+      `nc.Subscribe("subject", handler)`,
+      `kafka.NewReader(kafka.ReaderConfig{Topic: "orders"})`,
+    ].join("\n"),
+  )
+  check("Go sarama SendMessage Topic -> requests", hasMsg(go, "requests", "orders"), JSON.stringify(go))
+  check("Go consumer.Topics -> defines", hasMsg(go, "defines", "orders"), JSON.stringify(go))
+  check("Go NATS Publish -> requests / Subscribe -> defines", hasMsg(go, "requests", "subject") && hasMsg(go, "defines", "subject"), JSON.stringify(go))
+  check("Go kafka NewReader Topic -> defines", hasMsg(go, "defines", "orders"), JSON.stringify(go))
+
+  // ── Rust ──────────────────────────────────────────────────────────────────
+  const rs = await factsFor(
+    "broker.rs",
+    [
+      `producer.send(FutureRecord::to("orders").payload("x"), 0).await;`,
+      `consumer.subscribe(&["orders", "billing"]).unwrap();`,
+      `nc.publish("subject", "x".into()).await;`,
+    ].join("\n"),
+  )
+  check("Rust rdkafka FutureRecord send -> requests", hasMsg(rs, "requests", "orders"), JSON.stringify(rs))
+  check("Rust subscribe([topics]) -> defines", hasMsg(rs, "defines", "orders") && hasMsg(rs, "defines", "billing"), JSON.stringify(rs))
+  check("Rust NATS publish -> requests", hasMsg(rs, "requests", "subject"), JSON.stringify(rs))
+
+  // ── C# ────────────────────────────────────────────────────────────────────
+  const cs = await factsFor(
+    "Broker.cs",
+    [
+      `class C {`,
+      `  void Run() {`,
+      `    channel.BasicPublish("ex", "orders.routing", null, body);`,
+      `    channel.BasicConsume("orders.q", true, cb);`,
+      `    bus.Publish<OrderCreated>("orders.created", msg);`,
+      `    bus.Publish<OrderCreated>(msg);`,
+      `  }`,
+      `}`,
+    ].join("\n"),
+  )
+  check("C# RabbitMQ BasicPublish routingKey -> requests", hasMsg(cs, "requests", "orders.routing"), JSON.stringify(cs))
+  check("C# RabbitMQ BasicConsume queue -> defines", hasMsg(cs, "defines", "orders.q"), JSON.stringify(cs))
+  check("C# MassTransit Publish with literal topic -> requests", hasMsg(cs, "requests", "orders.created"), JSON.stringify(cs))
+  check("C# Publish<T>(msg) with no literal topic yields no fact",
+    !cs.some((f) => f.contractKey === "msg"), JSON.stringify(cs))
+
+  // ── C / C++ ABI ───────────────────────────────────────────────────────────
+  const c = await factsFor(
+    "native.c",
+    [
+      `#include <jni.h>`,
+      `JNIEXPORT void JNICALL Java_com_example_Foo_nativeFoo(JNIEnv *env, jobject obj) {`,
+      `  static JNINativeMethod methods[] = {`,
+      `    {"nativeFoo", "(I)V", (void*)&foo},`,
+      `    {"nativeBar", "()V", (void*)&bar}`,
+      `  };`,
+      `  (*env)->RegisterNatives(env, cls, methods, 2);`,
+      `}`,
+      `__declspec(dllexport) int sub(int a, int b) { return a-b; }`,
+      `__attribute__((visibility("default"))) int mul(int a, int b) { return a*b; }`,
+      `extern "C" __declspec(dllexport) int divi(int a, int b);`,
+    ].join("\n"),
+  )
+  check("C JNI RegisterNatives table entry nativeFoo -> abi-link binds", hasAbi(c, "nativeFoo"), JSON.stringify(c))
+  check("C JNI RegisterNatives table entry nativeBar -> abi-link binds", hasAbi(c, "nativeBar"), JSON.stringify(c))
+  check("C __declspec(dllexport) function -> abi-link binds", hasAbi(c, "sub"), JSON.stringify(c))
+  check("C __attribute__((visibility(default))) function -> abi-link binds", hasAbi(c, "mul"), JSON.stringify(c))
+  check("C extern C dllexport declaration -> abi-link binds", hasAbi(c, "divi"), JSON.stringify(c))
+  check("C JNI entry from is the bound native function", c.some((f: any) => f.contractKey === "nativeFoo" && f.from?.name === "foo"), JSON.stringify(c))
+
+  // ── `.def` — no grammar, skipped (documented) ─────────────────────────────
+  let defHasGrammar = true
+  try {
+    await ASTEngine.parseTree("foo.def", "EXPORTS\n  add @1\n")
+  } catch {
+    defHasGrammar = false
+  }
+  check(".def has no grammar in this engine (documented skip)", !defHasGrammar)
+  const defFacts = extractBridgeBrokerFacts({ language: "unknown", filePath: "foo.def", content: "EXPORTS\n  add @1\n", root: null })
+  check(".def emits no guessed fact", defFacts.length === 0, JSON.stringify(defFacts))
+
+  // ── Negatives: comment / string only -> no fact ───────────────────────────
+  const negTs = await factsFor(
+    "neg.ts",
+    [
+      `// producer.send({ topic: 'orders.created' })`,
+      `// channel.sendToQueue('jobs', Buffer.from(x))`,
+      `// redis.publish('events', payload)`,
+      `const s = "producer.send({ topic: 'orders.created' })";`,
+      `const t = "redis.publish('events')";`,
+      `/* emitter.emit('user.created') */`,
+    ].join("\n"),
+  )
+  check("TS comment/string only yields NO fact", negTs.length === 0, JSON.stringify(negTs))
+
+  const negPy = await factsFor(
+    "neg.py",
+    [
+      `# producer.send('orders', b'x')`,
+      `# redis.publish('events', 'x')`,
+      `s = "producer.send('orders', b'x')"`,
+      `t = "# redis.publish('events')"`,
+    ].join("\n"),
+  )
+  check("Python comment/string only yields NO fact", negPy.length === 0, JSON.stringify(negPy))
+
+  const negC = await factsFor(
+    "neg.c",
+    [
+      `// __declspec(dllexport) int sub(int a, int b) { return a-b; }`,
+      `/* __attribute__((visibility("default"))) int mul(int a, int b); */`,
+      `const char *s = "static JNINativeMethod methods[] = {{"nativeFoo", "(I)V", 0}};";`,
+    ].join("\n"),
+  )
+  check("C comment/string only yields NO fact", negC.length === 0, JSON.stringify(negC))
+
+  console.log(`\n${checks - failures.length}/${checks} passed`)
+  if (failures.length > 0) {
+    console.log(`FAILURES:\n  ${failures.join("\n  ")}`)
+    process.exit(1)
+  }
+}
+
+await main()

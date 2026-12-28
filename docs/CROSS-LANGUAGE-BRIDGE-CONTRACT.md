@@ -126,3 +126,45 @@ This is a coverage checklist, not an allowlist. The contract still requires a wi
   dart↔kotlin, dart↔swift, python↔typescript, csharp↔c, typescript→python.
 - Comment/string text produces no fact; a same-language "collision" creates no link.
 - `npx tsx script/xl/verify-bridge-contract.mts` is in `npm run test:xl`.
+
+## 0.3.x — coverage, the retirement default, and bridge-aware traversal
+
+**Extractor coverage.** `extractBridgeFacts` (the one entry the engine calls) now runs the
+shared extractor plus three extension lanes, all AST-node driven and deduplicated at the
+entry:
+
+- `bridge-extract-langs.ts` — Go (routes, HTTP, cgo FFI, subprocess, gRPC), Swift (@_cdecl /
+  @_silgen_name / @objc FFI, URLSession, Process), Objective-C (C FFI, NSURLSession),
+  Julia (ccall, run), PHP (curl/Guzzle/file_get_contents HTTP, FFI::cdef), Ruby (Net::HTTP /
+  Faraday / RestClient, system/exec/spawn, attach_function), Lua (os.execute/io.popen,
+  ffi.load), Zig (export fn, @cImport, std.process), Nim (cdecl/exportc, execCmd), Groovy &
+  Scala (subprocess, Kafka send), C/C++ (std::system/popen, extern "C" exports), C#
+  (Process.Start).
+- `bridge-extract-schema.ts` — `schema-contract` defines facts from OpenAPI/Swagger JSON+YAML
+  (`paths` + method → route key), GraphQL SDL (`Query`/`Mutation` fields), protobuf
+  (`service`/`rpc`, `message`); `generated-code` for non-TS generator banners
+  (`source:`/`generated from` + marker) and filename conventions (`_pb2.py`, `_pb2_grpc.py`,
+  `.pb.go/.ts/.js/.cs`, `.g.cs`, `.Designer.cs`, `.g.dart`, `.freezed.dart`, `.mocks.dart`).
+- `bridge-extract-broker.ts` — `message-contract` producer/consumer for TS/JS, Python, Go,
+  Rust, C# broker APIs with literal topics (consumer = defines, producer = requests); `abi-link`
+  for built-artifact tables (JNI `RegisterNatives`, `__declspec(dllexport)` /
+  `visibility("default")` exports). `.def` has no grammar in the engine and is a documented skip.
+- Shared helpers live in `bridge-ast-util.ts`; nothing re-writes them.
+
+**The legacy synthetic writer is RETIRED by default.** `deriveBridgeEdges` suppresses a legacy
+`brain_relationship` row when the two-plane model already links the same mechanism + file pair
+(the gate stays per-pair, so a pair the extractor does not cover keeps its legacy row).
+`BB_XL_RETIRE_SYNTHETIC=0` opts out. Both stated preconditions were met: the two-plane model
+covers the routes fixture 24/24 (mounted routers, chained routes, middleware, the Node client
+vocabulary) and `verify-rvb1-3-bridges.mts` has a link-based citation arm.
+
+**Bridge-aware traversal (opt-in).** `bb_graph` and `bb_impact` take `includeBridges: true`
+(default false — the call graph stays clean). `bb_graph` emits `relationshipType: "bridge"`
+edges with mechanism/contractKey/cardinality/endpoint witness; `bb_impact` returns a separate
+`bridgeDependents` array. Both declare whether the bridge plane was searched vs not established.
+Gate: `script/xl/verify-graph-bridges.mts`.
+
+**Gates (all in `npm run test:xl`):** `verify-bridge-contract` (33), `verify-bridge-langs` (54),
+`verify-bridge-schema` (44), `verify-bridge-broker` (36), `verify-graph-bridges` (17),
+`validation/tools/bb_cross_language/verify-bridge-plane.ts` (10), routes fixture (24/24),
+bridges fixture (12/12 on the two-plane model).

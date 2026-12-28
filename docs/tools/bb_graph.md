@@ -62,6 +62,10 @@ Measured on this repository's reference index (11,440 files, 310,423 symbols, 82
       "type": "boolean",
       "description": "include edges the indexer marked cross-language (default true). Set false for a single-language view; the rows removed BY REQUEST are counted in `summary.crossLanguageExcluded` per direction, so an empty set beside a non-zero count is a request, not an empty store."
     },
+    "includeBridges": {
+      "type": "boolean",
+      "description": "OPT-IN bridge plane (default false). When true, every symbol the walk visits is also checked against stored `brain_bridge_link` + `brain_bridge_fact` rows, and each link touching it is emitted as a labelled `bridge` edge (`relationshipType: \"bridge\"`, with `bridgeMechanism`, `contractKey`, `cardinality`, `bridgeEndpoint`, `bridgeWitness` and `bridgeFactLine`) in the callers/callees lists, counted under `summary.edgesByType.bridge` and `summary.bridgeEdges`. The default call graph is untouched: `summary.bridgesIncluded: false` and `summary.bridgeEdgesExcluded.notSearched: true` say the plane was NOT searched, so `bridgeEdges: 0` is never read as 'no bridges exist'. A bridge is a contract hand-off, not a resolved call, and `rowId` on a bridge edge is the stored `brain_bridge_link` id, not a `brain_relationship` row."
+    },
     "timeBudgetMs": {
       "type": "number",
       "description": "wall-clock ceiling for the whole walk in milliseconds. DEFAULT 0 = NO clock bound: every other bound on this answer is a function of the DATA (edgeLimit, the 50-symbol per-direction fan-out, maxEdges, maxDepth), so the default answer is complete over them and byte-identical on a re-run. Pass a value only to cap latency, and know what you are buying: the ceiling is checked BETWEEN statements and never inside one — a SQLite statement cannot be interrupted — so a run that hits it returns a SAMPLE of the set. The sample is declared, never silent: `summary.timeBudgetExhausted` is true and `walk-time-budget-exhausted` is among `summary.truncationReasons`. There is no value that makes a clock-bounded answer reproducible; if you need the whole set, leave this unset"

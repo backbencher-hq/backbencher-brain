@@ -115,7 +115,7 @@ import {
 } from "../intelligence/graph/line-address"
 import { AnalysisExclusions } from "../ast/analysis-exclusions"
 import { classifyTier, type EvidenceTier } from "./evidence_tier"
-import type { CallSiteAddress, GraphNode } from "../intelligence/contracts"
+import type { BridgeDependent, CallSiteAddress, GraphNode } from "../intelligence/contracts"
 
 export const IMPACT_BUDGET = {
   /** maximum reverse-dependency nodes in one impact set */
@@ -318,6 +318,17 @@ export interface ImpactResult {
    *  A reader who wants to know why a `uses` or `references` relationship did
    *  not appear can read it here instead of inferring it, and the set and its
    *  declared total are guaranteed to be measurements of this same list. */
+  /** OPT-IN BRIDGE PLANE. Stored `brain_bridge_link` hand-offs touching this
+   *  symbol, kept SEPARATE from `impact` (a bridge is a contract hand-off, not
+   *  a resolved call). Empty by default; populated only with
+   *  `includeBridges: true`. Each entry names the mechanism, the contract key,
+   *  both endpoints, the cardinality and which side of the link the impacted
+   *  symbol sits on. */
+  bridgeDependents: BridgeDependent[]
+  /** `{ included, storeReadable }` — whether the bridge plane was searched and
+   *  whether the store could be read for it, so an empty `bridgeDependents` is
+   *  never read as "not searched". */
+  bridgeDeclaration: { included: boolean; storeReadable: boolean; candidates: number }
   rule: { relationshipTypes: string[]; cascade: string; noisePolicy: string; maxDepth: number }
   /** IMP-003: HOW MUCH OF THIS NAME'S DEPENDENTS THIS ANSWER CANNOT SEE.
    *
@@ -1040,7 +1051,7 @@ export async function computeImpact(
    *  IMPACT_REL_TYPES and is handed to BOTH walks, so the set and its declared
    *  total are always measurements of the same rule. An EMPTY list is refused:
    *  the engine would silently substitute its default kind set. */
-  options: { relationshipTypes?: readonly string[] } = {},
+  options: { relationshipTypes?: readonly string[]; includeBridges?: boolean } = {},
 ): Promise<ImpactResult> {
   const traverse = deps.traverse ?? graphTraversal
   // ONE list, handed to the walk and to the counting walk. The engine applies
@@ -1061,12 +1072,16 @@ export async function computeImpact(
   // from the same deadline, so a slow walk cannot leave a completeness
   // measurement that overruns the tool's budget.
   const callStartedAt = Date.now()
+  const includeBridges = options.includeBridges === true
   const walk = {
     direction: "callers" as const,
     ...(memberFile ? { rootFile: memberFile } : {}),
     maxDepth: IMPACT_BUDGET.maxDepth,
     relationshipTypes: [...relationshipTypes],
     timeBudgetMs: IMPACT_WALK_TIME_CEILING_MS,
+    // OPT-IN: the bridge plane is searched only when the caller asks. The
+    // call-graph dependent set stays exactly as before by default.
+    includeBridges,
   }
   let resolution: ImpactResult["resolution"] = { through: "direct" }
   let result: Awaited<ReturnType<typeof graphTraversal>>
@@ -1216,7 +1231,10 @@ export async function computeImpact(
   let truncated = false
   let truncationReason: string | null = null
 
-  const edges = [...result.callers].sort((a, b) => a.depth - b.depth)
+  // Bridge edges (opt-in) are NEVER mixed into the call-graph dependent set:
+  // they are reported separately as `bridgeDependents` below. Filtering them
+  // here is what guarantees a `bridge` row cannot be read as a resolved call.
+  const edges = [...result.callers].filter((e) => e.relationshipType !== "bridge").sort((a, b) => a.depth - b.depth)
   for (const edge of edges) {
     // C4, MEASURED DEFECT: the budget was tested at the TOP of the loop, before
     // the two `continue`s that reject the root and already-seen rows. So once the
@@ -1600,6 +1618,51 @@ export async function computeImpact(
     const clause = "count: skipped for the call deadline — this answer is not reproducible"
     truncationReason = truncationReason === null ? clause : `${truncationReason} (${clause})`
   }
+  // ── OPT-IN BRIDGE PLANE: A SEPARATE SECTION, NEVER MIXED INTO `impact` ─────
+  //
+  // A bridge link is a contract hand-off, not a resolved call. When the caller
+  // opts in, links that touch the impacted symbol — named by a fact's
+  // `from_name`, or in the same file as one — are returned here, labelled with
+  // the mechanism/contract key/cardinality and BOTH endpoints. The default
+  // (`includeBridges: false`) leaves the list empty and says so in the rule.
+  const bridgeDependents: BridgeDependent[] = []
+  if (includeBridges) {
+    const seenBridgeLinks = new Set<string>()
+    for (const edge of result.callers) {
+      if (edge.relationshipType !== "bridge") continue
+      if (seenBridgeLinks.has(edge.rowId)) continue
+      seenBridgeLinks.add(edge.rowId)
+      // `result.callers` holds the bridge oriented counterpart -> matched; the
+      // matched-side symbol is the impacted one and `edge.to` names it. The
+      // bridgeEndpoint on the edge names the proof fact.
+      const matchedNode = result.nodes[edge.to]
+      const counterpartNode = result.nodes[edge.from]
+      const ep = edge.bridgeEndpoint
+      // The matched side's fact is the proof; the counterpart is the other
+      // fact's from-side. `side` is the matched symbol's role in the link.
+      const direction: "define" | "request" = ep?.side === "define" ? "define" : "request"
+      const matchedName = ep?.fromName ?? matchedNode?.name ?? symbolName
+      const matchedFile = ep?.fromFile ?? matchedNode?.file ?? null
+      const counterpartName = ep?.counterpartName ?? counterpartNode?.name ?? null
+      const counterpartFile = ep?.counterpartFile ?? counterpartNode?.file ?? null
+      bridgeDependents.push({
+        mechanism: edge.bridgeMechanism ?? "(unlabelled-mechanism)",
+        contractKey: edge.contractKey ?? null,
+        cardinality: edge.cardinality ?? "",
+        linkId: edge.bridgeLinkId ?? edge.rowId,
+        direction,
+        symbol: { name: matchedName || null, file: matchedFile || null },
+        counterpart: { name: counterpartName || null, file: counterpartFile || null },
+        witness: edge.bridgeWitness ?? null,
+        line: edge.bridgeFactLine ?? null,
+      })
+    }
+    bridgeDependents.sort((a, b) =>
+      a.mechanism.localeCompare(b.mechanism) ||
+      String(a.contractKey ?? "").localeCompare(String(b.contractKey ?? "")) ||
+      a.linkId.localeCompare(b.linkId),
+    )
+  }
   const summary = result.summary
   // ── L5: AN EMPTY SET MUST SAY WHY IT IS EMPTY ─────────────────────────────
   //
@@ -1936,6 +1999,13 @@ export async function computeImpact(
       relationshipTypes,
       nameTotal !== null ? nameTotal : countExactNameMatches(db, projectId, symbolName),
     ),
+    // OPT-IN BRIDGE PLANE — a separate list and a separate declaration.
+    bridgeDependents,
+    bridgeDeclaration: {
+      included: includeBridges,
+      storeReadable: summary?.bridgeEdgesExcluded?.storeReadable === true,
+      candidates: bridgeDependents.length,
+    },
     rule: {
       relationshipTypes: [...relationshipTypes],
       cascade: "owner-cascade: a relationship stored against a member of a class is attributed to the whole owner family. The RANGE that implements it widens to the member's whole container, so siblings are folded in too; `cascade.rangeFolded` counts how many rows that accounts for in this answer",

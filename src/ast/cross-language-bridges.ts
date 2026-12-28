@@ -237,7 +237,14 @@ export function deriveBridgeEdges(
   // FAIL-SAFE on a minimal-schema store: the fixture gates call this function with a DDL that
   // has NO brain_bridge_fact/brain_bridge_link tables. The prepare throws and the gate falls
   // back to the legacy path (empty index → nothing suppressed).
-  const retireSynthetic = opts.retireSynthetic ?? process.env.BB_XL_RETIRE_SYNTHETIC === "1"
+  // DEFAULT ON since 0.3.x: both preconditions the Python review (XL-CONTRACT-REVIEW.md
+  // § "When to flip the default") named are met — the two-plane extractor covers the routes
+  // fixture 24/24 through brain_bridge_link (mounted routers, chains, middleware, the Node
+  // client vocabulary), and verify-rvb1-3 has a link-based citation arm. The gate still
+  // SUPPRESSES a legacy row only when the new plane already links the same mechanism + file
+  // pair, so a pair the new extractor does not cover keeps its legacy row — coverage is not
+  // lost to a gap. `BB_XL_RETIRE_SYNTHETIC=0` (or `retireSynthetic: false`) opts out.
+  const retireSynthetic = opts.retireSynthetic ?? process.env.BB_XL_RETIRE_SYNTHETIC !== "0"
   const newPlanePairKeys = new Map<string, number>()
   const newPlaneByMechanism: Record<string, number> = {}
   if (retireSynthetic) {

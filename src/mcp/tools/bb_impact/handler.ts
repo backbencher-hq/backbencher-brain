@@ -36,6 +36,11 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
     // this identity or rejects the hint, so a same-named copy is never silently
     // substituted.
     const memberFile = typeof args.file === "string" && args.file.trim().length > 0 ? args.file : undefined
+    // OPT-IN bridge plane. A non-boolean is REFUSED, never coerced.
+    if (args.includeBridges !== undefined && typeof args.includeBridges !== "boolean") {
+      return textResult("bb_impact includeBridges must be a boolean", true)
+    }
+    const includeBridges = args.includeBridges === true
     // A read tool must not mutate the index just by asking: this door opens the
     // index BYTE-READ-ONLY (no migrations, no healers, no WAL movement). The
     // bounded staleness repair, when it runs, is a separate indexer path.
@@ -62,7 +67,14 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
         if (f.rel.length > 0) idByPath.set(f.rel, f.id)
       }
       const runPass = async (): Promise<{ impact: Awaited<ReturnType<typeof computeImpact>>; detail: ReturnType<typeof resolveRowsFreshnessDetailed>; rows: Array<{ fileId: string | null; filePath: string | null }> }> => {
-        const impact = await computeImpact(raw, projectId as string, symbol, {}, memberFile, relationshipTypes ? { relationshipTypes } : {})
+        const impact = await computeImpact(
+          raw,
+          projectId as string,
+          symbol,
+          {},
+          memberFile,
+          { ...(relationshipTypes ? { relationshipTypes } : {}), ...(includeBridges ? { includeBridges: true } : {}) },
+        )
         const rows = [
           ...impact.impact.map((d) => ({ fileId: idByPath.get(d.filePath || d.file) ?? null, filePath: d.filePath || d.file || null })),
           { fileId: idByPath.get(impact.root.filePath || impact.root.file) ?? null, filePath: impact.root.filePath || impact.root.file || null },
@@ -239,6 +251,9 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
           impact.crossCopy === null
             ? null
             : `this counts ${impact.crossCopy.pickedDependents} dependent(s) of ONE of ${impact.crossCopy.nameMatches} symbols named "${symbol}" (${impact.root.file}:${impact.root.line}); ${impact.crossCopy.dependentsOnOtherCopies} other stored row(s) depend on the OTHER copies and are NOT in this answer — the copies are separate declarations and their dependents are not interchangeable. Re-ask with \`file\` to name another copy.`,
+        // OPT-IN BRIDGE PLANE — a separate list and a separate declaration.
+        bridgeDeclaration: impact.bridgeDeclaration,
+        bridgeDependentsCount: impact.bridgeDependents.length,
         reproducible: impact.reproducible,
         freshness: buildStalenessEnvelope(detail.summary, { kind: "dir" }),
       }
@@ -250,6 +265,9 @@ export const handler: ToolHandler = async (args, { projectId, projectPath }) => 
         rule: impact.rule,
         ...(autoRefreshText ? { autoRefresh: autoRefreshText } : {}),
         impact: dependents.map(({ tracedId: _internal, ...declared }) => declared),
+        // OPT-IN bridge plane: a SEPARATE array from `impact`, never mixed into
+        // the call-graph dependent set. Empty unless includeBridges was true.
+        bridgeDependents: impact.bridgeDependents,
       }
       return boundedResult(summary, data)
     } catch (error) {

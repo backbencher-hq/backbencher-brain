@@ -44,6 +44,10 @@ Owner-cascade applies: impact includes dependents attributed at class level, not
     "refresh": {
       "type": "boolean",
       "description": "set false to skip the bounded staleness repair and answer from the existing index. When omitted, stale files inside the answer are repaired and the walk is re-run so the answer is not built from the rows the refresh replaced."
+    },
+    "includeBridges": {
+      "type": "boolean",
+      "description": "OPT-IN bridge plane (default false). When true, stored `brain_bridge_link` hand-offs touching the symbol are returned in a SEPARATE `bridgeDependents` array (mechanism, contract key, both endpoints, cardinality, direction), never mixed into `impact`; `bridgeDeclaration` says whether the plane was searched and whether the store could be read for it. A bridge is a contract hand-off, not a resolved call."
     }
   },
   "required": [
