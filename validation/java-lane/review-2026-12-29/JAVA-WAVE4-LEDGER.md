@@ -57,6 +57,16 @@ import edges, and `receiverImport` on the use row when the owner is a single-typ
 type, target is a plain member leaf, project index complete, and the project does NOT declare the
 owner. Fail-closed: a project-declared owner type is never claimed.
 
+### JAVA-W4-L-008 (estimate) — receiver-import claim population
+On a 600-file sample of owner-bearing unresolved rows: 7,335 owner rows, **3,366 (45.9%)** are
+claimable by the receiver-import rules (owner single-type-imported from an external specifier,
+file does not declare the owner, target is a plain member leaf distinct from the owner, and the row
+is a dotted call or a field-access read): ownerAbsent 2,705 · noMember 384 · chainAmbiguous 147 ·
+ownerAmbiguous 130. Extrapolated over the 86,022 ownerAbsent + 7,466 noMember +
+5,416 chainAmbiguous + 6,478 ownerAmbiguous rows this is the single largest honest movement
+available on the lane (bindOK, not resolved — the claim is verified against the file's own import
+evidence).
+
 ### JAVA-W4-L-007 (verification, uses side) — `receiverImport` covers field-access reads too
 `import org.eclipse.swt.events.MouseEvent;` + `void mouseUp(MouseEvent e) { int x = e.x; int y = e.y; }`
 on an indexed store: the `uses` rows carry `owner=MouseEvent` + `receiverImport`, `target_basis='external'`.
