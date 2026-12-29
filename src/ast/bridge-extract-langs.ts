@@ -242,7 +242,13 @@ function routeDefFact(
   })
 }
 
-/** A `message-contract` fact (Kafka producer/consumer topic), keys as `topic:<name>`. */
+/** A `message-contract` fact (Kafka producer/consumer topic). The contract key is the
+ *  BARE topic literal — the convention every other lane uses (`extractMessageContracts`
+ *  in bridge-extract.ts and the broker extractor both key on the literal). The old
+ *  `topic:` prefix meant a Groovy/Scala producer (`topic:orders`) could never pair with
+ *  a Java/Kotlin consumer (`orders`), and the producer was emitted as `defines`
+ *  (consumer role) instead of `requests` — so a Java consumer ↔ Groovy producer link was
+ *  impossible in both directions (JAVA-W4-X-09). */
 function messageFact(
   node: TSNode, filePath: string, lang: string, role: "defines" | "requests", topic: string, witness: string, out: BridgeFact[],
 ): void {
@@ -252,11 +258,9 @@ function messageFact(
     role,
     evidenceKind: "ast",
     certainty: "declared",
-    from: role === "defines"
-      ? { kind: "symbol", name: callerOf(node), file: filePath, line }
-      : { kind: "symbol", name: callerOf(node), file: filePath, line },
+    from: { kind: "symbol", name: callerOf(node), file: filePath, line },
     to: { kind: "external", name: topic, file: filePath },
-    contractKey: `topic:${topic}`,
+    contractKey: topic,
     witness,
     line,
     sourceLanguage: lang,
@@ -809,10 +813,13 @@ function extractJvm(root: TSNode, filePath: string, lang: string, out: BridgeFac
         spawnFact(node, filePath, lang, scriptLit, `${lang} process ${JSON.stringify(scriptLit)}`, out)
       }
     }
-    // Kafka producer: `kafkaTemplate.send("topic", ...)` -> a defines fact on the topic key.
+    // Kafka producer: `kafkaTemplate.send("topic", ...)` -> a REQUESTS fact on the topic
+    // key (the producer REQUESTS the topic; a consumer DEFINES it — the contract's rule,
+    // and what `extractMessageContracts` emits for Java/Kotlin). It was emitted as
+    // `defines`, the opposite role, so the link was never produced (JAVA-W4-X-09).
     if ((mname === "send" || mname === "produce") && /kafkaTemplate|producer|sender/i.test(String(kids[0]?.text ?? ""))) {
       const topic = stringLiterals(node).find((l) => !l.includes("/") && !l.endsWith(".py") && l.length > 1 && l.length < 128)
-      if (topic) messageFact(node, filePath, lang, "defines", topic, `${lang} kafka send topic ${JSON.stringify(topic)}`, out)
+      if (topic) messageFact(node, filePath, lang, "requests", topic, `${lang} kafka send topic ${JSON.stringify(topic)}`, out)
     }
   })
 }

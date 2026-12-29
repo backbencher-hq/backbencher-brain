@@ -297,7 +297,10 @@ async function main(): Promise<void> {
     // Rust's extractor is in the shared module (`bridge-extract.ts`), not this second-lane
     // module: the readiness matrix lives in one place and the gate must exercise the same
     // entry the engine calls (wave-3: Rust route-method and client-receiver defects were ungated).
-    const facts = language === "rust"
+    // JAVA-W4: the same is true for Java — its extractor (`extractJavaFacts`) lives in the
+    // shared module, so the gate must call `extractBridgeFacts` for java as well; routing
+    // it through `extractBridgeFactsForLangs` (which has no Java arm) returned [].
+    const facts = language === "rust" || language === "java"
       ? extractBridgeFacts({ language, filePath: file, content, tree: root })
       : extractBridgeFactsForLangs({ language, filePath: file, content, root })
     try { t.tree?.delete?.() } catch {}
@@ -337,6 +340,117 @@ process.exit(0)
     if (language === "swift") return runSwift(file, language, content)
     return runInProcess(file, language, content)
   }
+
+  CASES.push({
+    language: "java",
+    file: "src/main/java/com/acme/Sample.java",
+    positive: `package com.acme;
+import org.springframework.kafka.annotation.KafkaListener;
+import com.sun.jna.Library;
+import com.sun.jna.Native;
+public class Sample {
+  @RestController
+  @RequestMapping("/api")
+  public static class Controller {
+    @GetMapping("/orders/{id}")
+    public String getOrder(String id) { return id; }
+    @GetMapping("health")
+    public String health() { return "ok"; }
+  }
+  @FeignClient(name = "orders", path = "/v1")
+  public interface OrderClient {
+    @GetMapping("/orders/{id}")
+    String fetchOrder(@PathVariable("id") String id);
+  }
+  public interface LibC extends Library {
+    LibC INSTANCE = Native.load("c", LibC.class);
+    int getpid();
+  }
+  public static class NativeMath {
+    public static native int addNumbers(int a, int b);
+  }
+  @KafkaListener(groupId = "g", topics = {"orders"})
+  public void onOrder(String msg) {}
+  public void run() throws Exception {
+    new ProcessBuilder("python3", "scripts/tool.py").start();
+    new RestTemplate().getForObject("http://localhost:8080/api/orders/5", String.class);
+  }
+}
+`,
+    expects: [
+      { mechanism: "http-contract", role: "defines", name: "/api/orders/{}", contractKey: "GET /api/orders/{}" },
+      { mechanism: "http-contract", role: "requests", name: "/v1/orders/{}", contractKey: "GET /v1/orders/{}" },
+      { mechanism: "http-contract", role: "requests", name: "/api/orders/5", contractKey: "GET /api/orders/5" },
+      { mechanism: "ffi", role: "binds", name: "getpid", contractKey: "getpid" },
+      { mechanism: "ffi", role: "binds", name: "Java_com_acme_Sample_NativeMath_addNumbers" },
+      { mechanism: "message-contract", role: "defines", name: "orders", contractKey: "orders" },
+      { mechanism: "subprocess", role: "spawns", name: "scripts/tool.py" },
+    ],
+    negative: `package com.acme;
+// @GetMapping("/api/orders/{id}") class C { }
+// new ProcessBuilder("python3", "scripts/tool.py").start();
+// new RestTemplate().getForObject("http://localhost:8080/api/orders/5", String.class);
+// @KafkaListener(topics = "orders")
+// public interface LibC extends Library { int getpid(); }
+class Empty { String s = "@GetMapping(\\"/api/orders/{id}\\")"; }
+`,
+  })
+
+  // JAVA-W4-X-01/X-01b: generated Java stubs. The gRPC `*Grpc.java` file carries the wire
+  // route as literal `SERVICE_NAME` + `"SayHello"`; the generated-code edge comes from the
+  // `@javax.annotation.Generated(comments = "Source: …")` annotation (a `// source:` banner
+  // is not the only generator marker) and the `.java` banner convention.
+  CASES.push({
+    language: "java",
+    file: "gen/com/acme/GreeterGrpc.java",
+    positive: `package com.acme;
+@javax.annotation.Generated(
+    value = "by gRPC proto compiler (version 1.57.2)",
+    comments = "Source: hello.proto")
+public final class GreeterGrpc {
+  public static final String SERVICE_NAME = "hello.v1.Greeter";
+  private static MethodDescriptor<Req, Resp> getSayHelloMethod() {
+    return MethodDescriptor.<Req, Resp>newBuilder()
+        .setFullMethodName(generateFullMethodName(SERVICE_NAME, "SayHello")).build();
+  }
+}
+`,
+    expects: [
+      { mechanism: "http-contract", role: "defines", name: "/hello.v1.Greeter/SayHello", contractKey: "POST /hello.v1.Greeter/SayHello" },
+      { mechanism: "generated-code", role: "generates", name: "hello.proto", contractKey: "gen:hello.proto" },
+    ],
+    negative: `// @javax.annotation.Generated(comments = "Source: hello.proto")
+// public static final String SERVICE_NAME = "hello.v1.Greeter";
+// generateFullMethodName(SERVICE_NAME, "SayHello")
+class Plain { String s = "@javax.annotation.Generated(comments = \"Source: hello.proto\")"; }
+`,
+  })
+  CASES.push({
+    language: "java",
+    file: "src/main/java/com/acme/Mapper.java",
+    positive: `package com.acme;
+import org.springframework.kafka.annotation.KafkaListener;
+public class Mapper {
+  @KafkaListener(groupId = "g", topics = {"orders", "payments"})
+  public void on(String m) {}
+  @RabbitListener(queues = "orders.q")
+  public void onQ(String m) {}
+  @RequestMapping(value = "/b", method = RequestMethod.POST)
+  public String post() { return ""; }
+}
+`,
+    expects: [
+      { mechanism: "message-contract", role: "defines", name: "orders", contractKey: "orders" },
+      { mechanism: "message-contract", role: "defines", name: "payments", contractKey: "payments" },
+      { mechanism: "message-contract", role: "defines", name: "orders.q", contractKey: "orders.q" },
+      { mechanism: "http-contract", role: "defines", name: "/b", contractKey: "POST /b" },
+    ],
+    negative: `// @KafkaListener(groupId = "g", topics = {"orders", "payments"})
+// @RabbitListener(queues = "orders.q")
+// @RequestMapping(value = "/b", method = RequestMethod.POST)
+class Plain { String s = "@KafkaListener(topics = \"orders\")"; }
+`,
+  })
 
   CASES.push({
     language: "rust",

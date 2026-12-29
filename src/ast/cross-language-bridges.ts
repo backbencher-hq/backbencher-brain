@@ -108,6 +108,11 @@ export interface BridgeDerivationResult {
    * (`BB_XL_RETIRE_SYNTHETIC=1` or the caller passes `retireSynthetic: true`).
    */
   retiredDuplicates?: Record<DerivedBridgeMechanism, number>
+  /** JAVA-W4-X-10: file-open telemetry for the bounded read narrowing — how many file
+   *  contents were READ during this pass and how many were SKIPPED by the read set. A
+   *  `scoped` pass with the safe set skips the untouched files that no withdrawn row
+   *  partners; the probe asserts the skip count is non-zero and that no row was lost. */
+  readStats?: { filesRead: number; filesSkipped: number }
   /**
    * The new-plane links the gate CONSULTED, per mechanism (read from `brain_bridge_link`
    * joined to its two `brain_bridge_fact` rows). Empty when the store has no new-plane
@@ -206,7 +211,14 @@ export function deriveBridgeEdges(
   rawDb: RawDb,
   projectId: string,
   scoped: boolean,
-  opts: { retireSynthetic?: boolean } = {},
+  opts: {
+    retireSynthetic?: boolean
+    /** JAVA-W4-X-10: bounded-run read scope. `safe` (default) reads the touched files
+     *  PLUS the withdrawn rows' partner files; `touched` is the naive mutant (read only
+     *  touched files) used by the probe to prove the row loss it would cause; `full`
+     *  reads every file regardless of scope. Only meaningful when `scoped` is true. */
+    readScope?: "safe" | "touched" | "full"
+  } = {},
 ): BridgeDerivationResult {
   const counts: Record<DerivedBridgeMechanism, number> = {
     "generated-code": 0,
@@ -343,6 +355,49 @@ export function deriveBridgeEdges(
       ? `AND (EXISTS (SELECT 1 FROM _xl_scope xs WHERE xs.file_id = _ss.file_id)
               OR EXISTS (SELECT 1 FROM _xl_scope xt WHERE xt.file_id = _ts.file_id))`
       : ""
+    // JAVA-W4-X-10 (bounded-path read narrowing, safe form): the withdrawal is
+    // ENDPOINT-scoped, so touching `user.proto` withdraws the `user.proto -> User.java`
+    // generated-code row even when `User.java` is untouched. Re-deriving that row needs
+    // the untouched side's file head (its generator banner) / route text — so the READ
+    // set must be the touched files PLUS every file that is an endpoint of a row this
+    // run withdraws. That union is bounded by the touched set (only adjacent files) and
+    // is the smallest set that keeps re-derivation lossless: a naive "read only touched"
+    // narrowing LOST the row (wave-3 measured reasoning). Capture the endpoint files
+    // BEFORE the UPDATE: after it the row no longer carries the derived marker.
+    let derivedReadFileIds: Set<string> | null = null
+    if (scoped) {
+      try {
+        const scopeRows = rawDb
+          .prepare(`SELECT file_id FROM _xl_scope`)
+          .all() as Array<{ file_id: string }>
+        const withdrawn = rawDb
+          .prepare(
+            `SELECT DISTINCT _ss.file_id AS sf, _ts.file_id AS tf
+               FROM brain_relationship r
+               JOIN brain_symbol _ss ON _ss.id = r.source_symbol_id
+               LEFT JOIN brain_symbol _ts ON _ts.id = r.target_symbol_id
+              WHERE r.project_id = '${projectId}'
+                AND json_extract(r.metadata, '$.${DERIVED_META_KEY}') = 1
+                ${scopeClause}`,
+          )
+          .all() as Array<{ sf: string | null; tf: string | null }>
+        // Always build the read set when the scope is readable: touched files plus the
+        // withdrawn rows' partner files. With NO withdrawn rows the set is the touched
+        // files alone — and that is sufficient, because only a withdrawn row needs the
+        // untouched side re-read; a row that was never withdrawn keeps its stored flag.
+        derivedReadFileIds = new Set<string>()
+        for (const r of scopeRows) if (r.file_id) derivedReadFileIds.add(r.file_id)
+        for (const r of withdrawn) {
+          if (r.sf) derivedReadFileIds.add(r.sf)
+          if (r.tf) derivedReadFileIds.add(r.tf)
+        }
+      } catch (e) {
+        // The _xl_scope table may be absent in a bare shim; fall back to an unscoped read
+        // (the safe side is reading MORE, never less).
+        if (process.env.BB_XL_DEBUG_SCOPE) console.error("[xl-scope] fallback to full read:", (e as any)?.message)
+        derivedReadFileIds = null
+      }
+    }
     rawDb.run(`
       UPDATE brain_relationship
          SET is_cross_language = 0, bridge_mechanism = NULL,
@@ -356,6 +411,41 @@ export function deriveBridgeEdges(
             ${scopeClause}
        )
     `)
+
+    // JAVA-W4-X-10: the read predicate. `null` = read everything (full run, or a bare
+    // shim with no _xl_scope); otherwise only files in the captured set are opened.
+    // `readScope: "touched"` is the naive mutant (only _xl_scope files) kept so the probe
+    // can falsify the safe design: on it the untouched `User.java` banner is not read and
+    // the generated-code row is lost.
+    const readScope = opts.readScope ?? "safe"
+    const touchedOnlyIds = new Set<string>()
+    if (readScope === "touched") {
+      try {
+        for (const r of rawDb.prepare(`SELECT file_id FROM _xl_scope`).all() as Array<{ file_id: string }>) {
+          if (r.file_id) touchedOnlyIds.add(r.file_id)
+        }
+      } catch {}
+    }
+    const readStats = { filesRead: 0, filesSkipped: 0 }
+    result.readStats = readStats
+    const readAllowed: ((fileId: string) => boolean) | null =
+      readScope === "full"
+        ? null
+        : readScope === "touched"
+          ? (fileId: string) => {
+              const ok = touchedOnlyIds.has(fileId)
+              if (ok) readStats.filesRead++
+              else readStats.filesSkipped++
+              return ok
+            }
+          : derivedReadFileIds === null
+            ? null
+            : (fileId: string) => {
+                const ok = derivedReadFileIds!.has(fileId)
+                if (ok) readStats.filesRead++
+                else readStats.filesSkipped++
+                return ok
+              }
 
     // ── The file/symbol census this module works from. ────────────────────────
     const files = rawDb
@@ -516,7 +606,7 @@ export function deriveBridgeEdges(
 
     // ── MECHANISM 1: generated-code ───────────────────────────────────────────
     try {
-      examined["generated-code"] = deriveGeneratedCode(rawDb, projectId, files, idByPath, pathById, addBridge)
+      examined["generated-code"] = deriveGeneratedCode(rawDb, projectId, files, idByPath, pathById, addBridge, readAllowed)
     } catch (err: any) {
       unavailableReasons["generated-code"] = `derivation failed: ${err?.message ?? String(err)}`
     }
@@ -528,7 +618,7 @@ export function deriveBridgeEdges(
         const abs = row?.path ?? ""
         if (!abs) return ""
         try { return readFileSync(abs, "utf8") } catch { return "" }
-      })
+      }, readAllowed)
     } catch (err: any) {
       unavailableReasons.subprocess = `derivation failed: ${err?.message ?? String(err)}`
     }
@@ -548,7 +638,7 @@ export function deriveBridgeEdges(
     // from a gap that does not exist.
     const httpStats = { composed: 0, refused: 0, refusedReasons: new Map<string, number>() }
     try {
-      examined["http-contract"] = deriveHttpContract(rawDb, projectId, files, addBridge, httpStats)
+      examined["http-contract"] = deriveHttpContract(rawDb, projectId, files, addBridge, httpStats, undefined, readAllowed)
       result.httpRouteStats = httpStats
     } catch (err: any) {
       unavailableReasons["http-contract"] = `derivation failed: ${err?.message ?? String(err)}`
@@ -724,6 +814,11 @@ function deriveGeneratedCode(
   idByPath: Map<string, string>,
   pathById: Map<string, string>,
   addBridge: (m: "generated-code", s: string, t: string, c: number, e: Record<string, unknown>) => boolean,
+  /** JAVA-W4-X-10: the safe bounded read set (`null` on a full run). Only files in it
+   *  have their banner head read; a file outside it is left at its in-memory convention
+   *  evidence, which never loses a row because the withdrawal captured partner files into
+   *  the set before the UPDATE. */
+  readAllowed: ((fileId: string) => boolean) | null = null,
 ): number {
   // Names by basename without extension, so a generated `_pb2.py` can find its `.proto`.
   //
@@ -808,6 +903,7 @@ function deriveGeneratedCode(
   for (const f of files) {
     if (!pathByIdStmt) break
     if (markerByFile.has(f.id)) continue
+    if (readAllowed && !readAllowed(f.id)) continue
     // Scoped to the languages whose generated files carry the banner ABOVE the first
     // declaration (Java/protoc, and the JS/TS family's generated files — a JS
     // generator banner sits above the first declaration the same way; JA-040, 2026-12-27).
@@ -1008,6 +1104,9 @@ function deriveSubprocess(
   pathById: Map<string, string>,
   addBridge: (m: "subprocess", s: string, t: string, c: number, e: Record<string, unknown>) => boolean,
   readText: (fileId: string) => string,
+  /** JAVA-W4-X-10: bounded read set (null on a full run). A file outside it is not read
+   *  for module-level spawn sites; the symbol-body pass still covers touched files. */
+  readAllowed: ((fileId: string) => boolean) | null = null,
 ): number {
   const rows = rawDb
     .prepare(
@@ -1153,6 +1252,7 @@ function deriveSubprocess(
       const moduleSym = moduleSymStmt.get(f.id) as { id: string; name: string } | undefined
       if (!moduleSym) continue
       const spans = fnSpanStmt.all(f.id) as Array<{ s: number; e: number }>
+      if (readAllowed && !readAllowed(f.id)) continue
       const text = readText(f.id)
       if (!text) continue
       const sourcePath = f.relative_path
@@ -2549,6 +2649,9 @@ function deriveHttpContract(
    *  what it examined rather than only what it matched. */
   stats?: { composed: number; refused: number; refusedReasons: Map<string, number> },
   exit = { composed: 0, refused: 0, refusedReasons: new Map<string, number>() },
+  /** JAVA-W4-X-10: bounded read set (null on a full run). Only files in it are opened for
+   *  route text; the safe set includes the withdrawn rows' partner files. */
+  readAllowed: ((fileId: string) => boolean) | null = null,
 ): number {
   const langById = new Map<string, string>()
   for (const f of files) langById.set(f.id, f.language)
@@ -2642,6 +2745,7 @@ function deriveHttpContract(
   const fileTextOf = (f: { id: string; path?: string | null }): string => {
     const cached = fileTextCache.get(f.id)
     if (cached !== undefined) return cached
+    if (readAllowed && !readAllowed(f.id)) return ""
     let text = ""
     let abs = f.path ?? ""
     if (!abs) {
