@@ -43,7 +43,7 @@
 | returnType | ✅ | function `return_type` node text |
 | documentation/comments | ✅ | outer doc comments above an item: `///` line docs and block doc comments accumulate onto the item's `docstring` (review 2026-12-26); inner `//!` module docs are not attached to the next item |
 | complexity metrics | ✅ | cyclomatic complexity (match/if/while/loop/for branches); patterns are AST-node driven (`Unsafe Code` from `unsafe_block`, `Error Propagation (?)` from `try_expression`, `Explicit Lifetimes` from `lifetime`, `Auto Traits`/`Re-exports` from declared trait bounds and `use` clauses) EXCEPT the four attribute-marker patterns (`Testing`, `Derive Macros`, `Must Use`, `Deprecated API`), which scan the attribute TEXT already extracted from the AST — never source text |
-| syntax errors | ✅ | ERROR/missing nodes surfaced as warnings; counted in `parseErrors` |
+| syntax errors | ✅ | ERROR/missing nodes surfaced as warnings; counted in the file's `metadata.errors` |
 | decorators/attributes | ✅ | `pub`/`pub(crate)`/`pub(super)` visibility; `const fn`/`async fn`/`unsafe fn` modifiers; an outer attribute applied to a declaration → `decorates` edge (both classes via `metadata.attributeKind`); `#[derive(…)]` → `mixes_in` per derived trait; `#[get("/path")]` axum route → `Exports` edge (pure-String `extractRoutePath`); inner `#![…]` and nameless-target attributes are refused and counted (`metadata.unattributedEdges`) |
 
 ## Relationship ontology
@@ -1267,8 +1267,8 @@ so a namespace claim can only reach PATH-shaped targets, and the shared matcher 
   - decision citations — `npx tsx script/m14/rust-decision-citations.ts`: every `RUST-D<n>` cited in the
     analyzer, this page and `RUST-STATE.md` resolved against the spec's register (45 citations, 22 ids,
     **0 phantom**; 15 phantoms + exit 1 against the pre-pass register, so the check can fail)
-- Fixtures: `validation/m14/fixtures/rust/` (M14, **43 fixtures** incl. `resolution-claims`,
-  `std-path-claim`, `written-receiver-type` and `turbofish-callee-is-a-call`) and `validation/m12/fixtures/rust/` (M12)
+- Fixtures: `validation/m14/fixtures/rust/` (M14, **45 fixtures** incl. `resolution-claims`,
+  `std-path-claim`, `written-receiver-type`, `turbofish-callee-is-a-call` and the review-regression pair) and `validation/m12/fixtures/rust/` (M12)
 - M14 import-claim evidence: `validation/m14/fixtures/rust/import-claim-rows.json` and the
   census instrument `validation/m14/fixtures/rust/import-claim-census.mts`. **CORRECTED
   2026-11-20**: this list also named `import-claim-census-after6.txt`, `gate-400-before.txt`,
