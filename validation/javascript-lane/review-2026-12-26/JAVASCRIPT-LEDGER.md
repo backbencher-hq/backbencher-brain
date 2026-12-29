@@ -476,3 +476,11 @@ Work in worktree `js-wave3-2026-12-28` (merged to main; the state below is commi
 - Shared host-stripping normaliser: `fetch('https://external/api/x')` still normalises to
   `/api/x` (localhost pin in the routes fixture confirms the design; foreign-host narrowing is a
   shared contract decision — recorded in `WEB-ASSOCIATION-AUDIT.md`).
+
+JA-065/066 measured effect (lodash 55-file corpus, same head; census):
+`instantiates` bound 9 -> 3 (the 6 lost bindings were the 5 member-expression constructors
+`new mapCaches.{Hash,ListCache,MapCache,Stack}` plus one `new ns.Thing` that had bound to an
+unrelated `Thing`; the 3 remaining are a bare same-file `Hash` pair plus... — all bare names,
+unchanged). `references` bound 7 -> 4 (the 3 lost were member-expression `instanceof` rows or
+markdown; the 4 remaining are markdown same-file title rows, unchanged). `calls`/`uses`/`contains`
+unchanged (502 / 96 / 2193 bound).
