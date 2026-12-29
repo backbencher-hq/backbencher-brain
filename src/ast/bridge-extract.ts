@@ -3073,19 +3073,18 @@ function extractImportFacts(root: TSNode, filePath: string, lang: string, out: B
     }
     const emitAbs = (absMod: string, names: string[]): void => {
       // `from pkg import a, b`: the import names a MEMBER of `pkg`; the file that can satisfy
-      // it is `pkg.py` or the package `pkg/__init__.py`. A member name is not provably a
-      // submodule (it may be a class/function defined in `pkg`), so `pkg/a.py` is NOT guessed
-      // (measured: guessing it produced `typing/Any.py`, `typing/TYPE_CHECKING.py`, ...).
+      // it is `pkg.py` (the module) — a member name is not provably a submodule (it may be a
+      // class/function defined in `pkg`), so `pkg/a.py` is NOT guessed (measured: guessing it
+      // produced `typing/Any.py`, `typing/TYPE_CHECKING.py`, ...). One canonical candidate per
+      // import keeps the fact plane from carrying a twin path that cannot exist.
       const base = absMod.replace(/\./g, "/")
       if (!base) return
       specs.push(`${base}.py`)
-      specs.push(`${base}/__init__.py`)
     }
     const emitRel = (dir: string, mod: string, names: string[]): void => {
       if (mod !== "") {
         // `from .core import Widget`: `Widget` is a member; the target is the module `core`.
         specs.push(`${dir}${mod}.py`)
-        specs.push(`${dir}${mod}/__init__.py`)
         return
       }
       if (names.length === 0) {
@@ -3094,11 +3093,8 @@ function extractImportFacts(root: TSNode, filePath: string, lang: string, out: B
         return
       }
       // `from . import core`: the package is `.`, so each imported name IS a submodule of the
-      // importer's own package (`./core.py` or `./core/__init__.py`).
-      for (const nm of names) {
-        specs.push(`${dir}${nm.replace(/\./g, "/")}.py`)
-        specs.push(`${dir}${nm.replace(/\./g, "/")}/__init__.py`)
-      }
+      // importer's own package (`./core.py`).
+      for (const nm of names) specs.push(`${dir}${nm.replace(/\./g, "/")}.py`)
     }
     walk(root, (n) => {
       if (n.type === "import_from_statement") {

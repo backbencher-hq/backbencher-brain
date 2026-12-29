@@ -234,8 +234,8 @@ async function main(): Promise<void> {
     (await pyImportFacts("from . import a, b\n")).includes("./a.py") && (await pyImportFacts("from . import a, b\n")).includes("./b.py"),
     JSON.stringify(await pyImportFacts("from . import a, b\n")))
   const absMulti = await pyImportFacts("from pkg import a, b\n")
-  check("from pkg import a, b emits pkg.py / pkg/__init__.py and NOT pkg/a.py (members are not provably submodules)",
-    absMulti.includes("pkg.py") && absMulti.includes("pkg/__init__.py") && !absMulti.includes("pkg/a.py"),
+  check("from pkg import a, b emits the module pkg.py and NOT pkg/a.py (members are not provably submodules)",
+    absMulti.length === 1 && absMulti[0] === "pkg.py",
     JSON.stringify(absMulti))
   const dynAbs = await pyImportFacts("import importlib\nm = importlib.import_module(\"pkg.sub.mod\")\n")
   check("importlib.import_module('pkg.sub.mod') emits pkg/sub/mod.py",
