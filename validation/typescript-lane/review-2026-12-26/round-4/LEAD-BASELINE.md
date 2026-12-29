@@ -137,3 +137,18 @@ Open recorded: instanceof/`as`-cast oracle attribution (needs the class-body ove
 fixed first; neutral alone), TS-R-003 BLOCKED on a tsconfig-paths corpus, TS-R-060 SFC
 default-export imports (261), Go gRPC Invoke vs proto Service.Rpc (low), TS↔package-import
 bridges declared not-in-contract.
+
+## Two further oracle fixes after the instanceof/cast note (2026-12-29)
+
+- `dd1a70755` — **nested named declaration owns its body**: `class A { m(){ x as D } }` is `m->D`
+  only; the oracle's class walk also descended into the method body and derived a truth-only
+  `A->D`. Now `collect()` returns at method/nested-function/class declarations.
+- `56b5bfd05` — **the right operand of `instanceof` is a type position**: `method->Qux`
+  (pinned by type-usage-graph) and `el instanceof HTMLElement` now derive; the left operand
+  stays expression-side. A/B on sample `0839a3eb`/`650fa18b` measured neutral (then 13/9
+  unexplained), and the fixture-pinned row now derives.
+
+TS-R-060 note: a `<script lang="ts" setup>` SFC now emits the implicit
+`exports -> default` row (`metadata: {isDefault:true, sfcDefaultExport:true, sfcScriptSetup:true,
+localName:"<ComponentName>"}`) — verified on a minimal Card.vue store, 2026-12-29. Remaining
+TS-R-060 scope is the barrel files that still carry no `exports` row.
