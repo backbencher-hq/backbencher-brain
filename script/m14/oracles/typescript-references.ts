@@ -316,6 +316,31 @@ function insideNamedDeclaration(n: any): boolean {
  * BOTH labels (`KEEPS_BOTH` in `dropDuplicateTypeMentionLabels`), so the references truth keeps
  * its row there even when the target is a file-declared name.
  */
+/**
+ * True when a type mention sits on the DECLARATION-OWNED surface the fixtures pin
+ * (`type-reference-uses-surfaces`, `type-alias-mentions-own-alias`): an interface member's type,
+ * a type alias's right-hand side, or a variable annotation. The analyzer publishes BOTH rows
+ * there — the `references` mention (from `extractDeclaredTypeRefs`) and the declaration-owned
+ * `uses` (with `declaredTypeRole`) — and the fixtures pin the pair, so `oneLabelPublishedAsUses`
+ * must NOT suppress the `references` row for these owners. A mention inside a function/method/
+ * class body is the function-scoped surface (`uses` only), which is what the one-label ruling is
+ * about.
+ */
+function declarationOwnedTypeSurface(n: any): boolean {
+  let cur = n?.parent
+  while (cur) {
+    const t = String(cur.type ?? "")
+    if (t === "interface_declaration" || t === "type_alias_declaration" || t === "variable_declarator") return true
+    if (
+      t === "function_declaration" || t === "generator_function_declaration" ||
+      t === "function_expression" || t === "arrow_function" || t === "method_definition" ||
+      t === "class_declaration" || t === "class" || t === "abstract_class_declaration"
+    ) return false
+    cur = cur.parent
+  }
+  return false
+}
+
 function insideConstraintOrPredicate(n: any): boolean {
   let cur = n?.parent
   while (cur) {
@@ -602,7 +627,8 @@ export function deriveTypeScriptReferencesTruth(root: any): TruthEdge[] {
         (t === "type_identifier" || t === "nested_type_identifier") &&
         declared.has(name) &&
         !keepsBothSurfaces &&
-        insideNamedDeclaration(n)
+        insideNamedDeclaration(n) &&
+        !declarationOwnedTypeSurface(n)
       const mentionable =
         surfaceOk &&
         name !== sourceName &&
