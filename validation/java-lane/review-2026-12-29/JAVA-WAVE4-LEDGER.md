@@ -175,3 +175,24 @@ In flight at snapshot time (uncommitted, by the two teammates): `bridge-extract.
 
 Still open after this snapshot: the wave-4 after-arm (whole-population) has not been measured yet;
 `ROUND4-CORE.md` / `ROUND4-XLANG.md` are not written yet; merge into `main` pending.
+
+
+## X-06b / X-07b (lead, after the xlang handoff)
+
+- **X-06b** `11bb07ddf` — `extractMessageContracts` `.send(literal)` skips URL-shaped literals
+  (`http://`, `https://`, `ws://`, `wss://`): a `java.net.http.HttpClient.send(URI.create("http://…"))`
+  was emitting a `message-contract` fact for the URL beside the correct `http-contract` fact.
+  Probe `r4-httpclient-probe.ts`: 0 mislabelled URL message facts; contract 34/34, langs 81/81.
+- **X-07b** `74792a67a` — the legacy `SPAWN_CALL` now matches `ProcessBuilder(` and its candidate
+  query includes `source_text LIKE '%ProcessBuilder%'`; probe `r4-legacy-java-probe.ts`
+  ProcessBuilder case: 0 → 2 rows (`s18`/`s19` → `s20`), matching the Runtime.exec shape already
+  emitted. New plane already had the fact (xlang X-07).
+
+Remaining xlang handoff items, NOT done in this wave: X-11 (new-plane JVM dotted-import fact — design
+needs the source-root package rule; legacy evidence already certifies the rows), X-13
+(schema-contract ↔ http-contract implementer join — shared-contract design question), X-08 route
+array values (analyzer single-value consistent), X-07b-adjacent legacy arms beyond ProcessBuilder.
+
+## Wave-4 after-arm
+
+Started clean from `74792a67a` → `.tmp-java-w4/arm-after.txt`; numbers appended when it lands.
