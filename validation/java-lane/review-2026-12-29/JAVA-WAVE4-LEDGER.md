@@ -57,6 +57,13 @@ import edges, and `receiverImport` on the use row when the owner is a single-typ
 type, target is a plain member leaf, project index complete, and the project does NOT declare the
 owner. Fail-closed: a project-declared owner type is never claimed.
 
+### JAVA-W4-L-005 (verification, receiver-import claim) — gate classifies the claim
+On a 2-file git corpus (`import org.eclipse.swt.widgets.Text; Text f; f.getText()` + a colliding
+`org.use.Text`), after `3115454ea` + `eaab94f09`: the `calls` row reads `bindingVerified`
+(`bindOK`), and the row is NOT bound (owner channel declines on `receiverImport`). Dump marker-set
+`argumentCount+callSiteStartIndex+javaCallExpression+owner+ownerEvidence+receiverImport+...`
+`1 bindOK / 0 extFAIL`.
+
 ### JAVA-W4-L-004 (lead, P1) — a receiver-imported external type is NOT a same-named project class
 **Finding (found by probe while verifying W4-L-001).** With `import org.eclipse.swt.widgets.Text;`
 (a JDK/external type) and a project class `org.use.Text`, the owner channel bound
