@@ -110,6 +110,13 @@ Owner channel / gates (lead):
 - `cc1d24b9b` (xlang) X-001 JNI RegisterNatives canonical ABI key, X-002 Kotlin composed Spring routes,
   X-003 FeignClient requests, X-005 Java graph-bridge fixture row
 
+## New findings this round (2026-12-29)
+
+| ID | Sev | Area | Issue | Evidence | State |
+|---|---|---|---|---|---|
+| JAVA-W3-L-017 | P2 | resolution seam | The `importedFrom` seam the analyzer publishes on type-shaped references was NOT CONSUMED by any store strategy: `import org.a.Log; Log log;` with two `Log` classes stayed unresolved, and the eager lookup bound it by luck (org.a when the first symbol sorted there, NULL when it sorted elsewhere — the import was never consulted). | probe `.tmp-java-w3/impf3` Maven layout: before unresolved; after `target_symbol_id = a/Log.java:Log:2`, `bindingBasis = r1-imported-from`. Flat-layout probe exposed a second issue (L-018). | FIXED `(this commit)` — `r1-imported-from` strategy in `resolveRelationships`: exact `_res_qname.qualified_name = importedFrom` match, before the name passes, binds only when the project declares that qualified name. |
+| JAVA-W3-L-018 | P2 | project index / Java packages | `ProjectIndex` `qualifyTypeWithFile` derives a Java type's FQN from the FILE PATH, but a Java file's `package` declaration is authoritative. In a non-Maven layout (`a/Log.java` declaring `package org.a;`) the index holds `a.Log`, not `org.a.Log` — so the analyzer's own "imported type is outside the project" check (`projectIndex.typeKinds.has(path)`) misses a project class and the `importedBinding` claim marks it external (`declared-external-import`, `isExternalTarget:1`). In the Maven layout (`src/main/java/org/a/Log.java`) the path suffix matches the package and everything works. | probe `.tmp-java-w3/impf2` (flat) vs `impf3` (Maven): flat → row refused `declared-external-import`; Maven → bound `r1-imported-from` and resolved. | OPEN — fix belongs in `src/ast/project-index.ts` (`JAVA_DECLARATION_SPEC` / the qualifier must read the `package` declaration node for Java, as the analyzer's `qualifiedName` already does); shared file, next pass. |
+
 ## Open after wave 3
 
 - **X-010 / JAVA-R2-L-008** — bounded-path read narrowing rejected as unsafe (above); needs shared design.

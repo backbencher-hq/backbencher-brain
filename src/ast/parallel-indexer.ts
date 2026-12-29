@@ -9697,6 +9697,45 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     // the project-wide fallback only when the edge's own file declares no such name.
     applyContainsLineHint(rawDb as any, projectId)
 
+    // ── THE `importedFrom` SEAM (JAVA-W3-L-017, 2026-12-29) ──────────────────────────────────
+    //
+    // The Java analyzer publishes `metadata.importedFrom` on type-shaped reference edges whose
+    // target's first segment is a single-type import of the file (`import org.a.Log;` +
+    // `Log log;` -> `importedFrom: "org.a.Log"`), and has done since task-17. NOTHING in the
+    // store consumed it: with two classes named `Log` (org.a and org.b) the row stayed
+    // unresolved even though the file's own import names the exact qualified name, and the
+    // symbol table already carries `qualified_name = "org.a.Log"`. Measured in a two-class
+    // probe: `Log` bound by luck when the eager lookup chose org.a and stayed NULL when it
+    // chose org.b — the import was never consulted.
+    //
+    // An import is STRONGER evidence than any name ranking, so it runs before the own-file
+    // name passes (the same placement rule as `resolveImportTargets` above). It binds ONLY via
+    // the exact qualified name (`_res_qname.qualified_name = importedFrom`), so an import of a
+    // name the project does not declare (an external library) binds nothing and stays NULL.
+    // `bindingBasis` is `r1-imported-from` so a reader can audit which rows the seam decided.
+    try {
+      const impFrom = rawDb.run(`
+        UPDATE brain_relationship
+        SET target_symbol_id = _res_qname.symbol_id,
+            metadata = json_set(COALESCE(metadata, '{}'), '$.bindingBasis', 'r1-imported-from'),
+            is_cross_file = CASE
+              WHEN ${sourceFileIdSql()} IS NULL OR _res_qname.file_id IS NULL THEN brain_relationship.is_cross_file
+              WHEN ${sourceFileIdSql()} <> _res_qname.file_id THEN 1 ELSE 0 END
+        FROM _res_qname
+        WHERE brain_relationship.target_symbol_id IS NULL
+          AND brain_relationship.target_external IS NOT NULL
+          AND brain_relationship.project_id = '${projectId}'
+          AND json_extract(brain_relationship.metadata, '$.importedFrom') = _res_qname.qualified_name
+      `)
+      if (Number(impFrom?.changes ?? 0) > 0) {
+        log.debug("importedFrom resolution bound rows", { count: Number(impFrom?.changes ?? 0) })
+      }
+    } catch (e: any) {
+      // A store whose metadata is not JSON, or an older schema without the column, simply
+      // binds nothing here — the name passes still run.
+      log.warn("importedFrom resolution failed (resolution continues without it)", { error: e?.message })
+    }
+
     // P1-3 completion: bind Go selector calls whose RECEIVER type is declared in
     // the calling file (project types only). Runs BEFORE the name passes so a
     // genuine project receiver is decided by its declared type, not by the leaf
