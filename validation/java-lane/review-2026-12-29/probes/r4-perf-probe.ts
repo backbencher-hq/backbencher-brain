@@ -52,7 +52,7 @@ const fullMs = performance.now() - t0
 db.prepare("DELETE FROM _xl_scope").run()
 db.prepare("INSERT INTO _xl_scope (file_id) VALUES (?)").run("f1")
 t0 = performance.now()
-const bounded = deriveBridgeEdges(db as any, P, true)
+const bounded = deriveBridgeEdges(db as any, P, true, { touchedFileIds: ["f1"] })
 const boundedMs = performance.now() - t0
 
 // Count file READS (the unit this change reduces): wrap readFileSync is not possible for the
@@ -66,9 +66,11 @@ const fullAgain = deriveBridgeEdges(db as any, P, false)
 const readAfterFull = syscr()
 db.prepare("DELETE FROM _xl_scope").run()
 db.prepare("INSERT INTO _xl_scope (file_id) VALUES (?)").run("f1")
-const boundedAgain = deriveBridgeEdges(db as any, P, true)
+// Merged API (main): the read set is touchedFileIds ∪ withdrawn partners; there is no readStats
+// counter (that field existed only on the pre-merge lane branch).
+const boundedAgain = deriveBridgeEdges(db as any, P, true, { touchedFileIds: ["f1"] })
 const readAfterBounded = syscr()
 console.log(`files=${files.length} full=${fullMs.toFixed(0)}ms (${(fullMs / files.length).toFixed(2)} ms/file) bounded(1 touched)=${boundedMs.toFixed(0)}ms`)
-console.log(`readStats bounded: ${JSON.stringify(boundedAgain.readStats)} full: ${JSON.stringify(fullAgain.readStats ?? null)}`)
+console.log(`syscr (read syscalls) full=${readAfterFull - readFull} bounded=${readAfterBounded - readAfterFull} (lower bounded = fewer file reads on the bounded path)`)
 console.log(`rowsFull=${JSON.stringify(fullAgain.counts)} rowsBounded=${JSON.stringify(boundedAgain.counts)}`)
 rmSync(work, { recursive: true, force: true })
