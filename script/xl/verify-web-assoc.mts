@@ -79,6 +79,16 @@ const links = pairBridgeFacts(rows)
 check("html -> css link forms", links.some((l: any) => l.defineLanguage === "html" && l.requestLanguage === "css"))
 check("html -> javascript link forms", links.some((l: any) => l.defineLanguage === "html" && l.requestLanguage === "javascript"))
 
+// 6. A short/arbitrary `Router()` alias is a route DEFINITION receiver in the two-plane
+//    extractor (JA-041): `const r = Router(); r.get('/api/short', h)` must emit the route.
+const routerJs = `const { Router } = require("express")
+const r = Router()
+function h(req, res) {}
+r.get("/api/short", h)
+`
+const rf = await factsOf("router.js", "javascript", routerJs)
+check("a short Router() alias is a definition receiver", rf.some((f: any) => f.mechanism === "http-contract" && f.role === "defines" && f.to?.name === "h"), JSON.stringify(rf.map((f: any) => `${f.role}:${f.from?.name}->${f.to?.name}`)))
+
 console.log(`\n${checks - failures.length}/${checks} passed`)
 if (failures.length > 0) { console.log(`FAILURES:\n  ${failures.join("\n  ")}`); process.exit(1) }
 process.exit(0)

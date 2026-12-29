@@ -274,6 +274,29 @@ function extractJsRoutesAndRequests(root: TSNode, filePath: string, out: BridgeF
     if (norm) mountPrefixByRouter.set(routerVar, norm)
   })
 
+  // FILE-LOCAL ROUTER ALIASES (JA-041): `const r = Router()` / `const r = express.Router()`
+  // binds a short/arbitrary name to a router, and that name is a definition receiver even
+  // though it is neither `app|router|…` nor `*Router`. Read from the AST (the declaration the
+  // file itself states), never guessed from the name. Mirrors the legacy pass's
+  // `localRouterAliases`, which the two-plane extractor lacked (probe: `const r = Router();
+  // r.get('/api/short', h)` produced a request fact only).
+  const localRouterAliases = new Set<string>()
+  walk(root, (node) => {
+    if (node.type !== "variable_declarator") return
+    const kids = childNodes(node)
+    const nameNode = kids[0]
+    const value = kids[kids.length - 1]
+    if (!nameNode || nameNode.type !== "identifier" || !value || value.type !== "call_expression") return
+    const called = childNodes(value)[0]
+    if (!called) return
+    let ctor = String(called.text ?? "")
+    if (called.type === "member_expression") {
+      const cparts = childNodes(called)
+      ctor = String(cparts[cparts.length - 1]?.text ?? "")
+    }
+    if (ctor === "Router") localRouterAliases.add(String(nameNode.text ?? ""))
+  })
+
   walk(root, (node) => {
     // NAVIGATION REQUEST (JA-B06): `window.location = '/api/a'` is a client request the browser
     // issues to the route — an assignment, not a call. Read it from the assignment AST.
@@ -312,7 +335,8 @@ function extractJsRoutesAndRequests(root: TSNode, filePath: string, out: BridgeF
       const argsChildren = argNode ? childNodes(argNode) : []
       const hasHandlerArg = argsChildren.length >= 2
       const serverRecv = /^(app|router|server|fastify|koa|kr|routes?)$/i.test(recv) ||
-        /(?:Router|App|Server)$/.test(recv)
+        /(?:Router|App|Server)$/.test(recv) ||
+        localRouterAliases.has(recv)
       if (routeMethods.has(prop) && serverRecv && hasHandlerArg) {
         // MOUNTED ROUTER prefix composition: `app.use('/api2', mountedRouter)` +
         // `mountedRouter.get('/mounted', h)` -> `/api2/mounted`.
