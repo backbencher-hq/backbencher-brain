@@ -4079,6 +4079,30 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
                   return this.indexedReceiverOwnerFor(re, ctx, nextCls, this.nodeLine(leaf) ?? 0)
                 })()
               : undefined
+            // THE SAME TWO-SITES RULE FOR THE R5 READER CLASSES (PY-R5-A02/A04/A05): a member READ
+            // through a NamedTuple/TypedDict field, a typed-root chained return, or a cast chain
+            // must answer exactly what the CALL site answers for the same expression. Each is
+            // tried only after the cheaper proofs above abstained, in the same order as `calls`.
+            const ownStruct = ownerInfo === undefined || ownerInfo === null
+              ? (() => {
+                  if (ownField !== undefined || ownIndexed !== undefined) return undefined
+                  const re = this.receiverExpression(n.text)
+                  if (re === undefined) return undefined
+                  return this.typedStructReceiverOwner(re, ctx, this.nodeLine(leaf) ?? 0)
+                })()
+              : undefined
+            const ownChain = ownerInfo === undefined || ownerInfo === null
+              ? (() => {
+                  if (ownField !== undefined || ownIndexed !== undefined || ownStruct !== undefined) return undefined
+                  return this.chainedCallReceiverOwner(n.text, ctx, nextCls, this.nodeLine(leaf) ?? 0)
+                })()
+              : undefined
+            const ownCast = ownerInfo === undefined || ownerInfo === null
+              ? (() => {
+                  if (ownField !== undefined || ownIndexed !== undefined || ownStruct !== undefined || ownChain !== undefined) return undefined
+                  return this.castChainReceiverOwner(n.text, ctx)
+                })()
+              : undefined
             // `super().member` READ — the same MRO proof the call site uses, so a `uses` row and
             // a `calls` row on one expression can never answer differently about whose member it
             // is. `extractMemberUses` is its own walk with its OWN class chain, which is why the
@@ -4113,6 +4137,9 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
               ...(ownerInfo ? { owner: ownerInfo.owner, ownerEvidence: ownerInfo.evidence }
                 : ownField ? { owner: ownField.owner, ownerEvidence: ownField.evidence }
                 : ownIndexed ? { owner: ownIndexed.owner, ownerEvidence: ownIndexed.evidence }
+                : ownStruct ? { owner: ownStruct.owner, ownerEvidence: ownStruct.evidence }
+                : ownChain ? { owner: ownChain.owner, ownerEvidence: ownChain.evidence }
+                : ownCast ? { owner: ownCast.owner, ownerEvidence: ownCast.evidence }
                 : superRead ? { owner: superRead.owner, ownerEvidence: superRead.evidence } : {}),
             }, this.nodeLine(leaf))
           }
