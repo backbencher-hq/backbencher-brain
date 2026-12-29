@@ -1,0 +1,14 @@
+{
+  "fixtureId": "python/loop-element-from-self-attr-and-comprehension",
+  "language": "python",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "R4-02: a container element type written on a SELF attribute (`self.items: list[Order]`) or a class body (`orders: list[Order]`) is the same static proof as a parameter annotation, so `for a in self.items` binds `a` to Order; the comprehension `[c.ship() for c in self.items]` binds its target the same way. The attribute's OWN member access (`self.items.append`) keeps NO owner — the pinned negative of the owner channel (a member of the container, not of the element).",
+  "expectRelationships": [
+    { "type": "calls", "from": "go", "target": "ship", "meta.owner": "Order", "meta.ownerEvidence": "annotation-element", "note": "for a in self.items where self.items: list[Order]" },
+    { "type": "calls", "from": "go", "target": "ship", "line_number": 22, "meta.owner": "Order", "note": "comprehension element: [c.ship() for c in self.items]" },
+    { "type": "calls", "from": "add", "target": "append", "note": "the container's own member access stays unowned" }
+  ],
+  "forbidRelationships": [
+    { "type": "calls", "from": "add", "target": "append", "meta.owner": "Order", "note": "NO OWNER for the container's append: it is a member of the LIST, not of Order" }
+  ]
+}

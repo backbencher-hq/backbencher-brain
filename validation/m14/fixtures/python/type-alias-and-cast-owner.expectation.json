@@ -1,0 +1,50 @@
+{
+ "fixtureId": "python/type-alias-and-cast-owner",
+ "language": "python",
+ "authoredBeforeAnalyzerRun": false,
+ "rationale": "R4-01: module-level type aliases (`OrderList = list[Widget]`, and PEP 695 `type X = ...`) name a type expression under a short name, and `typing.cast(Widget, x)` states a receiver's type the way an annotation does. Both were dropped: the alias resolved to the string `OrderList` (not class-like) and cast produced no owner. The alias is now resolved to its written value through the existing readers; cast must be PROVEN from the file's own import of `typing`/`typing_extensions` (a project function named `cast` proves nothing). Evidence kinds are the existing `annotation` and `annotation-element`.",
+ "expectRelationships": [
+  {
+   "type": "calls",
+   "from": "loop_alias",
+   "target": "render",
+   "meta.owner": "Widget",
+   "meta.ownerEvidence": "annotation-element",
+   "note": "for w in items where items: OrderList = list[Widget]"
+  },
+  {
+   "type": "calls",
+   "from": "scalar_alias",
+   "target": "render",
+   "meta.owner": "Widget",
+   "meta.ownerEvidence": "annotation",
+   "note": "parameter annotated with a scalar alias"
+  },
+  {
+   "type": "calls",
+   "from": "use_cast",
+   "target": "render",
+   "meta.owner": "Widget",
+   "meta.ownerEvidence": "annotation",
+   "note": "cast(Widget, raw) types w"
+  },
+  {
+   "type": "calls",
+   "from": "use_cast",
+   "target": "render",
+   "line_number": 30,
+   "meta.owner": "Widget",
+   "note": "cast(\"Widget\", raw) forward-reference string also types z"
+  }
+ ],
+ "forbidRelationships": [
+  {
+   "type": "calls",
+   "from": "use_cast",
+   "target": "render",
+   "line_number": 32,
+   "meta.owner": "Widget",
+   "note": "NO OWNER FROM A PROJECT FUNCTION NAMED cast: not_typing_cast is not typing.cast"
+  }
+ ]
+}

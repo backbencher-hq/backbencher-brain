@@ -598,6 +598,22 @@ function extractJsPlatformChannels(root: TSNode, filePath: string, out: BridgeFa
   void out
 }
 
+/** The script-like token of a spawned command string: `"python3 tools/x.py"` ->
+ *  `tools/x.py`; `sh -c "python3 x.py"` -> `x.py` (the shell's command literal is the
+ *  nested string, and the script token is read from it). A token with no script extension
+ *  and no path separator is not accepted (a bare program name is not a file). */
+function spawnScriptToken(lit: string): string {
+  if (!lit) return ""
+  if (!/\s/.test(lit)) return lit
+  const tokens = lit.trim().split(/\s+/)
+  // `sh -c "python3 x.py"` arrives as one literal in some call shapes; when the command
+  // carries a nested expression the last script-like token is still the script path.
+  for (const token of tokens) {
+    if (token.includes(".") || token.includes("/")) return token
+  }
+  return ""
+}
+
 function extractJsSubprocess(root: TSNode, filePath: string, out: BridgeFact[]): void {
   const spawnNames = new Set(["spawn", "spawnSync", "execFile", "execFileSync", "execSync", "exec", "fork"])
   walk(root, (node) => {
@@ -613,8 +629,24 @@ function extractJsSubprocess(root: TSNode, filePath: string, out: BridgeFact[]):
     if (!spawnNames.has(name)) return
     const argNode = kids[kids.length - 1]
     const lits = argNode ? stringLiterals(argNode) : []
+    // PY-R4-XL04: a shell command string (`exec("python3 tools/x.py")`,
+    // `spawn("sh", ["-c", "python3 tools/x.py"])`) carries the script path inside ONE
+    // literal with the interpreter as the first token; the old code stored the whole
+    // command line as the target file and never gave it a targetLanguage. The script token
+    // is the one with a path separator or script extension, and its language comes from the
+    // extension so the self-pair can cross families.
     for (const lit of lits) {
-      if (!lit.includes(".") && !lit.includes("/")) continue
+      const script = spawnScriptToken(lit)
+      if (!script || (!script.includes(".") && !script.includes("/"))) continue
+      const dot = script.lastIndexOf(".")
+      const ext = dot >= 0 ? script.slice(dot + 1).toLowerCase() : ""
+      const langMap: Record<string, string> = {
+        py: "python", sh: "bash", bash: "bash", zsh: "bash", rb: "ruby", pl: "perl",
+        js: "javascript", mjs: "javascript", cjs: "javascript", ts: "typescript", tsx: "typescript",
+        go: "go", rs: "rust", lua: "lua", php: "php", ps1: "powershell", bat: "batch", cmd: "batch",
+        jar: "java", groovy: "groovy", scala: "scala", jl: "julia", nim: "nim", zig: "zig",
+      }
+      const targetLanguage = langMap[ext]
       const caller = enclosingFunctionName(node) ?? "(module)"
       out.push({
         mechanism: "subprocess",
@@ -622,10 +654,10 @@ function extractJsSubprocess(root: TSNode, filePath: string, out: BridgeFact[]):
         evidenceKind: "ast",
         certainty: "declared",
         from: { kind: "symbol", name: caller, file: filePath, line: node.startPosition?.row + 1 },
-        to: { kind: "file", name: lit, file: lit },
+        to: { kind: "file", name: script, file: script },
         witness: `${name}(${JSON.stringify(lit)})`,
         line: node.startPosition?.row + 1,
-        targetLanguage: undefined,
+        targetLanguage,
       })
       break
     }
@@ -824,6 +856,38 @@ function composePythonRoutePrefix(prefix: string, rawPath: string): string {
   return `${a.replace(/\/+$/, "")}/${b.replace(/^\/+/, "")}`
 }
 
+/** The FIRST positional argument of a Python call as a STATIC literal path, or null.
+ *  `PY-R4-XL02`: `requests.get(httpbin("/status/204"))` (a nested call producing the URL) and
+ *  `requests.get(f"https://localhost:{port}/")` (an f-string — its literal text is
+ *  `f"https://..."`, so normalizing it kept a quote and produced key `GET /"`) were both
+ *  stored as HTTP requests. Only an un-prefixed string literal (or adjacent static literals)
+ *  proves a static route path; a call / variable / f-string / bytes literal is refused. */
+function pythonStaticPathArg(argList: TSNode): string | null {
+  const first = childNodes(argList)[0]
+  if (!first) return null
+  if (first.type === "keyword_argument") return null
+  const staticLiteral = (node: TSNode): string | null => {
+    if (node.type !== "string") return null
+    const raw = String(node.text ?? "")
+    let i = 0
+    while (i < raw.length && raw[i] !== "'" && raw[i] !== '"') i++
+    const prefix = raw.slice(0, i).toLowerCase()
+    if (prefix.includes("f") || prefix.includes("b") || prefix.includes("r")) return null
+    return unquote(raw)
+  }
+  if (first.type === "string") return staticLiteral(first)
+  if (first.type === "concatenated_string") {
+    let s = ""
+    for (const p of childNodes(first)) {
+      const part = staticLiteral(p)
+      if (part === null) return null
+      s += part
+    }
+    return s
+  }
+  return null
+}
+
 function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: BridgeFact[]): void {
   const routeNames = new Set(["route", "get", "post", "put", "patch", "delete"])
   const clientMethods = new Set(["get", "post", "put", "patch", "delete", "head", "options"])
@@ -910,9 +974,10 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
       }
       if (!clientMethods.has(prop) || !/^(requests|httpx|session|client|http)$/i.test(recv)) return
       const argList = kids[1]
-      const lits = argList ? stringLiterals(argList) : []
-      if (lits.length === 0) return
-      const path = normalizeBridgeRoutePath(lits[0]!)
+      // PY-R4-XL02: a STATIC literal path only — see pythonStaticPathArg.
+      const lit = argList ? pythonStaticPathArg(argList) : null
+      if (lit === null) return
+      const path = normalizeBridgeRoutePath(lit)
       if (!path) return
       const caller = enclosingFunctionName(node) ?? "(module)"
       out.push({
@@ -923,7 +988,7 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
         from: { kind: "symbol", name: caller, file: filePath, line: node.startPosition?.row + 1 },
         to: { kind: "route", name: path, method: prop.toUpperCase(), file: filePath },
         contractKey: routeContractKey(prop.toUpperCase(), path) ?? undefined,
-        witness: `${recv}.${prop}(${JSON.stringify(lits[0])})`,
+        witness: `${recv}.${prop}(${JSON.stringify(lit)})`,
         line: node.startPosition?.row + 1,
       })
     }
@@ -990,9 +1055,12 @@ function extractPythonSubprocess(root: TSNode, filePath: string, out: BridgeFact
     walk(argList, (n) => {
       if (n.type === "string") lits.push(unquote(String(n.text ?? "")))
     })
-    // A direct script literal with a known extension.
-    for (const lit of lits) {
-      if (!PY_SCRIPT_EXT.test(lit)) continue
+    // A direct script literal with a known extension — or a shell command string
+    // (`subprocess.run(["sh", "-c", "python3 tools/x.py"])`, `os.system("python3 x.py")`),
+    // where the script token is the path inside the command literal (PY-R4-XL04).
+    for (const raw of lits) {
+      const lit = /\s/.test(raw) ? spawnScriptToken(raw) : raw
+      if (!lit || !PY_SCRIPT_EXT.test(lit)) continue
       const targetLanguage = inferLanguageOfScript(lit)
       out.push({
         mechanism: "subprocess",
@@ -1001,7 +1069,7 @@ function extractPythonSubprocess(root: TSNode, filePath: string, out: BridgeFact
         certainty: "declared",
         from: { kind: "symbol", name: caller, file: filePath, line },
         to: { kind: "file", name: lit, file: lit },
-        witness: `${callee}(${JSON.stringify(lit)})`,
+        witness: `${callee}(${JSON.stringify(raw)})`,
         line,
         sourceLanguage: "python",
         ...(targetLanguage ? { targetLanguage } : {}),
@@ -1138,26 +1206,13 @@ const GENERATED_ARTIFACT_PATTERNS: ReadonlyArray<{ suffix: string; sourceExt: st
 ]
 
 function extractGeneratedCodeFacts(filePath: string, lang: string, out: BridgeFact[]): void {
-  const base = filePath.includes("/") ? filePath.slice(filePath.lastIndexOf("/") + 1) : filePath
-  const dir = filePath.includes("/") ? filePath.slice(0, filePath.lastIndexOf("/") + 1) : ""
-  for (const pat of GENERATED_ARTIFACT_PATTERNS) {
-    if (!base.toLowerCase().endsWith(pat.suffix.toLowerCase())) continue
-    const stem = base.slice(0, base.length - pat.suffix.length)
-    const source = pat.sourceExt ? `${dir}${stem}.${pat.sourceExt}` : ""
-    out.push({
-      mechanism: "generated-code",
-      role: "generates",
-      evidenceKind: "ast",
-      certainty: "declared",
-      from: { kind: "file", name: filePath, file: filePath },
-      to: { kind: "file", name: source || stem, file: source || undefined },
-      contractKey: source ? stem : undefined,
-      witness: `generated artifact convention ${JSON.stringify(base)} from ${JSON.stringify(source || "(unknown)")}`,
-      sourceLanguage: lang,
-      ...(pat.sourceExt ? { targetLanguage: pat.sourceExt === "proto" ? "protobuf" : pat.sourceExt === "resx" ? "" : "" } : {}),
-    })
-    return
-  }
+  // PY-R4-XL05: the generated-code convention is owned by bridge-extract-schema (it carries
+  // the single contract key `gen:<schema>` and the language inference). Reading it here
+  // too stored a SECOND fact per artifact with a bare-stem key (`service`), so one
+  // `service_pb2.py` produced three generated-code links against "a proto". This file keeps
+  // only the TS generator BANNER (extractTsGeneratedFacts); the filename conventions live
+  // in exactly one place.
+  void filePath; void lang; void out
 }
 
 function extractDartChannels(root: TSNode, filePath: string, out: BridgeFact[]): void {
@@ -1331,18 +1386,62 @@ function extractCFunctions(root: TSNode, filePath: string, lang: string, out: Br
     const nameNode = childNodes(fnDecl).find((c) => c.type === "identifier")
     const name = String(nameNode?.text ?? "")
     if (!name) return
+    // `PYBIND11_MODULE(native, m)` parses as a function_definition whose declarator is the
+    // MACRO call, not a C function. It is handled below as the abi-link PyInit_native entry;
+    // the macro name itself is not an ABI symbol and is not emitted as a generic `ffi` fact.
+    if (name === "PYBIND11_MODULE") return
+    // main (TS-C4-005): a plain C function is a boundary only when EXPORTED (non-static,
+    // not main, or with default visibility). PyInit_<module> entries are non-static, so
+    // they pass this guard and keep the CPython extension ABI handling below.
     if (!isExported(node)) return
+    // PY-R4-XL07: a CPython extension entry point `PyInit_<module>` is the C symbol the
+    // interpreter resolves when importing the built extension; it is an ABI export like any
+    // other. Emitted as an abi-link binds fact keyed on the entry symbol, with the module
+    // name kept in the witness — so it is visible, and never guessed as a Python symbol.
+    const isPyInit = name.startsWith("PyInit_")
     out.push({
-      mechanism: "ffi",
+      mechanism: isPyInit ? "abi-link" : "ffi",
       role: "binds",
       evidenceKind: "ast",
       certainty: "declared",
       from: { kind: "symbol", name, file: filePath, line: node.startPosition?.row + 1 },
       to: { kind: "external", name, file: filePath },
       contractKey: name,
-      witness: `${lang} exported function definition ${name}`,
+      witness: isPyInit
+        ? `${lang} CPython extension entry ${name} (module ${name.slice("PyInit_".length)})`
+        : `${lang} exported function definition ${name}`,
       line: node.startPosition?.row + 1,
       sourceLanguage: lang,
+    })
+  })
+  // pybind11: `PYBIND11_MODULE(native, m) { ... }` expands at build time to the CPython
+  // entry point `PyInit_native` (the macro's first argument is the module name and the
+  // generated symbol is `PyInit_<module>`). That is a real shared-library export, so it is
+  // emitted as an abi-link binds fact keyed on `PyInit_<module>`; a pybind11 module and a
+  // hand-written CPython extension therefore declare the same ABI entry. `m.def("add", ...)`
+  // method names are Python-visible module attributes, NOT ABI symbols — they are NOT
+  // emitted here (a ctypes binder `lib.add` cannot bind them; documented limit).
+  walk(root, (node) => {
+    if (node.type !== "function_definition") return
+    const fnDecl = childNodes(node).find((c) => c.type === "function_declarator")
+    const headName = String(childNodes(fnDecl ?? node).find((c) => c.type === "identifier")?.text ?? "")
+    if (headName !== "PYBIND11_MODULE") return
+    const params = childNodes(fnDecl!).find((c) => c.type === "parameter_list")
+    const paramsText = String(params?.text ?? "")
+    const modName = paramsText.replace(/^\(/, "").split(",")[0]?.trim() ?? ""
+    if (!modName || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(modName)) return
+    const entry = `PyInit_${modName}`
+    out.push({
+      mechanism: "abi-link",
+      role: "binds",
+      evidenceKind: "ast",
+      certainty: "declared",
+      from: { kind: "symbol", name: entry, file: filePath, line: node.startPosition?.row + 1 },
+      to: { kind: "external", name: entry, file: filePath },
+      contractKey: entry,
+      witness: `pybind11 PYBIND11_MODULE(${modName}, ...) entry ${entry}`,
+      line: node.startPosition?.row + 1,
+      sourceLanguage: "cpp",
     })
   })
 }

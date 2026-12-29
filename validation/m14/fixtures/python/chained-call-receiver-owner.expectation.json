@@ -1,0 +1,16 @@
+{
+  "fixtureId": "python/chained-call-receiver-owner",
+  "language": "python",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "R4-03: a call whose receiver is itself a CALL (`Svc.create().send()`, `make_payload().send()`) named a member on a value whose type the source DOES write down — the callee's return annotation. The receiver was a multi-dot chain, so the one-dot owner rule abstained and the row stayed unowned. `chainedCallReceiverOwner` reads the last top-level dot's receiver text as a single balanced call and consults the same return-annotation map that types `w = Svc.create()`. Evidence is `return-annotation`.",
+  "expectRelationships": [
+    { "type": "calls", "from": "run", "target": "send", "meta.owner": "Payload", "meta.ownerEvidence": "return-annotation", "note": "make_payload().send() — module function return annotation" },
+    { "type": "calls", "from": "run2", "target": "send", "meta.owner": "Payload", "meta.ownerEvidence": "return-annotation", "note": "Svc.create().send() — classmethod return annotation" },
+    { "type": "calls", "from": "run3", "target": "send", "note": "x.foo().send(): x is untyped, so the chain stays unowned" },
+    { "type": "calls", "from": "run4", "target": "send", "note": "unknown_factory() has no written return annotation, so the chain stays unowned" }
+  ],
+  "forbidRelationships": [
+    { "type": "calls", "from": "run3", "target": "send", "meta.owner": "Payload" },
+    { "type": "calls", "from": "run4", "target": "send", "meta.owner": "Payload" }
+  ]
+}

@@ -246,6 +246,41 @@ async function main(): Promise<void> {
   )
   check("Python comment/string only yields NO fact", negPy.length === 0, JSON.stringify(negPy))
 
+  // ── Python false-positive negatives (PY-R4-XL01, measured on the requests corpus) ──
+  // `send`/`publish`/`subscribe`/`consume` are ordinary method names on sockets, HTTP
+  // responses and local emitters; a bytes literal is not a topic. requests' own test suite
+  // (`sock.send(b'HTTP/1.1 200 OK\r\n\r\n')`) was stored as two Kafka topics before the fix.
+  const negPy2 = await factsFor(
+    "neg_socket.py",
+    [
+      `sock.send(b'HTTP/1.1 200 OK\\r\\n\\r\\n')`,
+      `self.connection.send('chunk')`,
+      `r.connection.send('x')`,
+      `self.publish('events')`,
+      `def send(self, data): pass`,
+      `emitter.subscribe('events')`,
+      `producer.send(f'orders-{n}')`,
+      `producer.send(b'orders')`,
+    ].join("\n"),
+  )
+  check("Python socket/HTTP send, non-broker receiver, f-string and bytes literal yield NO message-contract fact",
+    negPy2.length === 0, JSON.stringify(negPy2))
+
+  // A broker-named receiver (or one assigned from a broker constructor) still emits.
+  const pyBroker = await factsFor(
+    "broker_ok.py",
+    [
+      `from kafka import KafkaProducer, KafkaConsumer`,
+      `p = KafkaProducer()`,
+      `p.send('orders.created', b'x')`,
+      `consumer = KafkaConsumer('orders.created')`,
+      `bus.publish('events')`,
+    ].join("\n"),
+  )
+  check("Python broker constructor receiver still produces topic facts",
+    hasMsg(pyBroker, "requests", "orders.created") && hasMsg(pyBroker, "defines", "orders.created") && hasMsg(pyBroker, "requests", "events"),
+    JSON.stringify(pyBroker))
+
   const negC = await factsFor(
     "neg.c",
     [

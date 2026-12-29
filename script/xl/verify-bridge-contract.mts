@@ -160,6 +160,56 @@ async function main(): Promise<void> {
   const selfFacts = extractBridgeFacts({ language: "typescript", filePath: "self.ts", content: "", tree: (await ASTEngine.parseTree("app.ts", `export const s = "ROUTE_REQUESTS";`)).tree.rootNode })
   check("a plain constant string yields NO fact", selfFacts.length === 0, JSON.stringify(selfFacts))
 
+  // Negative (PY-R4-XL02, measured on the requests corpus): a Python HTTP client call with a
+  // DYNAMIC first argument (nested call, f-string, variable) is not a static route request;
+  // the literal text of an f-string used to be normalized into a key like `GET /"`.
+  const pyDynTree: any = await ASTEngine.parseTree("dyn_client.py",
+    `r = requests.get(httpbin("/status/204"))\n` +
+    `requests.get(f"https://localhost:{port}/", verify=x)\n` +
+    `url = "/status/200"\nrequests.get(url)\n` +
+    `requests.get("/static/ok")\n`)
+  const pyDynFacts: any[] = extractBridgeFacts({ language: "python", filePath: "dyn_client.py", content: "", tree: pyDynTree.tree.rootNode })
+  const pyHttpReqs = pyDynFacts.filter((f: any) => f.mechanism === "http-contract" && f.role === "requests")
+  check("a Python request with a dynamic/f-string argument yields NO http-contract fact (static literal only)",
+    pyHttpReqs.length === 1 && pyHttpReqs[0].contractKey === "GET /static/ok" && !pyHttpReqs.some((f: any) => (f.contractKey ?? "").includes('"') || (f.contractKey ?? "").includes("/status/204")),
+    JSON.stringify(pyHttpReqs))
+
+  // PY-R4-XL04: a shell-command spawn (`spawn("sh", ["-c", "python3 tools/x.py"])` and
+  // Python `os.system("python3 tools/x.py")`) must resolve the script TOKEN to the file
+  // and infer its language, not store the whole command line as the target path.
+  const shTree: any = await ASTEngine.parseTree("run.ts",
+    `import { spawn } from "node:child_process"\nspawn("sh", ["-c", "python3 tools/x.py"])\n`)
+  const shFacts: any[] = extractBridgeFacts({ language: "typescript", filePath: "run.ts", content: "", tree: shTree.tree.rootNode })
+  const shSpawn = shFacts.find((f: any) => f.mechanism === "subprocess")
+  check("sh -c spawn resolves the script token and infers its language",
+    shSpawn?.to?.name === "tools/x.py" && shSpawn?.targetLanguage === "python", JSON.stringify(shSpawn))
+  const pyShTree: any = await ASTEngine.parseTree("run.py", `import os\nos.system("python3 tools/x.py")\n`)
+  const pyShFacts: any[] = extractBridgeFacts({ language: "python", filePath: "run.py", content: "", tree: pyShTree.tree.rootNode })
+  const pyShSpawn = pyShFacts.find((f: any) => f.mechanism === "subprocess")
+  check("Python os.system shell command resolves the script token to the file",
+    pyShSpawn?.to?.name === "tools/x.py" && pyShSpawn?.targetLanguage === "python", JSON.stringify(pyShSpawn))
+
+  // PY-R4-XL07: CPython extension entry points (PyInit_<module>) and pybind11 modules
+  // (PYBIND11_MODULE(<module>, ...) -> PyInit_<module>) are abi-link exports keyed on the
+  // generated entry symbol; the macro name itself is not a symbol. Cython .pyx/.pxd stay
+  // unrouted (no grammar) — documented limit, not a silent parse.
+  const pyExtC: any = await ASTEngine.parseTree("ext.c",
+    `#include <Python.h>\nPyMODINIT_FUNC PyInit_native(void) { return PyModule_Create(&m); }\n`)
+  const pyExtCFacts: any[] = extractBridgeFacts({ language: "c", filePath: "ext.c", content: "", tree: pyExtC.tree.rootNode })
+  check("C PyInit_native is an abi-link export",
+    pyExtCFacts.some((f: any) => f.mechanism === "abi-link" && f.role === "binds" && f.contractKey === "PyInit_native"),
+    JSON.stringify(pyExtCFacts))
+  const pyExtCpp: any = await ASTEngine.parseTree("ext.cpp",
+    `int add(int a, int b) { return a + b; }\nPYBIND11_MODULE(native, m) {\n  m.def("add", &add);\n}\n`)
+  const pyExtCppFacts: any[] = extractBridgeFacts({ language: "cpp", filePath: "ext.cpp", content: "", tree: pyExtCpp.tree.rootNode })
+  check("pybind11 PYBIND11_MODULE(native) is abi-link PyInit_native and not a fake macro symbol",
+    pyExtCppFacts.some((f: any) => f.mechanism === "abi-link" && f.contractKey === "PyInit_native") &&
+      !pyExtCppFacts.some((f: any) => f.contractKey === "PYBIND11_MODULE"),
+    JSON.stringify(pyExtCppFacts))
+  let pyxUnsupported = false
+  try { await ASTEngine.parseTree("mod.pyx", "cdef int x = 1\n") } catch { pyxUnsupported = true }
+  check("Cython .pyx is not routed (documented unsupported language)", pyxUnsupported)
+
   // Negative (TypeScript lane, TS-B3-001 class): a CLIENT call `api.get('/x')` is a request,
   // never a route DEFINITION — a definition needs a handler argument (`app.get('/x', h)`).
   // A definition fact here would register the client function as the server side and make a

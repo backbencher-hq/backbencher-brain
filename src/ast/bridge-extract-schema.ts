@@ -769,15 +769,24 @@ function extractGeneratedBannerFacts(root: TSNode, filePath: string, lang: strin
   const found = bannerSource(root)
   if (!found) return
   const schema = found.schema
-  const targetLang = inferLanguageFromFile(schema)
+  // PY-R4-XL05: protoc writes `# source: service.proto` next to the generated file, while the
+  // schema ships as `schema/service.proto` (or repo-relative `proto/service.proto`). A
+  // relative banner token is anchored to the GENERATED FILE's own directory so the two
+  // sides name one path; the unanchored token is not also stored (one contract key per
+  // artifact, or the same generated file links to "a proto" every time).
+  const dir = filePath.includes("/") ? filePath.slice(0, filePath.lastIndexOf("/") + 1) : ""
+  const anchored = schema.startsWith("/") || schema.startsWith("./") || schema.startsWith("../") || !dir
+    ? schema
+    : `${dir}${schema}`
+  const targetLang = inferLanguageFromFile(anchored)
   out.push({
     mechanism: "generated-code",
     role: "generates",
     evidenceKind: "marker-comment",
     certainty: "declared",
     from: { kind: "file", name: filePath, file: filePath },
-    to: { kind: "file", name: schema, file: schema },
-    contractKey: `gen:${schema}`,
+    to: { kind: "file", name: anchored, file: anchored },
+    contractKey: `gen:${anchored}`,
     witness: `generated banner names source ${JSON.stringify(schema)}`,
     line: found.line,
     sourceLanguage: lang,
@@ -840,6 +849,21 @@ function extractGeneratedConventionFacts(filePath: string, lang: string, out: Br
 
 const TS_LANES = new Set(["typescript", "tsx", "javascript", "jsx", "mts", "cts", "mjs", "cjs"])
 
+/** Drop `generated-code` facts whose contractKey is already claimed by a banner fact
+ *  (`bannerKeys`), keeping the earlier (banner) row. PY-R4-XL05. */
+function out_dedupe(facts: BridgeFact[], bannerKeys: ReadonlySet<string>): BridgeFact[] {
+  const seen = new Set<string>()
+  const out: BridgeFact[] = []
+  for (const f of facts) {
+    const key = `${f.mechanism}|${f.contractKey ?? ""}|${f.from?.name ?? ""}|${f.to?.name ?? ""}`
+    if (f.mechanism === "generated-code" && f.contractKey && bannerKeys.has(f.contractKey) && f.evidenceKind !== "marker-comment") continue
+    if (seen.has(key)) continue
+    seen.add(key)
+    out.push(f)
+  }
+  return out
+}
+
 /** Entry point. Returns schema-contract and generated-code bridge facts for the
  *  schema languages (json, yaml, graphql, protobuf) and the non-TS generated
  *  artifact conventions. A malformed tree yields no facts, not a failed index. */
@@ -869,15 +893,28 @@ export function extractBridgeSchemaFacts(input: BridgeSchemaExtractInput): Bridg
     // A malformed tree yields no schema facts, not a failed index.
   }
   if (!TS_LANES.has(lang)) {
+    // PY-R4-XL05: a file's generated-code fact is ONE contract per artifact. A generator
+    // banner is the exact source (`# source: x.proto`); the filename CONVENTION is only
+    // the fallback when there is no banner. When both fire on the same file with the same
+    // contract key (`gen:x.proto`) they used to emit two rows and two identical links.
+    const before = facts.length
     try {
       extractGeneratedBannerFacts(root, filePath, lang, facts)
     } catch {
       // ignore
     }
+    const hadBanner = facts.length > before
     try {
       extractGeneratedConventionFacts(filePath, lang, facts)
     } catch {
       // ignore
+    }
+    if (hadBanner) {
+      const bannerKeys = new Set(facts.slice(before, before + 1).map((f) => f.contractKey ?? ""))
+      // Keep the banner fact and drop any convention fact that names the SAME contract key.
+      const kept = out_dedupe(facts, bannerKeys)
+      facts.length = 0
+      facts.push(...kept)
     }
   }
   // Deduplicate on the whole fact identity (a path pair cannot repeat, but a
