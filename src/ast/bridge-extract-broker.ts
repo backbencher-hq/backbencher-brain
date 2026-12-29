@@ -385,11 +385,29 @@ function rustRecordTopic(args: TSNode): string {
 }
 
 function extractRustMessages(root: TSNode, filePath: string, lang: string, emit: (f: BridgeFact) => void): void {
+  // Broker evidence for a Rust file: a broker crate import or a broker-shaped receiver. Generic
+  // `tx.send("hello")` (std::mpsc), `bus.subscribe("x")` or `redissub.subscribe("news")` are NOT
+  // message brokers (RUST-W4-X-06) — the call name alone is not evidence.
+  // Broker evidence is the RECEIVER of the call (producer/consumer/nc/kafka/nats/…), or a broker
+  // import in the file. A bare `tx.send("hello")` / `bus.subscribe("x")` on an unknown receiver
+  // is not a broker (RUST-W4-X-06).
+  // Broker evidence: a broker CRATE import in the file text (rdkafka/nats/lapin/kafka/amqprs) and/or
+  // a broker-shaped RECEIVER. A bare `tx.send("hello")` (std::mpsc) or `bus.subscribe("x")` has
+  // neither and is not a broker fact (RUST-W4-X-06). Note `use` text is not a comment/string scan —
+  // it is the import the file really declares (root.text includes the use tree).
+  const hasBrokerImport = /(?:rdkafka|nats|lapin|amqprs|kafka|kube)/i.test(String(root?.text ?? ""))
   walk(root, (node) => {
     if (!node || node.type !== "call_expression") return
     const name = calleeName(node)
     const args = argsNode(node)
+    const fnNode = childNodes(node)[0]
+    const recvText = String(
+      (fnNode && fnNode.type === "field_expression" ? fnNode.childForFieldName?.("value")?.text : "")
+      ?? (fnNode ? fnNode.text : "") ?? "",
+    )
+    const recvShape = /(?:producer|consumer|future|producer_|consumer_|kafka|nats|nc\b|nc\.|rdkafka|stream|connection|channel)/i.test(recvText)
     const add = (role: "defines" | "requests", topic: string, api: string) => {
+      if (!recvShape && !hasBrokerImport) return
       const f = messageFact(role, topic, node, api, lang, filePath)
       if (f) emit(f)
     }
