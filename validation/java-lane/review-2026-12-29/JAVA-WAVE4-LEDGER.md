@@ -144,3 +144,34 @@ npx tsx script/java-lane/guard-static-receiver.ts
 npx tsx script/java-lane/guard-c5-cross-file-receiver.ts
 npx tsx script/tools/verify-regex-policy.ts
 ```
+
+
+## Progress snapshot (2026-12-29, mid-wave)
+
+Commits on `java-wave4-2026-12-29` so far:
+- `3115454ea` (core) — receiver-position import claim for library-owner rows (`receiverImport` +
+  `importedBindings` evidence; all four owner-channel decline reasons); 3 fixtures (suite 125 → 128).
+- `eaab94f09` (lead) — a receiver-imported external type is NOT a same-named project class
+  (owner channel + gate mirror decline; JLS 6.4.1 shadowing) — `JAVA-W4-L-004`.
+- `1f763b7e8` (core) — in-file nested `Outer.Inner` receiver resolves to its simple owner leaf.
+- `5a2aef5e3` / `14135e98b` (lead) — gate models the store's `r1-imported-from` channel (+ counter,
+  + 3 control arms) — `JAVA-W4-L-003`.
+- `0fe3e4eeb` (lead) — store treats `receiverImport` like `importedBinding` (refused name binding +
+  declared external, aligned with the gate's bindOK) — `JAVA-W4-L-006`.
+
+Measured so far:
+- Receiver-import claim population: 3,366 of 7,335 owner-bearing unresolved rows in a 600-file
+  sample (**45.9%**) are claimable (ownerAbsent 2,705 · noMember 384 · chainAmbiguous 147 ·
+  ownerAmbiguous 130).
+- Gate-modeling gap: 2,447 of 28,098 sampled non-resolved rows carry `importedFrom` and are bound
+  by production's `r1-imported-from`; the gate now models it (verified: the 2-file corpus resolves
+  the nested `Settings.OutputType` target, `importedFrom channel: 1 row`).
+- Fixtures 128/128 · tsc 0 · bridge-contract 34/34 · bridge-langs 81/81 · bridge-broker 37/37 ·
+  graph-bridges 18/18 · resolution-fixes 48/48 · regex policy PASS · Java guards GREEN · store e2e PASS.
+
+In flight at snapshot time (uncommitted, by the two teammates): `bridge-extract.ts` /
+`bridge-extract-langs.ts` / `cross-language-bridges.ts` (Java gRPC, bounded-path read scope
+`readScope`, more language coverage) — the suite above is run WITH those edits in the tree.
+
+Still open after this snapshot: the wave-4 after-arm (whole-population) has not been measured yet;
+`ROUND4-CORE.md` / `ROUND4-XLANG.md` are not written yet; merge into `main` pending.
