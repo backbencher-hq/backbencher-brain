@@ -3423,6 +3423,40 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       // every lambda in the file, and a single missed decrement would silently re-open this
       // defect for the rest of the walk.
       if (this.insideNonClassScope(node)) return
+      // `__slots__ = ("a", "b")` DECLARES THE SLOT NAMES AS CLASS ATTRIBUTES (PY-R4-A05).
+      // CPython's own citation: `vars(C)` for a class whose body is only `__slots__ = ("a", "b")`
+      // contains `a` and `b` (and `__slots__`) — the slot descriptor is a class attribute, and a
+      // later `self.a` read resolves through it. The analyzer published only `__slots__` (the
+      // assignment target) and missed the declared names, so `contains`/member lookups could not
+      // reach the slot. Read the literal string elements of the RHS tuple/list/single string; a
+      // non-literal RHS (a computed name) proves nothing and is skipped, as is a class with a
+      // non-literal element. Each slot is a `property` member at the slot string's own line.
+      if (left?.type === "identifier" && left.text === "__slots__") {
+        const rhs = node.childForFieldName("right")
+        const slotStrings: Node[] = []
+        const collectSlotStrings = (m: Node | null | undefined): void => {
+          if (!m) return
+          if (m.type === "string") { slotStrings.push(m); return }
+          if (m.type === "tuple" || m.type === "list" || m.type === "set") {
+            for (let i = 0; i < m.namedChildCount; i++) collectSlotStrings(m.namedChild(i))
+          }
+        }
+        collectSlotStrings(rhs)
+        for (const sn of slotStrings) {
+          const raw = pyStringLiteralContent(sn.text)
+          if (raw === null || !isPyIdentifier(raw)) continue
+          if (ctx.symbols.some((sym) => sym.ownerName === ctx.currentClass && sym.name === raw)) continue
+          ctx.symbols.push({
+            name: raw,
+            kind: ASTEngine.SymbolKind.Property,
+            range: this.nodeToRange(sn),
+            ownerName: ctx.currentClass,
+            ownerKind: ASTEngine.SymbolKind.Class,
+            visibility: this.pythonVisibility(raw),
+            metadata: { pythonSpecific: true, isClassVariable: true, isSlot: true },
+          })
+        }
+      }
       for (const t of targetNodes) {
         ctx.symbols.push({
           name: t.text,

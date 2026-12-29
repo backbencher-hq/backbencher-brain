@@ -1,0 +1,23 @@
+{
+  "fixtureId": "python/slots-declare-class-attributes",
+  "language": "python",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "R4-A05: `__slots__ = (\"a\", \"b\")` declares the slot names as class attributes — CPython's `vars(C)` for a slots-only class returns a, b and __slots__. The analyzer published only the `__slots__` assignment target, so the declared names were unreachable as members. Each literal string element of a tuple/list/single-string `__slots__` is now a `property` member at the slot string's own line (isSlot), and the oracle derives the same `contains`. The tuple `(\"const\", SOME_NAME)` contributes only its literal element.",
+  "expectSymbols": [
+    { "name": "a", "kind": "property", "ownerName": "SlotsOnly" },
+    { "name": "b", "kind": "property", "ownerName": "SlotsOnly" },
+    { "name": "only", "kind": "property", "ownerName": "SlotsSingle" },
+    { "name": "x", "kind": "property", "ownerName": "SlotsList" },
+    { "name": "y", "kind": "property", "ownerName": "SlotsList" },
+    { "name": "const", "kind": "property", "ownerName": "SlotsComputed" },
+    { "name": "__slots__", "kind": "property", "ownerName": "SlotsOnly" }
+  ],
+  "expectRelationships": [
+    { "type": "contains", "from": "SlotsOnly", "target": "a" },
+    { "type": "contains", "from": "SlotsList", "target": "y" },
+    { "type": "contains", "from": "SlotsComputed", "target": "const" }
+  ],
+  "forbidSymbols": [
+    { "name": "SOME_NAME", "kind": "property", "note": "a non-literal slot element is a computed name, not a declaration" }
+  ]
+}

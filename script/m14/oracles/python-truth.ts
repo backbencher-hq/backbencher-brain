@@ -1791,6 +1791,30 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
       // The grammar gives a bare `name: bytes` in a class body as an
       // `expression_statement` holding a `type`, so there is no `left` field to read;
       // the declared name is the `type` node's own first child identifier.
+      // PY-R4-A05: `__slots__ = ("a", "b")` declares the slot NAMES as class attributes (CPython:
+      // `vars(C)` for a slots-only class contains a, b and __slots__), and the analyzer publishes
+      // one `property` member per slot name at the slot string's own line. Derived here from the
+      // literal tuple/list/single string; a non-literal element contributes nothing.
+      if (left && left.type === "identifier" && left.text === "__slots__") {
+        const rhs = n.childForFieldName("right")
+        const slotNames: Array<{ name: string; line: number }> = []
+        const collectSlots = (m: any): void => {
+          if (!m) return
+          if (m.type === "string") {
+            const raw = String(m.text ?? "").trim()
+            let content = raw
+            const quoteAt = raw.search(/["']/)
+            if (quoteAt >= 0) content = raw.slice(quoteAt + 1, raw.length - 1)
+            if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(content)) slotNames.push({ name: content, line: m.startPosition.row + 1 })
+            return
+          }
+          if (m.type === "tuple" || m.type === "list" || m.type === "set") {
+            for (let i = 0; i < m.namedChildCount; i++) collectSlots(m.namedChild(i))
+          }
+        }
+        collectSlots(rhs)
+        for (const sn of slotNames) add("contains", cls, containsTarget(cls, sn.name), sn.line)
+      }
       const nameNode = left && left.type === "identifier"
         ? left
         : n.type === "expression_statement" && n.namedChildCount > 0 && n.namedChild(0).type === "type"
