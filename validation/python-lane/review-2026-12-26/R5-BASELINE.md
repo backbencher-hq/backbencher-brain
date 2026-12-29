@@ -22,3 +22,16 @@ Python: calls 2070/1138 resolved, uses 1487/1066, contains 1026/1026, imports 59
 references 565/267, decorates 142/5, overrides 64/64, extends 63/43, instantiates 35/35,
 exports 25/25, implements 3/0.
 XL facts: import-path 279 only; links 0 (no cross-family counterpart in requests).
+
+## Ambiguous / unresolved by analyzer reason (whole population, from the verdict artifact)
+- calls (538,427): dispatch-on-receiver AMBIG 140,522 / RESOLVED 16,065 / UNRESOLVED 13,931;
+  bare-name-callee AMBIG 74,595 / RESOLVED 88,219; external-member-call AMBIG 42,213 / UNRESOLVED 31,426 /
+  RESOLVED 15,389; dispatch-on-parameter AMBIG 34,048 / RESOLVED 41,150 / UNRESOLVED 13,662;
+  local-callee UNRESOLVED 13,048.
+- uses (430,058): member-read AMBIG 349,219 / RESOLVED 54,695 / UNRESOLVED 25,240.
+- decorates (32,257): AMBIG 14,123 / UNRESOLVED 10,453 / EXTERNAL 3,252 / RESOLVED 1,729 / VIA_LEAF 2,700.
+- imports (99,825): EXTERNAL 39,628 / RESOLVED 25,100 / MODULE_ITEM 23,506 / AMBIG 11,565.
+
+The dominant ambiguous causes are receiver-type-dependent calls (dispatch-on-receiver, member-read):
+the analyzer has no receiver type for most member calls/reads. Static type evidence the analyzer
+can still add (annotations, return types, container elements, narrowing) is the lever.
