@@ -14,8 +14,8 @@ declaration truthful, and merge to main only when green.
 
 | ID | Sev | Area | Status | Note |
 |---|---|---|---|---|
-| RUST-E-06 | P2 | performance | PARTIAL | remaining whole-tree passes not merged; ~65–130 ms/file analyze vs ~4–10 ms parse |
-| RUST-E-13 | P3 | performance | PARTIAL | function-item list shared between two passes; two more per-function body walks remain |
+| RUST-E-06 | P2 | performance | PARTIAL — RULED (wave 3 measurement, PASS-W3-D-RESIDUAL2 §perf) | the cost is web-tree-sitter node-wrapper marshalling (781k `.type`, 205k `childCount`, 102k `child()` on one 136 KB file), not JS loops: caching ancestor chains / enclosingMods gave no win (reverted). The real levers are a TreeCursor rewrite of the whole-tree passes and fusing ~9 passes into 3 — a large refactor with regression risk, not done in this wave. Two concrete wins landed: function-item list shared between the two per-function passes (RUST-E-13) and the isFile stat cache (febb981d7). |
+| RUST-E-13 | P3 | performance | PARTIAL | the function-item list is collected once and shared between the two per-function passes (9a63e8de9); the remaining body walks are part of the E-06 pass-fusion question |
 | RUST-E-09 | P3 | claims | WONTFIX (checked) | manifest facts are cached per directory including the empty no-manifest result, and workspace discovery is cached per project+dir (RUST_WORKSPACE_DIRS, manifestFactsOf); the per-claim cost is path joins, not per-claim stat. Wave-3 probe on a manifest-less project showed no measurable climb cost. |
 
 ## Wave 3 issue table
@@ -27,7 +27,7 @@ declaration truthful, and merge to main only when green.
 | RUST-W3-X-03 | Medium | cross-language | actix `web::resource`, warp `path(...).and_then(...)` routes not extracted | PASS-W3-B-XL.md | FIXED (166b8eada) | actix/warp arms added; probe emits GET /b, GET /d, GET /c, GET /users/id with handlers |
 | RUST-W3-X-04 | Medium | cross-language | tonic/gRPC facts absent; proto schema-contract self-pairs so it never links to Rust | PASS-W3-B-XL.md, PASS-W3-C-GRPC.md | FIXED (f54def30a, 4619fb383) | proto rpc emits http-contract defines `POST /<pkg>.<Service>/<Rpc>`; Rust tonic impl/client emit defines/requests `POST /<Service>/<Rpc>`; bounded `grpcKeyMatches` pairs qualified↔bare gRPC keys; probes show protobuf↔go and protobuf↔rust links |
 | RUST-W3-X-05 | Medium | cross-language | generated .rs convention / build.rs / OUT_DIR not covered (banners with source are) | PASS-W3-B-XL.md | PARTIAL (e285e867b) | `.pb.rs` convention links its sibling `.proto` and is gated (85/85); bare `x.rs`, build.rs and OUT_DIR include remain open |
-| RUST-W3-X-06 | Low | cross-language | `#[link(name=…)]` library fact not extracted | PASS-W3-B-XL.md | OPEN (low) | — |
+| RUST-W3-X-06 | Low | cross-language | `#[link(name=…)]` library fact not extracted | PASS-W3-B-XL.md | WONTFIX (by design) | a library name has no counterpart artifact in the index (no shared-object symbol kind); emitting it would pair with nothing and is documented as not covered in rust.md. The ABI symbols inside the extern block ARE extracted as ffi binds. |
 | RUST-W3-X-14 | P1 | cross-language | old-plane FFI keyed `#[export_name]` on the Rust identifier, never the ABI name | PASS-C-XL.md RUST-X-14 | FIXED (29ce0a0c6) | analyzer emits ffiExportName; bridge uses it; probe pairs renamed_c |
 | RUST-W3-X-13 | P1 | cross-language | worker mapping dropped ffiExport so annotations never carried the marker | PASS-C-XL.md RUST-X-13 | FIXED (29ce0a0c6) | pool-worker forwards ffiExport/ffiExportName |
 | RUST-W3-X-10 | P1 | cross-language | old-plane ROUTE_REQUESTS had no Rust client and old Rust HTTP had no defined; legacy arm only | PASS-C-XL.md RUST-X-10 | FIXED (7681d8c62) | Rust request patterns (reqwest/ureq/surf/hyper, Client::new().get, client c) + candidate prefilter; probe pairs a Rust #[get] route with a Rust reqwest::get call |
@@ -41,7 +41,7 @@ declaration truthful, and merge to main only when green.
 | RUST-W3-R-04 | P1 | metadata | `_receiverTypeCandidate` leaked on files with no declared members (early return) | PASS-W3-A-RESIDUAL.md | FIXED (ef34d7a0e) | cleanup runs unconditionally |
 | RUST-W3-R-05 | P2 | reads | lifetime identifier (`'de`, `'l`) published spurious `uses` | PASS-W3-A-RESIDUAL.md | FIXED (ef34d7a0e) | lifetime parent guard in handleIdentifierRead |
 | RUST-W3-R-07 | P2 | declaration | 6 unruled edges (138,501 vs 138,495 rulings) | PASS-W3-A-RESIDUAL.md | FIXED (c028479e7) | declaration refreshed from the wave-3 arm |
-| RUST-W3-R-08 | P3 | claims | bare derive arg has no packageScope | PASS-W3-A-RESIDUAL.md | OPEN (low; few dozen rows) | — |
+| RUST-W3-R-08 | P3 | claims | bare derive arg has no packageScope | PASS-W3-A-RESIDUAL.md | WONTFIX | a bare derive arg could only be claimed when a Cargo dependency is literally named the trait (`Serialize`, `Clone`) — a manifest package name is case-sensitive and never matches the trait; claiming would assert a manifest relationship that does not exist. |
 | RUST-W3-R-09/10/11 | P3 | claims | implements/decorates/imports residuals are legitimately unclaimed | PASS-W3-A-RESIDUAL.md | WONTFIX (classified, ruled) | — |
 | RUST-W3-R-12 | P3 | symbols | wave-2 fixes verified in-tree | PASS-W3-A-RESIDUAL.md | VERIFIED | — |
 
