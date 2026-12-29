@@ -88,7 +88,7 @@
 | Field | Supported? | How extracted (AST node/field) |
 | --- | --- | --- |
 | name | ✅ | `function_definition` → `name` identifier; `class_definition` → `name` identifier; `decorated_definition` unwraps to the inner definition (range includes the decorators, matching the JS family); methods → method name; `assignment` in class body → assigned identifier (Property); enum members → `enum_member` via constant-value assignment; `import`-derived re-export aliases |
-| kind | ✅ | class → Class; enum subclass (`class X(Enum)`, `IntEnum`, `StrEnum`, `Flag`, `IntFlag`) → Enum, member values → EnumMember; def → Function; method in class body → Method; class-body assignment → Property; module-scope `T = TypeVar(...)` → Variable; `__all__` exports |
+| kind | ✅ | class → Class; enum subclass (`class X(Enum)`, `IntEnum`, `StrEnum`, `Flag`, `IntFlag`) → Enum, member values → EnumMember; def → Function; method in class body → Method; class-body assignment → Property; **`__slots__ = (...)` string names → Property members (isSlot, at the slot string's line)**; module-scope `T = TypeVar(...)` → Variable; `__all__` exports |
 | qualified/container name | ✅ | `ownerName`/`ownerKind` from the nearest enclosing class scope; module-level symbols are ownerless (Python has no module declaration — JS-family contract) |
 | range (start/end line + column) | ✅ | `node.startPosition`/`endPosition` via `nodeToRange`; decorated definitions span decorator → body end |
 | parameters | ✅ | `parameters` → `identifier` / `typed_parameter` / `default_parameter` (name only; never symbols) / `list_splat_pattern` / `dictionary_splat_pattern`; async functions use `function_definition` with the anonymous `async` token (grammar emits no `async_function_definition`) |
