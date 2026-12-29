@@ -272,6 +272,18 @@ export function typePositionNodes(root: any): Set<string> {
       mark(n)
       return
     }
+    // `x instanceof Qux` — the RIGHT operand of an instanceof binary expression is a TYPE
+    // position even when it lexes as a plain `identifier`: the analyzer emits the reference
+    // (`instanceof_check`) for declared AND undeclared names (`el instanceof HTMLElement`;
+    // type-usage-graph pins `param instanceof Qux`).
+    if (n.type === "binary_expression") {
+      const op = n.childForFieldName?.("operator")?.text
+      if (op === "instanceof") {
+        const right = n.childForFieldName?.("right")
+        if (right) mark(right)
+        return
+      }
+    }
     for (const c of named(n)) visit(c)
   }
   visit(root)
