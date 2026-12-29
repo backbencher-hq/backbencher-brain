@@ -63,3 +63,36 @@ Unresolved by policy:
   (JA-065/066 on main). Decide + fix TS parity.
 - TS-A3-O1 chained `new Ns.W().run()`; TS-A3-O3 callback cast attribution.
 - Full grammar/symbol audit + relationship-kind audit; perf of analyzer hot paths.
+
+## Cross-language baseline on the round-5 element-plus store (.ts-store-r5)
+
+- Bridge facts: **3,270** — import-path 2,951 (imports), message-contract 315 (requests),
+  http-contract 4 (requests). No ffi / subprocess / generated-code / schema-contract in this
+  corpus (a Vue UI library has no native addon, no scripts crossing languages, no protobuf/GraphQL).
+- Bridge links: **458** — import-path only: typescript→vue 338, tsx→vue 112, typescript→scss 5,
+  vue→typescript 2, typescript→css 1. Every one carries a `witness` whose quoted specifier equals
+  its `to_name` (458/458 verified, 0 mismatches).
+- Cross-language relationship rows (`is_cross_language=1`): 968 — vue→typescript 684,
+  typescript→vue 229, tsx→vue 59; by mechanism import-path 2,288 (all rows incl. non-source),
+  include-chain 34.
+- Files by language: typescript 1,047, vue 1,008, scss 170, tsx 141, markdown 115, json 53,
+  yaml 37, bash 5, javascript 4, html 2, css 1.
+
+### Open cross-language questions handed to lane C
+
+1. **Vue/TS `emitter.emit('<event>')` → message-contract facts (315 on element-plus, e.g.
+   `focus`, `blur`, `click`, `scroll`, `pick`, `visible-change`)**. The contract defines
+   message-contract as "a Kafka topic / SQS queue / Redis channel / event name shared across
+   services". Those Vue events are in-process component emitter events, not broker channels.
+   Today they pair with nothing in this corpus (0 message links), but a project that also has a
+   backend topic named `click`/`focus` would pair a Vue emitter with a broker define — a
+   potential FALSE cross-language claim. Decide: keep (contract says "event name"), or
+   restrict the TS emitter arm to broker-named receivers (producer/kafka/client/emitter assigned
+   from a broker lib), matching the `send()` guard the lane C round-4 fix added.
+2. **import-path link direction**: define_language=typescript, request_language=vue for a TS file
+   importing a `.vue` file — confirm the contract's define/request convention for self-pair
+   mechanisms is intended (it is documented as "self-pairs from → to"), and that readers
+   (bb_cross_language / hover / bb bridges) present it as an import edge, not a call.
+3. **TS↔GraphQL / OpenAPI / proto / gRPC / message / FFI / subprocess / generated-code**: none fire
+   on element-plus; the round-4C fixture gates cover them. Re-verify each on the round-4
+   bridge-contract fixture and record a per-mechanism truth check on a corpus that has them.
