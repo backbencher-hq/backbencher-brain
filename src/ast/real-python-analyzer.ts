@@ -6658,7 +6658,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       return ownerOfType(first)
     }
     type Hint = { owner: string; evidence: "annotation" | "assignment" | "annotation-element" | "return-annotation" }
-    type Scope = { startLine: number; endLine: number; hints: Map<string, Hint>; indexed: Map<string, string> }
+    type Scope = { startLine: number; endLine: number; hints: Map<string, Hint>; indexed: Map<string, string>; narrowed: Array<{ name: string; owner: string; startLine: number; endLine: number }> }
     const scopes: Scope[] = []
     /**
      * PY-R4-02: the element type of an ANNOTATED SELF ATTRIBUTE (`self.orders: list[Order]`),
@@ -6986,7 +6986,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
       return this.annotationMappingValueOwnerFn(typeNode)
     }
-    const collectBody = (body: Node | null, parameters: Node | null, enclosingClass?: string): { hints: Map<string, Hint>; indexed: Map<string, string> } => {
+    const collectBody = (body: Node | null, parameters: Node | null, enclosingClass?: string): { hints: Map<string, Hint>; indexed: Map<string, string>; narrowed: Array<{ name: string; owner: string; startLine: number; endLine: number }> } => {
       const seen = new Map<string, { count: number; owner?: string; evidence?: "annotation" | "assignment" | "return-annotation" }>()
       const bump = (name: string, owner?: string, evidence?: "annotation" | "assignment" | "return-annotation") => {
         if (name === "") return
@@ -7263,7 +7263,110 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         }
         addLoopElements(body)
       }
-      return { hints, indexed }
+      // ── `isinstance` NARROWING WITHIN THIS BODY (PY-R5-A03) ─────────────────────────────────
+      // A runtime type guard PROVES the type for the region it governs, statically:
+      //   - NEGATIVE guard: `if not isinstance(x, Foo): return/raise/continue/break` — the
+      //     statement after the `if` therefore has x: Foo for the REST OF THE BODY;
+      //   - `assert isinstance(x, Foo)` — the rest of the body (after the assert) has x: Foo;
+      //   - POSITIVE branch: `if isinstance(x, Foo): <block>` — INSIDE that block only, x: Foo.
+      // The guard's second argument must be ONE in-file class-like name (a tuple of classes or a
+      // non-class proves no single owner); the guarded name must be a parameter or local already
+      // bound in this body (a global would be a different proof); a name REBOUND anywhere in the
+      // body is a maybe and the narrowing is dropped for it. The narrowed region is a line range,
+      // checked in `receiverTypeOwner` before the ordinary hints (a guard is fresh evidence for
+      // the region it governs; it does not apply outside it).
+      const narrowed: Array<{ name: string; owner: string; startLine: number; endLine: number }> = []
+      {
+        const bodyEndLine = body ? body.endPosition.row + 1 : 0
+        const bodyStartLine = body ? body.startPosition.row + 1 : 0
+        // `isinstance(name, Foo)` -> { name, owner } with ONE class-like owner, or undefined.
+        const isinstanceOf = (n: Node): { name: string; owner: string } | undefined => {
+          if (n.type !== "call") return undefined
+          const fn = n.childForFieldName("function") ?? n.namedChild(0)
+          if (!fn || fn.type !== "identifier" || fn.text !== "isinstance") return undefined
+          const args = n.childForFieldName("arguments") ?? n.namedChild(1)
+          if (!args || args.namedChildCount !== 2) return undefined
+          const first = args.namedChild(0)
+          const second = args.namedChild(1)
+          if (!first || first.type !== "identifier" || !second) return undefined
+          // The class expression must be ONE identifier naming an in-file class-like type.
+          let clsNode: Node | null = second
+          if (clsNode.type === "type") clsNode = clsNode.namedChild(0)
+          if (!clsNode || clsNode.type !== "identifier") return undefined
+          const owner = clsNode.text
+          if (!classLike(owner)) return undefined
+          return { name: first.text, owner }
+        }
+        const stmtsOf = (b: Node): Node[] => {
+          const out: Node[] = []
+          for (let i = 0; i < b.namedChildCount; i++) {
+            const c = b.namedChild(i)
+            if (c) out.push(c)
+          }
+          return out
+        }
+        const collectNarrowed = (n: Node): void => {
+          if (n.type === "function_definition" || n.type === "lambda" || n.type === "class_definition") return
+          if (n.type === "if_statement") {
+            const cond = n.childForFieldName("condition")
+            const cons = n.childForFieldName("consequence")
+            const alt = n.childForFieldName("alternative")
+            // POSITIVE: `if isinstance(x, Foo): <cons>` — narrowed inside cons.
+            const pos = cond ? isinstanceOf(cond) : undefined
+            if (pos && cons) {
+              narrowed.push({ name: pos.name, owner: pos.owner, startLine: cons.startPosition.row + 1, endLine: cons.endPosition.row + 1 })
+            }
+            // NEGATIVE: `if not isinstance(x, Foo): return` — narrowed for the rest of the body.
+            if (cond && cond.type === "not_operator" && cons) {
+              const inner = cond.namedChild(0)
+              const neg = inner ? isinstanceOf(inner) : undefined
+              const exits = ((): boolean => {
+                for (const st of stmtsOf(cons)) {
+                  if (st.type === "return_statement" || st.type === "raise_statement" || st.type === "break_statement" || st.type === "continue_statement") return true
+                }
+                return false
+              })()
+              if (neg && exits) {
+                narrowed.push({ name: neg.name, owner: neg.owner, startLine: n.endPosition.row + 2, endLine: bodyEndLine })
+              }
+            }
+            // The negative guard's ALTERNATIVE (`else`) also has the narrowed name.
+            if (cond && cond.type === "not_operator" && alt) {
+              const inner = cond.namedChild(0)
+              const neg = inner ? isinstanceOf(inner) : undefined
+              if (neg) narrowed.push({ name: neg.name, owner: neg.owner, startLine: alt.startPosition.row + 1, endLine: alt.endPosition.row + 1 })
+            }
+          }
+          // `assert isinstance(x, Foo)` — the rest of the body after this statement.
+          if (n.type === "assert_statement") {
+            const first = n.namedChild(0)
+            const asrt = first ? isinstanceOf(first) : undefined
+            if (asrt) narrowed.push({ name: asrt.name, owner: asrt.owner, startLine: n.endPosition.row + 2, endLine: bodyEndLine })
+          }
+          for (let i = 0; i < n.namedChildCount; i++) {
+            const c = n.namedChild(i)
+            if (c) collectNarrowed(c)
+          }
+        }
+        if (body) collectNarrowed(body)
+        // A name REBOUND (more than one binding event) is a maybe; drop its narrowings. Also a
+        // narrowing referring to a name NOT bound in this body (module global) is not this proof.
+        for (const [name, e] of seen) {
+          if (e.count > 1) {
+            for (let i = narrowed.length - 1; i >= 0; i--) if (narrowed[i]!.name === name) narrowed.splice(i, 1)
+          }
+        }
+        for (let i = narrowed.length - 1; i >= 0; i--) {
+          if (!seen.has(narrowed[i]!.name)) narrowed.splice(i, 1)
+        }
+        // A narrowed name with an ANNOTATION already typed differently in this body is refused:
+        // the guard must not override a written annotation (e.g. `x: Other` then isinstance(x, Foo)).
+        for (let i = narrowed.length - 1; i >= 0; i--) {
+          const h = hints.get(narrowed[i]!.name)
+          if (h !== undefined && h.owner !== narrowed[i]!.owner) narrowed.splice(i, 1)
+        }
+      }
+      return { hints, indexed, narrowed }
     }
 
     // Every function body is a scope; the module is the fallback scope.
@@ -7278,8 +7381,8 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
           if (p.type === "module") break
         }
         const collected = collectBody(n.childForFieldName("body") ?? this.findChildByType(n, "block"), this.findChildByType(n, "parameters"), enclose)
-        if (collected.hints.size > 0 || collected.indexed.size > 0) {
-          scopes.push({ startLine: n.startPosition.row + 1, endLine: n.endPosition.row + 1, hints: collected.hints, indexed: collected.indexed })
+        if (collected.hints.size > 0 || collected.indexed.size > 0 || collected.narrowed.length > 0) {
+          scopes.push({ startLine: n.startPosition.row + 1, endLine: n.endPosition.row + 1, hints: collected.hints, indexed: collected.indexed, narrowed: collected.narrowed })
         }
       }
       for (let i = 0; i < n.namedChildCount; i++) {
@@ -7290,6 +7393,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     const moduleCollected = collectBody(rootNode, null, undefined)
     const moduleHints = moduleCollected.hints
     const moduleIndexed = moduleCollected.indexed
+    const moduleNarrowed = moduleCollected.narrowed
 
     // PERF (round 2): the lookup is asked once per member-position edge, and the first version
     // FILTERED and SORTED the whole `scopes` array on every call (plus a linear `.some()` over
@@ -7313,11 +7417,23 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       // simply has no hint when it is not provable, which is the honest absence).
       for (const s of scopesBySpan) {
         if (line < s.startLine || line > s.endLine) continue
+        // R5-A03: an `isinstance`/`assert` narrowing governs ONLY its own line range and is
+        // fresh evidence for the region it guards — checked before the ordinary hints.
+        for (const nr of s.narrowed) {
+          if (nr.name === receiverName && line >= nr.startLine && line <= nr.endLine) {
+            return { owner: nr.owner, evidence: "annotation" }
+          }
+        }
         const hit = s.hints.get(receiverName)
         if (hit) return hit
         // A name this scope BINDS but cannot type shadows the outer hint: the receiver here is
         // that binding, whose type is unknown, so no owner — not the outer type.
         if (shadowBySpan.get(`${s.startLine}:${s.endLine}`)?.has(receiverName)) return undefined
+      }
+      for (const nr of moduleNarrowed) {
+        if (nr.name === receiverName && line >= nr.startLine && line <= nr.endLine) {
+          return { owner: nr.owner, evidence: "annotation" }
+        }
       }
       return moduleHints.get(receiverName)
     }

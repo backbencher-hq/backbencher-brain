@@ -1,0 +1,16 @@
+{
+  "fixtureId": "python/isinstance-narrowing-owner",
+  "language": "python",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "R5-A03: an `isinstance(x, Foo)` guard is a static proof for the region it governs — the positive branch, the rest of the body after a negative `if not isinstance(...): return/raise/continue/break` guard, and the rest of the body after `assert isinstance(x, Foo)`. The guarded class must be ONE in-file class-like name (a tuple of classes proves no single owner), the name must be bound in the body and not rebound, and a written annotation that disagrees refuses the narrowing. The proof is line-ranged so it applies only inside its region; the evidence kind is `annotation` (the guard asserts the type).",
+  "expectRelationships": [
+    { "type": "calls", "from": "positive_branch", "target": "render", "line_number": 21, "meta.owner": "Widget", "meta.ownerEvidence": "annotation", "note": "if isinstance(x, Widget): x.render()" },
+    { "type": "calls", "from": "negative_guard", "target": "render", "line_number": 27, "meta.owner": "Widget", "meta.ownerEvidence": "annotation", "note": "after `if not isinstance(x, Widget): raise` — rest of body" },
+    { "type": "calls", "from": "assert_form", "target": "render", "line_number": 32, "meta.owner": "Widget", "meta.ownerEvidence": "annotation", "note": "after `assert isinstance(x, Widget)`" }
+  ],
+  "forbidRelationships": [
+    { "type": "calls", "from": "tuple_form", "target": "render", "meta.owner": "Widget", "note": "a tuple of classes proves no single owner" },
+    { "type": "calls", "from": "rebound", "target": "render", "meta.owner": "Widget", "note": "a name rebound in the guard body is a maybe" },
+    { "type": "calls", "from": "outside", "target": "render", "meta.owner": "Widget", "note": "an unguarded read proves nothing" }
+  ]
+}
