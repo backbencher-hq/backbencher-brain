@@ -38,7 +38,29 @@ and Java's cross-language relationships with every other language.
 
 ## New wave-4 items
 
-_To be filled from the new arm dump and the two review tracks._
+### JAVA-W4-L-001 (lead, P1) — library-owner rows: the receiver-position import claim
+**Finding.** The largest unresolved class is the owner channel's `ownerAbsent` (86,022 rows). On a
+500-file sample of `.tmp-java-w4/arm-before.txt`, 6,169 `ownerAbsent` rows have an owner; **2,662 of
+them name an owner type the file single-type-imports from an EXTERNAL specifier** (1,431 JVM, 1,231
+non-JVM: `org.eclipse.swt.widgets.Text`, `org.jetbrains...`, etc). The analyzer publishes the owner
+(`Text`) and the import (`org.eclipse.swt.widgets.Text`) but no claim, so the row stays NULL.
+
+**Contract that exists.** `metadata.receiverImport = { specifier, binding }` on a member-leaf row
+accessed on an imported receiver is a live claim kind: `incoming-rule.ts externalClaimOf` → 
+`importedBinding` with `position: "receiver"` → `verifyImportedBindingClaim` from the run's own
+import evidence → **`bindingVerified`** (bindOK; never folded into `resolved`). JS and Python emit
+it; Java does not. Verified with `classifyEdge`: receiver claim on `getText` → `bindingVerified`;
+target==binding → `bindingRefuted`; unimported specifier → `bindingRefuted`.
+
+**Action (assigned to java-deep-core):** emit `importedBindings`/`module` on external single-type
+import edges, and `receiverImport` on the use row when the owner is a single-type-imported external
+type, target is a plain member leaf, project index complete, and the project does NOT declare the
+owner. Fail-closed: a project-declared owner type is never claimed.
+
+### JAVA-W4-L-002 (lead) — importedFrom resolution seam landed in wave 3, now exercised
+`r1-imported-from` (wave-3 `6e12d2f20`) resolves ambiguous project-imported types; wave-3's L-018
+fixed the Java `package` qualifier in the project index, and L-019 made the static-import guard
+re-bind to the imported class. Verified by the two-layout probes (flat + Maven) on the wave-4 base.
 
 ## Verification gates
 
