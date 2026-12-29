@@ -6079,6 +6079,51 @@ currentPackage,
    * (`Helper.help()` — its receiver already names its owner, which the 2026-10-18 contract
    * and its fixture deliberately keep owner-less).
    */
+  /**
+   * JAVA-W4-C-002: the simple declaration name for a DOTTED owner that names an IN-FILE nested
+   * type. `A.Inner` resolves to `Inner` only when this file declares both a type scope named
+   * `Inner` that lies INSIDE a type scope named `A` — the qualifier chain proves the scope, and
+   * a project-only nested type (qualifier not declared in this file) is refused. Returns null
+   * otherwise, so the caller keeps the pre-existing "dotted owner is dropped" behaviour.
+   */
+  private javaNestedOwnerLeaf(dotted: string, index: JavaReceiverTypeIndex): string | null {
+    const parts = dotted.split(".")
+    if (parts.length < 2) return null
+    for (const p of parts) if (!isPlainJavaIdentifier(p)) return null
+    const leaf = parts[parts.length - 1]!
+    // THE WRITTEN QUALIFIER CHAIN, read as an enclosure chain of NAMED type scopes: the leaf's
+    // scope must sit inside a scope named `parts[k-2]` which sits inside `parts[k-3]`, ... and
+    // the outermost qualifier must be a top-level scope (no named enclosure). This is what makes
+    // `A.Inner` select A's Inner when the file ALSO declares `B.Inner` (typeScopesByName is keyed
+    // by simple name and would pick whichever was registered last), and what refuses a
+    // project-only nested type whose outer qualifier this file does not declare.
+    const enclosingNamed = (scope: JavaTypeScope): JavaTypeScope | null => {
+      let best: JavaTypeScope | null = null
+      for (const other of index.typeScopes) {
+        if (other === scope || other.name === undefined) continue
+        if (!(other.start <= scope.start && scope.end <= other.end)) continue
+        if (!best || other.start >= best.start) best = other
+      }
+      return best
+    }
+    // THE OWNER NAME MUST IDENTIFY ONE DECLARATION. The owner channel keys `byName` by the
+    // SIMPLE name, so a file declaring `A.Inner` and `B.Inner` (two `Inner` scopes) would make
+    // `owner:"Inner"` ambiguous project-wide and the channel would withdraw the name binding.
+    // The nested leaf is emitted only when the file declares exactly one type scope named `leaf`
+    // (the project-index count check in `javaTypeEligible` covers the cross-file case).
+    const sameName = index.typeScopes.filter((sc) => sc.name === leaf)
+    if (sameName.length !== 1) return null
+    const scope = sameName[0]!
+    let cursor: JavaTypeScope | null = scope
+    for (let i = parts.length - 2; i >= 0; i--) {
+      cursor = enclosingNamed(cursor!)
+      if (!cursor || cursor.name !== parts[i]) return null
+    }
+    // the outermost written qualifier must be top-level
+    if (enclosingNamed(cursor!) !== null) return null
+    return leaf
+  }
+
   private javaReceiverOwnerType(
     callNode: Node,
     index: JavaReceiverTypeIndex,
@@ -6096,7 +6141,21 @@ currentPackage,
       // (no owner) could still bind it. Drop the owner so the row keeps its name resolution.
       // The pinned fixture contract (receiver-owner-type) requires the WRITTEN SIMPLE NAME
       // for `List`/`Object` receivers, so bare library owners are deliberately kept.
-      if (fieldLocal.type.indexOf(".") !== -1) return null
+      //
+      // JAVA-W4-C-002 (wave-4 review, 2026-12-29): a dotted owner that IS an in-file nested
+      // type (`A.Inner` where `Inner` is declared inside `A` in this file) is resolved to its
+      // simple LEAF, which is the declaration name the owner channel keys by. The proof is the
+      // written chain itself: the leaf's type scope must sit inside the named qualifier's type
+      // scope, and the normal owner-resolvability guard must pass — otherwise the dotted owner
+      // is dropped exactly as before. A project-only nested type (qualifier not in this file)
+      // is NOT resolved: the index keys it by simple name with no containment proof here.
+      if (fieldLocal.type.indexOf(".") !== -1) {
+        const nestedLeaf = this.javaNestedOwnerLeaf(fieldLocal.type, index)
+        if (!nestedLeaf) return null
+        if (!this.javaTypeEligible(nestedLeaf, index, projectIndex)) return null
+        if (!this.javaOwnerResolvable(nestedLeaf, targetName, rowType, index, projectIndex)) return null
+        return { type: nestedLeaf, evidence: fieldLocal.evidence }
+      }
       // The `initializer` class is subject to the same guards as the new identity classes:
       // a `var` whose inferred type is a library type must not attach an owner (it would
       // withdraw the name binding and decline).
@@ -6173,6 +6232,12 @@ currentPackage,
         this.findChildByType(objectNode, "scoped_type_identifier")
       const created = createdNode ? this.javaDeclaredTypeBaseName(createdNode) : null
       if (!created) return null
+      // JAVA-W4-C-002: an IN-FILE nested created type (`new A.Inner().go()`) resolves to its
+      // simple leaf, like the field/param arm above.
+      if (created.indexOf(".") !== -1) {
+        const leaf = this.javaNestedOwnerLeaf(created, index)
+        return leaf ? emit(leaf, "new") : null
+      }
       return emit(created, "new")
     }
     // 5) `((Foo) x).m()` — the cast type is written. Java writes a cast in a
