@@ -535,12 +535,24 @@ export function rustSystemNamespaceOf(modulePath: string): string | null {
 
 const RUST_WORKSPACE_CRATES = new Map<string, Map<string, string>>()
 
+/** Per-run stat cache for `isFile` (wave-3, RUST-E-09): a file's claims ask about the same
+ *  `src/<name>.rs` path repeatedly (`isLocalModuleRoot`, module file candidates, crate root
+ *  probes). The answer cannot change while one index run is parsing a file, and the map is
+ *  bounded like the manifest caches. */
+const RUST_IS_FILE_CACHE = new Map<string, boolean>()
+
 function isFile(p: string): boolean {
+  const hit = RUST_IS_FILE_CACHE.get(p)
+  if (hit !== undefined) return hit
+  let r = false
   try {
-    return statSync(p).isFile()
+    r = statSync(p).isFile()
   } catch {
-    return false
+    r = false
   }
+  if (RUST_IS_FILE_CACHE.size > 8192) RUST_IS_FILE_CACHE.clear()
+  RUST_IS_FILE_CACHE.set(p, r)
+  return r
 }
 
 /**
