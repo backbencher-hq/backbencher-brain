@@ -410,7 +410,8 @@ export function applyCrossLanguageEvidence(
     // exist for step 2's UPDATE to find. The row they write carries the mechanism on the
     // ROW (the column, not just metadata), so step 5's read-back measures it like any
     // other.
-    const derived = deriveBridgeEdges(rawDb, projectId, useScope)
+    // JAVA-R2-L-008: pass the touched ids so a bounded run narrows its per-file text reads.
+    const derived = deriveBridgeEdges(rawDb, projectId, useScope, { touchedFileIds: opts.touchedFileIds })
     out.derived = derived
     out.unavailableReasons = derived.unavailableReasons
     if (derived.unavailable) out.unavailable = derived.unavailable

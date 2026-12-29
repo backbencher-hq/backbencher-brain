@@ -89,8 +89,16 @@ define × request on the topic key; `subprocess`, `import-path`, `include-chain`
 
 `LANGUAGE_CLUSTERS` in `bridge-contract.ts` encodes real stacks. A project's
 presence of a cluster trigger language puts the whole cluster in scope, so a
-present language that emitted no fact is **named** (`languagesWithoutFacts`,
-`clusters[].missingLanguages`) rather than left looking like "no bridges exist".
+present language is **named** rather than left looking like "no bridges exist".
+Two different questions are reported separately:
+
+- `languagesWithoutFacts` — present languages that emitted no bridge fact of
+  their own (a target language that only RECEIVES facts, like css in an
+  html→css link, is listed here and is not a gap);
+- `clusters[].missingLanguages` — present cluster languages with **no hand-off
+  at all**: no fact of their own AND no participation in any link on either
+  side. A language that receives a link counts as covered.
+
 This is a coverage checklist, not an allowlist: the contract still requires a
 witness for every pair.
 
@@ -134,6 +142,15 @@ numbers shifted to the host file).
   `generated-code` from non-TS generator banners (`source:`/`generated from` +
   marker) and filename conventions (`_pb2.py`, `_pb2_grpc.py`, `.pb.go/.ts/.js/
   .cs`, `.g.cs`, `.Designer.cs`, `.g.dart`, `.freezed.dart`, `.mocks.dart`).
+- **Web associations (HTML/CSS/SCSS, shared extractor)**: an HTML document's
+  `<link rel=stylesheet|preload|modulepreload|icon|manifest|prefetch href>`,
+  `<script src>`, `<img src|srcset>`, `<source src|srcset>`, `<video src|poster>`,
+  `<audio>`, `<track>`, `<embed>`, `<iframe>/<frame>` and `<object data>` name an
+  in-project file → one `import-path` fact; the same carriers are read from Vue/Svelte
+  SFCs (`<script src>`, `<style src>`, `<img src>`), and CSS/SCSS `@import` / `@use`
+  literals emit stylesheet → stylesheet `import-path` facts. Only in-project paths are
+  emitted (a scheme, `//`, absolute root, or unknown extension is skipped). `inferLanguageFromFile`
+  maps html/css/scss/vue/svelte so an html→css or html→js fact links across families.
 - **`bridge-extract-broker.ts`**: `message-contract` producer/consumer for
   TS/JS, Python, Go, Rust and C# broker APIs with literal topics (consumer =
   defines, producer = requests); `abi-link` for built-artifact tables (JNI

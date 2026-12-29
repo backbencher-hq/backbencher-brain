@@ -68,7 +68,10 @@ function stringLiterals(node: TSNode): string[] {
       t === "string" || t === "template_string" || t === "string_literal" ||
       t === "interpreted_string_literal" || t === "raw_string_literal" ||
       t === "line_string_literal" || t === "multi_line_string_literal" ||
-      t === "string_content" || t === "verbatim_string_literal"
+      t === "string_content" || t === "verbatim_string_literal" ||
+      // CSS/SCSS spell a quoted string `string_value` (the @import/@use literal). It is a
+      // literal-shaped node in that grammar only, so adding it changes no other lane.
+      t === "string_value"
     if (isLiteral) {
       out.push(unquote(String(n.text ?? "")))
       return
@@ -159,6 +162,12 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
       extractRustSubprocess(root, input.filePath, facts)
       extractRustFfi(root, input.filePath, facts)
       extractRustGrpc(root, input.filePath, facts)
+    } else if (lang === "html" || lang === "vue" || lang === "svelte") {
+      // A Vue/Svelte SFC uses the same element/script_element/style_element nodes as html for its
+      // `<script src>` / `<style src>` / `<img src>` carriers, so one extractor serves all three.
+      extractHtmlResourceFacts(root, input.filePath, facts, lang)
+    } else if (lang === "css" || lang === "scss") {
+      extractStylesheetImportFacts(root, input.filePath, lang, facts)
     }
     extractImportFacts(root, input.filePath, lang, facts)
     extractGeneratedCodeFacts(input.filePath, lang, facts)
@@ -273,6 +282,29 @@ function extractJsRoutesAndRequests(root: TSNode, filePath: string, out: BridgeF
     if (norm) mountPrefixByRouter.set(routerVar, norm)
   })
 
+  // FILE-LOCAL ROUTER ALIASES (JA-041): `const r = Router()` / `const r = express.Router()`
+  // binds a short/arbitrary name to a router, and that name is a definition receiver even
+  // though it is neither `app|router|…` nor `*Router`. Read from the AST (the declaration the
+  // file itself states), never guessed from the name. Mirrors the legacy pass's
+  // `localRouterAliases`, which the two-plane extractor lacked (probe: `const r = Router();
+  // r.get('/api/short', h)` produced a request fact only).
+  const localRouterAliases = new Set<string>()
+  walk(root, (node) => {
+    if (node.type !== "variable_declarator") return
+    const kids = childNodes(node)
+    const nameNode = kids[0]
+    const value = kids[kids.length - 1]
+    if (!nameNode || nameNode.type !== "identifier" || !value || value.type !== "call_expression") return
+    const called = childNodes(value)[0]
+    if (!called) return
+    let ctor = String(called.text ?? "")
+    if (called.type === "member_expression") {
+      const cparts = childNodes(called)
+      ctor = String(cparts[cparts.length - 1]?.text ?? "")
+    }
+    if (ctor === "Router") localRouterAliases.add(String(nameNode.text ?? ""))
+  })
+
   walk(root, (node) => {
     // NAVIGATION REQUEST (JA-B06): `window.location = '/api/a'` is a client request the browser
     // issues to the route — an assignment, not a call. Read it from the assignment AST.
@@ -311,7 +343,8 @@ function extractJsRoutesAndRequests(root: TSNode, filePath: string, out: BridgeF
       const argsChildren = argNode ? childNodes(argNode) : []
       const hasHandlerArg = argsChildren.length >= 2
       const serverRecv = /^(app|router|server|fastify|koa|kr|routes?)$/i.test(recv) ||
-        /(?:Router|App|Server)$/.test(recv)
+        /(?:Router|App|Server)$/.test(recv) ||
+        localRouterAliases.has(recv)
       if (routeMethods.has(prop) && serverRecv && hasHandlerArg) {
         // MOUNTED ROUTER prefix composition: `app.use('/api2', mountedRouter)` +
         // `mountedRouter.get('/mounted', h)` -> `/api2/mounted`.
@@ -2557,6 +2590,123 @@ function extractRustFfi(root: TSNode, filePath: string, out: BridgeFact[]): void
 /** File-level imports that resolve to a project file (import-path). The target
  *  is resolved later by the shared pairing/read layer using the file index; here
  *  we record the specifier and the fact with kind "imports". */
+/**
+ * HTML RESOURCE ASSOCIATIONS (import-path): a document's own <script src>, <link rel=stylesheet|
+ * preload|modulepreload|icon href> and <img src> name a project file it loads. This is the HTML
+ * half of the js/html/css/scss association the stack clusters promise; without it an html file
+ * emits NO bridge fact (cluster coverage names it as a language without facts).
+ * Only a resource that names an in-project path is emitted; absolute/protocol URLs are skipped.
+ * A resource element carries the path as an attribute, so the witness reads the attribute value
+ * with stringLiteral-free attribute parsing (quoted or unquoted). (js-wave3, 2026-12-28)
+ */
+function extractHtmlResourceFacts(root: TSNode, filePath: string, out: BridgeFact[], sourceLanguage = "html"): void {
+  const RESOURCE_ATTRS = new Set(["href", "src", "srcset", "poster", "data"])
+  /** `srcset` holds comma-separated candidates each with an optional descriptor
+   *  (`a.webp 1x, b.webp 2x`); take the URL word of each candidate. Pure string ops. */
+  const srcsetUrls = (value: string): string[] => {
+    const out: string[] = []
+    for (const part of value.split(",")) {
+      const url = part.trim().split(/\s+/)[0] ?? ""
+      if (url) out.push(url)
+    }
+    return out
+  }
+  const RESOURCE_RELS = new Set(["stylesheet", "preload", "modulepreload", "icon", "shortcut", "manifest"])
+  const isProjectPath = (v: string): boolean => {
+    const t = v.trim()
+    if (t === "") return false
+    // a scheme (`http:`, `//`, `mailto:`) or an absolute root is not a project path
+    if (t.startsWith("//") || t.startsWith("/") || t.includes(":")) return false
+    return /\.(css|scss|sass|js|mjs|cjs|jsx|ts|tsx|json|png|jpe?g|svg|webp|avif|gif|ico|woff2?|ttf|eot|otf|mp4|webm|ogg|mp3|wav|pdf|html?)([?#].*)?$/.test(t)
+  }
+  const readAttrs = (tag: TSNode): Array<{ name: string; value: string }> => {
+    const attrs: Array<{ name: string; value: string }> = []
+    for (const c of childNodes(tag)) {
+      if (c.type !== "attribute") continue
+      const nameNode = childNodes(c).find((x) => x.type === "attribute_name")
+      const rawVal = childNodes(c).find((x) => x.type === "quoted_attribute_value" || x.type === "attribute_value")
+      if (!nameNode || !rawVal) continue
+      const name = String(nameNode.text ?? "").toLowerCase()
+      let val = String(rawVal.text ?? "")
+      if (val.length >= 2 && ((val[0] === '"' && val[val.length - 1] === '"') || (val[0] === "'" && val[val.length - 1] === "'"))) val = val.slice(1, -1)
+      attrs.push({ name, value: val })
+    }
+    return attrs
+  }
+  const emit = (spec: string, line: number, tag: string): void => {
+    out.push({
+      mechanism: "import-path",
+      role: "imports",
+      evidenceKind: "ast",
+      certainty: "declared",
+      from: { kind: "file", name: filePath, file: filePath },
+      to: { kind: "file", name: spec, file: spec },
+      witness: `${sourceLanguage} <${tag}> ${spec}`,
+      line,
+      sourceLanguage,
+    })
+  }
+  walk(root, (n) => {
+    if (n.type !== "element" && n.type !== "script_element" && n.type !== "style_element") return
+    // Find the start tag (element's first named child is start_tag or self_closing_tag)
+    const tagNode = childNodes(n).find((c) => c.type === "start_tag" || c.type === "self_closing_tag")
+    if (!tagNode) return
+    const tagNameNode = childNodes(tagNode).find((c) => c.type === "tag_name")
+    const tag = String(tagNameNode?.text ?? n.type).toLowerCase()
+    const attrs = readAttrs(tagNode)
+    // `<a href>` / `<area href>` is a HYPERLINK, not a fetch: the analyzer's carrier table
+    // records it as a navigation, never an import. An `href` names a loaded resource only on
+    // <link> (rel-filtered), <script>, <style> and the SVG carriers.
+    const HREF_CARRIER_TAGS = new Set(["link", "script", "style", "use", "image", "base"])
+    for (const a of attrs) {
+      if (!RESOURCE_ATTRS.has(a.name)) continue
+      if (a.name === "href") {
+        if (!HREF_CARRIER_TAGS.has(tag)) continue
+        const rel = attrs.find((x) => x.name === "rel")?.value.toLowerCase() ?? ""
+        const rels = rel.split(/\s+/).filter(Boolean)
+        if (rels.length > 0 && !rels.some((r) => RESOURCE_RELS.has(r))) continue
+      }
+      // `data` names a resource only on <object>; anywhere else it is not a carrier.
+      if (a.name === "data" && tag !== "object") continue
+      const candidates = a.name === "srcset" ? srcsetUrls(a.value) : [a.value]
+      for (const spec of candidates) {
+        if (!isProjectPath(spec)) continue
+        emit(spec, (n.startPosition?.row ?? 0) + 1, tag)
+      }
+    }
+  })
+}
+
+/**
+ * STYLESHEET IMPORT ASSOCIATIONS (import-path): a CSS/SCSS file's own `@import` / `@use` names the
+ * stylesheet it loads. Emitted as an import-path fact (file → file) so the two-plane model sees
+ * the css/scss association; the HTML↔CSS side comes from `extractHtmlResourceFacts`. Absolute or
+ * scheme URLs are skipped. (js-wave3, 2026-12-28)
+ */
+function extractStylesheetImportFacts(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
+  walk(root, (n) => {
+    // CSS `@import` + SCSS `@use` and `@forward` (a forwarded module is one the file's consumers
+    // load; the node type is `forward_statement` in the scss grammar).
+    if (n.type !== "import_statement" && n.type !== "use_statement" && n.type !== "forward_statement") return
+    for (const l of stringLiterals(n)) {
+      const spec = l.trim()
+      if (spec === "" || spec.startsWith("//") || spec.includes(":")) continue
+      // A bare module name (`@import "theme"`) is still a stylesheet the file loads; keep it.
+      out.push({
+        mechanism: "import-path",
+        role: "imports",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "file", name: filePath, file: filePath },
+        to: { kind: "file", name: spec, file: spec },
+        witness: `${lang} import ${JSON.stringify(spec)}`,
+        line: (n.startPosition?.row ?? 0) + 1,
+        sourceLanguage: lang,
+      })
+    }
+  })
+}
+
 function extractImportFacts(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
   const extOk = (spec: string): boolean => /\.(py|js|jsx|ts|tsx|mjs|cjs|dart|kt|java|swift|c|cc|cpp|h|hpp|go|rs|rb|php|cs)$/.test(spec) || spec.startsWith("./") || spec.startsWith("../")
   const specs: string[] = []

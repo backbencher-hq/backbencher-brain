@@ -109,6 +109,23 @@ async function main(): Promise<void> {
   check("flutter-mobile cluster is in scope for this stack", !!flutter, JSON.stringify(cc?.clusters?.map((c: any) => c.id)))
   check("swift is NAMED as present with no bridge fact", (flutter?.missingLanguages ?? []).includes("swift"), JSON.stringify(flutter))
 
+  // 3b. A language that RECEIVES a hand-off (it is the target side of a link) counts as
+  //     COVERED, not missing — the html→css case where the stylesheet emits no fact of its own.
+  //     Here swift gets a link as the request side; it must leave missingLanguages.
+  const swiftFact = `${P}:bridge:mobile/ios/UserChannel.swift:platform-channel:requests`
+  insFact.run(
+    swiftFact, P, "platform-channel", "requests", "ast", "declared", "com.example.app/users|getUser",
+    "symbol", "configure", "mobile/ios/UserChannel.swift", 4, null,
+    "external", "com.example.app/users", null, null, null,
+    "invokeMethod", 4, "mobile/ios/UserChannel.swift", "swift", "kotlin", now, now, now,
+  )
+  raw.prepare(
+    `INSERT OR IGNORE INTO brain_bridge_link (id, project_id, mechanism, contract_key, define_fact_id, request_fact_id,
+       define_language, request_language, cardinality, time_created, time_updated) VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+  ).run(`${P}:bridge-link:pc-swift`, P, "platform-channel", "com.example.app/users|getUser", ktFact, swiftFact, "kotlin", "swift", "1:1", now, now)
+  const flutterLinked = ((await call({ symbol: "fetchUser" })).bridge?.clusterCoverage?.clusters ?? []).find((c: any) => c.id === "flutter-mobile")
+  check("a language that receives a link is COVERED, not missing", !(flutterLinked?.missingLanguages ?? []).includes("swift"), JSON.stringify(flutterLinked))
+
   // 4. A project whose store predates the bridge tables reports NOT ESTABLISHED,
   //    never a silent zero.
   const rawNoTables = {
