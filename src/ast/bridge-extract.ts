@@ -151,6 +151,7 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
       extractRustRequests(root, input.filePath, facts)
       extractRustSubprocess(root, input.filePath, facts)
       extractRustFfi(root, input.filePath, facts)
+      extractRustGrpc(root, input.filePath, facts)
     }
     extractImportFacts(root, input.filePath, lang, facts)
     extractGeneratedCodeFacts(input.filePath, lang, facts)
@@ -2065,6 +2066,124 @@ function extractRustRoutes(root: TSNode, filePath: string, out: BridgeFact[]): v
         })
         void ownerOf
       }
+    }
+  })
+}
+
+/** Rust tonic/gRPC (wave 3, RUST-W3-X-04): a `#[tonic::async_trait] impl <Service> for <Impl>`
+ *  is a service DEFINITION (`/<Service>/<Rpc>` per method, snake→Pascal), and a call on a
+ *  `*Client<Channel>` receiver (`c.say_hello(req)`) is a REQUEST for `/<Service>/<Rpc>`. The
+ *  package is not written in hand-written Rust, so the route is the bare `/<Service>/<Rpc>`;
+ *  a proto with a `package` emits the qualified route (see bridge-extract-schema.ts) and the
+ *  bounded gRPC key matcher in bridge-contract.ts pairs the two. */
+function extractRustGrpc(root: TSNode, filePath: string, out: BridgeFact[]): void {
+  const pascal = (s: string): string => s.split("_").filter((x) => x.length > 0).map((x) => x[0]!.toUpperCase() + x.slice(1)).join("")
+  const ownerOf = (n: TSNode): string => {
+    let p: TSNode | null = n.parent
+    while (p) {
+      if (p.type === "function_item") {
+        const nm = p.childForFieldName?.("name")?.text ?? childNodes(p).find((c) => c.type === "identifier")?.text
+        if (nm) return String(nm)
+      }
+      p = p.parent
+    }
+    return "(module)"
+  }
+  // Client variables: `c: &mut HelloClient<Channel>` or `let mut c = HelloClient::connect(…)`.
+  const clientService = new Map<string, string>()
+  const serviceFromTypeText = (text: string): string | null => {
+    // `HelloClient<Channel>` / `&mut HelloClient<Channel>` — strip generics/refs, take the
+    // trailing identifier, require the `Client` suffix and a tonic-ish `<Channel>`/`::connect`.
+    const m = /([A-Z][A-Za-z0-9_]*)Client\s*</.exec(text)
+    if (m) return m[1]!
+    return null
+  }
+  walk(root, (node) => {
+    if (node.type === "parameter") {
+      const pat = node.childForFieldName?.("pattern")
+      if (pat?.type === "identifier") {
+        const svc = serviceFromTypeText(String(node.text ?? ""))
+        if (svc) clientService.set(String(pat.text), svc)
+      }
+      return
+    }
+    if (node.type === "let_declaration") {
+      const pat = node.childForFieldName?.("pattern")
+      if (pat?.type === "identifier") {
+        const t = String(node.text ?? "")
+        const m = /([A-Z][A-Za-z0-9_]*)Client\s*::\s*connect\b/.exec(t)
+        if (m) clientService.set(String(pat.text), m[1]!)
+        else if (serviceFromTypeText(t)) clientService.set(String(pat.text), serviceFromTypeText(t)!)
+      }
+      return
+    }
+    // Server impl: `impl Hello for HelloService { async fn say_hello(...) }`
+    if (node.type === "impl_item") {
+      const traitNode = node.childForFieldName?.("trait")
+      if (!traitNode) return
+      const traitText = String(traitNode.text ?? "").trim()
+      if (!/^[A-Z][A-Za-z0-9_]*$/.test(traitText)) return
+      // Require the tonic marker on the impl (or a `tonic::async_trait` attribute above).
+      const implText = String(node.text ?? "")
+      let tonicMarked = /tonic/.test(implText)
+      if (!tonicMarked) {
+        let sib: TSNode | null = node.previousSibling
+        for (let g = 0; sib && g < 8; g++) {
+          const st = String(sib.type ?? "")
+          if (st === "line_comment" || st === "block_comment") { sib = sib.previousSibling; continue }
+          if (st !== "attribute_item") break
+          if (String(sib.text ?? "").includes("tonic")) tonicMarked = true
+          sib = sib.previousSibling
+        }
+      }
+      if (!tonicMarked) return
+      const list = childNodes(node).find((c) => c.type === "declaration_list")
+      if (!list) return
+      for (const f of childNodes(list)) {
+        if (f.type !== "function_item") continue
+        const rpcName = f.childForFieldName?.("name")?.text ?? childNodes(f).find((c) => c.type === "identifier")?.text
+        if (!rpcName) continue
+        const rpc = pascal(String(rpcName))
+        const route = `/${traitText}/${rpc}`
+        out.push({
+          mechanism: "http-contract",
+          role: "defines",
+          evidenceKind: "ast",
+          certainty: "declared",
+          from: { kind: "symbol", name: ownerOf(f), file: filePath, line: node.startPosition?.row + 1 },
+          to: { kind: "route", name: route, method: "POST", file: filePath, line: f.startPosition?.row + 1 },
+          contractKey: routeContractKey("POST", route) ?? undefined,
+          witness: `rust tonic impl ${traitText} fn ${rpcName}`,
+          line: node.startPosition?.row + 1,
+          sourceLanguage: "rust",
+        })
+      }
+      return
+    }
+    // Client call: `c.say_hello(...)` where c is a *Client<Channel> receiver.
+    if (node.type === "call_expression") {
+      const fn = childNodes(node)[0]
+      if (!fn || fn.type !== "field_expression") return
+      const recv = fn.childForFieldName?.("value")
+      if (!recv || recv.type !== "identifier") return
+      const svc = clientService.get(String(recv.text))
+      if (!svc) return
+      const fld = String(fn.childForFieldName?.("field")?.text ?? "")
+      if (!fld || fld === "connect" || fld.startsWith("connect_")) return
+      const rpc = pascal(fld)
+      const route = `/${svc}/${rpc}`
+      out.push({
+        mechanism: "http-contract",
+        role: "requests",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "symbol", name: ownerOf(node), file: filePath, line: node.startPosition?.row + 1 },
+        to: { kind: "route", name: route, method: "POST", file: filePath, line: node.startPosition?.row + 1 },
+        contractKey: routeContractKey("POST", route) ?? undefined,
+        witness: `rust tonic client ${recv.text}.${fld}()`,
+        line: node.startPosition?.row + 1,
+        sourceLanguage: "rust",
+      })
     }
   })
 }
