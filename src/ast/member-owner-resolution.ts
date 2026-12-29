@@ -768,6 +768,18 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
       })()
       const owner = typeof metadata.owner === "string" ? metadata.owner : ""
       if (!owner) continue // no declared receiver: not this pass's input, by the analyzer's design
+      // JAVA-W4-L-004 (2026-12-29): THE RECEIVER IS AN IMPORTED EXTERNAL BINDING.
+      // `receiverImport = {specifier, binding}` states the receiver's type is a name this file
+      // imports from an external specifier (`import org.eclipse.swt.widgets.Text; Text f; f.getText()`).
+      // A same-named PROJECT class is NOT the receiver — a single-type import shadows a type of
+      // the same simple name (JLS 6.4.1), so binding the row to `org.use.Text` is a wrong edge
+      // (probe: `import org.eclipse.swt.widgets.Text` + project `org.use.Text` bound the call to
+      // org.use.Text:getText). The owner channel cannot resolve an external type; decline so the
+      // row keeps its receiverImport claim (bindOK) instead of being bound to the wrong class.
+      if (metadata.receiverImport !== undefined) {
+        out.ownerNotInPopulation++
+        continue
+      }
       if (opts.reconcile && row.target_symbol_id) consideredResolved.add(String(row.id))
       out.scanned++
 

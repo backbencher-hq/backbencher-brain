@@ -1,0 +1,12 @@
+{
+  "fixtureId": "java/recvimportproject/Holder",
+  "language": "java",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "PROJECT DECLARATION fixture sibling for JAVA-W4-C-001: `recvimportproject.Holder.Inner` is a nested PROJECT type imported by ReceiverImportClaim.java; the prefix test on the outer project type must refuse the receiver-import claim. This file only declares the types."
+  ,"expectSymbols": [
+    { "name": "Holder", "kind": "class" },
+    { "name": "Inner", "kind": "class" }
+  ],
+  "expectRelationships": [],
+  "forbidRelationships": []
+}
