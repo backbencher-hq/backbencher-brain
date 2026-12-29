@@ -1,0 +1,58 @@
+{
+  "fixtureId": "typescript/heritage-type-references",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Round-4 review fixture (TS-R-048). Read off the run after the fix; the oracle (script/m14/oracles/typescript-references.ts + typescript-uses.ts) was probed on the same shapes and agrees on every row.",
+  "rationale": "An interface's `extends` base and an imported class's `implements` base are type mentions the oracle derives: `interface A extends B` (in-file B) gives `references A->B` AND `uses A->B` (declaration-owned pair); imported B gives `references A->B` only (`uses` requires resolution); `class C implements I` (imported I) gives `references C->I`; an in-file implements base keeps its `uses` row only (the function-scoped one-label surface). The analyzer published the `extends`/`implements` edges but none of these type rows: extractDeclaredTypeRefs had no `extends_type_clause` case, and the usage pass skipped imported names because `symbolNames` gates `uses`.",
+  "expectSymbols": [
+    { "name": "LocalBase", "kind": "interface" },
+    { "name": "LocalDerived", "kind": "interface" },
+    { "name": "RemoteDerived", "kind": "interface" },
+    { "name": "LocalImpl", "kind": "class" },
+    { "name": "RemoteImpl", "kind": "class" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "references",
+      "from": "LocalDerived",
+      "target": "LocalBase",
+      "meta.relationshipType": "heritage_type",
+      "note": "THE PIN: interface extends an in-file base"
+    },
+    {
+      "type": "uses",
+      "from": "LocalDerived",
+      "target": "LocalBase",
+      "meta.declaredTypeRole": "declared_type",
+      "note": "THE PIN: declaration-owned pair for an in-file base"
+    },
+    {
+      "type": "references",
+      "from": "RemoteDerived",
+      "target": "RemoteBase",
+      "meta.relationshipType": "heritage_type",
+      "note": "THE PIN: an imported extends base is a reference (no uses row: it does not resolve here)"
+    },
+    {
+      "type": "references",
+      "from": "RemoteImpl",
+      "target": "RemoteContract",
+      "meta.relationshipType": "heritage_type",
+      "note": "THE PIN: an imported implements base"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "uses",
+      "from": "RemoteDerived",
+      "target": "RemoteBase",
+      "note": "an imported base does not resolve in this file: no `uses` row"
+    },
+    {
+      "type": "references",
+      "from": "LocalImpl",
+      "target": "LocalBase",
+      "note": "an in-file implements base keeps its `uses` row only (no references row; the oracle derives none)"
+    }
+  ]
+}

@@ -6164,6 +6164,63 @@ class TypeScriptAnalysisRunner {
           emit(resolveOwner(n), [n], "type_parameter_constraint")
           break
         }
+        // INTERFACE HERITAGE TYPE REFERENCES (TS-R-048, round 4): `interface A extends B` and
+        // `interface A extends B<Widget>`. The heritage edge (`extends A -> B`) already exists,
+        // but the TYPE MENTION was silent: the oracle derives BOTH `references A -> B` and
+        // `uses A -> B` for an in-file base (an interface declaration is the declaration-owned
+        // type surface, `declarationOwnedTypeSurface` in the references oracle), and
+        // `references A -> B` alone for an imported base. The owner is the interface itself, so
+        // `emit` (which resolves the owner by walking up and emits the pair for declaration-owned
+        // positions) reproduces the oracle exactly: in-file names get references + uses
+        // (declaredTypeRole), imported names get references only.
+        // `extends_clause` (a CLASS's extends) is NOT handled here on purpose: its base is an
+        // `identifier` expression mention the main pass already publishes, and the oracle derives
+        // no `uses` row for it.
+        case "extends_type_clause": {
+          for (let i = 0; i < n.namedChildCount; i++) {
+            const child = n.namedChild(i)
+            if (child) emit(resolveOwner(n), [child], "heritage_type")
+          }
+          // Do NOT let the generic `type_arguments` case re-emit the same names under the same
+          // owner — `alreadyPublished` in `emit` already suppresses the duplicate.
+          break
+        }
+        // IMPORTED `implements` BASE REFERENCES (TS-R-048, round 4). `class C implements I`
+        // where `I` is IMPORTED: the oracle derives `references C -> I` (a type-position mention
+        // of a name the file does not declare — the one-label rule fires only when the target IS
+        // declared, and the usage pass emits no `uses` row for an imported name because `uses`
+        // requires resolution). Pre-fix the analyzer published NOTHING for that base: the
+        // heritage pass emitted the `implements` edge, the usage pass's `type_identifier` branch
+        // requires `symbolNames[typeName]` and silently skipped imported names. An IN-FILE base
+        // is deliberately skipped here — the usage pass already emits `uses C -> I`
+        // (`isTypeReference`) for it, and the oracle derives NO `references` row for a declared
+        // target (it is the function-scoped one-label surface). Generic arguments
+        // (`implements I<Widget>`) are handled by the `type_arguments` case below.
+        case "implements_clause": {
+          const owner = resolveOwner(n)
+          if (!owner) break
+          const names: Array<{ name: string; node: Node }> = []
+          for (let i = 0; i < n.namedChildCount; i++) {
+            const child = n.namedChild(i)
+            if (child) collectTypeNameNodes(child, names)
+          }
+          for (const { name: t, node: tNode } of names) {
+            if (t.length === 0 || declaredHere.has(t) || t === owner.name)
+              continue
+            const key = `${owner.name}|${t}|implements_heritage`
+            if (emitted.has(key)) continue
+            emitted.add(key)
+            relationships.push({
+              source: owner.name,
+              target: t,
+              type: ASTEngine.RelationshipType.References,
+              confidence: 0.95,
+              ...this.lineField(tNode),
+              metadata: { relationshipType: "heritage_type" },
+            })
+          }
+          break
+        }
       }
       for (let i = 0; i < n.namedChildCount; i++) {
         const c = n.namedChild(i)
