@@ -15,7 +15,16 @@ and Java's cross-language relationships with every other language.
 ## Baseline (measured at wave start, 2026-12-29)
 
 - Java fixtures **125/125** · `tsc --noEmit` exit 0.
-- Whole-population arm (`.tmp-java-w4/arm-before.txt`) — in flight; numbers appended when it lands.
+- Whole-population indexed arm (`.tmp-java-w4/arm-before.txt`): edges 1,539,312 · resolved **663,891** ·
+  ambiguous 167,122 · unresolved **140,142** · residual 307,264 · extOK 565,377 · bindOK 2,780.
+  Per kind resolved: calls 143,197 · uses 73,919 · references 134,940 · decorates 1,646 · instantiates
+  7,414 · exports 10,745 · extends 2,350 · implements 3,913 · overrides 34,088 · contains 160,970 ·
+  imports 90,709.
+  Per kind unresolved: calls 88,071 · references 42,993 · imports 5,861 · uses 2,059 · instantiates
+  857 · decorates 121 · implements 93 · extends 82 · exports 5.
+  Owner channel: 265,562 owner rows · resolved 160,180 · declined 105,382 (ownerAbsent 86,022 ·
+  sameKindDuplicate 13,568 · inherited 9,906 · noMember 7,466 · ownerAmbiguous 6,478 ·
+  chainAmbiguous 5,416).
 
 ## Work items carried from wave 3 (open)
 
