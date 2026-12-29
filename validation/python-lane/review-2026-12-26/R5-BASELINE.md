@@ -43,3 +43,12 @@ parallel), then `SIGTERM` cancelled it. The requests baseline earlier took 70.9s
 tree. So the slow wall-clock is HOST CONTENTION from parallel lane jobs, not a Python analyzer
 or store regression — the 30-min sqlalchemy / 25-min cython timings observed in round 4 are
 the same contention. No perf fix is warranted without a quiet host; re-measure then.
+
+## Wave-5 measurement on requests (clean host, load 2.16, 2026-12-29 13:12)
+Index 74/74 parsed, 0 errors, 0 timeouts, 26.6s (parse 23.1s, derive 3.1s) — the earlier
+7-10 min runs were host contention (load 30-44 from other lanes), not code.
+Python resolutions now: calls 2070/1140 (was 1138 at round-4 end), uses 1487/1068 (was 1066),
+contains 1026/1026, imports 591/255, references 565/267, decorates 142/5, overrides 64/64,
+extends 63/43, instantiates 35/35, exports 25/25, implements 3/0.
+Wave-5 gains so far: +2 calls, +2 uses via indexed/NamedTuple/isinstance/chained-typed-root
+owner evidence (the corpus exercises only a few shapes of each).
