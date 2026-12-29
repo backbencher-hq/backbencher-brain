@@ -57,6 +57,21 @@ import edges, and `receiverImport` on the use row when the owner is a single-typ
 type, target is a plain member leaf, project index complete, and the project does NOT declare the
 owner. Fail-closed: a project-declared owner type is never claimed.
 
+### JAVA-W4-L-003 (lead, P2) — gate did not model the store's `r1-imported-from` (fixed)
+The store resolves a row by exact qualified name when the analyzer's `metadata.importedFrom` names
+a project declaration (wave-3 `r1-imported-from`, plus the guard's re-bind). The gate had no model
+of it (`grep importedFrom script/m14/` → nothing), so rows production resolves read ambiguous or
+unresolved in the instrument. Measured on a 600-file sample of `.tmp-java-w4/arm-before.txt`:
+2,447 non-resolved rows carry `importedFrom` — references ambBoth 1,802 · instantiates ambBoth 352
+· extends ambBoth 93 · decorates ambDeclOnly 42 · references unresolved 39 · bindingVerified 115.
+Examples: `CompareObjectsSettings.OutputType` (nested in a project class, ambiguous by name) whose
+`importedFrom` is the exact `org.jkiss.dbeaver.tools.compare.simple.CompareObjectsSettings.OutputType`.
+Fixed `5a2aef5e3`: `classifyEdge` gains an `importedFromChannel` (checked after the owner channel,
+before the claims — the same precedence the store has); the gate computes it from its own
+qualified-name key space (`projectDecl` holds qualified names as keys) and passes it; three
+self-test control arms added; `verifiedBy: "importedFrom"`. Self-test PASS; 30- and 100-file indexed
+arms run clean.
+
 ### JAVA-W4-L-002 (lead) — importedFrom resolution seam landed in wave 3, now exercised
 `r1-imported-from` (wave-3 `6e12d2f20`) resolves ambiguous project-imported types; wave-3's L-018
 fixed the Java `package` qualifier in the project index, and L-019 made the static-import guard
