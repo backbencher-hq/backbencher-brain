@@ -37,9 +37,9 @@ Clean-host stores (`/tmp/r5d-*`, requests `/tmp/r5h-req4`), `brain_bridge_fact` 
 | corpus | all facts | python facts |
 |---|---|---|
 | requests | 284 — import-path 284 | import-path 284 |
-| cython | 1,848 — import-path 1,738 py + 19 c + 4 cpp; ffi 108 exported (34 c + 74 cpp); subprocess 2 py | import-path 1,715; subprocess 2 |
+| cython | 1,848 — import-path 1,715 py + 19 c + 4 cpp (=1,738); ffi 108 exported (34 c + 74 cpp); subprocess 2 py | import-path 1,715; subprocess 2 |
 | sqlalchemy | 5,947 — import-path 5,947 | import-path 5,947 |
-| ansible | 8,118 — import-path 8,020 py + 2 go; ffi 93 csharp + 5 py | import-path 8,018; ffi 5 |
+| ansible | 8,118 — import-path 8,018 py + 2 go (=8,020); ffi 93 csharp + 5 py | import-path 8,018; ffi 5 |
 
 Round-4 → round-5 Python import-path: requests 279 → 284, sqlalchemy 6,024 → 5,947,
 cython 1,729 → 1,715, ansible 7,885 → 8,018. The cython **ffi** drop (541 → 108) is
