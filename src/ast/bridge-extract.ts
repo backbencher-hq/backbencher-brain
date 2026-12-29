@@ -974,6 +974,11 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
     }
     return [...result]
   }
+  // PY-R5-XL03: file-scoped set of HTTP-client variables, computed ONCE per file. It used
+  // to be recomputed inside the per-call walk callback, which made one full-tree pass per
+  // call node (O(N^2) on a large file: mapper.py 169 KB -> 87 s for the whole extractor,
+  // almost all of it here). One pass now.
+  const pythonClientVars = pythonHttpClientVars(root)
   // Decorators: @app.route('/x', methods=['POST'])
   // PY-R3-06: EVERY decorator on a decorated_definition is read, not only the first. A
   // route decorator that is not first (`@auth_required` then `@bp.route("/secret")`) was
@@ -1045,9 +1050,8 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
       // A variable is accepted when the SAME file assigned it from a client constructor (same
       // AST evidence rule as the router prefix), or when its final attribute segment names a
       // client. The path still has to be a static literal beginning with `/`.
-      const clientVars = pythonHttpClientVars(root)
       const recvLeaf = recv.includes(".") ? recv.slice(recv.lastIndexOf(".") + 1) : recv
-      const recvKnown = /^(requests|httpx|session|client|http)$/i.test(recv) || clientVars.has(recv) || clientVars.has(recv.split(".")[0] ?? "") || /^(session|client|http|https)$/i.test(recvLeaf)
+      const recvKnown = /^(requests|httpx|session|client|http)$/i.test(recv) || pythonClientVars.has(recv) || pythonClientVars.has(recv.split(".")[0] ?? "") || /^(session|client|http|https)$/i.test(recvLeaf)
       if (!clientMethods.has(prop) || !recvKnown) return
       const argList = kids[1]
       // PY-R4-XL02: a STATIC literal path only — see pythonStaticPathArg.
