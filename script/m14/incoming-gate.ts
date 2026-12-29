@@ -2090,6 +2090,9 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
   let caseFolded = 0
   let moduleQualified = 0
   let moduleQualifiedChannel = 0
+  /** JAVA-W4-L-003: rows resolved by the store's `r1-imported-from` rule (`importedFrom` names a
+   *  project declaration's qualified name) — production binds these; the gate now models it. */
+  let importedFromChannel = 0
   let moduleQualifiedAbsent = 0
   let moduleQualifiedMany = 0
   let joinAskedSlash = 0
@@ -2243,6 +2246,7 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
       if (qj.branch === "slash") joinAskedSlash++
       else joinAskedNamespace++
     }
+    if (pc.verifiedBy === "importedFrom") importedFromChannel++
     if (pc.classLike) classLikeResolved++
     if (pc.joined) {
       joinResolved++
@@ -2447,6 +2451,7 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
     `\n  module-qualified resolution: ${moduleQualified} row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name` +
     `\n  module channel: ${moduleQualifiedChannel} row(s) resolved through it — the claimed module's file declares the name once, so the qualified spelling names that declaration even where the bare name is NOT unique project-wide` +
     `\n  module channel refusals: ${moduleQualifiedAbsent} row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and ${moduleQualifiedMany} where it declares it more than once` +
+    `\n  importedFrom channel: ${importedFromChannel} row(s) resolved by the analyzer's imported qualified name (production's r1-imported-from rule — the exact qualified name is declared in the project)` +
     `\n`,
   )
   // ★★★ R109 — THE GRAMMAR REFUTER'S PRODUCER. `clause6Check` reads `rep.grammarVocabulary`, and
