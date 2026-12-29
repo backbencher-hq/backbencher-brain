@@ -1478,7 +1478,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         // type had NO handler at all, so all 202 were invisible (the rust lane's D1).
         this.noOwner(ctx, "decorates:inner_attribute")
       } else if (node.type === "call_expression") {
-        this.handleCallExpression(node, ctx, parent)
+        this.handleCallExpression(node, ctx, parent, fnBindings)
       } else if (node.type === "field_expression") {
         // obj.field or self.field → Uses (family contract: field access is a
         // USES edge, never paired with references; when the field expression
@@ -1964,6 +1964,10 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
 
     // Add Contains (REAL container ownership only; imports stay in the
     // imports array — Java-family contract, no dangling `references root`)
+    // RUST-W4-R-13 (wave 4): dedupe by (source, target) — an inherent `impl S { fn r }` plus a
+    // trait `impl T for S { fn r }` (or two trait impls with the same method name) published two
+    // identical `contains S -> r` rows. `contains` is keyed by NAME, so the pair is the identity.
+    const emittedContains = new Set<string>()
     for (const s of ctx.symbols) {
       const _owner = s.ownerName || s.scope
       if (!_owner) continue
@@ -1976,6 +1980,9 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       // contains oracle already refuses `from === target`. Refused AND COUNTED rather than dropped
       // silently, the way every other omission in this file is.
       if (_owner === s.name) { this.noOwner(ctx, "contains:self_named_member"); continue }
+      const containsKey = `${_owner}::${s.name}`
+      if (emittedContains.has(containsKey)) continue
+      emittedContains.add(containsKey)
       ctx.relationships.push({
         source: _owner,
         target: s.name,
@@ -6318,9 +6325,47 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
   }
 
   // Extract function calls at any scope (not just inside function bodies)
-  private handleCallExpression(node: Node, ctx: RustContext, parent: ASTEngine.UniversalSymbol | null): void {
+  private handleCallExpression(
+    node: Node,
+    ctx: RustContext,
+    parent: ASTEngine.UniversalSymbol | null,
+    fnBindings?: Map<number, Set<string>>,
+  ): void {
     const functionNode = node.childForFieldName("function")
     if (!functionNode) return
+    // RUST-W4-R-01/R-02 (wave 4): a BARE callee that a local binder SHADOWS (`let foo = || 1;
+    // foo();`, a closure/param/for/match binding named like a function) is NOT a call of the
+    // file's item — the read path already consults `fnBindings` (handleIdentifierRead), the call
+    // path never did. Skipping it here also stops the `importedName` claim on a shadowed name
+    // (`use std::env::var; let var = 1; var()`) from asserting a dependency that does not exist.
+    // Only a bare IDENTIFIER callee is shadowable: a path/member callee names its target by
+    // spelling, not by scope.
+    if (fnBindings && functionNode.type === "identifier") {
+      let ownerFn: Node | null = node.parent
+      while (ownerFn && ownerFn.type !== "function_item") ownerFn = ownerFn.parent
+      const bound = ownerFn ? fnBindings.get(ownerFn.startIndex) : undefined
+      if (bound && bound.has(functionNode.text)) {
+        // A parameter whose WRITTEN type is callable (`cb: fn(u32) -> u32`, `|x| …` as
+        // `dyn Fn`/`impl Fn`) IS the call target the source names (`cb(...)` calls the value the
+        // parameter holds) — the fixture `bare-value-reads` pins `calls takes_cb -> cb`. Only a
+        // non-callable shadow (a `let`/closure/matched binding, or a data parameter) suppresses
+        // the call to the file's item (RUST-W4-R-01).
+        let callableParam = false
+        const params = ownerFn?.childForFieldName("parameters")
+        if (params) {
+          for (let i = 0; i < params.namedChildCount; i++) {
+            const p = params.namedChild(i)
+            if (!p || p.type !== "parameter") continue
+            const pat = p.childForFieldName("pattern")
+            if (!pat || pat.type !== "identifier" || pat.text !== functionNode.text) continue
+            const ty = p.childForFieldName("type")
+            const tyText = ty ? String(ty.text) : String(p.text)
+            if (/\bfn\s*\(|\bFn(Mut|Once)?\b/.test(tyText)) callableParam = true
+          }
+        }
+        if (!callableParam) return
+      }
+    }
 
     let target = ""
     let qualified = ""
