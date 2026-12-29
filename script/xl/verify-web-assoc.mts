@@ -88,6 +88,15 @@ r.get("/api/short", h)
 `
 const rf = await factsOf("router.js", "javascript", routerJs)
 check("a short Router() alias is a definition receiver", rf.some((f: any) => f.mechanism === "http-contract" && f.role === "defines" && f.to?.name === "h"), JSON.stringify(rf.map((f: any) => `${f.role}:${f.from?.name}->${f.to?.name}`)))
+for (const [label, src] of [
+  ["require('express').Router()", `const r = require("express").Router()\nfunction h(req, res) {}\nr.get("/api/a", h)\n`],
+  ["express.Router()", `const r = express.Router()\nfunction h(req, res) {}\nr.get("/api/b", h)\n`],
+  ["imported Router()", `import { Router } from "express"\nconst r = Router()\nfunction h(req, res) {}\nr.get("/api/c", h)\n`],
+  ["r.route().get() chain on the alias", `const r = Router()\nfunction h(req, res) {}\nr.route("/api/d").get(h)\n`],
+] as const) {
+  const f2 = await factsOf("alias.js", "javascript", src)
+  check(`Router alias via ${label} emits the route definition`, f2.some((f: any) => f.mechanism === "http-contract" && f.role === "defines"), JSON.stringify(f2.map((f: any) => `${f.role}:${f.to?.name}`)))
+}
 
 console.log(`\n${checks - failures.length}/${checks} passed`)
 if (failures.length > 0) { console.log(`FAILURES:\n  ${failures.join("\n  ")}`); process.exit(1) }
