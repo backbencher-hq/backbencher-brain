@@ -1,0 +1,48 @@
+{
+  "fixtureId": "javascript/member-constructor-receiver",
+  "language": "javascript",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "PINS JA-065 (2026-12-29): a member-expression constructor (`new ns.Thing()`) targets the leaf `Thing` but carries the receiver as `meta.calleeExpression` and the unresolved-receiver evidence `meta.javascriptUnresolvedReceiver` + `meta.bindReason`, exactly like a member call. The store withdraws the name-pass guess for such a row and re-attaches only import-proven receivers; a BARE `new Thing()` keeps neither marker. Before this the two row shapes were indistinguishable, so `new Backbone.Model()` bound to an unrelated local `Model` and `new mapCaches.Hash(pairs)` to another file's `Hash` (probes `.tmp-probe/newmem2-lead.mts`, `newmem3-lead.mts`).",
+  "expectSymbols": [
+    {
+      "name": "Thing",
+      "kind": "class"
+    },
+    {
+      "name": "bare",
+      "kind": "function"
+    },
+    {
+      "name": "member",
+      "kind": "function"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "instantiates",
+      "from": "bare",
+      "target": "Thing",
+      "line_number": 17,
+      "note": "BARE `new Thing()` is unchanged: no receiver marker, bound by the ordinary name/own-file rule"
+    },
+    {
+      "type": "instantiates",
+      "from": "member",
+      "target": "Thing",
+      "line_number": 21,
+      "meta.calleeExpression": "ns.Thing",
+      "meta.javascriptUnresolvedReceiver": true,
+      "meta.bindReason": "receiver-type-unknown",
+      "note": "MEMBER `new ns.Thing()` carries the receiver and the unresolved-receiver evidence"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "instantiates",
+      "from": "bare",
+      "target": "Thing",
+      "meta.javascriptUnresolvedReceiver": true,
+      "note": "a bare constructor has no receiver to be unresolved"
+    }
+  ]
+}
