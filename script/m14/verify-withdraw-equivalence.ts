@@ -101,7 +101,7 @@ function selfTest(): number {
   ]
   for (const r of rows) ins.run(r.id, r.rel, r.meta)
   const sqlIds = new Set(
-    (db.prepare(`SELECT id FROM brain_relationship WHERE project_id = 'P' AND relationship_type IN ('calls','uses','instantiates') AND ${SQL_PREDICATE}`).all() as Array<{ id: string }>).map((r) => r.id),
+    (db.prepare(`SELECT id FROM brain_relationship WHERE project_id = 'P' AND relationship_type IN ('calls','uses','instantiates','references') AND ${SQL_PREDICATE}`).all() as Array<{ id: string }>).map((r) => r.id),
   )
   let bad = 0
   for (const r of rows) {
@@ -136,7 +136,7 @@ if (!projectId) {
 const rows = db
   .prepare(
     `SELECT id, metadata FROM brain_relationship
-      WHERE project_id = ? AND relationship_type IN ('calls','uses','instantiates')
+      WHERE project_id = ? AND relationship_type IN ('calls','uses','instantiates','references')
         AND (metadata LIKE '%"phpMemberReference":true%'
           OR metadata LIKE '%"typescriptUnresolvedReceiver":true%'
           OR metadata LIKE '%"javascriptUnresolvedReceiver":true%')`,
@@ -173,7 +173,7 @@ const sqlSet = new Set(
     db
       .prepare(
         `SELECT id FROM brain_relationship
-          WHERE project_id = ? AND relationship_type IN ('calls','uses','instantiates')
+          WHERE project_id = ? AND relationship_type IN ('calls','uses','instantiates','references')
             AND ${SQL_PREDICATE}`,
       )
       .all(projectId) as Array<{ id: string }>

@@ -1,0 +1,50 @@
+{
+  "fixtureId": "javascript/instanceof-member-receiver",
+  "language": "javascript",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "PINS JA-066 (2026-12-29): a member-expression `instanceof` (`v instanceof ns.Thing`) targets the leaf `Thing` but carries `meta.calleeExpression` + the unresolved-receiver evidence, exactly like a member call and like JA-065's member-expression constructor. The store withdraws the name-pass guess and re-attaches only import-proven receivers; a BARE `v instanceof Thing` keeps neither marker. Before this `v instanceof ns.Thing` bound to an unrelated local `Thing`.",
+  "expectSymbols": [
+    {
+      "name": "Thing",
+      "kind": "class"
+    },
+    {
+      "name": "bare",
+      "kind": "function"
+    },
+    {
+      "name": "member",
+      "kind": "function"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "references",
+      "from": "bare",
+      "target": "Thing",
+      "line_number": 13,
+      "meta.relationshipType": "instanceof_check",
+      "note": "BARE `v instanceof Thing` is unchanged: no receiver marker"
+    },
+    {
+      "type": "references",
+      "from": "member",
+      "target": "Thing",
+      "line_number": 17,
+      "meta.relationshipType": "instanceof_check",
+      "meta.calleeExpression": "ns.Thing",
+      "meta.javascriptUnresolvedReceiver": true,
+      "meta.bindReason": "receiver-type-unknown",
+      "note": "MEMBER `v instanceof ns.Thing` carries the receiver and the unresolved-receiver evidence"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "references",
+      "from": "bare",
+      "target": "Thing",
+      "meta.javascriptUnresolvedReceiver": true,
+      "note": "a bare instanceof type has no receiver to be unresolved"
+    }
+  ]
+}

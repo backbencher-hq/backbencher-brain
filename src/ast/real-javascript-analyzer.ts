@@ -5365,6 +5365,14 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
               emitted.add(key)
               const boundRef = right.type === "identifier" ? this.localBindingTarget(right, right.text, source) : null
               const importedRef = boundRef ? null : (right.type === "identifier" ? this.importedBindingFor(right, right.text) : null)
+              // A MEMBER-EXPRESSION TYPE (`x instanceof ns.Thing`) IS A RECEIVER REFERENCE, not a
+              // bare name — the same defect JA-065 fixed for `new ns.Thing()`. Publishing the leaf
+              // with no receiver evidence let the name pass bind `x instanceof ns.Thing` to an
+              // unrelated local `Thing` (probe `.tmp-probe/instof-lead.mts`: `Thing@a_mine.js`).
+              // Stamp the unresolved-receiver evidence a member CALL carries, so the owner
+              // withdrawal NULLs the guess and binding-resolution re-attaches only an IMPORT-proven
+              // receiver. A bare `x instanceof Thing` is unchanged. (JA-066, 2026-12-29)
+              const memberRef = right.type === "member_expression"
               relationships.push({
                 source,
                 target: boundRef ?? rightName,
@@ -5375,6 +5383,13 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                   relationshipType: "instanceof_check",
                   ...(boundRef ? { localBinding: true } : {}),
                   ...(importedRef ? { importedBinding: importedRef } : {}),
+                  ...(memberRef
+                    ? {
+                        calleeExpression: String(right.text ?? ""),
+                        javascriptUnresolvedReceiver: true,
+                        bindReason: "receiver-type-unknown",
+                      }
+                    : {}),
                 },
               })
             }
