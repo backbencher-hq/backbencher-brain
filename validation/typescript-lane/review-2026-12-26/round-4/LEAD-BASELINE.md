@@ -80,3 +80,60 @@ the template-wrap + nested-declaration fixes, commit 4354aa845):
 
 Both lanes improve in both directions on the identical sample. The earlier pair (vue-core 41 -> 18,
 element-plus 41 -> 32) was the first oracle round on sample `c3c40e55`/`7253a40d`.
+
+## Oracle gap recorded, not fixed (2026-12-29)
+
+- **`instanceof` on a non-declared type** (`p instanceof HTMLElement`, `Qux`): the analyzer emits
+  `references -> Qux (instanceof_check)` for declared AND undeclared names, but
+  `typePositionNodes` in `script/m14/oracles/typescript-references.ts` never marked the right
+  operand of an `instanceof` binary_expression as a type position, so an undeclared/DOM type
+  derived no truth row. Adding the mark was measured NEUTRAL on a pinned 30-file draw
+  (`7e1f54d0`/`7411e382`: unexplained unchanged at 22 and 3) because the SAME change exposed a
+  pre-existing oracle over-attribution: the references oracle attributes a class METHOD BODY to
+  the enclosing class as well as the method (`class A { m(x:any){ x instanceof D } }` derives
+  `A->D` AND `m->D`; the analyzer emits `m->D` only). Fixing that over-attribution first is
+  required before the instanceof rule is worth landing.
+- **`as` cast target** (`const z = p as Baz`): analyzer `z->Baz (cast_target)`; oracle derives
+  `f->Baz` (enclosing function, not the annotated local). Same oracle-side attribution class.
+- **`instanceof` marks the LEFT operand too** if naively marked — left is an expression read
+  (`f->el`), matching the analyzer's expression reference; keep it expression-side.
+
+## Round-4A analyzer fixes landed on main (ts-review-a, clean branch)
+
+- TS-A4-002 `82bc9bbb4` — `uses` dedupe against the main type pass (`class C { field: Id }` no
+  longer emits two `uses C->Id`); fixture `declared-type-uses-dedupe`.
+- TS-A4-003 / TS-R-050 `d9415a641` — callback-bound object literal keeps `contains App->setup`
+  (oracle `ctx === "callback"`, JS twin parity); fixture `callback-bound-literal-containment`.
+- TS-A4-004 / TS-R-048 `ba2046c47` — heritage bases are type mentions: `interface A extends B`
+  emits `references A->B` + `uses A->B` (in-file) and imported `implements I` emits `references`.
+  Fixture `heritage-type-references`.
+
+Fixtures on main: **150 pass / 0 fail**; tsc clean; analyzer regex count 0.
+
+## Final round-4 oracle results (main @ 74c3a1e74, 2026-12-29)
+
+Additional oracle truth fixes landed after the round-4C/A merges (lead):
+- `typescript-uses.ts`: enum member read is a `uses` (`enumMemberNames`, enum `A.SETUP`);
+  `typeof p` type query publishes `uses` on declaration-owned positions only; a module-level
+  annotated declarator's type mention publishes `uses`.
+- `typescript-references.ts`: type arguments in a declarator initializer belong to the
+  declarator (`const w = wrap<Baz>()` -> `w->Baz`), not the enclosing source; a declaration-owned
+  type mention keeps its `references` row; `typeof`/`uses` surfaces align with the analyzer.
+
+Differential on the latest rotations (30-file sample):
+| draw | vue-core MISSING | vue-core unexplained | element-plus MISSING | element-plus unexplained |
+|---|---:|---:|---:|---:|
+| baseline start of round 4 (`c3c40e55`/`7253a40d`) | 55 | 41 (3.5%) | 17 | 41 (5.9%) |
+| after oracle fixes (`c3c40e55`/`7253a40d`, same sample) | 53 | 18 (1.5%) | 16 | 32 (4.6%) |
+| after oracle fixes (`5a46e33c`/`0ac6ce33`) | 127 | 42 (2.5%) | 36 | 14 (2.2%) |
+| after typeof/annot/enum/type-arg fixes (`7e1f54d0`/`7411e382`) | 77 | 22 (1.0%) | 15 | 3 (0.6%) |
+| after round-4A analyzer fixes (`9ff3758f`/`6a684e14`) | 47 | 10 (0.4%) | 30 | 23 (2.6%) |
+
+Rotation varies per run (cold pool), so only same-hash rows are directly comparable; the trend on
+every draw is downward. Fixtures: 150 pass / 0 fail; tsc clean; analyzer regex 0; xl gates
+45/45, 62/62, 104/0, 43/43, 18/18, 46/46, 19 checks; all 50 language suites green.
+
+Open recorded: instanceof/`as`-cast oracle attribution (needs the class-body over-attribution
+fixed first; neutral alone), TS-R-003 BLOCKED on a tsconfig-paths corpus, TS-R-060 SFC
+default-export imports (261), Go gRPC Invoke vs proto Service.Rpc (low), TS↔package-import
+bridges declared not-in-contract.
