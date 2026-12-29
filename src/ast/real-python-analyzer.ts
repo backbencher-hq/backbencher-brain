@@ -555,6 +555,14 @@ interface PythonContext {
    */
   classFieldOwner?: (className: string | undefined, field: string) => { owner: string; evidence: "field" } | undefined
   /**
+   * PY-R5-A02 — A `NamedTuple` / `TypedDict` FIELD, with the STRUCT KIND. The member form
+   * (`nt.w.render()`) types like a dataclass field; the TypedDict subscript form
+   * (`td["w"].render()`) takes the field's declared type through this lookup. A dataclass
+   * field is NOT in this map (its kind is not a struct), so the two evidence reads stay
+   * separable.
+   */
+  typedStructFieldOwner?: (className: string | undefined, field: string) => { owner: string; evidence: "field"; kind: "namedtuple" | "typeddict" } | undefined
+  /**
    * `super().member` -> the class DECLARATION in this file whose MRO position the name resolves
    * to, or undefined.
    *
@@ -3837,6 +3845,13 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     const indexedInfo = ownerInfo === undefined && fieldInfo === undefined && chainInfo === undefined && recvExpr !== undefined
       ? this.indexedReceiverOwnerFor(recvExpr, ctx, ctx.currentClass, this.nodeLine(calleeLeaf) ?? 0)
       : undefined
+    // NAMEDTUPLE / TYPEDDICT FIELD RECEIVER (`nt.w.render()`, `td["w"].render()`, PY-R5-A02): the
+    // receiver is a struct field whose declared type the class body writes down. Only when every
+    // cheaper proof abstained, and only for the two typing struct forms (a plain class's
+    // class-body annotation stays refused — the pinned negative).
+    const structInfo = ownerInfo === undefined && fieldInfo === undefined && chainInfo === undefined && indexedInfo === undefined && recvExpr !== undefined
+      ? this.typedStructReceiverOwner(recvExpr, ctx, this.nodeLine(calleeLeaf) ?? 0)
+      : undefined
     // `super().member` — the MRO successor that DECLARES the member, proven inside this file by
     // `collectSuperMemberOwners`. Only when neither cheaper proof applied, and only for a receiver
     // that IS a `super(...)` call: `super` is an instruction about the hierarchy, so the class it
@@ -3885,6 +3900,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         : fieldInfo ? { owner: fieldInfo.owner, ownerEvidence: fieldInfo.evidence }
         : chainInfo ? { owner: chainInfo.owner, ownerEvidence: chainInfo.evidence }
         : indexedInfo ? { owner: indexedInfo.owner, ownerEvidence: indexedInfo.evidence }
+        : structInfo ? { owner: structInfo.owner, ownerEvidence: structInfo.evidence }
         : superInfo ? { owner: superInfo.owner, ownerEvidence: superInfo.evidence } : {}),
     }, this.nodeLine(calleeLeaf), localBindingTarget ? targetName : undefined)
   }
@@ -4893,6 +4909,55 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     return ctx.indexedReceiverOwner(receiverText, line, enclosingClass)
   }
 
+  /**
+   * PY-R5-A02 — THE FIELD TYPE OF A STRUCT RECEIVER: `nt.w.render()` where `nt: NT` and
+   * `class NT(NamedTuple): w: Widget`, and `td["w"].render()` where `td: TD` and
+   * `class TD(TypedDict): w: Widget`.
+   *
+   * The receiver expression is `name.field` (NamedTuple attribute form) or `name["key"]`
+   * (TypedDict subscript form). The NAME's own receiver type is the struct class (from the
+   * same `receiverTypeOwner` map that types any parameter/assignment), the struct kind is
+   * checked (`NamedTuple` for the attribute form, `TypedDict` for the subscript form — a
+   * plain class's class-body annotation is still refused, the pinned negative), and the
+   * field's declared type is the owner of the member call. Evidence kind is `field` (the
+   * declared-type class, exactly like the dataclass field owner).
+   */
+  private typedStructReceiverOwner(
+    receiverText: string,
+    ctx: PythonContext,
+    line: number,
+  ): { owner: string; evidence: "field" } | undefined {
+    if (!ctx.typedStructFieldOwner || !ctx.receiverTypeOwner) return undefined
+    const t = receiverText.trim()
+    if (t.length === 0) return undefined
+    // Form B: `name["key"]`
+    if (t.endsWith("]")) {
+      const base = this.subscriptBaseText(t)
+      if (base === undefined || base.startsWith("self.") || base.startsWith("cls.")) return undefined
+      const open = t.lastIndexOf("[")
+      if (open <= 0) return undefined
+      const idxText = t.slice(open + 1, t.length - 1).trim()
+      const key = pyStringLiteralContent(idxText)
+      if (key === null || key.length === 0) return undefined
+      const owner = ctx.receiverTypeOwner(base, line)?.owner
+      if (owner === undefined) return undefined
+      const fieldOwner = ctx.typedStructFieldOwner(owner, key)
+      if (fieldOwner === undefined || fieldOwner.kind !== "typeddict") return undefined
+      return { owner: fieldOwner.owner, evidence: "field" }
+    }
+    // Form A: `name.field`
+    const dot = t.lastIndexOf(".")
+    if (dot <= 0) return undefined
+    const root = t.slice(0, dot).trim()
+    const field = t.slice(dot + 1).trim()
+    if (!isPyIdentifier(root) || !isPyIdentifier(field)) return undefined
+    const owner = ctx.receiverTypeOwner(root, line)?.owner
+    if (owner === undefined) return undefined
+    const fieldOwner = ctx.typedStructFieldOwner(owner, field)
+    if (fieldOwner === undefined || fieldOwner.kind !== "namedtuple") return undefined
+    return { owner: fieldOwner.owner, evidence: "field" }
+  }
+
   private memberOwnerOf(receiverName: string | undefined, enclosingClass: string | undefined): string | undefined {
     if (!enclosingClass || !receiverName) return undefined
     return receiverName === "self" || receiverName === "cls" ? enclosingClass : undefined
@@ -5298,9 +5363,55 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
       return false
     }
+    // PY-R5-A02 — A `NamedTuple` / `TypedDict` SUBCLASS DECLARES ITS FIELDS IN THE CLASS BODY.
+    // Python's own typing rules make those annotations the runtime surface: a `NamedTuple`'s
+    // fields ARE its attributes (`nt.w`), and a `TypedDict`'s fields ARE its keys (`td["w"]`).
+    // Both are checked against the file's own import of the typing name (a project class named
+    // `NamedTuple` is not typing's), the same proof the dataclass check uses. Their fields join
+    // the SAME classFieldOwner map, so a member call through the field (`nt.w.render()`,
+    // `td["w"].render()`) carries the field's type as owner — `evidence: "field"`.
+    const isTypedStruct = (def: Node): { kind: "namedtuple" | "typeddict"; key: string } | undefined => {
+      const nameNode = this.findChildByType(def, "identifier")
+      if (!nameNode?.text) return undefined
+      const argsNode = this.findChildByType(def, "argument_list")
+      if (!argsNode) return undefined
+      for (let i = 0; i < argsNode.namedChildCount; i++) {
+        const arg = argsNode.namedChild(i)
+        if (!arg || arg.type === "keyword_argument") continue
+        const leaf = this.baseClassLeaf(arg)
+        if (!leaf) continue
+        const isTypingBase = (n: string): boolean => {
+          if (n === "NamedTuple" || n === "TypedDict") return true
+          if (arg.type === "attribute") {
+            const obj = arg.childForFieldName("object")
+            const attr = arg.childForFieldName("attribute")
+            if (obj?.type === "identifier" && attr?.text === n) {
+              const binding = dataclasses.get(obj.text)
+              return binding?.kind === "module" && binding.endIndex <= def.startIndex
+            }
+          }
+          return false
+        }
+        if (!isTypingBase(leaf)) continue
+        // The typing name must be bound by an EARLIER import of this file.
+        const bound = dataclasses.get(leaf)
+        if (bound === undefined && !isTypingBase(leaf)) continue
+        if (bound !== undefined && bound.endIndex > def.startIndex) continue
+        if (bound === undefined) {
+          // The import map also carries `from typing import NamedTuple` as an item, not a
+          // module — `dataclasses` only records `dataclasses` module/`dataclass` item. Check
+          // the file's typing import bindings for the leaf name.
+          const spec = ctx.moduleImportBindings.get(leaf)
+          if (spec !== "typing" && spec !== "typing_extensions") continue
+        }
+        return { kind: leaf === "NamedTuple" ? "namedtuple" : "typeddict", key: `${nameNode.text}@${def.startPosition.row + 1}` }
+      }
+      return undefined
+    }
     type FieldMap = Map<string, string>
     const byClass = new Map<string, FieldMap>()
     const duplicated = new Map<string, Set<string>>()
+    const structKind = new Map<string, "namedtuple" | "typeddict">()
     const stack: Node[] = [rootNode]
     while (stack.length > 0) {
       const n = stack.pop()!
@@ -5308,7 +5419,9 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (n.type === "class_definition") {
         const nameNode = this.findChildByType(n, "identifier")
         const body = n.childForFieldName("body")
-        if (nameNode?.text && body && isDataclass(n)) {
+        const ds = isDataclass(n)
+        const ts = ds ? undefined : isTypedStruct(n)
+        if (nameNode?.text && body && (ds || ts !== undefined)) {
           const classKey = `${nameNode.text}@${n.startPosition.row + 1}`
           const fields: FieldMap = byClass.get(classKey) ?? new Map<string, string>()
           const dups: Set<string> = duplicated.get(classKey) ?? new Set<string>()
@@ -5326,6 +5439,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
             else fields.set(left.text, owner)
           }
           byClass.set(classKey, fields)
+          if (ts) structKind.set(classKey, ts.kind)
           if (dups.size > 0) duplicated.set(classKey, dups)
         }
       }
@@ -5340,6 +5454,29 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (duplicated.get(classKey)?.has(field)) return undefined
       const owner = byClass.get(classKey)?.get(field)
       return owner ? { owner, evidence: "field" } : undefined
+    }
+    // The struct kind is ALSO published so the TypedDict INDEXED form (`td["w"].render()`)
+    // can find which classes are TypedDicts (a mapping subscript is the value type, not an
+    // element) and the NamedTuple ATTRIBUTE form gets the same field owner a dataclass has.
+    // Keyed by CLASS NAME (the receiver hint carries the name): a name declared MORE THAN ONCE
+    // in this file is a maybe and refuses — the same ambiguity rule every other owner read uses.
+    const structKeysByName = new Map<string, string[]>()
+    for (const [key, kind] of structKind) {
+      const cls = key.slice(0, key.lastIndexOf("@"))
+      const list = structKeysByName.get(cls) ?? []
+      list.push(key)
+      structKeysByName.set(cls, list)
+    }
+    ctx.typedStructFieldOwner = (className: string | undefined, field: string): { owner: string; evidence: "field"; kind: "namedtuple" | "typeddict" } | undefined => {
+      if (!className) return undefined
+      const keys = structKeysByName.get(className)
+      if (!keys || keys.length !== 1) return undefined
+      const classKey = keys[0]!
+      const kind = structKind.get(classKey)
+      if (!kind) return undefined
+      if (duplicated.get(classKey)?.has(field)) return undefined
+      const owner = byClass.get(classKey)?.get(field)
+      return owner ? { owner, evidence: "field", kind } : undefined
     }
   }
 
