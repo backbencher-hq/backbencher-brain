@@ -339,6 +339,15 @@ export function bindingCandidateFiles(
         const hit = index.fileIdByPath.get(`${base}/${name}`)
         if (hit) return [hit]
       }
+      // A member whose manifest points at BUILD OUTPUT (`main`/`module`/`types` => ./dist/...)
+      // keeps its source entry at `src/index.ts` (the `internal/*` tooling packages of a
+      // monorepo). Only the member's own source entry is probed, and only when the manifest
+      // path found nothing: a bare `dist`-only member would otherwise stay declared-external
+      // (TS-R-055 residual: `@element-plus/build-utils`, `@element-plus/build-constants`).
+      for (const name of INDEX_BASENAMES) {
+        const hit = index.fileIdByPath.get(`${base}/src/${name}`)
+        if (hit) return [hit]
+      }
       return []
     }
   }
