@@ -57,6 +57,21 @@ import edges, and `receiverImport` on the use row when the owner is a single-typ
 type, target is a plain member leaf, project index complete, and the project does NOT declare the
 owner. Fail-closed: a project-declared owner type is never claimed.
 
+### JAVA-W4-L-004 (lead, P1) — a receiver-imported external type is NOT a same-named project class
+**Finding (found by probe while verifying W4-L-001).** With `import org.eclipse.swt.widgets.Text;`
+(a JDK/external type) and a project class `org.use.Text`, the owner channel bound
+`f.getText()` to the PROJECT `org.use.Text:getText` — a wrong edge. JLS 6.4.1: a single-type
+import shadows a type of the same simple name in the compilation unit, so the receiver is the
+imported external type. The mistake is the one the owner channel exists to prevent, caused by the
+owner channel itself (`owner: "Text"` + `byName` resolving the project class).
+
+**Fix `eaab94f09`.** `member-owner-resolution.ts`: a row carrying `metadata.receiverImport`
+declines in the owner channel (`ownerNotInPopulation`) instead of binding a same-named project
+class; mirror in `script/m14/owner-channel.ts` (`ownerChannelVerdict` returns declined/ownerAbsent
+when `receiverImport` is set); gate passes the flag. Probe `.tmp-java-w4/recv-probe.mts`: before
+the fix `target_symbol_id` = project `Text:getText`; after: NULL (row keeps the claim; the
+`receiverImport` claim is verified by the arbiter as `bindingVerified`/bindOK, never resolved).
+
 ### JAVA-W4-L-003 (lead, P2) — gate did not model the store's `r1-imported-from` (fixed)
 The store resolves a row by exact qualified name when the analyzer's `metadata.importedFrom` names
 a project declaration (wave-3 `r1-imported-from`, plus the guard's re-bind). The gate had no model
