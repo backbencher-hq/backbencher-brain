@@ -69,8 +69,10 @@ Examples: `CompareObjectsSettings.OutputType` (nested in a project class, ambigu
 Fixed `5a2aef5e3`: `classifyEdge` gains an `importedFromChannel` (checked after the owner channel,
 before the claims — the same precedence the store has); the gate computes it from its own
 qualified-name key space (`projectDecl` holds qualified names as keys) and passes it; three
-self-test control arms added; `verifiedBy: "importedFrom"`. Self-test PASS; 30- and 100-file indexed
-arms run clean.
+self-test control arms added; `verifiedBy: "importedFrom"`; the gate now also discloses the channel
+count. Evidence: a 2-file git corpus (`Settings.OutputType` imported + referenced) runs
+`importedFrom channel: 1 row(s) resolved`, `TOTAL 10 resolved 10` (before the channel the nested
+target was ambiguous by name); self-test PASS; 20/30/100-file indexed arms run clean.
 
 ### JAVA-W4-L-002 (lead) — importedFrom resolution seam landed in wave 3, now exercised
 `r1-imported-from` (wave-3 `6e12d2f20`) resolves ambiguous project-imported types; wave-3's L-018
