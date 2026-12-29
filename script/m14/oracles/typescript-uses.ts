@@ -265,10 +265,29 @@ export function deriveTypeScriptUsesTruth(root: any): TruthEdge[] {
     // `currentSymbol`); a module-level initializer read has no source symbol there. Measured: the
     // truth derived `readonlyArr -> Foo` / `readonlyArr -> source` for a module-level annotated
     // const while the analyzer publishes the DECLARED-TYPE reference only.
+    // A MODULE-LEVEL ANNOTATED DECLARATOR'S TYPE MENTION publishes (`const x: Declared = ...`
+    // -> `uses x -> Declared`), pinned by `type-reference-uses-surfaces` ("uses moduleScoped ->
+    // Declared") and emitted by the analyzer. `insideNamedDeclaration` excluded it (a module-level
+    // declarator is outside any named declaration), so the oracle derived nothing and the
+    // analyzer's correct row counted unexplained. `visit()` already walks a variable_declarator
+    // with the declarator's own name as source, so admitting the mention here is enough.
+    const declaratorAnnotation = (() => {
+      let p = n.parent
+      while (p) {
+        if (p.type === "variable_declarator") {
+          const ty = p.childForFieldName?.("type")
+          return !!ty && ty.startIndex <= n.startIndex && n.endIndex <= ty.endIndex
+        }
+        if (p.type === "statement_block" || p.type === "program" || p.type === "function_declaration" ||
+            p.type === "method_definition" || p.type === "arrow_function") return false
+        p = p.parent
+      }
+      return false
+    })()
     if ((t === "type_identifier" || t === "nested_type_identifier" ||
          t === "property_identifier" || t === "private_property_identifier" ||
          t === "template_substitution" || t === "jsx_opening_element" || t === "jsx_self_closing_element") &&
-        !insideNamedDeclaration(n)) {
+        !insideNamedDeclaration(n) && !declaratorAnnotation) {
       return
     }
 
