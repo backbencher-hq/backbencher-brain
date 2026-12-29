@@ -411,3 +411,79 @@ Final state on branch `javascript-review-2026-12-26` = `main` (`0b3dc1e48`):
 
 Remaining OPEN are DESIGN decisions, not defects: JA-B04 (gate-side claim), JA-A12 (`Object.create`
 prototype — no real corpus shape), JA-045 (site-scoped bound-name refusal — measured opportunity).
+
+| JA-065 | P1 | core analyzer / store resolver | a **member-expression constructor** (`new ns.Thing()`, `new this.Thing()`, `new Backbone.Model()`) emitted `instantiates` with the bare LEAF and NO receiver evidence, so the store's name pass bound it to any same-named project declaration: measured `new ns.Thing()` → `Thing@a_mine.js` (not the imported `lib/mod.js`), `new mapCaches.Hash(pairs)` → `Hash@lib/common/mapping.js`, `new Backbone.Model()` → local `Model`. Fixed: the JS analyzer stamps the same unresolved-receiver evidence a member CALL carries (`calleeExpression` + `javascriptUnresolvedReceiver: true` + `bindReason: receiver-type-unknown`), the owner withdrawal (`member-owner-resolution.ts`) now covers `instantiates` too, and `binding-resolution`'s receiver routes re-attach only IMPORT-proven constructors (`import-namespace` for `ns.Thing`). A bare `new Thing()` is unchanged. New fixture `javascript/member-constructor-receiver` pins both shapes; `verify-withdraw-equivalence` self-test updated for the new type | probes `.tmp-probe/newmem{,2,3}-lead.mts`, `falseinst-lead.mts`; JS 115/0, vue 66/0, svelte 58/0, TS 150/0; binding gate 47/47, census PASS, withdraw-equivalence 10/10; tsc 0 | FIXED (this commit) |
+
+| JA-066 | P1 | core analyzer / store resolver | a **member-expression `instanceof` type** (`v instanceof ns.Thing`) emitted `references` with the bare LEAF and no receiver evidence, so the store's name pass bound it to an unrelated local `Thing` (probe `.tmp-probe/instof-lead.mts`: `Thing@a_mine.js` instead of the imported `lib/mod.js`). Fixed: the JS analyzer stamps the same unresolved-receiver evidence a member CALL carries (`calleeExpression` + `javascriptUnresolvedReceiver: true` + `bindReason: receiver-type-unknown`), the owner withdrawal covers `references` too, and `binding-resolution`'s namespace route re-attaches `ns.Thing` from the imported module. A bare `v instanceof Thing` is unchanged. New fixture `javascript/instanceof-member-receiver` pins both shapes | JS 116/0, vue 66/0, svelte 58/0, TS 150/0; binding gate 47/47; withdraw-equivalence self-test 10/10; tsc 0 | FIXED (this commit) |
+
+## Round 16 — JS wave 3: cross-language + member-reference correctness (2026-12-29)
+
+Work in worktree `js-wave3-2026-12-28` (merged to main; the state below is committed).
+
+**Closed this wave**
+
+- **JA-045 (FIXED b67e329f8)** host-global external claims are site-scoped: a lexical shadow in
+  one function no longer suppresses a platform claim elsewhere; the runtime/test-runner list and
+  `declaredHere` keep the file-wide refusal. Lodash candidates 43 -> 5 (the residual 5 are runtime
+  `module`/`exports` reads, file-wide by design). Fixture `host-global-claims` pins positive
+  (`bareRegExp -> RegExp`) and negative (`withLocalRegExp`, `localArray`) controls.
+- **JA-065 (FIXED 245c07b65)** a member-expression constructor (`new ns.Thing()`) was a bare-leaf
+  `instantiates` with no receiver evidence, so `r2-bare-name` bound it to any same-named project
+  declaration (measured: `ns.Thing` → unrelated `Thing@a_mine.js`; `mapCaches.Hash` → another
+  file's `Hash`; `Backbone.Model` → local `Model`). Now stamped unresolved-receiver, withdrawn by
+  the owner pass (which now covers `instantiates`), and re-attached only when the receiver's import
+  clause proves it (`import-namespace`). Fixture `member-constructor-receiver`.
+- **JA-066 (FIXED 06bcfbb59)** a member-expression `instanceof` type (`v instanceof ns.Thing`)
+  had the same bare-leaf defect in `references`; same treatment (owner withdrawal covers
+  `references`). Fixture `instanceof-member-receiver`.
+- **HTML/CSS/SCSS/Vue/Svelte association bridges (FIXED e36f98261, b8fee35e6, 4dc21ea34, 3c12ac5ea,
+  f14c5bd6b)** HTML `<link>/<script>/<img srcset>/<source>/<video>/<audio>/<track>/<embed>/<iframe>/
+  <object>` and CSS/SCSS `@import`/`@use`/`@forward` emit `import-path` facts; Vue/Svelte SFC
+  resource carriers use the same extractor; `inferLanguageFromFile` maps html/css/scss/vue/svelte so
+  html→css and html→js links form. `<a href>`/`<area href>` stay hyperlinks (gate control).
+  Gate `script/xl/verify-web-assoc.mts` (28 checks at last count).
+- **Cluster coverage (FIXED 8aa645b6f)** a language that participates in a link on either side
+  counts as covered; `languagesWithoutFacts` stays "emitted no fact of its own". Gate
+  `verify-bridge-plane` 11/11.
+- **JAVA-R2-L-008 (FIXED 5cc4b2d68, teammate)** bounded xlang runs narrow their per-file text reads
+  to touched + counterpart endpoints; parity probe asserts on `brain_bridge_link`/`brain_bridge_fact`.
+- **JAVA-R-B-015 (verified already fixed in base, teammate)** `cross-language-symbol-discovery.ts`
+  Java arms were fixed earlier (159750a31, edb0c4b4a); wiring to the indexer remains a design
+  decision (the analyzer's own facts already reach the store).
+- **Cross-language audit stale items re-verified** §2.3 (top-level JS fetch/spawn now anchors at
+  `(module)` and bridges), §2.4 (JS banner head read widened), §2.6 (short `Router()` alias is a
+  definition receiver, in both planes; two-plane extractor gained it in 8c2b3f897).
+- **Docs** `docs/analyzers/javascript.md` cross-language section rewritten to the two-plane model;
+  `WEB-ASSOCIATION-AUDIT.md` records before/after, wrong-claim controls and limits; contract doc
+  documents the web association facts.
+
+**Verification at this round (worktree = main `06bcfbb59`)**
+
+- Full 50-lane fixture suite: all pass — JavaScript **116/0**, vue 66/0, svelte 58/0, TypeScript
+  150/0, java 125/0.
+- `verify-js-binding-resolution` 47/47; `verify-withdraw-equivalence --self-test` 10/10;
+  `verify-js-census` PASS; `verify-js-import-seam` 8/8; `tsc` 0.
+- All 29 `script/xl/verify-*.mts` PASS (incl. web-assoc, bridge-contract 34/34, bridge-langs 62/62,
+  cli-bridges 19, bridge-flow 45/45); routes 24/24; bridges fixture 12/12; bridge-plane 11/11.
+
+**Still open / designed decisions**
+
+- **JA-065 sibling** — `extends ns.Base` still binds by dotted suffix (`i13-ranked`) to a local
+  `Base`; the differential oracle compares the full dotted text, so a fix is an oracle + emission
+  contract decision (measured 0 occurrences in the six JS corpora).
+- **JA-B04** `receiverImport` claim read only by the gate; **JA-A12** `Object.create` prototype;
+  runtime/test-runner list file-wide shadow (intentional, revisited per-lane only).
+- Shared host-stripping normaliser: `fetch('https://external/api/x')` still normalises to
+  `/api/x` (localhost pin in the routes fixture confirms the design; foreign-host narrowing is a
+  shared contract decision — recorded in `WEB-ASSOCIATION-AUDIT.md`).
+
+JA-065/066 measured effect (lodash 55-file corpus, same head; census):
+`instantiates` bound 9 -> 3 — the 6 lost were the member-expression constructors
+(`new mapCaches.{Hash,ListCache,MapCache,Stack}` and one `new ns.Thing`); the 3 remaining are BARE
+names (`Hash` x2, `EventCopy`, calleeExpression null) and unchanged. `references` bound 7 -> 4 — the
+3 lost were member-expression `instanceof` rows; the 4 remaining are markdown same-file titles and a
+bare `Hash` (calleeExpression null), unchanged. `calls`/`uses`/`contains` unchanged (502 / 96 / 2193).
+markdown; the 4 remaining are markdown same-file title rows, unchanged). `calls`/`uses`/`contains`
+unchanged (502 / 96 / 2193 bound).
+
+| JA-067 | P2 | store resolver (dotted targets) | a DOTTED target whose receiver is an import binding still binds by the store's `i13-ranked` LEAF strategy to an unrelated same-named declaration. Measured shapes: `import * as ns from './lib/mod.js'; class X extends ns.Base` → `Base@a_mine.js` (probe `.tmp-probe/probe-ext-lead.mts`) and, with the member-tag renders fix (JA-004), `<Ns.Chart />` → `Chart@a_mine.js` (probe `.tmp-probe/jsxmem-lead.mts`). Root cause: `planBindingResolutions` skips dotted targets (`instr(target_external,'.') = 0`) and the analyzer publishes the dotted spelling the fixtures pin (`call-shaped-heritage-mixins`: `Qualified -> Ns.Base`; TS `tsx-renders` keeps `<Ns.Chart />` with no expected row). A fix is a shared planner route for dotted targets through an import-bound receiver (all lanes), not a JS-only emission change. Also verified NOT affected: member-expression `new`/`instanceof` (JA-065/066, bare leaf + receiver evidence) and external-receiver member calls (already withdrawn) | measured on 2-file probes; JS corpora show 0 real `class X extends a.b` and 0 bound dotted JS rows in the lodash census (`JS-DOTTED-BOUND 0`) | OPEN (shared-store design decision) |

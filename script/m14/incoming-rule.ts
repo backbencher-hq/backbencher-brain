@@ -1642,7 +1642,7 @@ export type Classified = {
   kinds: string
   /** WHICH evidence confirmed a verified external claim — reported so a lane can audit the
    *  mechanism that produced the number, not only the number. */
-  verifiedBy?: "owner" | "target" | "projectFacts" | "binding" | "spelling" | "namespace" | "sourcePath" | "ownerChannel" | "moduleChannel" | "importEvidence" | "exportSurface" | "packageScope" | "ownerMembers"
+  verifiedBy?: "owner" | "target" | "projectFacts" | "binding" | "spelling" | "namespace" | "sourcePath" | "ownerChannel" | "moduleChannel" | "importedFrom" | "importEvidence" | "exportSurface" | "packageScope" | "ownerMembers"
   /**
    * WHAT A CLAIM SAYS ABOUT A TARGET THAT NAMES TWO OR MORE DECLARATIONS — recorded WITH ITS KIND,
    * and deliberately NOT allowed to move the outcome. See `claimDispositionOnAmbiguous`.
@@ -2006,6 +2006,16 @@ export function classifyEdge(
    * `undefined` means no qualified read was made, and every branch below behaves exactly as before.
    */
   moduleChannel?: { outcome: "resolved" },
+  /**
+   * THE `importedFrom` CHANNEL (JAVA-W4-L-003, 2026-12-29): production's `r1-imported-from`
+   * strategy (`parallel-indexer.ts` resolveRelationships) binds a row whose analyzer-published
+   * `metadata.importedFrom` equals a declaration's qualified name in the project. The caller holds
+   * the project's qualified-name key space, so it computes the answer and states the outcome.
+   *
+   * `undefined` means the row carries no `importedFrom`, or more than one / zero declarations
+   * answer to that qualified name; every branch below then behaves exactly as before.
+   */
+  importedFromChannel?: { outcome: "resolved" },
 ): Classified {
   const decls = declCount.get(tgt) ?? 0
   if (containsLike === true && decls >= 1) {
@@ -2046,6 +2056,12 @@ export function classifyEdge(
   // branches (a decliner keeps its declared marker, unverified-but-stated), and the tail below reads
   // `channelDeclined` to return `unresolved` instead of a name-based `resolved`.
   const channelDeclined = ownerChannel !== undefined && ownerChannel.outcome === "declined"
+  // THE `importedFrom` CHANNEL (JAVA-W4-L-003): after the owner channel (which wins on
+  // owner-carrying rows in production) and before the claims, because a row the store RESOLVED
+  // by its imported qualified name must not be reported unresolved/ambiguous here.
+  if (importedFromChannel !== undefined && importedFromChannel.outcome === "resolved") {
+    return { outcome: "resolved", decls, kinds: kindText, verifiedBy: "importedFrom" }
+  }
   // ── THE MODULE CHANNEL (PSD22/HSA12, 2026-10-29). Checked with the owner channel and before the
   // claims, for the same reason: the row's own qualifier names the module, and the module's file
   // declares the name once — a fact stronger than the module-space claim, which can only say the module

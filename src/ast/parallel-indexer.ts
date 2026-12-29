@@ -5941,6 +5941,15 @@ export function applyP02BindingGates(
                 -- PYTHON relative import that resolves to a project file (R4): .Nodes is not
                 -- ./x spelled differently, and it is not external either when the sibling module exists.
                 AND ${pyLocalRelGuardSql})
+            -- JAVA-W4-L-006 (2026-12-29): a receiverImport row ({specifier, binding}) is the
+            -- same imported-binding claim in RECEIVER position — the receiver's type is imported
+            -- from an external specifier, so a same-named project member must not be bound to it
+            -- (JLS 6.4.1 shadowing). Mirrors the importedBinding disjunct above.
+            OR (json_extract(metadata, '$.receiverImport') IS NOT NULL
+                AND COALESCE(json_extract(metadata, '$.receiverImport.specifier'), '') NOT LIKE './%'
+                AND COALESCE(json_extract(metadata, '$.receiverImport.specifier'), '') NOT LIKE '../%'
+                AND COALESCE(json_extract(metadata, '$.receiverImport.specifier'), '') NOT LIKE '/%'
+                AND COALESCE(json_extract(metadata, '$.receiverImport.specifier'), '') NOT LIKE '#%')
             OR (json_extract(metadata, '$.isPackageQualified') = 1
                 AND COALESCE(json_extract(metadata, '$.bindingBasis'), '') NOT IN ('import-path', 'receiver-type')))`,
     // 1c. THE FIELD-ACCESS REFUSAL, NAMED FOR WHAT IT IS (fix 1b).
@@ -6007,17 +6016,24 @@ export function applyP02BindingGates(
      SET metadata = json_set(json_remove(COALESCE(metadata, '{}'), '$.bindingBasis'),
            '$.isExternalTarget', 1,
            '$.externalReason', 'imported-from-external-module',
-           '$.externalSpecifier', json_extract(COALESCE(metadata, '{}'), '$.importedBinding.specifier'),
+           '$.externalSpecifier', COALESCE(json_extract(COALESCE(metadata, '{}'), '$.importedBinding.specifier'),
+                                            json_extract(COALESCE(metadata, '{}'), '$.receiverImport.specifier')),
            '$.externalProof', 'the analyzer proved this binding was imported from a module outside the project''s own space (importedBinding.specifier is neither relative nor a project path alias)',
            '$.bindingPolicy', 'declared-external-import')
      WHERE project_id = '${projectId}' AND target_symbol_id IS NULL
        AND json_extract(metadata, '$.isExternalTarget') IS NOT 1
-       AND json_extract(metadata, '$.importedBinding') IS NOT NULL
-       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') <> ''
-       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE './%'
-       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '../%'
-       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '/%'
-       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '#%'
+       AND (json_extract(metadata, '$.importedBinding') IS NOT NULL
+            OR json_extract(metadata, '$.receiverImport') IS NOT NULL)
+       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'),
+                    json_extract(metadata, '$.receiverImport.specifier'), '') <> ''
+       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'),
+                    json_extract(metadata, '$.receiverImport.specifier'), '') NOT LIKE './%'
+       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'),
+                    json_extract(metadata, '$.receiverImport.specifier'), '') NOT LIKE '../%'
+       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'),
+                    json_extract(metadata, '$.receiverImport.specifier'), '') NOT LIKE '/%'
+       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'),
+                    json_extract(metadata, '$.receiverImport.specifier'), '') NOT LIKE '#%'
        -- PYTHON relative import that resolves to a project file (R4): not an external dependency.
        AND ${pyLocalRelGuardSql}
        -- A NESTED-TYPE IMPORT OF PROJECT CODE IS NOT AN EXTERNAL DEPENDENCY.

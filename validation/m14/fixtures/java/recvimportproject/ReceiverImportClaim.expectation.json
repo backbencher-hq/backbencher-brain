@@ -1,0 +1,78 @@
+{
+  "fixtureId": "java/recvimportproject/ReceiverImportClaim",
+  "language": "java",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Source authored from Java semantics and the wave-4 lead probe; this file lives in a sub-directory, so the runner builds a COMPLETE project index (JAVA_DECLARATION_SPEC, complete=true) — the fail-closed claim rules need it. Only line numbers and metadata spelling were recorded from the probe run.",
+  "rationale": "THE RECEIVER-POSITION IMPORT CLAIM FOR JAVA (JAVA-W4-C-001). A member call/read on a receiver whose declared type is a single-type-imported EXTERNAL type publishes `metadata.receiverImport = { specifier, binding }` (+ flat mirrors) and the imports edge publishes the evidence the arbiter verifies it against (`metadata.importedBindings` + `metadata.module`). POSITIVE 1: `import org.eclipse.swt.widgets.Text;` with `private Text outputFolderText;` and `outputFolderText.getText()` / `outputFolderText.visible` — the calls row and the uses row carry the claim. POSITIVE 2 (JVM owner): `import java.util.List;` with `list.size()` — a JVM-imported owner is also external, so the claim is emitted. NEGATIVE 1 (project owner): `import recvimportproject.Own; own.act()` must carry NO receiverImport and its import NO importedBindings (the owner channel resolves project types). NEGATIVE 2 (nested project type): `import recvimportproject.Holder.Inner; inner.run()` must carry NO receiverImport — the prefix test on the outer project type `recvimportproject.Holder` refuses it. NEGATIVE 3: `import recvimportproject.Holder.Inner;` must publish NO importedBindings.",
+  "expectSymbols": [
+    { "name": "ReceiverImportClaim", "kind": "class" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "imports",
+      "target": "org.eclipse.swt.widgets.Text",
+      "meta.importedBindings": ["Text"],
+      "meta.module": "org.eclipse.swt.widgets.Text"
+    },
+    {
+      "type": "calls",
+      "source": "visible",
+      "target": "getText",
+      "meta.owner": "Text",
+      "meta.ownerEvidence": "field",
+      "meta.receiverImport": { "specifier": "org.eclipse.swt.widgets.Text", "binding": "Text" },
+      "meta.receiverImportSpecifier": "org.eclipse.swt.widgets.Text",
+      "meta.receiverImportBinding": "Text",
+      "line_number": 36
+    },
+    {
+      "type": "uses",
+      "source": "visible",
+      "target": "visible",
+      "meta.owner": "Text",
+      "meta.isFieldAccess": true,
+      "meta.receiverImport": { "specifier": "org.eclipse.swt.widgets.Text", "binding": "Text" },
+      "line_number": 37
+    },
+    {
+      "type": "imports",
+      "target": "java.util.List",
+      "meta.importedBindings": ["List"],
+      "meta.module": "java.util.List"
+    },
+    {
+      "type": "calls",
+      "source": "visible",
+      "target": "size",
+      "meta.owner": "List",
+      "meta.receiverImport": { "specifier": "java.util.List", "binding": "List" },
+      "line_number": 40
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "target": "act",
+      "meta.receiverImport": { "specifier": "recvimportproject.Own", "binding": "Own" },
+      "comment": "the project owns recvimportproject.Own: the owner channel resolves project types, and a receiver-import claim would replace a resolution with a binding"
+    },
+    {
+      "type": "calls",
+      "target": "run",
+      "meta.receiverImport": { "specifier": "recvimportproject.Holder.Inner", "binding": "Inner" },
+      "comment": "nested PROJECT type: the prefix test on the outer project type recvimportproject.Holder refuses the claim"
+    },
+    {
+      "type": "imports",
+      "target": "recvimportproject.Own",
+      "meta.importedBindings": ["Own"],
+      "comment": "a project import publishes no external-import evidence"
+    },
+    {
+      "type": "imports",
+      "target": "recvimportproject.Holder.Inner",
+      "meta.importedBindings": ["Inner"],
+      "comment": "a nested project type import publishes no external-import evidence"
+    }
+  ]
+}

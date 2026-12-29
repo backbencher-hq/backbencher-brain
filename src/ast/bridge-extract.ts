@@ -13,6 +13,7 @@ import {
   normalizeBridgeRoutePath,
   normalizeBridgeMethod,
   routeContractKey,
+  inferLanguageFromFile,
   type BridgeFact,
   type BridgeEndpoint,
 } from "./bridge-contract"
@@ -1762,22 +1763,66 @@ function extractKotlinComposedRoutes(root: TSNode, filePath: string, lang: strin
 
 // ── JAVA: Spring/JAX-RS composed routes, JNI ABI, HTTP clients ───────────────
 
-/** Java annotations on a declaration's `modifiers` child, as {name, literals}. */
-function javaAnnotations(decl: TSNode): Array<{ name: string; literals: string[] }> {
-  const out: Array<{ name: string; literals: string[] }> = []
+/** Java annotations on a declaration's `modifiers` child, as {name, literals, args}.
+ *
+ *  `args` is the annotation's named-argument map (`name = "orders"`, `topics = {...}`),
+ *  read from the AST `element_value_pair` nodes of its `annotation_argument_list` — the
+ *  bare `literals` array loses WHICH argument a literal belonged to, so
+ *  `@KafkaListener(groupId = "g", topics = "orders")` read `g` as the topic (JAVA-W4-X-03),
+ *  and `@FeignClient(name = "orders", path = "/api")` lost the class-level path prefix.
+ *  AST-only: named arguments are identifier + string/array nodes; no source-text scan. */
+interface JavaAnnotation {
+  name: string
+  literals: string[]
+  /** Named arguments by key: string-literal values when present, else the raw value text
+   *  (an enum constant like `RequestMethod.POST`, an identifier, an array initializer's
+   *  first non-literal value). */
+  args: Record<string, string[]>
+}
+
+function javaAnnotations(decl: TSNode): JavaAnnotation[] {
+  const out: JavaAnnotation[] = []
   for (const m of childNodes(decl)) {
     if (m.type !== "modifiers") continue
     for (const a of childNodes(m)) {
       if (a.type !== "annotation" && a.type !== "marker_annotation") continue
       const txt = String(a.text ?? "").replace(/^@/, "")
       let i = 0
-      while (i < txt.length) {
-        const c = txt.charCodeAt(i)
-        const ok = (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c === 95 || c === 36
+      // A fully-qualified annotation `@javax.annotation.Generated(...)` / `@org.x.Y`
+      // names its SIMPLE name in the last dotted segment; the old scan stopped at the
+      // first `.` and produced `javax` (JAVA-W4-X-01b: the generated-code marker check
+      // on `@javax.annotation.Generated` never matched).
+      const parenAt = txt.indexOf("(")
+      const head = parenAt >= 0 ? txt.slice(0, parenAt) : txt
+      while (i < head.length) {
+        const c = head.charCodeAt(i)
+        const ok = (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c === 95 || c === 36 || c === 46
         if (!ok) break
         i++
       }
-      out.push({ name: txt.slice(0, i), literals: stringLiterals(a) })
+      const simpleName = head.slice(0, i).split(".").pop() ?? ""
+      const args: Record<string, string[]> = {}
+      // Named arguments: `identifier = value` pairs inside the annotation's argument list.
+      // The value is the pair's LAST named child: tree-sitter node wrappers are not
+      // reference-stable, so `c !== keyNode` cannot identify the value node.
+      for (const list of childNodes(a)) {
+        if (list.type !== "annotation_argument_list") continue
+        for (const pair of childNodes(list)) {
+          if (pair.type !== "element_value_pair") continue
+          const pk = childNodes(pair)
+          const keyNode = pk[0]
+          if (!keyNode) continue
+          const key = String(keyNode.text ?? "").split(".").pop() ?? ""
+          if (!key) continue
+          const valueNode = pk.length > 1 ? pk[pk.length - 1] : null
+          // String values first (`value = "/api"`), else the raw value text — an enum
+          // constant is not a string literal and `stringLiterals` returns [] for it.
+          const vals = valueNode ? stringLiterals(valueNode) : stringLiterals(pair)
+          if (vals.length > 0) { args[key] = vals; continue }
+          if (valueNode) args[key] = [String(valueNode.text ?? "").trim()]
+        }
+      }
+      out.push({ name: simpleName, literals: stringLiterals(a), args })
     }
   }
   return out
@@ -1788,14 +1833,38 @@ function javaAnnotations(decl: TSNode): Array<{ name: string; literals: string[]
  *  the contract key, which is what `pairBridgeFacts` joins on for `message-contract`. */
 function extractMessageContracts(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
   const MESSAGE_DEF_ANN = new Set(["KafkaListener", "RabbitListener", "JmsListener", "StreamListener", "RocketMQMessageListener"])
+  // The annotation ARGUMENT that names the topic/queue/destination, in priority order.
+  // The old code read `literals[0]` regardless of which argument it belonged to, so
+  // `@KafkaListener(groupId = "g", topics = "orders")` emitted the GROUP ID as a topic and
+  // `@KafkaListener(id = "x", groupId = "g")` emitted `x` — false message contracts
+  // (JAVA-W4-X-03).
+  const TOPIC_ARGS: Record<string, readonly string[]> = {
+    KafkaListener: ["topics", "topicPattern", "topicPartitions"],
+    RabbitListener: ["queues", "queuesToDeclare", "value"],
+    JmsListener: ["destination", "value"],
+    StreamListener: ["value", "destination"],
+    RocketMQMessageListener: ["topic", "value"],
+  }
   walk(root, (node) => {
     const t = String(node.type ?? "")
     if (t !== "method_declaration" && t !== "function_declaration") return
     const anns = javaAnnotations(node)
     for (const a of anns) {
-      if (!MESSAGE_DEF_ANN.has(a.name) || a.literals.length === 0) continue
-      const topic = a.literals[0]!
-      if (!topic) continue
+      if (!MESSAGE_DEF_ANN.has(a.name)) continue
+      const namedKeys = Object.keys(a.args)
+      let topics: string[] = []
+      if (namedKeys.length > 0) {
+        // Named-argument form: only the topic-bearing argument names a topic. An
+        // annotation with no topic-bearing argument (`@KafkaListener(groupId = "g")`)
+        // names no topic and emits nothing.
+        for (const key of TOPIC_ARGS[a.name] ?? []) {
+          if (a.args[key] && a.args[key]!.length > 0) { topics = a.args[key]!.slice(); break }
+        }
+      } else if (a.literals.length > 0) {
+        // Positional form: `@KafkaListener("orders")` / `@JmsListener(destination = …)`.
+        topics = a.literals.slice()
+      }
+      if (topics.length === 0) continue
       // handler name: the declaration's identifier child (Java) or after `fun` (Kotlin)
       let handler = "(anonymous)"
       const idNode = childNodes(node).find((c) => c.type === "identifier")
@@ -1805,18 +1874,22 @@ function extractMessageContracts(root: TSNode, filePath: string, lang: string, o
         const m = /\bfun\s+([A-Za-z_]\w*)/.exec(txt)
         if (m) handler = m[1]!
       }
-      out.push({
-        mechanism: "message-contract",
-        role: "defines",
-        evidenceKind: "ast",
-        certainty: "declared",
-        from: { kind: "symbol", name: handler, file: filePath, line: (node.startPosition?.row ?? 0) + 1 },
-        to: { kind: "external", name: topic, file: filePath },
-        contractKey: topic,
-        witness: `${lang} @${a.name} topic ${JSON.stringify(topic)} on ${handler}`,
-        line: (node.startPosition?.row ?? 0) + 1,
-        sourceLanguage: lang,
-      })
+      for (const topic of topics) {
+        // A placeholder (`${topic.name}` / `#{...}`) is not a literal topic: no fact.
+        if (!topic || topic.startsWith("$") || topic.startsWith("#") || topic.startsWith("{")) continue
+        out.push({
+          mechanism: "message-contract",
+          role: "defines",
+          evidenceKind: "ast",
+          certainty: "declared",
+          from: { kind: "symbol", name: handler, file: filePath, line: (node.startPosition?.row ?? 0) + 1 },
+          to: { kind: "external", name: topic, file: filePath },
+          contractKey: topic,
+          witness: `${lang} @${a.name} topic ${JSON.stringify(topic)} on ${handler}`,
+          line: (node.startPosition?.row ?? 0) + 1,
+          sourceLanguage: lang,
+        })
+      }
     }
   })
   walk(root, (node) => {
@@ -1845,7 +1918,12 @@ function extractMessageContracts(root: TSNode, filePath: string, lang: string, o
     const lits = stringLiterals(args)
     if (lits.length === 0) return
     const topic = lits[0]!
-    if (!topic || topic.startsWith("/")) return
+    // JAVA-W4-X-06b (2026-12-29): a URL literal is an HTTP request, not a message topic —
+    // `java.net.http.HttpClient.send(URI.create("http://…/api/orders/5"))` and
+    // `HttpUrl.parse("http://…")` reached this `.send(literal)` arm and emitted a
+    // message-contract fact for the URL beside the correct http-contract fact. The scheme
+    // is a property of the literal, not a guess: skip it here (the HTTP-client arm owns it).
+    if (!topic || topic.startsWith("/") || topic.startsWith("http://") || topic.startsWith("https://") || topic.startsWith("ws://") || topic.startsWith("wss://")) return
     out.push({
       mechanism: "message-contract",
       role: "requests",
@@ -1915,6 +1993,10 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
   const PREFIX_MAPPING: Record<string, string> = {
     GetMapping: "GET", PostMapping: "POST", PutMapping: "PUT", PatchMapping: "PATCH", DeleteMapping: "DELETE",
   }
+  // Spring 6 `@GetExchange` / `@PostExchange` — the HTTP-interface declaration forms.
+  const HTTP_EXCHANGE_METHODS: Record<string, string> = {
+    GetExchange: "GET", PostExchange: "POST", PutExchange: "PUT", PatchExchange: "PATCH", DeleteExchange: "DELETE",
+  }
   // JAX-RS verb annotations; @Path alone is a subresource locator, not a route.
   const JAXRS_VERBS: Record<string, string> = {
     GET: "GET", POST: "POST", PUT: "PUT", DELETE: "DELETE", PATCH: "PATCH", HEAD: "HEAD", OPTIONS: "OPTIONS",
@@ -1925,9 +2007,26 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
       const classAnns = javaAnnotations(node)
       let springPrefix = ""
       let jaxrsPrefix = ""
+      let feignPrefix = ""
       for (const a of classAnns) {
-        if (a.name === "RequestMapping" && a.literals.length > 0) springPrefix = a.literals[0]!
+        // `@RequestMapping(value = "/api")` / `@RequestMapping("/api")` — the value is the
+        // route prefix; the alternative `path = "/api"` spelling is read too.
+        if (a.name === "RequestMapping") {
+          const v = a.args["value"]?.[0] ?? a.args["path"]?.[0] ?? a.literals[0]
+          if (v) springPrefix = v
+        }
         if (a.name === "Path" && a.literals.length > 0) jaxrsPrefix = a.literals[0]!
+        // JAVA-W4-X-04: a `@FeignClient(name = "orders", path = "/api")` declares the
+        // class-level URL prefix; the method annotation carries only the suffix. The
+        // old code read `literals[0]` as the prefix and LOST `path = "/api"`, so
+        // `@FeignClient(name = "orders", path = "/api")` + `@GetMapping("/orders/{id}")`
+        // emitted `GET /orders/{}` — a request for a route that does not exist on the
+        // server (`/api/orders/{}`). Read the `path` argument (Spring Cloud OpenFeign's
+        // documented prefix) for the client classes.
+        if (a.name === "FeignClient" || a.name === "HttpExchange") {
+          const p = a.args["path"]?.[0] ?? a.args["url"]?.[0] ?? a.args["value"]?.[0]
+          if (p) feignPrefix = p
+        }
       }
       // method declarations directly under this type's body (walk again for nested methods)
       const body = childNodes(node).find((c) => c.type === "class_body" || c.type === "interface_body" || c.type === "enum_body" || c.type === "record_body" || c.type === "annotation_type_body")
@@ -1942,15 +2041,37 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
         let path: string | null = null
         let isJaxRs = false
         for (const a of mAnns) {
+          // An interface method declaration may carry `@GetMapping("/x")` (Feign,
+          // Spring HTTP interfaces) or `@GetExchange("/x")`; `@RequestMapping(value=…,
+          // method=RequestMethod.POST)` must read the VERB it declares, not default to
+          // GET (JAVA-W4-X-05: a POST mapping was emitted as `GET /b`, pairing with a
+          // GET client that the server does not answer and never pairing with the POST
+          // one it does). `method` may be an array `{GET, POST}` — the first verb wins.
+          if (a.name === "RequestMapping") {
+            const mp = a.args["value"]?.[0] ?? a.args["path"]?.[0] ?? a.literals[0]
+            if (mp) {
+              path = joinRoute(springPrefix, mp)
+              const vm = a.args["method"]?.[0] ?? ""
+              if (vm) {
+                const verb = vm.slice(vm.lastIndexOf(".") + 1).toUpperCase()
+                method = ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"].includes(verb) ? verb : "GET"
+              } else method = "GET"
+              break
+            }
+          }
           if (a.name in PREFIX_MAPPING && a.literals.length > 0) {
             method = PREFIX_MAPPING[a.name]!
             path = joinRoute(springPrefix, a.literals[0]!)
             break
           }
-          if (a.name === "RequestMapping" && a.literals.length > 0) {
-            method = "GET" // generic mapping: no verb literal to read statically
+          if (a.name in HTTP_EXCHANGE_METHODS && a.literals.length > 0) {
+            method = HTTP_EXCHANGE_METHODS[a.name]!
             path = joinRoute(springPrefix, a.literals[0]!)
             break
+          }
+          if (a.name === "HttpExchange") {
+            const ep = a.args["url"]?.[0] ?? a.args["value"]?.[0] ?? a.literals[0]
+            if (ep) { path = joinRoute(springPrefix, ep); method = "GET" }
           }
         }
         if (!path) {
@@ -1967,6 +2088,13 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
           }
         }
         if (method && path) {
+          // JAVA-W4-X-04: a Feign/HttpExchange client composes its own `path` prefix with
+          // the method's path. Java client interfaces never reach the legacy composer's
+          // Spring prefix; the new plane has the prefix in `this` class's annotation. The
+          // prefix applies only to the client classes (a Spring controller has no
+          // `path` arg).
+          const isClient = classAnns.some((a) => a.name === "FeignClient" || a.name === "HttpExchange")
+          if (isClient && feignPrefix) path = joinRoute(feignPrefix, path)
           const norm = normalizeBridgeRoutePath(path)
           if (norm) {
             // JAVA-W3-X-005: a `@FeignClient` (or `@HttpExchange`) interface is an HTTP
@@ -1975,7 +2103,6 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
             // route — a client↔client link with the wrong direction. The contract says
             // the ISSUING side is `requests` (caller → method + path): a Feign method
             // issues the request.
-            const isClient = classAnns.some((a) => a.name === "FeignClient" || a.name === "HttpExchange")
             if (isClient) {
               out.push({
                 mechanism: "http-contract",
@@ -2037,6 +2164,75 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
       sourceLanguage: "java",
     })
   })
+  // JNA: a `com.sun.jna` interface (`interface LibC extends Library`) binds each declared
+  // Java method to the C symbol of the SAME NAME — JNA's default FunctionMapper maps a
+  // method name to the function name (the `Native.load("c", LibC.class)` call only names
+  // the library). The ABI contract IS the bare method name here, unlike JNI's mangled
+  // `Java_…` export, so the contract key is the method name and the C definition of that
+  // name pairs through the `ffi` group (JAVA-W4-X-02: the new plane had NO JNA arm at
+  // all; the legacy FFI table also only matched a `native`/`loadLibrary` marker, so a
+  // JNA interface was invisible in both planes).
+  {
+    let isJnaFile = false
+    walk(root, (n) => {
+      if (isJnaFile) return
+      if (n.type === "import_declaration" && String(n.text ?? "").includes("com.sun.jna")) isJnaFile = true
+      if (n.type === "class_declaration" || n.type === "interface_declaration") {
+        if (String(n.text ?? "").includes("com.sun.jna")) isJnaFile = true
+      }
+    })
+    if (isJnaFile) {
+      walk(root, (n) => {
+        if (n.type !== "interface_declaration") return
+        const extendsNode = childNodes(n).find((c) => c.type === "extends_interfaces")
+        const extendsText = String(extendsNode?.text ?? "")
+        // A JNA interface extends Library / NativeLibrary / StdCallLibrary (the base
+        // interface of every mapped native library). A plain interface (e.g. a Feign
+        // client) is not one — the OLD file-wide `hasLoad` check let any interface in a
+        // file containing one Native.load emit JNA facts (measured: a FeignClient
+        // interface's `fetchOrder` became `ffi/binds fetchOrder`).
+        const extendsJna = /(?:^|\s|\b)(?:Library|NativeLibrary|StdCallLibrary|StdCallLibrary\.|FunctionMapper)\b/.test(extendsText)
+        const body = childNodes(n).find((c) => c.type === "interface_body")
+        if (!body) return
+        const ifaceName = String(childNodes(n).find((c) => c.type === "identifier")?.text ?? "")
+        if (!extendsJna) {
+          // Alternative: the interface BODY itself binds a JNA library via
+          // `INSTANCE = Native.load("c", ThisInterface.class)` (a typed constant with
+          // no `extends Library`). Require the class literal to name THIS interface.
+          let selfLoad = false
+          walk(body, (x) => {
+            if (selfLoad || x.type !== "method_invocation") return
+            const t = String(x.text ?? "")
+            if (!t.includes("Native.load") && !t.includes("NativeLibrary.getInstance") && !t.includes("Native.loadLibrary")) return
+            if (ifaceName && t.includes(ifaceName + ".class")) selfLoad = true
+          })
+          if (!selfLoad) return
+        }
+        for (const m of childNodes(body)) {
+          if (m.type !== "method_declaration") continue
+          // A `Native.load(...)` declaration is the binder, not a C symbol.
+          const mtext = String(m.text ?? "")
+          if (mtext.includes("Native.load") || mtext.includes("NativeLibrary")) continue
+          const mname = String(childNodes(m).find((c) => c.type === "identifier")?.text ?? "")
+          if (!mname) continue
+          const owner = javaEnclosingTypeFqn(m)
+          const iface = owner?.fqn ?? ifaceName
+          out.push({
+            mechanism: "ffi",
+            role: "binds",
+            evidenceKind: "ast",
+            certainty: "declared",
+            from: { kind: "symbol", name: mname, file: filePath, line: (m.startPosition?.row ?? 0) + 1 },
+            to: { kind: "external", name: mname, file: filePath },
+            contractKey: mname,
+            witness: `java JNA interface ${iface} method ${mname} binds C symbol ${mname}`,
+            line: (m.startPosition?.row ?? 0) + 1,
+            sourceLanguage: "java",
+          })
+        }
+      })
+    }
+  }
   // Java HTTP clients: RestTemplate / WebClient / OkHttpClient / HttpClient calls with a path literal.
   const HTTP_METHODS: Record<string, string> = {
     getForObject: "GET", getForEntity: "GET", postForObject: "POST", postForEntity: "POST",
@@ -2138,7 +2334,11 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
     if (!args) return
     const lits = stringLiterals(args)
     for (const lit of lits) {
-      if (!lit.startsWith("/")) continue
+      // JAVA-W4-X-06: a client URL may be absolute (`http://host:8080/api/x`) — the
+      // path is the contract, the host is not (normalizeBridgeRoutePath strips it).
+      // The old guard `lit.startsWith("/")` dropped every absolute-URL client call, so
+      // RestTemplate.getForObject("http://localhost:8080/api/x") was invisible while
+      // the relative spelling linked.
       const path = normalizeBridgeRoutePath(lit)
       if (!path) continue
       const method = HTTP_METHODS[mname]!
@@ -2157,6 +2357,191 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
       break
     }
   })
+  // JAVA-W4-X-07: Java HTTP clients whose URL is not an argument of the method call:
+  //   · `Request.Builder().url("http://…/api/x")`, `HttpUrl.parse("http://…/api/x")`,
+  //     `URI.create("http://…/api/x")`, `new URL("http://…/api/x")`, JAX-RS
+  //     `client.target("http://…/api/x")` — the literal is a URL argument of a call
+  //     whose callee names the client/URL type.
+  //   · `java.net.http.HttpRequest`/`URI.create(...)` inside a `send(…)`.
+  // The literal must be a URL/path; the witness names the callee.
+  walk(root, (node) => {
+    if (node.type !== "method_invocation") return
+    const nameNode = node.childForFieldName("name") ?? childNodes(node).find((c) => c.type === "identifier")
+    const mname = nameNode ? String(nameNode.text ?? "") : ""
+    const idRelevant = mname === "url" || mname === "parse" || mname === "create" || mname === "target" || mname === "newBuilder" || mname === "uri"
+    if (!idRelevant) return
+    const args = node.childForFieldName("arguments") ?? childNodes(node).find((c) => c.type === "argument_list")
+    if (!args) return
+    for (const lit of stringLiterals(args)) {
+      if (!lit.startsWith("http://") && !lit.startsWith("https://")) continue
+      const path = normalizeBridgeRoutePath(lit)
+      if (!path) continue
+      const objText = String(node.childForFieldName("object")?.text ?? "")
+      const isClient = /Request|HttpUrl|URI|URL|target|request|webClient|client/i.test(`${objText} ${String(node.text ?? "").slice(0, 40)}`)
+      if (!isClient) continue
+      const method = mname === "target" ? "GET" : "GET"
+      out.push({
+        mechanism: "http-contract",
+        role: "requests",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "symbol", name: enclosingFunctionName(node) ?? "(module)", file: filePath, line: (node.startPosition?.row ?? 0) + 1 },
+        to: { kind: "route", name: path, method, file: filePath },
+        contractKey: routeContractKey(method, path) ?? undefined,
+        witness: `java url ${mname}(${JSON.stringify(lit)})`,
+        line: (node.startPosition?.row ?? 0) + 1,
+        sourceLanguage: "java",
+      })
+      break
+    }
+  })
+  // JAVA-W4-X-08: Java subprocess. `new ProcessBuilder("python3", "scripts/tool.py").start()`
+  // and `Runtime.getRuntime().exec("python3 scripts/tool.py")` are the Java process
+  // spawns; the legacy relationship plane only saw `exec` (not `start`) so
+  // ProcessBuilder was invisible and Runtime.exec was attributed to the wrong symbol.
+  // The script literal is the argument that looks like a script path; the caller is the
+  // enclosing method.
+  walk(root, (node) => {
+    if (node.type !== "method_invocation") return
+    const nameNode = node.childForFieldName("name") ?? childNodes(node).find((c) => c.type === "identifier")
+    const mname = nameNode ? String(nameNode.text ?? "") : ""
+    if (mname !== "start" && mname !== "exec") return
+    const objText = String(node.childForFieldName("object")?.text ?? "")
+    const spawnText = `${objText} ${String(node.text ?? "").slice(0, 120)}`
+    const isProcess = mname === "start"
+      ? /ProcessBuilder|Process/.test(spawnText)
+      : /Runtime|ProcessBuilder|exec/.test(spawnText)
+    if (!isProcess) return
+    // The command literal lives in the receiver (ProcessBuilder constructor / Runtime.exec
+    // argument), not the `start()` call's own (empty) argument list.
+    const lits = stringLiterals(node)
+    for (const lit of lits) {
+      const path = normalizeBridgeRoutePath(lit)
+      void path
+      // A script token: contains a path separator or a known script extension. Read from
+      // the literal itself; a bare program name ("python3") is not a target.
+      const tokens = lit.trim().split(/\s+/)
+      const target = tokens.find((t) => t.includes("/") || /\.(py|sh|bash|js|mjs|cjs|ts|rb|pl|go|rs|lua|php|ps1|bat|cmd|jar|groovy|scala)$/i.test(t)) ?? ""
+      if (!target) continue
+      const targetLang = /\.(py)$/i.test(target) ? "python" : /\.(sh|bash)$/i.test(target) ? "bash" : /\.(js|mjs|cjs)$/i.test(target) ? "javascript" : /\.ts$/i.test(target) ? "typescript" : /\.rb$/i.test(target) ? "ruby" : undefined
+      out.push({
+        mechanism: "subprocess",
+        role: "spawns",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "symbol", name: enclosingFunctionName(node) ?? "(module)", file: filePath, line: (node.startPosition?.row ?? 0) + 1 },
+        to: { kind: "file", name: target, file: target },
+        witness: `java ${mname} process ${JSON.stringify(target)}`,
+        line: (node.startPosition?.row ?? 0) + 1,
+        sourceLanguage: "java",
+        ...(targetLang ? { targetLanguage: targetLang } : {}),
+      })
+      break
+    }
+  })
+  // JAVA-W4-X-01b: generated Java from the `@javax.annotation.Generated` / `@Generated`
+  // annotation, which is how protoc-gen-grpc-java (and many generators) mark the artifact:
+  //   @javax.annotation.Generated(value = "by gRPC proto compiler (version 1.57.2)",
+  //                               comments = "Source: processMediator.proto")
+  // The `.proto` path is an AST string literal in `comments` — the same evidence a
+  // leading `// source:` banner gives, and the generated-code plane's marker. Without
+  // this, a `*Grpc.java` file has NO generated-code edge to its `.proto` (measured on
+  // IntelliJ's generated ProcessManagerGrpc.java: generated-code facts = 0).
+  {
+    walk(root, (n) => {
+      if (n.type !== "class_declaration" && n.type !== "interface_declaration" && n.type !== "enum_declaration" && n.type !== "record_declaration") return
+      for (const a of javaAnnotations(n)) {
+        if (a.name !== "Generated" && a.name !== "GeneratedValue") continue
+        const comments = a.args["comments"]?.[0] ?? a.args["value"]?.[0] ?? ""
+        // The source marker: `Source: <path>.proto` (also accept `generated from <path>`).
+        let marker = ""
+        for (const prefix of ["Source: ", "source: ", "generated from ", "Generated from "]) {
+          const at = comments.indexOf(prefix)
+          if (at >= 0) { marker = comments.slice(at + prefix.length).trim(); break }
+        }
+        if (!marker) continue
+        const token = marker.split(/\s+/)[0] ?? ""
+        if (!token.includes(".")) continue
+        const targetLang = inferLanguageFromFile(token)
+        out.push({
+          mechanism: "generated-code",
+          role: "generates",
+          evidenceKind: "ast",
+          certainty: "declared",
+          from: { kind: "file", name: filePath, file: filePath, line: (n.startPosition?.row ?? 0) + 1 },
+          to: { kind: "file", name: token, file: token },
+          contractKey: `gen:${token}`,
+          witness: `java @Generated annotation names source ${JSON.stringify(token)}`,
+          line: (n.startPosition?.row ?? 0) + 1,
+          sourceLanguage: "java",
+          ...(targetLang ? { targetLanguage: targetLang } : {}),
+        })
+        break
+      }
+    })
+  }
+  // JAVA-W4-X-01: Java gRPC from the GENERATED stub's own literals. The wave-3 conclusion
+  // ("joining a stub call to `Greeter.SayHello` is a name convention") was right for a
+  // BARE hand-written stub call, but protoc-gen-grpc-java writes the wire route as TWO
+  // EXPLICIT LITERALS in every generated `XxxGrpc.java`:
+  //     public static final String SERVICE_NAME = "hello.v1.Greeter";
+  //     .setFullMethodName(generateFullMethodName(SERVICE_NAME, "SayHello"));
+  // The rpc name `"SayHello"` is a string literal in the AST and SERVICE_NAME is a field
+  // declaration whose literal is in the same file — so the route
+  // `/hello.v1.Greeter/SayHello` is an AST FACT, the same shape the protobuf extractor
+  // emits (`http-contract` defines `POST /hello.v1.Greeter/SayHello`). The parse is
+  // purely literal: no suffix-stripping, no lowerCamel→Pascal re-capitalisation.
+  {
+    // The generated `*Grpc.java` guard: the class is named `…Grpc` and declares
+    // SERVICE_NAME (the generator's marker) — a hand-written class is not this shape.
+    const base = filePath.slice(filePath.lastIndexOf("/") + 1)
+    const isGrpcStub = base.endsWith("Grpc.java")
+    if (isGrpcStub) {
+      // SERVICE_NAME's string literal (generated gRPC stubs declare it as a field).
+      let serviceName = ""
+      walk(root, (n) => {
+        if (serviceName || n.type !== "field_declaration") return
+        const decl = childNodes(n).find((c) => c.type === "variable_declarator")
+        if (!decl) return
+        const nameNode = childNodes(decl).find((c) => c.type === "identifier")
+        if (String(nameNode?.text ?? "") !== "SERVICE_NAME") return
+        const lits = stringLiterals(decl)
+        if (lits.length > 0) serviceName = lits[0]!
+      })
+      if (serviceName) {
+        walk(root, (n) => {
+          if (n.type !== "method_invocation") return
+          const nm = n.childForFieldName("name") ?? childNodes(n).find((c) => c.type === "identifier")
+          // The generator's helper that carries BOTH the service and rpc arguments:
+          // `generateFullMethodName(SERVICE_NAME, "SayHello")`. The outer
+          // `setFullMethodName(generateFullMethodName(...))` repeats the same text one
+          // level up — matching only the inner helper keeps one fact per rpc.
+          if (String(nm?.text ?? "") !== "generateFullMethodName") return
+          // The rpc literal is a string argument of the call (not SERVICE_NAME).
+          const lits = stringLiterals(n).filter((l) => l !== "" && l !== serviceName)
+          // `generateFullMethodName(SERVICE_NAME, "SayHello")` — the non-service literal
+          // is the rpc name. Require exactly one such literal in the call.
+          const rpcLits = [...new Set(lits)]
+          if (rpcLits.length !== 1) return
+          const rpc = rpcLits[0]!
+          if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(rpc)) return
+          const route = "/" + serviceName + "/" + rpc
+          out.push({
+            mechanism: "http-contract",
+            role: "defines",
+            evidenceKind: "ast",
+            certainty: "declared",
+            from: { kind: "file", name: filePath, file: filePath, line: (n.startPosition?.row ?? 0) + 1 },
+            to: { kind: "route", name: route, method: "POST", file: filePath, line: (n.startPosition?.row ?? 0) + 1 },
+            contractKey: routeContractKey("POST", route) ?? undefined,
+            witness: `java generated gRPC ${JSON.stringify(serviceName)}.${JSON.stringify(rpc)} -> ${route}`,
+            line: (n.startPosition?.row ?? 0) + 1,
+            sourceLanguage: "java",
+          })
+        })
+      }
+    }
+  }
 }
 
 /** Go `mux.HandleFunc("/x", handler)` / `http.HandleFunc`. */

@@ -272,6 +272,18 @@ export function typePositionNodes(root: any): Set<string> {
       mark(n)
       return
     }
+    // `x instanceof Qux` — the RIGHT operand of an instanceof binary expression is a TYPE
+    // position even when it lexes as a plain `identifier`: the analyzer emits the reference
+    // (`instanceof_check`) for declared AND undeclared names (`el instanceof HTMLElement`;
+    // type-usage-graph pins `param instanceof Qux`).
+    if (n.type === "binary_expression") {
+      const op = n.childForFieldName?.("operator")?.text
+      if (op === "instanceof") {
+        const right = n.childForFieldName?.("right")
+        if (right) mark(right)
+        return
+      }
+    }
     for (const c of named(n)) visit(c)
   }
   visit(root)
@@ -350,7 +362,7 @@ function insideDeclaratorTypeArgs(n: any): string | null {
   return null
 }
 
-function declarationOwnedTypeSurface(n: any): boolean {
+export function declarationOwnedTypeSurface(n: any): boolean {
   let cur = n?.parent
   while (cur) {
     const t = String(cur.type ?? "")
@@ -592,13 +604,22 @@ export function deriveTypeScriptReferencesTruth(root: any): TruthEdge[] {
     // `root` the type happens to share a name with. Omitting the signature forms
     // was what made the first draft claim `R->root` — a signature's parameter
     // names are bindings the type spells, not mentions of anything.
+    // A NESTED NAMED DECLARATION OWNS ITS OWN BODY. `class A { m(x){ ... } }`: the analyzer
+    // attributes a method body's mentions to the METHOD (`m->D`), never to the class as well.
+    // The oracle's class-source walk descended into every method/nested function/class body and
+    // derived a truth-only `A->D` beside `m->D` (probe r4_cls_attr.ts). `source()` already
+    // walks each nested declaration with its own name, so the enclosing walk must not.
+    if (
+      t === "method_definition" || t === "function_declaration" ||
+      t === "generator_function_declaration" || t === "class_declaration" ||
+      t === "abstract_class_declaration" || t === "class"
+    ) {
+      return
+    }
     const pushes =
-      t === "function_declaration" ||
       t === "function_expression" ||
       t === "arrow_function" ||
       t === "generator_function" ||
-      t === "generator_function_declaration" ||
-      t === "method_definition" ||
       t === "function_type" ||
       t === "method_signature" ||
       t === "abstract_method_signature" ||

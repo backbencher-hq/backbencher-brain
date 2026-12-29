@@ -88,7 +88,7 @@
  * name, and the oracle records the mention and lets the comparison speak.
  */
 
-import { declaredNames, enumMemberNames, typePositionNodes, patternNames, paramNames, PRIMITIVES, type TruthEdge } from "./typescript-references"
+import { declaredNames, enumMemberNames, declarationOwnedTypeSurface, typePositionNodes, patternNames, paramNames, PRIMITIVES, type TruthEdge } from "./typescript-references"
 
 /**
  * Is this string a bare JavaScript/TypeScript IDENTIFIER?
@@ -396,6 +396,20 @@ export function deriveTypeScriptUsesTruth(root: any): TruthEdge[] {
     if (t === "type_identifier" || t === "nested_type_identifier") {
       const name = n.text
       if (name && declared.has(name) && !PRIMITIVES.has(name) && !childBound.has(name) && name !== source) {
+        add(source, name, "type")
+      }
+      return
+    }
+
+    // Surface 1b: `typeof X` in a TYPE position names the VALUE symbol X. The operand lexes as a
+    // plain `identifier` (not a `type_identifier`), so surface 1 never saw it and the analyzer's
+    // `uses DividerProps -> dividerProps` (type alias `typeof dividerProps`, interface property,
+    // variable annotation) counted unexplained. Only the declaration-owned positions publish it
+    // (the same rule surface 1's one-label twin uses); a class field / function parameter emits a
+    // `references` row alone (measured, probe r4_typeof_owners.ts).
+    if (t === "identifier" && n.parent?.type === "type_query") {
+      const name = n.text
+      if (name && declared.has(name) && !PRIMITIVES.has(name) && !childBound.has(name) && name !== source && declarationOwnedTypeSurface(n)) {
         add(source, name, "type")
       }
       return

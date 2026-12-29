@@ -1055,7 +1055,7 @@ function representativeOf(fileId: string, rawDb: RawDb): string | null {
  *  not just the first one, because `spawn("python3", ["script.py"])` names the
  *  interpreter first and the script second, and reading only the first literal finds
  *  the interpreter on every real call site. */
-const SPAWN_CALL = /(?:spawn|spawnSync|execFile|execFileSync|execSync|exec|fork|subprocess\s*\.\s*(?:run|Popen|call|check_output|check_call)|os\s*\.\s*system|child_process|(?:std::process::)?Command\s*::\s*new)\s*\(/g
+const SPAWN_CALL = /(?:spawn|spawnSync|execFile|execFileSync|execSync|exec|fork|subprocess\s*\.\s*(?:run|Popen|call|check_output|check_call)|os\s*\.\s*system|child_process|(?:std::process::)?Command\s*::\s*new|ProcessBuilder)\s*\(/g
 
 /** A quoted literal inside an argument list. */
 const QUOTED_LITERAL = /["'`]([^"'`\n]{1,200})["'`]/g
@@ -1086,7 +1086,11 @@ function deriveSubprocess(
         WHERE s.project_id = ?
           AND (s.source_text LIKE '%spawn%' OR s.source_text LIKE '%exec%'
                OR s.source_text LIKE '%subprocess%' OR s.source_text LIKE '%os.system%'
-               OR s.source_text LIKE '%child_process%' OR s.source_text LIKE '%Command::new%')`,
+               OR s.source_text LIKE '%child_process%' OR s.source_text LIKE '%Command::new%'
+               -- JAVA-W4-X-07b (2026-12-29): Java ProcessBuilder has none of the tokens above,
+               -- so a new ProcessBuilder(python3, scripts/tool.py).start() never reached
+               -- the spawn scan; the new plane already emits its subprocess fact.
+               OR s.source_text LIKE '%ProcessBuilder%')`,
     )
     .all(projectId) as Array<{ id: string; file_id: string; body: string; line_start: number }>
 
