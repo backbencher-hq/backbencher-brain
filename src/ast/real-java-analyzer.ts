@@ -600,6 +600,13 @@ type JavaReceiverTypeIndex = {
   /** method name -> the set of declared return type names in THIS file. A name with
    *  more than one distinct return type is an overload set and is refused. */
   methodReturns: Map<string, Set<string>>
+  /** JAVA-W3-C-002 (wave-3 review, 2026-12-28): declaring type name -> method name -> the
+   *  declared return types in THIS file. The type-scoped answer for a CHAINED receiver
+   *  (`x.m().n()`): when the type of `x` is stated, the return type of `m` is the one its
+   *  DECLARING type writes, not the file-global `methodReturns` set (which refused every
+   *  chain whose method name recurs across classes and could only pick a wrong type when
+   *  the names differed in return). Same "one distinct return type" rule per type. */
+  typeMethodReturns: Map<string, Map<string, Set<string>>>
   /** Declared type name -> its TYPE scope. The receiver-identity classes use it for the
    *  in-file member/ancestor checks (an inner class's OWN members answer before the
    *  project index is consulted). */
@@ -4704,6 +4711,19 @@ currentPackage,
             parent?.type === "record_pattern" &&
             parent.namedChild(0)?.type === "identifier" &&
             parent.namedChild(0)?.startIndex === node.startIndex
+          // JAVA-W3-C-001 (wave-3 review, 2026-12-28): a METHOD REFERENCE's two operands —
+          // the receiver (`f::hashCode`, `A::staticWork`) and the method name — are not
+          // member READS. The bare-read block treated a field receiver and a method name that
+          // happen to match an enclosing declared member as reads of it: probe
+          // `Runnable a = this::childWork; Runnable b = f::hashCode; Runnable c = A::staticWork;`
+          // emitted `uses refs -> childWork` / `-> f` / `-> staticWork` (all `isBareRead`, owner
+          // this). A method reference publishes its own `calls` edge to the method; a bare read
+          // here is a fabrication. Only the `identifier` form is affected — `this`/`super` are
+          // already excluded by txt, and an expression receiver (`Widget.create()`) is memberish.
+          const methodRefOperand =
+            parent?.type === "method_reference" &&
+            (parent.namedChild(0)?.startIndex === node.startIndex ||
+              parent.namedChild(parent.namedChildCount - 1)?.startIndex === node.startIndex)
           const isDeclaredMember = !!owner && (membersByOwner.get(owner)?.has(txt) ?? false)
           // METHOD source, not type source. M49 W15 #814 is an OWNER RULING, not a
           // preference: the family (java/javascript/swift, with python/dart/cpp already
@@ -4730,6 +4750,7 @@ currentPackage,
             !declName &&
             !isWrite &&
             !recordPatternType &&
+            !methodRefOperand &&
             !locals.has(txt) &&
             isDeclaredMember &&
             readSource &&
@@ -5055,6 +5076,7 @@ currentPackage,
       importSingleTypes: new Set(),
       importSinglePaths: new Map(),
       methodReturns: new Map(),
+      typeMethodReturns: new Map(),
       typeScopesByName: new Map(),
       staticImportLeaves: new Set(),
       hasStaticOnDemand: false,
@@ -5172,11 +5194,13 @@ currentPackage,
           if (p.type !== "formal_parameter" && p.type !== "spread_parameter") continue
           const typeNode = p.childForFieldName("type")
           const nameNode = p.childForFieldName("name") || this.findChildByType(p, "identifier")
-          const typeName = this.javaDeclaredTypeBaseName(typeNode)
-          if (typeName && nameNode) {
+          const arrayBinding = this.javaArrayBindingType(typeNode)
+          const typeName = arrayBinding ? arrayBinding.type : this.javaDeclaredTypeBaseName(typeNode)
+          if ((typeName || arrayBinding) && nameNode) {
             scope.members.set(nameNode.text, {
-              type: typeName, evidence: "param",
+              type: typeName ?? "", evidence: "param",
               declStart: p.startIndex, scopeStart: scope.start, scopeEnd: scope.end,
+              ...(arrayBinding ? { isArray: true } : {}),
             })
           }
         }
@@ -5230,6 +5254,15 @@ currentPackage,
             const set = index.methodReturns.get(nameNode.text) ?? new Set<string>()
             set.add(returnType)
             index.methodReturns.set(nameNode.text, set)
+            // JAVA-W3-C-002: also record the return type under the DECLARING type.
+            const enclosingType = [...typeScopes].reverse().find((sc) => sc.name !== undefined)?.name
+            if (enclosingType) {
+              const perType = index.typeMethodReturns.get(enclosingType) ?? new Map<string, Set<string>>()
+              const typeSet = perType.get(nameNode.text) ?? new Set<string>()
+              typeSet.add(returnType)
+              perType.set(nameNode.text, typeSet)
+              index.typeMethodReturns.set(enclosingType, perType)
+            }
           }
         }
       }
@@ -5477,7 +5510,8 @@ currentPackage,
     // (`isArray`) because an array binding used AS a receiver has no class owner — the
     // wrapper refuses that case rather than attaching the element type to `xs`.
     let arrayElement: string | null = null
-    if (typeNode?.type === "array_type") {
+    const isArrayType = typeNode?.type === "array_type"
+    if (isArrayType) {
       for (let i = 0; i < typeNode.namedChildCount; i++) {
         const c = typeNode.namedChild(i)
         if (!c) continue
@@ -5487,8 +5521,36 @@ currentPackage,
         }
       }
     }
-    const typeName = isVarForm ? null : (arrayElement ?? this.javaDeclaredTypeBaseName(typeNode))
-    if (!typeName && !isVarForm) return
+    // JAVA-W3-C-003 (wave-3 review, 2026-12-28): a PRIMITIVE array (`byte[] data`,
+    // `int[] xs`) has no class element type, but `javaDeclaredTypeBaseName` on the
+    // `array_type` node returns the primitive keyword through `javaTypeBaseName`'s
+    // array branch — so the binding carried `type:"byte"` with NO `isArray` flag and a
+    // read of its `.length` emitted `owner:"byte"` (probe `.tmp-java-w3/PrimArr.java`;
+    // arm: 539 unresolved `uses -> length` rows, 209 `ownerAbsent/param`). An array binding
+    // with no named element type is recorded as an ARRAY with no owner type instead.
+    const typeName = isVarForm
+      ? null
+      : (arrayElement ?? (isArrayType ? null : this.javaDeclaredTypeBaseName(typeNode)))
+    if (!typeName && !isVarForm) {
+      if (!isArrayType) return
+      for (let i = 0; i < decl.namedChildCount; i++) {
+        const declarator = decl.namedChild(i)
+        if (!declarator || declarator.type !== "variable_declarator") continue
+        const nameNode = declarator.childForFieldName("name") || this.findChildByType(declarator, "identifier")
+        if (!nameNode) continue
+        const binding: JavaDeclaredMember = {
+          type: "", evidence,
+          declStart: declarator.startIndex,
+          scopeStart: evidence === "field" ? scope.start : scopeNode.startIndex,
+          scopeEnd: evidence === "field" ? scope.end : scopeNode.endIndex,
+          isArray: true,
+        }
+        scope.members.set(nameNode.text, binding)
+        if (!scope.memberList) scope.memberList = []
+        scope.memberList.push({ ...binding, name: nameNode.text })
+      }
+      return
+    }
     for (let i = 0; i < decl.namedChildCount; i++) {
       const declarator = decl.namedChild(i)
       if (!declarator || declarator.type !== "variable_declarator") continue
@@ -5522,7 +5584,7 @@ currentPackage,
         declStart: declarator.startIndex,
         scopeStart: evidence === "field" ? scope.start : scopeNode.startIndex,
         scopeEnd: evidence === "field" ? scope.end : scopeNode.endIndex,
-        ...(arrayElement !== null ? { isArray: true } : {}),
+        ...(arrayElement !== null || isArrayType ? { isArray: true } : {}),
       }
       scope.members.set(nameNode.text, binding)
       if (!scope.memberList) scope.memberList = []
@@ -5583,6 +5645,21 @@ currentPackage,
     const base = javaTypeBaseName(typeNode)
     if (!base || base === "var" || base === "void") return null
     return base
+  }
+
+  /**
+   * JAVA-W3-C-003: the binding payload for a PARAMETER resource / lambda / catch / for
+   * declaration whose type is an ARRAY. An array binding stores its ELEMENT type when that
+   * element is a named type (`Foo[] xs` -> type `Foo`, isArray) and stores NO type when the
+   * element is a primitive (`byte[] data` -> type "", isArray): the array itself has no
+   * class owner, and its primitive element names no declaration (probe `.tmp-java-w3/PrimArr.java`
+   * emitted `owner:"byte"` for `param.length` before this).
+   */
+  private javaArrayBindingType(typeNode: Node | null): { type: string; isArray: boolean } | null {
+    if (!typeNode || typeNode.type !== "array_type") return null
+    const element = typeNode.childForFieldName("element")
+    const base = element ? this.javaDeclaredTypeBaseName(element) : null
+    return { type: base ?? "", isArray: true }
   }
 
   /** The base names a type declaration writes in its heritage clauses (JLS 8.1.4/8.1.5,
@@ -6074,6 +6151,78 @@ currentPackage,
    * evidence classes are the declarations the contract names: field / param /
    * local / return.
    */
+  /**
+   * JAVA-W3-C-002: the declared type name of an expression whose type this file STATES:
+   * a local/param/field binding (`x`), `this`, `this.field`, `new T()`, and a chained
+   * `x.m()` whose receiver type's declaring class states ONE return type for `m`.
+   * Returns null when the file does not state it — a library receiver (`List.get`)
+   * has no in-file declaration to read a return type from, and guessing one would be
+   * the wrong-owner hazard JAVA-R2-C-003 fixed.
+   */
+  private javaReceiverTypeName(expr: Node, index: JavaReceiverTypeIndex): string | null {
+    if (expr.type === "identifier") {
+      const binding = this.javaResolveIdentifierBinding(expr.text, expr.startIndex, index)
+      if (binding && binding.type.length > 0 && !binding.isArray) return binding.type
+      return index.typeScopesByName.has(expr.text) ? expr.text : null
+    }
+    if (expr.type === "this") return this.javaEnclosingTypeScope(index, expr.startIndex)?.name ?? null
+    if (expr.type === "field_access") {
+      const parts = expr.text.split(".")
+      if (parts.length === 2 && parts[0] === "this") {
+        const covering: JavaTypeScope[] = []
+        for (const scope of index.typeScopes) {
+          if (scope.start <= expr.startIndex && expr.startIndex <= scope.end) covering.push(scope)
+        }
+        covering.sort((a, b) => b.start - a.start)
+        for (const scope of covering) {
+          const hit = scope.members.get(parts[1]!)
+          if (hit) return hit.type.length > 0 && !hit.isArray ? hit.type : null
+        }
+      }
+      return null
+    }
+    if (expr.type === "object_creation_expression") {
+      const createdNode =
+        this.findChildByType(expr, "type_identifier") ||
+        this.findChildByType(expr, "generic_type") ||
+        this.findChildByType(expr, "scoped_type_identifier")
+      return createdNode ? this.javaDeclaredTypeBaseName(createdNode) : null
+    }
+    if (expr.type === "method_invocation") {
+      const name = expr.childForFieldName("name")?.text
+      if (!name) return null
+      const receiver = expr.childForFieldName("object")
+      const receiverType = receiver
+        ? this.javaReceiverTypeName(receiver, index)
+        : (this.javaEnclosingTypeScope(index, expr.startIndex)?.name ?? null)
+      if (!receiverType) return null
+      // The RECEIVER's declared type, then its in-file ancestors (JLS 8.4.8: a subclass
+      // inherits the superclass's method and its return type). One distinct return type at
+      // the first declaring level wins; two ancestors disagreeing is refused.
+      const returnsOf = (type: string, visited: Set<string>): string | null => {
+        if (visited.has(type)) return null
+        visited.add(type)
+        const own = index.typeMethodReturns.get(type)?.get(name)
+        if (own && own.size === 1) return [...own][0]!
+        if (own && own.size > 1) return null
+        const found = new Set<string>()
+        for (const parent of index.typeScopesByName.get(type)?.parents ?? []) {
+          const r = returnsOf(parent, visited)
+          if (r) found.add(r)
+        }
+        return found.size === 1 ? [...found][0]! : null
+      }
+      return returnsOf(receiverType, new Set())
+    }
+    if (expr.type === "parenthesized_expression") {
+      return this.javaReceiverTypeName(expr.namedChild(0) ?? expr, index)
+    }
+    if (expr.type === "cast_expression") {
+      return this.javaDeclaredTypeBaseName(expr.childForFieldName("type"))
+    }
+    return null
+  }
+
   private javaReceiverOwnerTypeFromFile(
     callNode: Node,
     index: JavaReceiverTypeIndex,
@@ -6122,89 +6271,19 @@ currentPackage,
       // conventional builtin spelling (for example a user method toString()).
       if (this.isJavaBuiltin(name) && !index.methodReturns.has(name)) return null
       // JAVA-R2-C-003 (round-2 review, 2026-12-27): the return type of `m()` is evidence ONLY
-      // when the RECEIVER's declared type is the type that declares `m`. `index.methodReturns`
-      // is keyed by bare method name across the whole FILE, so `e.make().go()` where `e` is an
-      // unrelated type (or a library/parameter with no in-file declaration) inherited the
-      // return type of some OTHER class's `make` and attached `<that class's return>.go`
-      // (probe `Ret4`: owner X on External.make().go()). Gate on the receiver type.
-      if (!this.javaReceiverDeclaresMethod(objectNode, name, index)) return null
-      const returns = index.methodReturns.get(name)
-      // ONE distinct declared return type or nothing: an overload set with
-      // differing return types is not resolvable from the name alone.
-      if (returns && returns.size === 1) {
-        const only = [...returns][0]
-        return { type: only, evidence: "return" }
-      }
-      return null
+      // when the RECEIVER's declared type is the type that declares `m`.
+      // JAVA-W3-C-002 (wave-3 review, 2026-12-28): the owner is the declared return type of
+      // `objectNode`'s method on the type that declares the receiver — `p.get().act()` has
+      // owner Q where `P.get(): Q`. `javaReceiverTypeName(objectNode)` resolves the chain
+      // through each class's OWN declaration (`typeMethodReturns`), so a project chain is
+      // typed even when another class has a same-named method with a different return, and
+      // a library receiver (no in-file declaration) gets no owner.
+      const chainType = this.javaReceiverTypeName(objectNode, index)
+      if (!chainType) return null
+      return { type: chainType, evidence: "return" }
     }
 
     return null
-  }
-
-  /**
-   * JAVA-R2-C-003: does the declared type of `call`'s receiver declare `methodName` (or inherit
-   * it in-file)? A method-invocation CHAIN's return type is only evidence for the class that
-   * actually receives the call. Returns false — refuse the `return` owner — when the receiver's
-   * declared type cannot be established from this file (JLS 6.5.5: a name resolves through the
-   * receiver's own type, never through some other class that happens to share the method name).
-   */
-  private javaReceiverDeclaresMethod(call: Node, methodName: string, index: JavaReceiverTypeIndex): boolean {
-    const objectNode = call.childForFieldName("object")
-    const pos = call.startIndex
-    const declares = (typeName: string | null): boolean => {
-      if (!typeName) return false
-      const scope = index.typeScopesByName.get(typeName)
-      if (scope?.methodNames?.has(methodName) === true) return true
-      const walk = (name: string, depth: number): boolean => {
-        if (depth > 8) return false
-        for (const parent of index.typeScopesByName.get(name)?.parents ?? []) {
-          if (index.typeScopesByName.get(parent)?.methodNames?.has(methodName) === true) return true
-          if (walk(parent, depth + 1)) return true
-        }
-        return false
-      }
-      return walk(typeName, 0)
-    }
-    if (!objectNode) {
-      // implicit this: the enclosing type must declare the method
-      return declares(this.javaEnclosingTypeScope(index, pos)?.name ?? null)
-    }
-    if (objectNode.type === "this") {
-      return declares(this.javaEnclosingTypeScope(index, pos)?.name ?? null)
-    }
-    if (objectNode.type === "identifier") {
-      const binding = this.javaResolveIdentifierBinding(objectNode.text, pos, index)
-      if (binding && binding.type.length > 0 && !binding.isArray) return declares(binding.type)
-      // a static call `Type.method()` — the receiver name is the type itself
-      if (index.typeScopesByName.has(objectNode.text)) return declares(objectNode.text)
-      return false
-    }
-    if (objectNode.type === "field_access") {
-      const parts = objectNode.text.split(".")
-      if (parts.length === 2 && parts[0] === "this") {
-        const fieldName = parts[1]
-        const covering: JavaTypeScope[] = []
-        for (const scope of index.typeScopes) {
-          if (scope.start <= pos && pos <= scope.end) covering.push(scope)
-        }
-        covering.sort((a, b) => b.start - a.start)
-        for (const scope of covering) {
-          const hit = scope.members.get(fieldName)
-          if (hit) return declares(hit.type)
-        }
-      }
-      return false
-    }
-    if (objectNode.type === "method_invocation") {
-      // `x.mk().go()` — the receiver is `x.mk()`. Its type is the return of a method of `x`'s
-      // declared type, so x's type must be stated and must declare the inner method.
-      const innerName = objectNode.childForFieldName("name")?.text ?? ""
-      if (!innerName) return false
-      return this.javaReceiverDeclaresMethod(objectNode, innerName, index)
-    }
-    // anything else (a cast, an array element, an object creation) is refused: its type is
-    // not evidence the declared receiver states.
-    return false
   }
 
   /**

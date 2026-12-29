@@ -1134,6 +1134,54 @@ console.log("r1 scoping — a bare leaf may not bind across files with no import
 }
 
 console.log("")
+console.log("L-016 — a READ names the field when the owner declares a field AND a method of that name")
+{
+  const { resolveMemberTargetsByOwner } = await import("../../src/ast/member-owner-resolution")
+  const fileJ = `${projectId}:l16-a.java`
+  db.prepare(
+    `INSERT OR REPLACE INTO brain_file
+       (id, project_id, relative_path, path, language, file_hash, has_syntax_errors, time_created, time_updated)
+     VALUES (?, ?, 'l16-a.java', 'l16-a.java', 'java', 'seed', 0, 0, 0)`,
+  ).run(fileJ, projectId)
+  const mk = (id: string, name: string, kind: string, owner: string | null) =>
+    db.prepare(
+      `INSERT OR REPLACE INTO brain_symbol
+         (id, project_id, file_id, name, qualified_name, symbol_type, scope_kind, is_declaration, owner_symbol_id)
+       VALUES (?, ?, ?, ?, ?, ?, 'file', 1, ?)`,
+    ).run(id, projectId, fileJ, name, name, kind, owner)
+  mk(`${projectId}:l16-cls`, "Handle", "class", null)
+  mk(`${projectId}:l16-field`, "isInterface", "property", `${projectId}:l16-cls`)
+  mk(`${projectId}:l16-method`, "isInterface", "method", `${projectId}:l16-cls`)
+  mk(`${projectId}:l16-src`, "equals", "method", null)
+  const ins = db.prepare(
+    `INSERT OR REPLACE INTO brain_relationship
+       (id, project_id, source_symbol_id, target_external, relationship_type, confidence, is_cross_file, metadata, time_created, time_updated)
+     VALUES (?, ?, ?, ?, 'uses', 1.0, 0, ?, 0, 0)`,
+  )
+  // read row: analyzer states it is a read -> must resolve to the FIELD
+  ins.run(`${projectId}:l16-read`, projectId, `${projectId}:l16-src`, "isInterface",
+    JSON.stringify({ owner: "Handle", isBareRead: true }))
+  // no read flag -> genuine kind ambiguity, must stay NULL
+  ins.run(`${projectId}:l16-plain`, projectId, `${projectId}:l16-src`, "isInterface",
+    JSON.stringify({ owner: "Handle" }))
+  resolveMemberTargetsByOwner(db as any, projectId)
+  const readT = one(`SELECT target_symbol_id AS t FROM brain_relationship WHERE project_id = ? AND id = ?`,
+    `${projectId}:l16-read`)
+  const plainT = one(`SELECT target_symbol_id AS t FROM brain_relationship WHERE project_id = ? AND id = ?`,
+    `${projectId}:l16-plain`)
+  check(
+    "a READ with a field+method name clash binds the FIELD",
+    readT?.t === `${projectId}:l16-field`,
+    `target=${String(readT?.t)}`,
+  )
+  check(
+    "a row WITHOUT the read flag still declines the kind ambiguity",
+    plainT?.t === null || plainT?.t === undefined,
+    `target=${String(plainT?.t)} — a uses row with no read flag must remain unresolved`,
+  )
+}
+
+console.log("")
 if (failures.length === 0) {
   console.log(`resolution-fixes: ${passed} check(s) passed — ALL PASS`)
   process.exit(0)
