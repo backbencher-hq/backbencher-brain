@@ -7455,6 +7455,45 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
             const asrt = first ? isinstanceOf(first) : undefined
             if (asrt) narrowed.push({ name: asrt.name, owner: asrt.owner, startLine: n.endPosition.row + 2, endLine: bodyEndLine })
           }
+          // `assert_type(x, Foo)` (typing, PY-R5-A07) — a written type ASSERTION: the call is a
+          // runtime no-op that exists to state the type, so the rest of the body after it has
+          // x: Foo. The callee must be PROVEN to be typing's `assert_type` from the file's own
+          // import binding (a project function named `assert_type` proves nothing), and the
+          // second argument must be ONE in-file class-like name (a tuple/union proves no single
+          // owner). The argument's name must be bound in this body (a module global is a
+          // different proof) and not rebound.
+          if (n.type === "expression_statement") {
+            const call = n.namedChild(0)
+            if (call?.type === "call") {
+              const fn = call.childForFieldName("function") ?? call.namedChild(0)
+              const args = call.childForFieldName("arguments") ?? call.namedChild(1)
+              let isAssertType = false
+              if (fn && args && args.namedChildCount === 2) {
+                if (fn.type === "identifier") {
+                  const spec = ctx.moduleImportBindings.get(fn.text)
+                  isAssertType = fn.text === "assert_type" && (spec === "typing" || spec === "typing_extensions")
+                } else if (fn.type === "attribute") {
+                  const obj = fn.childForFieldName("object") ?? fn.namedChild(0)
+                  const attr = fn.childForFieldName("attribute") ?? fn.namedChild(fn.namedChildCount - 1)
+                  if (obj?.type === "identifier" && attr?.text === "assert_type") {
+                    const spec = ctx.moduleImportBindings.get(obj.text)
+                    isAssertType = spec === "typing" || spec === "typing_extensions"
+                  }
+                }
+              }
+              if (isAssertType) {
+                const first = args!.namedChild(0)
+                const second = args!.namedChild(1)
+                if (first?.type === "identifier" && second) {
+                  let clsNode: Node | null = second
+                  if (clsNode.type === "type") clsNode = clsNode.namedChild(0)
+                  if (clsNode?.type === "identifier" && classLike(clsNode.text)) {
+                    narrowed.push({ name: first.text, owner: clsNode.text, startLine: n.endPosition.row + 2, endLine: bodyEndLine })
+                  }
+                }
+              }
+            }
+          }
           for (let i = 0; i < n.namedChildCount; i++) {
             const c = n.namedChild(i)
             if (c) collectNarrowed(c)
