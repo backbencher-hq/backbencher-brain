@@ -506,6 +506,11 @@ const GENERATED_CONVENTIONS: ReadonlyArray<{ suffix: string; sourceExt: string |
   { suffix: ".pb.ts", sourceExt: "proto" },
   { suffix: ".pb.js", sourceExt: "proto" },
   { suffix: ".pb.cs", sourceExt: "proto" },
+  // Rust protobuf/tonic generated files (wave-3, RUST-W3-X-05): a `.pb.rs` artifact is
+  // generated from its sibling `.proto` (prost/tonic output is usually the bare stem — that
+  // form needs a build.rs/include! lookup the schema lane has no file set for, so only the
+  // explicit `.pb.rs` suffix convention is claimed here; a bare `x.rs` is NOT).
+  { suffix: ".pb.rs", sourceExt: "proto" },
   { suffix: ".Designer.cs", sourceExt: "resx" },
   { suffix: ".g.cs", sourceExt: null },
   { suffix: ".freezed.dart", sourceExt: "dart" },

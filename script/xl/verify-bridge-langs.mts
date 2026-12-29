@@ -10,6 +10,7 @@
 //
 // Run: npx tsx script/xl/verify-bridge-langs.mts
 
+import { extractBridgeFacts } from "../../src/ast/bridge-extract"
 import { join, resolve } from "node:path"
 import { spawnSync } from "node:child_process"
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
@@ -293,7 +294,12 @@ async function main(): Promise<void> {
   const runInProcess = async (file: string, language: string, content: string): Promise<any[]> => {
     const t: any = await ASTEngine.parseTree(file, content)
     const root = t.tree.rootNode
-    const facts = extractBridgeFactsForLangs({ language, filePath: file, content, root })
+    // Rust's extractor is in the shared module (`bridge-extract.ts`), not this second-lane
+    // module: the readiness matrix lives in one place and the gate must exercise the same
+    // entry the engine calls (wave-3: Rust route-method and client-receiver defects were ungated).
+    const facts = language === "rust"
+      ? extractBridgeFacts({ language, filePath: file, content, tree: root })
+      : extractBridgeFactsForLangs({ language, filePath: file, content, root })
     try { t.tree?.delete?.() } catch {}
     return facts
   }
@@ -332,6 +338,20 @@ process.exit(0)
     return runInProcess(file, language, content)
   }
 
+  CASES.push({
+    language: "rust",
+    file: "src/main.rs",
+    positive: `#[route("/a", post)]\nfn a() {}\n#[route("/b", method = "DELETE")]\nfn b() {}\nfn f() { let c = reqwest::Client::new(); c.get("http://x/api/users"); c.request(reqwest::Method::POST, "http://x/api/c"); }\n#[no_mangle]\npub extern "C" fn add(a: i32) -> i32 { a }\nfn g() { std::process::Command::new("python3").arg("scripts/run.py"); }\n`,
+    expects: [
+      { mechanism: "http-contract", role: "defines", name: "/a", contractKey: "POST /a" },
+      { mechanism: "http-contract", role: "defines", name: "/b", contractKey: "DELETE /b" },
+      { mechanism: "http-contract", role: "requests", name: "/api/users" },
+      { mechanism: "http-contract", role: "requests", name: "/api/c", contractKey: "POST /api/c" },
+      { mechanism: "ffi", role: "binds", name: "add" },
+      { mechanism: "subprocess", role: "spawns", name: "scripts/run.py" },
+    ],
+    negative: `// #[route("/a", post)]\n// reqwest::get("http://x/api/users")\n// Command::new("python3").arg("scripts/run.py")\nfn none() { let s = "#[no_mangle] fn add() {}"; }\n`,
+  })
   for (const c of CASES) {
     const facts = await run(c.file, c.language, c.positive)
     for (const exp of c.expects) {

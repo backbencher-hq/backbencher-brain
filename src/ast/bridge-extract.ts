@@ -1887,13 +1887,20 @@ function extractRustRoutes(root: TSNode, filePath: string, out: BridgeFact[]): v
       let method: string | null = null
       if (attrName in VERB_ATTRS) method = VERB_ATTRS[attrName]!
       else if (attrName === "route") {
-        // axum `#[route("/x", get)]`: method is the non-string identifier argument
-        const kids = childNodes(inner)
-        for (const k of kids) {
-          const kt = String(k.text ?? "").trim().toLowerCase()
-          if (kt in VERB_ATTRS) { method = VERB_ATTRS[kt]!; break }
-        }
-        if (!method) method = "GET"
+        // axum `#[route("/x", get)]` and `#[route("/x", method = "DELETE")]`: the arguments
+        // live in a `token_tree` whose text is the WHOLE `("/x", get)` — the old test read the
+        // token tree as one "name" (never a verb) and defaulted to GET, so every non-GET route
+        // was published with the wrong method (RUST-W3-X-02). Parse the token-tree text: strip
+        // the path string literal, then read a bare verb token or `method = "VERB"`. No verb ->
+        // no fact (never a fabricated GET).
+        const tt = childNodes(inner).find((c) => c.type === "token_tree")
+        const ttText = String(tt ? tt.text : inner.text ?? "")
+        const withoutPath = ttText.replace(/["'`][^"'`]*["'`]/, "")
+        const mv = /\b(get|post|put|delete|patch|head|options)\b/i.exec(withoutPath)
+        const mm = /method\s*=\s*["']?([A-Za-z]+)/.exec(withoutPath)
+        if (mv) method = mv[1]!.toUpperCase()
+        else if (mm) method = mm[1]!.toUpperCase()
+        if (!method) { sib = sib.previousSibling; continue }
       } else { sib = sib.previousSibling; continue }
       const lits = stringLiterals(inner)
       if (lits.length === 0) { sib = sib.previousSibling; continue }
@@ -1964,6 +1971,111 @@ function extractRustRoutes(root: TSNode, filePath: string, out: BridgeFact[]): v
       sourceLanguage: "rust",
     })
   })
+  // actix-web resource: `.to(handler)` / `.route(web::verb().to(handler))` on a
+  // `web::resource("/x")` call, and warp `path("a").path("b").and(warp::verb()).and_then(handler)`
+  // (wave-3 RUST-W3-X-03). Both are the same parse-time shape as axum: the path literal is the
+  // resource/first `path()` argument and the handler is the `to(...)`/`and_then(...)` argument.
+  const VERB_SET = new Set(["get", "post", "put", "delete", "patch", "head", "options"])
+  const findMethodInText = (text: string): string | null => {
+    const m = /\b(get|post|put|delete|patch|head|options)\b/i.exec(text)
+    return m ? m[1]!.toUpperCase() : null
+  }
+  const handlerOfArg = (text: string): string => {
+    const m = /\b(?:to|and_then|and_then_async)\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)/.exec(text)
+    return m ? m[1]! : ""
+  }
+  const ownerOf = (n: TSNode): string => {
+    let p: TSNode | null = n.parent
+    while (p) {
+      if (p.type === "function_item") {
+        const nm = p.childForFieldName?.("name")?.text ?? childNodes(p).find((c) => c.type === "identifier")?.text
+        if (nm) return String(nm)
+      }
+      p = p.parent
+    }
+    return "(module)"
+  }
+  walk(root, (node) => {
+    if (node.type !== "call_expression") return
+    const fn = childNodes(node)[0]
+    // actix: web::resource("/x").to(h) / .route(web::get().to(h))
+    if (fn && fn.type === "field_expression") {
+      const f = String(fn.childForFieldName?.("field")?.text ?? "")
+      if (f === "to" || f === "route" || f === "route_service") {
+        const recv = fn.childForFieldName?.("value")
+        const recvText = String(recv?.text ?? "")
+        if (!/(?:web|actix_web)\s*::\s*resource\b/.test(recvText)) return
+        // The literal must come from the resource(...) call, not from a handler path.
+        const firstLit = ((): string | null => {
+          const w: TSNode[] = [recv!]
+          while (w.length > 0) {
+            const q = w.pop()!
+            const l = stringLiterals(q)[0]
+            if (l) return l
+            for (let i = 0; i < q.namedChildCount; i++) { const c = q.namedChild(i); if (c) w.push(c) }
+          }
+          return null
+        })()
+        if (!firstLit) return
+        const path = normalizeBridgeRoutePath(firstLit)
+        if (!path) return
+        const argsText = String(node.text ?? "")
+        const method = findMethodInText(argsText) ?? "GET"
+        const handler = handlerOfArg(argsText) || "handler"
+        out.push({
+          mechanism: "http-contract",
+          role: "defines",
+          evidenceKind: "ast",
+          certainty: "declared",
+          from: { kind: "route", name: path, method, file: filePath, line: node.startPosition?.row + 1 },
+          to: { kind: "symbol", name: handler, file: filePath, line: node.startPosition?.row + 1 },
+          contractKey: routeContractKey(method, path) ?? undefined,
+          witness: `rust actix resource(${JSON.stringify(firstLit)}) ${f}`,
+          line: node.startPosition?.row + 1,
+          sourceLanguage: "rust",
+        })
+        return
+      }
+      // warp: path("a").path("b").and(warp::get()).and_then(h) — the outermost call has
+      // field `and_then`; join the `path("...")` literals from the receiver text in order.
+      if (f === "and_then" || f === "and_then_async") {
+        const recv = fn.childForFieldName?.("value")
+        const recvText = String(recv?.text ?? "")
+        if (!recvText.includes("path(") || !recvText.includes("warp")) return
+        const segs: string[] = []
+        const w: TSNode[] = [recv!]
+        while (w.length > 0) {
+          const q = w.pop()!
+          if (q.type === "scoped_identifier" && String(q.text ?? "").includes("path")) {
+            const par = q.parent
+            if (par && par.type === "call_expression") {
+              for (const l of stringLiterals(par)) segs.push(l)
+            }
+          }
+          for (let i = 0; i < q.namedChildCount; i++) { const c = q.namedChild(i); if (c) w.push(c) }
+        }
+        if (segs.length === 0) return
+        segs.reverse()
+        const path = normalizeBridgeRoutePath("/" + segs.join("/"))
+        if (!path) return
+        const method = findMethodInText(recvText) ?? "GET"
+        const handler = handlerOfArg(String(node.text ?? "")) || "handler"
+        out.push({
+          mechanism: "http-contract",
+          role: "defines",
+          evidenceKind: "ast",
+          certainty: "declared",
+          from: { kind: "route", name: path, method, file: filePath, line: node.startPosition?.row + 1 },
+          to: { kind: "symbol", name: handler, file: filePath, line: node.startPosition?.row + 1 },
+          contractKey: routeContractKey(method, path) ?? undefined,
+          witness: `rust warp path(${JSON.stringify(segs.join("/"))}) and_then(${handler})`,
+          line: node.startPosition?.row + 1,
+          sourceLanguage: "rust",
+        })
+        void ownerOf
+      }
+    }
+  })
 }
 
 /** Rust HTTP client requests from the AST: `reqwest::get("…")`, `ureq::get("…")`,
@@ -1971,8 +2083,41 @@ function extractRustRoutes(root: TSNode, filePath: string, out: BridgeFact[]): v
  *  `.get("…")` chained on a client-shaped receiver. The literal must be a URL/path
  *  literal in a call argument; `reqwest::get` is the common generated-client shape. */
 function extractRustRequests(root: TSNode, filePath: string, out: BridgeFact[]): void {
-  const CLIENT_FNS = new Set(["get", "post", "put", "delete", "patch"])
+  const CLIENT_FNS = new Set(["get", "post", "put", "delete", "patch", "head", "options", "request"])
+  // Local variable names whose initializer is a reqwest/hyper/ureq Client (`let c =
+  // reqwest::Client::new();`). `c.get("…")` is the dominant generated-client shape and the
+  // receiver `c` carries no client token, so the name alone was refused (RUST-W3-X-01).
+  const clientVars = new Set<string>()
+  const isClientInit = (text: string): boolean =>
+    /(?:reqwest::Client|hyper::Client|surf::Client|isahc::HttpClient|reqwest::Client::builder|Client::new\s*\()/i.test(text) ||
+    /\bClient\s*::\s*new\b/.test(text)
+  const methodFromText = (text: string): string | null => {
+    const m = /\b(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\b/i.exec(text)
+    if (m) return m[1]!.toUpperCase()
+    const s = /Method\s*::\s*([A-Za-z]+)/.exec(text)
+    if (s) return s[1]!.toUpperCase()
+    return null
+  }
   walk(root, (node) => {
+    if (node.type === "parameter") {
+      // A function parameter written as a Client (`c: &reqwest::Client`, `http: Client<…>`).
+      const pat = node.childForFieldName?.("pattern")
+      const nm = pat?.type === "identifier" ? pat.text : ""
+      if (nm && isClientInit(String(node.text ?? ""))) clientVars.add(String(nm))
+      return
+    }
+    if (node.type === "let_declaration") {
+      const pat = node.childForFieldName?.("pattern")
+      const nm = pat?.type === "identifier" ? pat.text : ""
+      if (nm) {
+        // The initializer is the expression child after the pattern (and optional type).
+        const init = childNodes(node).filter((c) => c.type !== "identifier" && c.type !== "type_identifier").pop()
+        const initText = String(init?.text ?? node.text ?? "")
+        if (isClientInit(initText) || isClientInit(String(node.text ?? ""))) clientVars.add(String(nm))
+        else if (clientVars.has(String(nm))) clientVars.delete(String(nm))
+      }
+      return
+    }
     if (node.type !== "call_expression") return
     const kids = childNodes(node)
     const fn = kids[0]
@@ -1985,15 +2130,38 @@ function extractRustRequests(root: TSNode, filePath: string, out: BridgeFact[]):
       const root = fnText.slice(0, fnText.lastIndexOf("::") || fnText.length)
       if (CLIENT_FNS.has(String(leaf)) && /(?:reqwest|ureq|surf|hyper|isahc)/i.test(root)) { method = String(leaf).toUpperCase(); ok = true }
     } else if (fn.type === "field_expression") {
-      const f = fn.childForFieldName?.("field")?.text ?? ""
-      const v = String(fn.childForFieldName?.("value")?.text ?? "")
-      if (CLIENT_FNS.has(String(f)) && /(?:reqwest|ureq|surf|hyper|Client::new|client)/i.test(v)) { method = String(f).toUpperCase(); ok = true }
+      const f = String(fn.childForFieldName?.("field")?.text ?? "")
+      const recvNode = fn.childForFieldName?.("value")
+      const v = String(recvNode?.text ?? "")
+      if (CLIENT_FNS.has(f) && (
+        /(?:reqwest|ureq|surf|hyper|Client::new|client)/i.test(v) ||
+        (recvNode?.type === "identifier" && clientVars.has(v))
+      )) {
+        if (f === "request") {
+          // `.request(Method::GET, "url")` — method in the first argument, path in the second.
+          const args = kids[kids.length - 1]
+          const argKids = args ? childNodes(args) : []
+          method = methodFromText(String(argKids[0]?.text ?? "")) ?? methodFromText(fnText)
+          ok = method !== null
+        } else {
+          method = f.toUpperCase()
+          ok = true
+        }
+      }
     }
     if (!ok || !method) return
     const args = kids[kids.length - 1]
     const lits = args ? stringLiterals(args) : []
     if (lits.length === 0) return
-    const path = normalizeBridgeRoutePath(lits[0]!)
+    // `.request(method, "url")` — the path is the SECOND argument, not the first (which is the
+    // method / Method value); when the first argument holds a string (a URL) use it.
+    let lit = lits[0]!
+    if (fn.type === "field_expression" && String(fn.childForFieldName?.("field")?.text ?? "") === "request") {
+      const argKids = args ? childNodes(args) : []
+      const second = argKids.length > 1 ? stringLiterals(argKids[1])[0] : undefined
+      if (second) lit = second
+    }
+    const path = normalizeBridgeRoutePath(lit)
     if (!path) return
     let caller = "(module)"
     let p: TSNode | null = node.parent
@@ -2012,7 +2180,7 @@ function extractRustRequests(root: TSNode, filePath: string, out: BridgeFact[]):
       from: { kind: "symbol", name: caller, file: filePath, line: node.startPosition?.row + 1 },
       to: { kind: "route", name: path, method, file: filePath, line: node.startPosition?.row + 1 },
       contractKey: routeContractKey(method, path) ?? undefined,
-      witness: `rust ${fnText}(${JSON.stringify(lits[0])})`,
+      witness: `rust ${fnText}(${JSON.stringify(lit)})`,
       line: node.startPosition?.row + 1,
       sourceLanguage: "rust",
     })

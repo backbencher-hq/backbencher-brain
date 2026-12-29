@@ -55,3 +55,71 @@ Probes used (kept under `.tmp-probes/`):
 "crate::foo::x" @ src/foo/mod.rs -> ["src/foo/foo/x.rs", ... ,"src/foo/x.rs",...]
 "foo::bar" @ src/foo.rs -> ["src/foo::bar", "src/foo::bar.ts", ...]  # garbage fallthrough candidates
 ```
+
+## Round-2 continuation — re-review at main `2bd3b8eeb` / wave3 worktree (2026-12-28)
+
+The original `rust` worktree is gone; this file lives on in the wave-3 worktree
+(`.agents/worktrees/rust-wave3-2026-12-28`). Findings below were re-verified against the
+current main state after the XL two-plane contract (`brain_bridge_fact` → `brain_bridge_link`)
+and the round-2 XL fixes (9e3d3e9bc, e26b...). Probes: `.tmp-probes/probe-xl-rust-*.mts`.
+
+### Re-check of RUST-X-01..06 (round 1) — all FIXED, one new defect in the fix
+
+| ID | Sev | File:line | Evidence | Fix |
+|---|---|---|---|---|
+| RUST-X-09 | **P0** | `src/ast/bridge-extract.ts:1859-1899` (`extractRustRoutes`, `#[route]` method) | Probe `probe-xl-rust-route.mts`: Rust `#[route("/a", post)]` → contract key **`GET /a`**; `#[route("/b", method = "DELETE")]` → **`GET /b`**. Root cause: at :1882-1885 the code iterates `childNodes(inner)` of the `attribute` node, whose children are the route name and one `token_tree` whose text is the entire `("/a", post)` string, so `kt in VERB_ATTRS` is never true; `:1887` then `method = "GET"`. The witness recorded is `rust #[route("/a")] on a`, which drops the verb too. This is a **stored false claim**: a POST route is published as a GET contract and can pair with a GET client. | Parse the verb from the token-tree text: find bare identifiers `get|post|put|delete|patch|head|options` outside the first string literal, or `method\s*=\s*"?(\w+)`. If no verb is found, do **not** fabricate GET — emit no route fact (or `*`, if the contract supports it). Add a positive probe for both `#[route("/x", post)]` and `#[route("/x", method="DELETE")]`. |
+| RUST-X-10 | **P1** | `src/ast/cross-language-bridges.ts:1757-1794` (`ROUTE_REQUESTS`) | No `rust` host anywhere in the table (`grep -n 'rust'` finds zero entries; line 1786's instance hosts are `dart, java, kotlin, scala` only) and no `reqwest/ureq/surf/hyper` request regex. Probe `probe-xl-rust-old2.mts` T1: a Rust `reqwest::get("http://x/api/users")` client + a Rust route definition yields **0** http-contract rows in the legacy plane (`no route path literal is defined or requested`). The new plane (`extractRustRequests`) does emit the fact, so this is a legacy-plane coverage hole only; it matters where the new-plane extractor does not fire (e.g. `RUST-X-14`). | Add Rust hosts + client regexes to `ROUTE_REQUESTS` (`reqwest\s*::\s*(get|post|...)`, `<var>\.get("…")` guarded by a client-var index, `ureq::…`, `surf::…`, `hyper::…`), or retire the legacy HTTP request arm for Rust once the new plane covers all shapes. |
+| RUST-X-11 | **P1** | `src/ast/bridge-extract.ts:1978-1982` (`extractRustRequests` receiver) | Probe `probe-xl-rust-short.mts`: `let c = reqwest::Client::new(); c.get("http://example.com/api/users")` → **0 facts**. The receiver test `/(?:reqwest\|ureq\|surf\|hyper\|Client::new\|client)/i.test(v)` accepts only a receiver whose **text** carries one of those words, so the ordinary call forms — short local `c.get`, `http.get`, `api.get`, `client` aliases, and `.request(Method::GET, …)` (not in `CLIENT_FNS`, `:1965`) — are invisible. This is the same defect class the wave-3 review already recorded (RUST-W3-X-01) and is still present in `main`. | Track `let`-bound client variables (`let c = reqwest::Client::new()` / `Client::builder()…build()` / `reqwest::Client::default()`) and accept `field_expression` calls whose value text is one of them; add `request` to `CLIENT_FNS` with its two-argument shape (`request(Method::GET, "…")`). |
+| RUST-X-12 | **P1** | `src/ast/cross-language-evidence.ts:1154-1162` (`super` arm) + `src/ast/real-rust-analyzer.ts` (analysis emits `super::…` with `moduleMount` but the evidence pass only receives the **file path**, no inline-module depth) | Probe `probe-xl-rust-more.mts`/`probe-xl-rust-inl.mts`: source `mod a { mod b { use super::util::Thing; } }` in `src/m.rs` stores `imports: ["super::util::Thing"]`; `resolveSpecifierCandidates("super::util::Thing", "src/m.rs", [], () => true)` → `["src/util.rs","src/util/mod.rs"]`. Inside inline module `a::b`, `super::` is the **inline** module `a` (no file at `src/util.rs`); the candidate is a wrong file. If a real `src/util.rs` exists, an edge to it can be marked `import-path` (false cross-language claim). | The resolver needs the specifier's module-mount depth: the analyzer already knows `enclosingMods` (the `importScope`/`moduleMount` metadata). Carry the mount depth on the Rust `ImportInfo` (e.g. `metadata.moduleMount: ["a","b"]`), and make the evidence pass consume it: each inline mount level shifts the effective module directory before resolving `super::`/`self::`, or refuse to resolve `super::` when a mount exists (honest no-claim). |
+| RUST-X-13 | **P1** | `src/ast/pool-worker.ts:2073,2095-2190` (symbol metadata allowlist) vs `src/ast/cross-language-bridges.ts:1332-1333,1376` | The old-plane FFI comment says `metadata.ffiExport` is "stored in `brain_symbol.annotations`". It is **not**: `RealRustAnalyzer` sets `metadata.ffiExport` (`real-rust-analyzer.ts:4454-4483`), but the worker's narrow allowlist forwards only `isDeclaration` (2073) and CSS/markdown/bash keys — `ffiExport` is dropped. Probe `probe-xl-rust-resume.mts` B: `ASTEngine.parseFile` → `metadata.ffiExport = true`; `pool-worker.parseFile` → `metadata: null` for the same symbol. Consequence: through the production index path, `deriveFfi`'s `annotations LIKE '%ffiExport%'` arm (`cross-language-bridges.ts:1358,1376`) **never fires** for Rust; the new-plane extractor does fire (probe `probe-xl-rust-ffi-new.mts`), so the stored bridge still works for `#[no_mangle]`/`export_name` via `brain_bridge_fact`, but any pair relying on the legacy arm (and the comment's claim) is dead. | Forward `ffiExport` in the allowlist (`if (m.ffiExport === true) out.ffiExport = true`) and correct the comment; or, if the legacy Rust FFI arm is retired in favour of the new plane, delete the arm and the comment rather than leaving a claim that the store carries the key. |
+| RUST-X-14 | **P1** | `src/ast/cross-language-bridges.ts:1329-1383` (`deriveFfi`, Rust pairing by `decl.name`) | Probe `probe-xl-rust-old2.mts` T2: Rust `#[export_name = "renamed_c"] pub extern "C" fn actual_name()` + C `renamed_c` (no C `actual_name`) → old plane finds **no** FFI pair. The Rust declaration list keys on `row.name` (`actual_name`), not the `export_name` ABI literal. The new plane keys `contractKey` on the ABI name (`renamed_c`, probe `probe-xl-rust-more.mts`), so this is a legacy-plane wrong-name risk, and with the old arm dead (X-13) it is latent. | Store the ABI name on the Rust symbol metadata (`abiName` / `exportName`) and have `deriveFfi` use it as the far-side key for `#[export_name]`; or retire the legacy Rust FFI arm entirely in favour of the new plane. |
+| RUST-X-15 | **P2** | `src/ast/bridge-extract-schema.ts:502-513` + `src/ast/bridge-extract.ts:1038-1052` (generated-code) | Neither table carries a `.rs` convention, and the new-plane `extractGeneratedCodeFacts` has no prost/tonic build.rs or `OUT_DIR` arm. `rust.md:262-264` and the wave-3 review's probe agree: prost `.rs` files without a `source:` banner yield **0** facts (`probe-xl-rust-more.mts` 3). The new plane only links a banner that names `source:`. The legacy plane has a `.rs` convention behind a prost/tonic banner (`cross-language-bridges.ts:656`), so the two planes disagree on Rust generated-code coverage. | Either add `.rs` + banner-source conventions and a `build.rs`/`include!(concat!(env!("OUT_DIR"), …))` arm to the new plane, or state in the contract that generated Rust files are banner-only (and keep the legacy banner arm as the fallback). |
+| RUST-X-16 | **P2** | `src/ast/bridge-extract.ts:149-155` (Rust dispatch) | No tonic/gRPC arm: `extractRustRoutes/Requests/Subprocess/Ffi` only. `impl Hello for HelloService { async fn say_hello(…) }` and `HelloClient::say_hello(…)` emit **0** bridge facts; `.proto` `service/rpc` facts only self-pair (`bridge-contract.ts:476,527` `schema-contract` selfPair), so proto↔Rust gRPC has no link path. | Add a Rust proto/tonic arm in `extractRustFfi`/new `extractRustGrpc`: detect `#[tonic::async_trait] impl <Service> for <Type>` methods and `*Client` calls, emit `schema-contract` `defines`/`requests` keyed `<pkg>.<Service>.<rpc>` (matching the schema lane's `.proto` key) so the pairing join produces Rust↔proto links. |
+| RUST-X-17 | **P3** | `docs/analyzers/rust.md:247-264` | The "Cross-language bridge facts" section is stale against current code: (a) it says `extern "C" { … }` *declarations* are **not covered**, but `extractRustFfi` emits `ffi` `binds` facts for them (probe `probe-xl-rust-more.mts` 2: `puts`, `deflate`); (b) it says http-contract requests are `client.get("…")` — the short-receiver form does not fire (RUST-X-11); (c) it omits that `#[route("/x", post)]` currently loses the verb (RUST-X-09); (d) generated-code "not covered" is true for the new plane but the legacy plane covers prost/tonic banners (`cross-language-bridges.ts:656`). | Update the section: move `extern "C"` declarations to covered; say `#[route("/x", get)]` only (until X-09), that client calls need a `reqwest/ureq/surf/hyper/client`-named receiver (until X-11), and qualify generated-code as banner-only in the new plane. |
+
+## Consolidated round-2 probe evidence (verbatim excerpts)
+
+```
+# probe-xl-rust-route.mts  (new plane, main 2bd3b8eeb)
+[{"key":"GET /a","witness":"rust #[route(\"/a\")] on a"},
+ {"key":"GET /b","witness":"rust #[route(\"/b\")] on b"}]
+# both `#[route("/a", post)]` and `#[route("/b", method="DELETE")]` → GET  (RUST-X-09)
+
+# probe-xl-rust-resume.mts
+B analyzer ffiExport: [{"type":"function",...,"ffiExport":true}]
+B worker metadata:   [null]                                        (RUST-X-13)
+D imports: ["super::util::Thing"]  resolve @ src/m.rs: ["src/util.rs","src/util/mod.rs"]  (RUST-X-12)
+
+# probe-xl-rust-short.mts  (new plane)
+[]   # `let c = reqwest::Client::new(); c.get("http://example.com/api/users")` → 0 facts  (RUST-X-11)
+
+# probe-xl-rust-old2.mts T1
+Rust client -> TS route: http-contract 0 (ROUTE_REQUESTS has no rust host)               (RUST-X-10)
+# T2 export_name old plane: ffi 1, foreignSymbol ["actual_name"] (not renamed_c)          (RUST-X-14)
+
+# probe-xl-rust-more.mts
+2 ffi facts: add / renamed_c / u / puts / deflate                                         (RUST-X-17 doc false)
+3 with-source → gen:users.proto; no-source → []                                           (RUST-X-15)
+4 pair rust↔c ffi add → 1:1                                                               (new plane OK)
+
+# probe-xl-rust-http2.mts / pair2.mts
+rust #[get("/api/users")] + ts fetch('/api/users') → pair 1:1  (new plane OK)
+```
+
+## Re-check of round-1 rows against main 2bd3b8eeb
+
+- **RUST-X-01** (HTTP definitions) — FIXED: old plane reads `exports` edges
+  (`cross-language-bridges.ts:3110-3143`) and new plane emits route `defines` facts
+  (probe `probe-xl-rust-more`/`http2`); Rust↔TS GET route pairs.
+- **RUST-X-02** (subprocess) — FIXED: `SPAWN_CALL` includes `Command::new`
+  (`:981`), candidate SQL includes `%Command::new%` (`:1012`); probe re-run yields
+  `subprocess: 1` for `std::process::Command::new("python3").arg("scripts/gen.py")`.
+- **RUST-X-03** (`::` resolver) — FIXED for `self::`/`crate::`/root-only
+  (`cross-language-evidence.ts:1090-1139`); the inline-`mod` `super::` case remains wrong
+  (RUST-X-12 above).
+- **RUST-X-04** (generated-code) — partial: legacy `.rs` convention + banner added
+  (`cross-language-bridges.ts:656`), new plane only banner-with-source (RUST-X-15).
+- **RUST-X-05** (chain basename over-reach) — fixed (C/C++ only in `resolveChainSpecifier`).
+- **RUST-X-06** (Rust FFI body regex) — fixed in code (`:1376` requires the `ffiExport`
+  annotation for Rust), but the annotation never crosses the worker boundary (RUST-X-13),
+  so the legacy Rust FFI arm is inert end-to-end.
