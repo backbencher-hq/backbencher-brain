@@ -248,6 +248,15 @@ export function deriveTypeScriptUsesTruth(root: any): TruthEdge[] {
     return out
   }
 
+  // Declarations that are their own source and must not be walked as part of an outer one.
+  const NESTED_SOURCES = new Set([
+    "function_declaration", "generator_function_declaration", "method_definition",
+    "class_declaration", "abstract_class_declaration", "interface_declaration",
+    "type_alias_declaration", "enum_declaration", "variable_declarator",
+  ])
+  // The node whose body is currently being walked (the visited declaration itself).
+  let rootDecl: any = null
+
   const walk = (n: any, source: string, bound: Set<string>): void => {
     if (!n) return
     const t = n.type
@@ -261,6 +270,14 @@ export function deriveTypeScriptUsesTruth(root: any): TruthEdge[] {
         !insideNamedDeclaration(n)) {
       return
     }
+
+    // A NESTED NAMED DECLARATION OWNS ITS BODY. A class method, a nested function declaration,
+    // a nested class or a nested local declarator IS a source of its own (`visit()` walks it with
+    // its own name), so the OUTER declaration must not re-attribute its reads: the analyzer emits
+    // `m -> x` for `class A { m(x){ \`${x}\` } }` and never `A -> x` (probe `r4_cls_matrix.ts`).
+    // Before this, the outer walk descended into every nested declaration and derived those
+    // truth-only rows.
+    if (n !== rootDecl && NESTED_SOURCES.has(t)) return
 
     if (PUSHES.has(t)) {
       // A FUNCTION-LIKE BODY DOES NOT BIND ITS PARAMETERS FOR THIS LABEL (fixed 2026-12-28).
@@ -316,13 +333,39 @@ export function deriveTypeScriptUsesTruth(root: any): TruthEdge[] {
     // Surface 3: a template substitution reads an identifier. Only a local
     // declarator suppresses it — a parameter does not.
     if (t === "template_substitution") {
-      for (const c of named(n)) {
-        if (c.type === "identifier" && !childBound.has(c.text) && source !== c.text) {
-          add(source, c.text, "expr")
-          continue
+      // The analyzer recurses through the substitution expression (`${typeof cleanupFn}`,
+      // `${msg.message}`, `${a + b}`) and publishes every read identifier it finds, UNLESS the
+      // identifier is part of a callee expression or an assignment target. The oracle looked only
+      // at DIRECT identifier children, so a wrapped read produced no truth row while the analyzer
+      // emitted `onUnmount -> cleanupFn`, `defaultOnWarn -> msg` (probe `r4_tpl_typeof.ts`) and
+      // those correct rows were counted unexplained. Mirror the analyzer's recursion.
+      const inCalleeOrWrite = (id: any): boolean => {
+        let cur: any = id
+        while (cur) {
+          const p = cur.parent
+          if (!p || p.type === "template_substitution") break
+          if (p.type === "call_expression") {
+            const g = p.childForFieldName?.("function")
+            if (g && g.startIndex <= id.startIndex && id.endIndex <= g.endIndex) return true
+          }
+          if (p.type === "assignment_expression" || p.type === "augmented_assignment_expression") {
+            const left = p.childForFieldName?.("left") ?? p.namedChild(0)
+            if (left && left.startIndex <= id.startIndex && id.endIndex <= left.endIndex) return true
+          }
+          cur = p
         }
-        walk(c, source, childBound)
+        return false
       }
+      const subRead = (nn: any): void => {
+        for (const c of named(nn)) {
+          if (c.type === "identifier") {
+            if (!childBound.has(c.text) && source !== c.text && !inCalleeOrWrite(c)) add(source, c.text, "expr")
+          } else if (c.type !== "property_identifier" && c.type !== "private_property_identifier") {
+            subRead(c)
+          }
+        }
+      }
+      subRead(n)
       return
     }
 
@@ -356,7 +399,9 @@ export function deriveTypeScriptUsesTruth(root: any): TruthEdge[] {
       // Parameter names are NOT seeded into `bound`: surface 3 publishes a template read of a
       // parameter on purpose (see the rule above and the `interp-uses` fixture). Only local
       // DECLARATORS suppress, and `walk` adds those itself.
+      rootDecl = n
       for (const c of named(n)) walk(c, name, new Set())
+      rootDecl = null
     }
     for (const c of named(n)) visit(c)
   }
