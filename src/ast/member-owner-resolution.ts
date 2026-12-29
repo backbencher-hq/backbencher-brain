@@ -950,7 +950,45 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
       } else if (inherited.size === 0) {
         out.notDeclared++
       } else {
-        out.ambiguousInChain++
+        // ── SAME-KIND DUPLICATES ACROSS THE ANCESTOR CHAIN ARE ONE MEMBER (R5, PY-R5-01) ──────
+        //
+        // The DIRECT path above collapses same-kind candidates (a class can publish two symbols
+        // for one member: Python `@overload` stubs beside the implementation, or a body annotation
+        // beside the instance assignment). This inherited path did NOT mirror that rule, so a
+        // subclass calling an overloaded base method (or a base property declared twice) was
+        // `ambiguousInChain` — a decline caused only by the base carrying the same member twice.
+        //
+        // The rule stays a fact about the CANDIDATES, not a language switch: every inherited
+        // candidate must share the SAME kind and the SAME target name (membersOf already filtered
+        // by the target name and the call/use kind filter), and the answer is the smallest id
+        // as text so it is stable across runs. `uses` read narrowing mirrors the direct path: a
+        // read (`isBareRead`/`isFieldAccess`) narrows on a method-vs-property mix, while a `calls`
+        // row still declines on a mix. Measured on requests: `self._encode_params` (five overloads
+        // on RequestEncodingMixin, inherited by PreparedRequest) and `self.username`/`self.password`
+        // (two properties on HTTPBasicAuth, inherited by HTTPProxyAuth) are 4 rows that were
+        // declined with `withdrawn-owner-without-provable-member` while the direct path's rule
+        // binds the identical shape.
+        let inheritedNarrowed = [...inherited.values()]
+        if (
+          row.relationship_type === "uses" &&
+          (metadata.isBareRead === true || metadata.isFieldAccess === true) &&
+          new Set(inheritedNarrowed.map((m) => m.kind)).size > 1
+        ) {
+          const READ_KINDS: ReadonlySet<string> = new Set(["property", "constant", "enum_member", "variable"])
+          const readCands = inheritedNarrowed.filter((m) => READ_KINDS.has(m.kind))
+          if (readCands.length > 0) inheritedNarrowed = readCands
+        }
+        const inheritedKinds = new Set(inheritedNarrowed.map((m) => m.kind))
+        if (inheritedKinds.size === 1) {
+          let pick = inheritedNarrowed[0]!
+          for (const m of inheritedNarrowed) if (m.id < pick.id) pick = m
+          bind(row, pick.id)
+          out.inheritedResolved++
+          out.sameKindDuplicateResolved++
+          out.resolved++
+        } else {
+          out.ambiguousInChain++
+        }
       }
     }
     // ---- THE `this.` RECEIVER CHANNEL (ledger L-1) --------------------------------------------
