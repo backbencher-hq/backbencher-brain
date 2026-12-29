@@ -124,8 +124,10 @@ function visibilitySpelling(text: string): string {
  *  u32`), a `dyn Fn`/`impl Fn` trait object, or an `Fn`/`FnMut`/`FnOnce` trait bound. Pure code
  *  points so the lane keeps zero regex literals (RUST-W4-D-01). */
 function isCallableTypeSpelling(tyText: string): boolean {
+  // hasBareWord reads word boundaries on the ORIGINAL spacing: stripping whitespace first would
+  // merge `dyn Fn` into `dynFn` and hide the boundary (wave-4 probe `&dyn Fn(...)`).
+  if (hasBareWord(tyText, "Fn") || hasBareWord(tyText, "FnMut") || hasBareWord(tyText, "FnOnce")) return true
   const t = stripWhitespace(tyText)
-  if (hasBareWord(t, "Fn") || hasBareWord(t, "FnMut") || hasBareWord(t, "FnOnce")) return true
   // `fn(` as a bare type head; a `fn` that is part of an identifier is not a type spelling.
   for (let i = 0; i + 3 <= t.length; i++) {
     if (t.slice(i, i + 3) !== "fn(") continue
@@ -6477,7 +6479,10 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
               const p = params.namedChild(i)
               if (!p || p.type !== "parameter") continue
               const pat = p.childForFieldName("pattern")
-              if (!pat || pat.type !== "identifier" || pat.text !== name) continue
+              if (!pat) continue
+              // `mut replacement: impl FnMut(..)` parses the pattern as mut_pattern -> identifier.
+              const patId = pat.type === "identifier" ? pat : pat.type === "mut_pattern" ? (pat.namedChild(0) ?? null) : null
+              if (!patId || patId.text !== name) continue
               const ty = p.childForFieldName("type")
               const tyText = ty ? String(ty.text) : String(p.text)
               if (isCallableTypeSpelling(tyText)) callableParam = true
