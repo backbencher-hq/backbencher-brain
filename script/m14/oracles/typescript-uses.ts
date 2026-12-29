@@ -221,6 +221,33 @@ export function deriveTypeScriptUsesTruth(root: any): TruthEdge[] {
    * in scope — and only those, which is the whole of surface 3: a parameter is not
    * in this set, so a template reading a parameter still publishes.
    */
+  /**
+   * Names declared by LOCAL `const`/`let`/`var` DECLARATORS in one statement block.
+   *
+   * The analyzer's rule (fixture `interp-local-binding`) is that a local declarator suppresses a
+   * template read EVEN FROM A SIBLING STATEMENT (`console.log(...)` is a sibling of
+   * `const local = ...`), and nested functions/classes own their own scopes. The previous walk
+   * bound only a declarator's OWN subtree, so the truth published `suppressesLocal -> local` and
+   * `suppressesSiblingLocal -> local` where the analyzer correctly emits nothing. This pre-scan
+   * is what makes the truth agree with the lane's published surface: it descends the block, does
+   * NOT descend into function-like or class nodes (their locals are theirs), and does NOT bind
+   * for-in/catch bindings (R13: a loop-variable read publishes).
+   */
+  const blockDeclarators = (block: any): string[] => {
+    const out: string[] = []
+    const visitBlock = (n: any): void => {
+      if (!n) return
+      if (PUSHES.has(n.type) || n.type === "class_declaration" || n.type === "class" || n.type === "catch_clause") return
+      if (n.type === "variable_declarator") {
+        for (const b of patternNames(n.childForFieldName?.("name"))) out.push(b)
+        return
+      }
+      for (const c of named(n)) visitBlock(c)
+    }
+    for (const c of named(block)) visitBlock(c)
+    return out
+  }
+
   const walk = (n: any, source: string, bound: Set<string>): void => {
     if (!n) return
     const t = n.type
@@ -248,9 +275,16 @@ export function deriveTypeScriptUsesTruth(root: any): TruthEdge[] {
     }
 
     let childBound = bound
-    if (t === "variable_declarator" || t === "for_in_statement" || t === "catch_clause") {
+    // A STATEMENT BLOCK binds the locals its own declarators write for the WHOLE block — the
+    // analyzer suppresses a template read from a SIBLING statement (`const local = 1; log(...)`).
+    // Nested functions/classes own their own scopes (blockDeclarators does not descend into them);
+    // for-in/catch bindings are NOT bound (R13: a loop-variable read publishes).
+    if (t === "statement_block" || t === "program") {
       childBound = new Set(bound)
-      const target = t === "variable_declarator" ? n.childForFieldName?.("name") : n.namedChild(0)
+      for (const b of blockDeclarators(n)) childBound.add(b)
+    } else if (t === "variable_declarator") {
+      childBound = new Set(bound)
+      const target = n.childForFieldName?.("name")
       for (const b of patternNames(target)) childBound.add(b)
     }
 
