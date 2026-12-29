@@ -109,3 +109,31 @@ element-plus 41 -> 32) was the first oracle round on sample `c3c40e55`/`7253a40d
   Fixture `heritage-type-references`.
 
 Fixtures on main: **150 pass / 0 fail**; tsc clean; analyzer regex count 0.
+
+## Final round-4 oracle results (main @ 74c3a1e74, 2026-12-29)
+
+Additional oracle truth fixes landed after the round-4C/A merges (lead):
+- `typescript-uses.ts`: enum member read is a `uses` (`enumMemberNames`, enum `A.SETUP`);
+  `typeof p` type query publishes `uses` on declaration-owned positions only; a module-level
+  annotated declarator's type mention publishes `uses`.
+- `typescript-references.ts`: type arguments in a declarator initializer belong to the
+  declarator (`const w = wrap<Baz>()` -> `w->Baz`), not the enclosing source; a declaration-owned
+  type mention keeps its `references` row; `typeof`/`uses` surfaces align with the analyzer.
+
+Differential on the latest rotations (30-file sample):
+| draw | vue-core MISSING | vue-core unexplained | element-plus MISSING | element-plus unexplained |
+|---|---:|---:|---:|---:|
+| baseline start of round 4 (`c3c40e55`/`7253a40d`) | 55 | 41 (3.5%) | 17 | 41 (5.9%) |
+| after oracle fixes (`c3c40e55`/`7253a40d`, same sample) | 53 | 18 (1.5%) | 16 | 32 (4.6%) |
+| after oracle fixes (`5a46e33c`/`0ac6ce33`) | 127 | 42 (2.5%) | 36 | 14 (2.2%) |
+| after typeof/annot/enum/type-arg fixes (`7e1f54d0`/`7411e382`) | 77 | 22 (1.0%) | 15 | 3 (0.6%) |
+| after round-4A analyzer fixes (`9ff3758f`/`6a684e14`) | 47 | 10 (0.4%) | 30 | 23 (2.6%) |
+
+Rotation varies per run (cold pool), so only same-hash rows are directly comparable; the trend on
+every draw is downward. Fixtures: 150 pass / 0 fail; tsc clean; analyzer regex 0; xl gates
+45/45, 62/62, 104/0, 43/43, 18/18, 46/46, 19 checks; all 50 language suites green.
+
+Open recorded: instanceof/`as`-cast oracle attribution (needs the class-body over-attribution
+fixed first; neutral alone), TS-R-003 BLOCKED on a tsconfig-paths corpus, TS-R-060 SFC
+default-export imports (261), Go gRPC Invoke vs proto Service.Rpc (low), TS↔package-import
+bridges declared not-in-contract.
