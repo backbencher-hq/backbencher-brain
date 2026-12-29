@@ -57,6 +57,15 @@ import edges, and `receiverImport` on the use row when the owner is a single-typ
 type, target is a plain member leaf, project index complete, and the project does NOT declare the
 owner. Fail-closed: a project-declared owner type is never claimed.
 
+### JAVA-W4-L-006 (lead, P2) — store did not know `receiverImport` (fixed)
+After the receiver-import claim landed, the probe showed the store left the row
+`target_basis='unresolved'` while the gate classified the same claim `bindingVerified` (bindOK): the
+store's refusal/declared-external statements knew `importedBinding` but not `receiverImport`.
+Fixed `0fe3e4eeb` in `parallel-indexer.ts`: the P02 `refused-external-claim` disjunct and the
+`declared-external-import` statement now treat `receiverImport` exactly like `importedBinding` (refuse
+a name binding; after the owner channel declines, declare the row external). Probe: `getText` row
+now `target_basis='external'`, `isExternalTarget=1`, `target_symbol_id NULL`.
+
 ### JAVA-W4-L-005 (verification, receiver-import claim) — gate classifies the claim
 On a 2-file git corpus (`import org.eclipse.swt.widgets.Text; Text f; f.getText()` + a colliding
 `org.use.Text`), after `3115454ea` + `eaab94f09`: the `calls` row reads `bindingVerified`
