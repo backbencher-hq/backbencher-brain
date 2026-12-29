@@ -196,3 +196,37 @@ array values (analyzer single-value consistent), X-07b-adjacent legacy arms beyo
 ## Wave-4 after-arm
 
 Started clean from `74792a67a` → `.tmp-java-w4/arm-after.txt`; numbers appended when it lands.
+
+
+### Wave-4 after-arm (measured from `4dd191810`, clean tree)
+
+`.tmp-java-w4/arm-after.txt` (11,152 files, 19 repos):
+
+| row | before | after |
+| --- | ---: | ---: |
+| edges | 1,539,312 | 1,539,312 |
+| resolved | 663,891 | **702,030** (+38,139) |
+| ambiguous (both) | 167,122 | **130,616** (−36,506) |
+| ambiguous (decl) | 90,630 | **57,221** (−33,409) |
+| unresolved | 140,142 | **98,718** (−41,424) |
+| extOK | 565,377 | 553,589 (−11,788) |
+| bindOK | 2,780 | **54,359** (+51,579) |
+
+Per kind: `calls` resolved 143,197 → **143,172**, bindOK 305 → **51,547**; `uses` unresolved 2,059 →
+**1,402**, bindOK 0 → 811; `references` resolved 134,940 → **162,970** (+28,030), ambBoth 59,180 →
+32,892; `decorates` resolved 1,646 → **4,534** (+2,888), ambBoth 3,033 → 145; `extends` resolved
+2,350 → **3,923**; `instantiates` resolved 7,414 → **13,077**; `implements` 3,913 → 3,929.
+
+The outcome-key diff (same row key = `type|file|target`) shows ONLY two transitions:
+`unresolved -> bindingVerified` 39,295 and `externalVerified -> bindingVerified` 11,514 (plus 403
+rows present only in the after dump — the receiver-import fixture rows). No row moved to a worse
+outcome. The 11,514 are JVM-library receiver calls (`MethodHandle.invokeExact`, `Consumer.accept`,
+`ByteArrayOutputStream.flush`) that the generic external claim used to cover and the more specific
+`receiverImport` claim now verifies against the file's own import evidence.
+
+## Review tracks status
+
+- **ROUND4-CORE.md** — not written (the core reviewer hit provider errors after committing its
+  fixes; the committed work: `3115454ea` receiver-import claim, `1f763b7e8` nested `Outer.Inner`).
+- **ROUND4-XLANG.md** — written (14 findings; 9 fixed in `4dd8a5255`; handoff X-06b/X-07b fixed by
+  lead in `11bb07ddf`/`74792a67a`; X-11/X-13 open design).
