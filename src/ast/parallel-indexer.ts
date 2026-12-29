@@ -9722,10 +9722,21 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
               WHEN ${sourceFileIdSql()} IS NULL OR _res_qname.file_id IS NULL THEN brain_relationship.is_cross_file
               WHEN ${sourceFileIdSql()} <> _res_qname.file_id THEN 1 ELSE 0 END
         FROM _res_qname
-        WHERE brain_relationship.target_symbol_id IS NULL
-          AND brain_relationship.target_external IS NOT NULL
+        WHERE brain_relationship.target_external IS NOT NULL
           AND brain_relationship.project_id = '${projectId}'
           AND json_extract(brain_relationship.metadata, '$.importedFrom') = _res_qname.qualified_name
+          AND (
+            brain_relationship.target_symbol_id IS NULL
+            -- EVIDENCE PRECEDENCE: the eager lookup / name passes pick by NAME, and the file's own
+            -- import statement is stronger evidence than any name ranking. A row bound by a name
+            -- basis to a declaration whose qualified name is NOT the imported one is re-bound to
+            -- the imported class here; the static-import precedence guard (applyJavaStaticImportPrecedence-
+            -- Guard) would otherwise only WITHDRAW it, leaving a resolvable row unresolved
+            -- (probe deco3: import org.b.Property; @Property bound to org.a.Property by r2-bare-name,
+            -- then withdrawn -> NULL).
+            OR json_extract(brain_relationship.metadata, '$.bindingBasis') IN
+               ('eager-target-lookup', 'r2-bare-name', 'r2-bare-name-same-file', 'r1-qualified-name')
+          )
       `)
       if (Number(impFrom?.changes ?? 0) > 0) {
         log.debug("importedFrom resolution bound rows", { count: Number(impFrom?.changes ?? 0) })
