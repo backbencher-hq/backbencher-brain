@@ -20,6 +20,7 @@ import { applyTypeScriptAliasRebind } from "./typescript-alias-rebind"
 import { resolveTypeScriptNamespaceOwners } from "./typescript-namespace-owner-resolution"
 import { applyTypeScriptPathAliasResolution } from "./typescript-path-alias-resolution"
 import { applyTypeScriptFieldAccessRestore } from "./typescript-field-access-restore"
+import { applyTypeScriptExternalReceiverDisposition } from "./typescript-external-receiver-disposition"
 import { applyGoStdlibPromotedMethods } from "./go-stdlib-promoted-method"
 import { applyCLibraryExternal } from "./c-library-external"
 import { applyCppTemplateParameterDisposition } from "./cpp-template-parameter"
@@ -15007,6 +15008,23 @@ export async function runPostProcessing(
       } catch (tsFarErr: any) {
         log.warn("typescript field-access restore failed", { error: tsFarErr?.message })
       }
+      // TYPESCRIPT EXTERNAL RECEIVER DISPOSITION, WIRED INTO THE INDEXER (TS-R-054/055/058,
+      // round 4). Runs AFTER the binders and the alias/path-alias/lib arms and only labels rows
+      // still unbound, so it can never outrank a proven binding: a call on an externally-typed
+      // receiver (`dayjs().startOf()`, `Math.max()`) or through a barrel that re-exports an
+      // external package is declared external with the reason that proves it, instead of sitting
+      // an unmarked gap or a withdrawn-unproven-receiver. It never sets a target.
+      try {
+        const tsExt = applyTypeScriptExternalReceiverDisposition(rawDb as any, projectId)
+        if (tsExt.declared + tsExt.libReceiver > 0) {
+          _log.log(
+            `        typescript external receivers: declared ${tsExt.declared} (owner ${tsExt.ownerExternal}, barrel ${tsExt.barrelExternal}), ` +
+              `lib-global ${tsExt.libReceiver} of ${tsExt.libReceiverScanned} scanned`,
+          )
+        }
+      } catch (tsExtErr: any) {
+        log.warn("typescript external receiver disposition failed", { error: tsExtErr?.message })
+      }
       // ── DECLARE THE EXTERNALS THE ANALYZER ALREADY ASSERTED ──────────────────────────────────
       //
       // LAST in the relationships phase, deliberately, and it can only ever be last: its entire
@@ -16580,6 +16598,24 @@ export async function runBoundedPostProcessing(
       // re-stored a changed file's `contains` rows unresolved and nothing ever bound them.
       const containsBound = applyContainsLineHint(rawDb as any, projectId)
       if (containsBound > 0) _log.log(`  bounded: bound ${containsBound} \`contains\` row(s) by the line hint`)
+      // BOUNDED-PATH BINDING RESOLUTION (TS-R-055 parity, round 4): the full path runs
+      // `buildBindingIndex` + `resolveImportBoundTargets` before its TS passes; the bounded path
+      // had only `applyFileClaimResolution`, so an import-bound edge (and the workspace-package
+      // specifier binding TS-R-055 adds) was attached by a full index and never re-attached by a
+      // `--changed` refresh. Same order as the full path: gates first, then the binders.
+      try {
+        const bBindingIndex = buildBindingIndex(rawDb as any, projectId)
+        const bBound = resolveImportBoundTargets(rawDb as any, projectId, {
+          index: bBindingIndex.index,
+          languages: ["javascript", "jsx", "typescript", "tsx"],
+        })
+        if (bBound.attached + bBound.corrected > 0) {
+          _log.log(
+            `  bounded: import-bound binding resolution attached ${bBound.attached}, corrected ${bBound.corrected} ` +
+              `of ${bBound.scanned} scanned`,
+          )
+        }
+      } catch (e: any) { log.warn("bounded import-bound binding resolution failed", { error: e?.message }) }
       // TYPESCRIPT STORE PASSES ON THE BOUNDED PATH (TS-B-008).
       //
       // These five run on the full post-processing path but not on a `--changed` refresh, so a
@@ -16615,7 +16651,15 @@ export async function runBoundedPostProcessing(
         if (bFar.restored > 0) _log.log(`  bounded: typescript field-access restore restored ${bFar.restored} of ${bFar.scanned}`)
       } catch (e: any) { log.warn("bounded typescript field-access restore failed", { error: e?.message }) }
       try {
-        const bSuper = applySuperSelfBindingRefusal(rawDb as any, projectId, ["kotlin", "java", "typescript", "tsx"])
+        const bExt = applyTypeScriptExternalReceiverDisposition(rawDb as any, projectId)
+        if (bExt.declared + bExt.libReceiver > 0)
+          _log.log(
+            `  bounded: typescript external receivers declared ${bExt.declared} (owner ${bExt.ownerExternal}, barrel ${bExt.barrelExternal}), ` +
+              `lib-global ${bExt.libReceiver} of ${bExt.libReceiverScanned}`,
+          )
+      } catch (e: any) { log.warn("bounded typescript external receiver disposition failed", { error: e?.message }) }
+      try {
+        const bSuper = applySuperSelfBindingRefusal(rawDb as any, projectId, ["kotlin", "java", "typescript", "tsx", "python"])
         if (bSuper.scanned > 0) _log.log(`  bounded: super self-binding withdrew ${bSuper.withdrawn} of ${bSuper.scanned}`)
       } catch (e: any) { log.warn("bounded super self-binding failed", { error: e?.message }) }
     } catch (e: any) {
