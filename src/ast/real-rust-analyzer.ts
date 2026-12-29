@@ -1627,6 +1627,9 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         const variantName = this.extractIdentifier(node, "name")
         if (variantName && parent && parent.kind === ASTEngine.SymbolKind.Enum) {
           const sym = this.createSymbol(variantName, ASTEngine.SymbolKind.EnumMember, node, parent)
+          // RUST-W4-S-02 (wave 4): a variant has no visibility modifier of its own — it is as
+          // visible as its enum (`pub enum Status { Active }` made `Active` private).
+          sym.visibility = parent.visibility ?? "private"
           ctx.symbols.push(sym)
           // Review 2026-12-26 (RUST-A-11): a variant's payload fields are members of the ENUM
           // (`E::Named { field }` / `E::Tuple(0)`), same rule as a struct's fields. The named form
@@ -3644,6 +3647,15 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
   }
 
+  /** The CANONICAL spelling of a raw identifier (`r#foo` -> `foo`). A raw identifier and its
+   *  plain spelling name the SAME item in Rust; the tree keeps the `r#` prefix, so a symbol
+   *  declared `fn r#foo()` and a call written `foo()` disagreed (RUST-W4-S-01). The prefix is
+   *  dropped for every name that crosses an edge/symbol boundary; the source spelling stays in
+   *  the node text. */
+  private canonicalIdent(name: string): string {
+    return name.startsWith("r#") ? name.slice(2) : name
+  }
+
   private extractIdentifier(node: Node, field: string): string | null {
     const child = node.childForFieldName(field)
     if (child) return child.text
@@ -4054,6 +4066,9 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     parent: ASTEngine.UniversalSymbol | null,
     extraMetadata: any = {},
   ): ASTEngine.UniversalSymbol {
+    // RUST-W4-S-01: a raw identifier (`fn r#foo`) names the same item as `foo`; publish the
+    // canonical spelling so a call written `foo()` matches the symbol.
+    name = this.canonicalIdent(name)
     let ownerName = parent?.name
     let ownerKind = parent?.kind
 
@@ -5809,7 +5824,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     valueOwners: Map<string, Set<string>>,
     fnBindings: Map<number, Set<string>>,
   ): void {
-    const name = node.text
+    const name = this.canonicalIdent(node.text)
     if (!name || name === "_" || name === "self" || name === "Self" || name === "super" || name === "crate" || name.startsWith("$")) return
     const p = node.parent
 
@@ -6163,6 +6178,10 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
 
     const symbol = this.createSymbol(name, ASTEngine.SymbolKind.Variable, node, parent, { type: node.type })
     this.applyItemSurface(symbol, node, { generic: false })
+    // RUST-W4-S-03 (wave 4): a `pub static` inside an `extern "C" { … }` block declares a symbol
+    // the LINKER provides (the fn sibling already carries `isDeclaration`); publish the same fact
+    // on the static so the "declaration, not this file's publication" reading holds for statics.
+    if (this.insideExternBlock(node)) (symbol.metadata as Record<string, unknown>).isDeclaration = true
     ctx.symbols.push(symbol)
 
     // RUST-D43: a `pub static` inside an `extern "C" { … }` block declares a
@@ -6515,7 +6534,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         if (baseNode.type === "field_expression") {
           const fieldNode = baseNode.childForFieldName("field")
           if (fieldNode) {
-            target = fieldNode.text
+            target = this.canonicalIdent(fieldNode.text)
             qualified = baseNode.text
             calleeNameNode = fieldNode
           }
@@ -6570,7 +6589,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
           // is a keyword with one meaning and is never ambiguous with the prelude.
           selfSpelling = true
         } else {
-          target = functionNode.text
+          target = this.canonicalIdent(functionNode.text)
           qualified = target
           calleeNameNode = functionNode
         }
