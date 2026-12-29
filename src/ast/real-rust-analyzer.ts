@@ -355,7 +355,18 @@ export function rustModuleFileCandidates(
     // itself is not evidence), and from inside an inline module `super::X` names this file's own
     // module, so the same rule applies to it. Only a path with a MODULE segment below the anchor
     // (eff.length >= 2) can name a file this one does not already contain.
-    const mountBase = modMount.length === 0 ? dir : path.join(dir, ...modMount)
+    // The MODULE DIRECTORY of the file the `use` is written in (wave-3 fix): a non-root
+    // module file `src/foo.rs` IS module `foo`, so its module directory is `src/foo`, not `src`
+    // — inline modules inside it live under `src/foo/a/…` and `self::` inside `src/foo.rs`
+    // names `src/foo/<x>`. `lib.rs`/`main.rs`/`mod.rs` are the exceptions (the directory is the
+    // module). The old code used `dir` for every layout, so `src/foo.rs` + `mod a { use
+    // self::b::T }` claimed `src/a/b.rs` and `mod tests { use super::util::T }` claimed
+    // `src/util.rs`; both were only suppressed when `confirmModuleFile` happened to find a file
+    // there. (The cross-language resolver has the same rule — fixed in the same change.)
+    const isCrateRootFile = path.basename(filePath) === "lib.rs" || path.basename(filePath) === "main.rs"
+    const stemName = path.basename(filePath).endsWith(".rs") ? path.basename(filePath).slice(0, -3) : path.basename(filePath)
+    const moduleDir = isModRs || isCrateRootFile ? dir : (dir === "" ? stemName : path.join(dir, stemName))
+    const mountBase = modMount.length === 0 ? moduleDir : path.join(moduleDir, ...modMount)
     if (rootWord === "self") {
       // `use self::{…}` names THIS module, whose file is the edge's own file. The claim would be
       // circular (it would confirm itself), so it is refused rather than counted.
@@ -365,7 +376,7 @@ export function rustModuleFileCandidates(
     }
     if (modMount.length > 0) {
       if (eff.length < 2) return null
-      const base = path.join(dir, ...modMount.slice(0, -1))
+      const base = path.join(moduleDir, ...modMount.slice(0, -1))
       const stem = path.join(base, ...eff.slice(1))
       return [`${stem}.rs`, path.join(stem, "mod.rs")]
     }
@@ -524,12 +535,24 @@ export function rustSystemNamespaceOf(modulePath: string): string | null {
 
 const RUST_WORKSPACE_CRATES = new Map<string, Map<string, string>>()
 
+/** Per-run stat cache for `isFile` (wave-3, RUST-E-09): a file's claims ask about the same
+ *  `src/<name>.rs` path repeatedly (`isLocalModuleRoot`, module file candidates, crate root
+ *  probes). The answer cannot change while one index run is parsing a file, and the map is
+ *  bounded like the manifest caches. */
+const RUST_IS_FILE_CACHE = new Map<string, boolean>()
+
 function isFile(p: string): boolean {
+  const hit = RUST_IS_FILE_CACHE.get(p)
+  if (hit !== undefined) return hit
+  let r = false
   try {
-    return statSync(p).isFile()
+    r = statSync(p).isFile()
   } catch {
-    return false
+    r = false
   }
+  if (RUST_IS_FILE_CACHE.size > 8192) RUST_IS_FILE_CACHE.clear()
+  RUST_IS_FILE_CACHE.set(p, r)
+  return r
 }
 
 /**

@@ -21200,6 +21200,22 @@ export function deriveRustBareUses(root: any): { label: string; from: string; ta
   const out: { label: string; from: string; target: string }[] = []
   const owners = new Map<string, Set<string>>()
   const useImported = new Set<string>()
+  /** Scope-keyed `use` bindings (wave 3, mirror of the analyzer's A-06 fix): the module prefix a
+   *  `use` is written in ("" = file scope) -> the names it binds. A `use` in `mod a` binds only
+   *  inside `mod a` (and its descendants), never in a sibling module. */
+  const useScoped = new Map<string, Set<string>>()
+  const useScopeKeyOf = (node: any): string => {
+    const mods: string[] = []
+    let cur: any = node ? node.parent : null
+    while (cur) {
+      if (cur.type === "mod_item") {
+        const nm = cur.childForFieldName?.("name")?.text
+        if (nm) mods.unshift(nm)
+      }
+      cur = cur.parent
+    }
+    return mods.join("::")
+  }
 
   const addOwner = (name: string | null, mods: string[]): void => {
     if (!name) return
@@ -21294,8 +21310,11 @@ export function deriveRustBareUses(root: any): { label: string; from: string; ta
         const nm = n.childForFieldName?.("name")?.text ?? n.namedChild(0)?.text
         if (nm && !inFn) addOwner(nm, mods)
       } else if (t === "use_declaration") {
+        const scopeKey = useScopeKeyOf(n)
+        let scopeSet = useScoped.get(scopeKey)
+        if (!scopeSet) useScoped.set(scopeKey, (scopeSet = new Set()))
         for (const leaf of useLeafNames(n)) {
-          if (leaf && leaf !== "self" && leaf !== "*") useImported.add(leaf)
+          if (leaf && leaf !== "self" && leaf !== "*") scopeSet.add(leaf)
         }
       }
       for (let i = n.namedChildCount - 1; i >= 0; i--) stack.push({ n: n.namedChild(i), mods, inFn, inImpl })
@@ -21314,17 +21333,36 @@ export function deriveRustBareUses(root: any): { label: string; from: string; ta
     }
     return res
   }
+  /** True when a `use` in an ENCLOSING module (or at file scope) binds `nm` — the analyzer's
+   *  `useBoundInScope` rule. `mods` is the enclosing module path, outermost first. */
+  const useBoundIn = (nm: string, mods: string[]): boolean => {
+    if (useScoped.get("")?.has(nm)) return true
+    for (let len = mods.length; len >= 0; len--) {
+      const key = len === 0 ? "" : mods.slice(0, len).join("::")
+      if (useScoped.get(key)?.has(nm)) return true
+    }
+    return false
+  }
   const resolves = (nm: string, mods: string[]): boolean => {
     const o = owners.get(nm)
-    if (!o) return useImported.has(nm)
+    if (!o) return useBoundIn(nm, mods)
     if (o.has("")) return true
-    if (useImported.has(nm)) return true
+    if (useBoundIn(nm, mods)) return true
     for (const m of mods) if (o.has(m)) return true
     return false
   }
 
   const collectPatternIds = (node: any, bound: Set<string>, mods: string[], isDecl: boolean): void => {
     if (!node) return
+    // Wave-3 mirror of the analyzer's A-07 fix: `let P { x, w } = p` / `match P { x, w }` bind the
+    // shorthand field identifiers (field_pattern -> shorthand_field_identifier); without this the
+    // oracle leaves them unbound and a file-global `paths` / `output` turns every read into a
+    // `uses` row the analyzer (correctly) did not publish — MISSING in the differential.
+    if (node.type === "shorthand_field_identifier") {
+      const nm = node.text
+      if (nm && nm !== "_" && !nm.startsWith("$")) bound.add(nm)
+      return
+    }
     if (node.type === "identifier") {
       const nm = node.text
       if (!nm || nm === "_" || nm.startsWith("$")) return
@@ -21476,6 +21514,11 @@ export function deriveRustBareUses(root: any): { label: string; from: string; ta
       const name = n.text
       const p = n.parent
       let skip = !name || name === "_" || name === "self" || name === "Self" || name === "super" || name === "crate" || name.startsWith("$")
+      // A LIFETIME's identifier (`'de` in `impl<'de> de::MapAccess<'de>`) is a lifetime name, never
+      // a value read — mirror the analyzer's wave-3 guard. Without it the oracle derived
+      // `uses PackageIdSpec::r#impl -> de` for a file-global `de` module while the analyzer
+      // published nothing, and the differential scored the mirror as MISSING.
+      if (!skip && p && p.type === "lifetime") skip = true
       if (!skip) {
         if (hasAncestor(n, "macro_definition", ["macro_invocation"])) skip = true
         else if (hasAncestor(n, "attribute_item", ["function_item", "struct_item", "enum_item", "impl_item", "trait_item", "mod_item"])) skip = true
