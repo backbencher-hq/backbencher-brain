@@ -2909,29 +2909,92 @@ function extractImportFacts(root: TSNode, filePath: string, lang: string, out: B
     // `from pkg import y`) were not emitted at all and are now included as `pkg/util.py`
     // (the extension is spelled here because the fact is file-level and the resolver keys on
     // the path; whether the project actually ships that file is the pairing/read layer's job).
-    const relImportTarget = (node: TSNode): string | null => {
+    //
+    // PY-R5-XL01 (wave 5): three Python from-import shapes were still wrong/unemitted, all
+    // measured on the corpora (657 `from . import` / `from .. import` statements across
+    // requests/sqlalchemy/cython/ansible, 52 star imports):
+    //   (a) `from . import core` (no module after the dots, the NAME is the submodule) fell to
+    //       the ABSOLUTE branch and emitted `core.py` — the repository root — instead of
+    //       `./core.py`, and `from .. import util` emitted `util.py` instead of `../util.py`.
+    //       The relative_import node carries only the dots; the name is a sibling dotted_name
+    //       (or aliased_import) and names a module relative to the importer's package.
+    //   (b) `from . import *` emitted nothing: the target is the package the importer lives in
+    //       (`./__init__.py` for one dot, `../__init__.py` for two, ...).
+    //   (c) `from pkg import a, b` / `from . import a, b` emitted at most ONE fact: it read the
+    //       first dotted_name only. Each imported name is its own module candidate
+    //       (`pkg/a.py`, `pkg/b.py`; `./a.py`, `./b.py`), and the package module itself
+    //       (`pkg.py`) is kept for the `pkg`-as-a-module shape.
+    //   (d) `importlib.import_module("pkg.sub.mod")` (and the `from importlib import
+    //       import_module [as im]` spelling) is the dynamic import Python uses when the
+    //       module name is a literal; a literal is static evidence and emits `pkg/sub/mod.py`.
+    //       A non-literal name is refused (no guess), and a relative name without a literal
+    //       `package=` base is refused too.
+    const relDirs = (dots: string): string => {
+      const n = Math.max(0, dots.length - 1)
+      return n === 0 ? "./" : "../".repeat(n)
+    }
+    const relImportBase = (node: TSNode): { dir: string; mod: string } | null => {
       const rel = childNodes(node).find((c) => c.type === "relative_import")
       if (!rel) return null
       const prefix = childNodes(rel).find((c) => c.type === "import_prefix")
       const modNode = childNodes(rel).find((c) => c.type === "dotted_name")
       const dots = String(prefix?.text ?? ".").length
-      const mod = String(modNode?.text ?? "").replace(/\./g, "/")
-      if (!mod) return null
-      const up = Math.max(0, dots - 1)
-      const dir = up === 0 ? "./" : "../".repeat(up)
-      return `${dir}${mod}.py`
+      return { dir: relDirs(".".repeat(dots)), mod: String(modNode?.text ?? "").replace(/\./g, "/") }
     }
-    const dottedImportTarget = (node: TSNode): string | null => {
-      const modNode = childNodes(node).find((c) => c.type === "dotted_name")
-      const mod = String(modNode?.text ?? "").replace(/\./g, "/")
-      return mod ? `${mod}.py` : null
+    /** Names imported by a from-statement (siblings after the module): dotted_name or
+     *  aliased_import, never the module's own leading dotted_name (absolute form) or the
+     *  relative_import node. The grammar puts the module first in both forms, so index 0
+     *  is always the module/base and the imported names start at index 1. */
+    const importedNames = (node: TSNode): string[] => {
+      const out: string[] = []
+      const kids = childNodes(node)
+      for (let i = 1; i < kids.length; i++) {
+        const c = kids[i]!
+        if (c.type === "dotted_name") out.push(String(c.text ?? ""))
+        else if (c.type === "aliased_import") {
+          const nm = childNodes(c).find((x) => x.type === "dotted_name")
+          if (nm) out.push(String(nm.text ?? ""))
+        }
+      }
+      return out
+    }
+    const emitAbs = (absMod: string, names: string[]): void => {
+      // `from pkg import a, b`: the import names a MEMBER of `pkg`; the file that can satisfy
+      // it is `pkg.py` or the package `pkg/__init__.py`. A member name is not provably a
+      // submodule (it may be a class/function defined in `pkg`), so `pkg/a.py` is NOT guessed
+      // (measured: guessing it produced `typing/Any.py`, `typing/TYPE_CHECKING.py`, ...).
+      const base = absMod.replace(/\./g, "/")
+      if (!base) return
+      specs.push(`${base}.py`)
+      specs.push(`${base}/__init__.py`)
+    }
+    const emitRel = (dir: string, mod: string, names: string[]): void => {
+      if (mod !== "") {
+        // `from .core import Widget`: `Widget` is a member; the target is the module `core`.
+        specs.push(`${dir}${mod}.py`)
+        specs.push(`${dir}${mod}/__init__.py`)
+        return
+      }
+      if (names.length === 0) {
+        // `from . import *` / `from .. import *`: the package the importer sits in.
+        specs.push(`${dir}__init__.py`)
+        return
+      }
+      // `from . import core`: the package is `.`, so each imported name IS a submodule of the
+      // importer's own package (`./core.py` or `./core/__init__.py`).
+      for (const nm of names) {
+        specs.push(`${dir}${nm.replace(/\./g, "/")}.py`)
+        specs.push(`${dir}${nm.replace(/\./g, "/")}/__init__.py`)
+      }
     }
     walk(root, (n) => {
       if (n.type === "import_from_statement") {
-        const rel = relImportTarget(n)
-        if (rel) { specs.push(rel); return }
-        const abs = dottedImportTarget(n)
-        if (abs) specs.push(abs)
+        const names = importedNames(n)
+        const base = relImportBase(n)
+        if (base) { emitRel(base.dir, base.mod, names); return }
+        const modNode = childNodes(n).find((c) => c.type === "dotted_name")
+        const mod = String(modNode?.text ?? "")
+        if (mod) emitAbs(mod, names)
         return
       }
       if (n.type === "import_statement") {
@@ -2944,6 +3007,50 @@ function extractImportFacts(root: TSNode, filePath: string, lang: string, out: B
           if (mod) specs.push(`${mod.replace(/\./g, "/")}.py`)
         }
       }
+    })
+    // Dynamic imports with a STATIC literal module name: `importlib.import_module("pkg.m")`,
+    // `from importlib import import_module; import_module("pkg.m")`, alias `im = import_module`.
+    let importModuleAlias = ""
+    walk(root, (n) => {
+      if (n.type !== "import_from_statement") return
+      const modNode = childNodes(n).find((c) => c.type === "dotted_name")
+      if (String(modNode?.text ?? "") !== "importlib") return
+      for (const c of childNodes(n)) {
+        if (c.type === "dotted_name" && String(c.text ?? "") === "import_module") {
+          importModuleAlias = "import_module"
+        } else if (c.type === "aliased_import") {
+          const nm = childNodes(c).find((x) => x.type === "dotted_name")
+          const alias = childNodes(c).filter((x) => x.type === "identifier").pop()
+          if (String(nm?.text ?? "") === "import_module" && alias) importModuleAlias = String(alias.text ?? "")
+        }
+      }
+    })
+    walk(root, (n) => {
+      if (n.type !== "call") return
+      const kids = childNodes(n)
+      const callee = kids[0]
+      const calleeText = String(callee?.text ?? "")
+      const isImportModule =
+        calleeText === "importlib.import_module" ||
+        (importModuleAlias !== "" && calleeText === importModuleAlias) ||
+        (callee?.type === "identifier" && calleeText === "import_module")
+      if (!isImportModule) return
+      const argList = kids[1]
+      if (!argList) return
+      const nameLit = pythonStaticPathArg(argList)
+      if (nameLit === null || nameLit === "") return
+      const kw = pythonKeywordArgs(argList)
+      const pkg = kw.get("package")?.strings[0] ?? ""
+      if (nameLit.startsWith(".")) {
+        // `import_module(".sub", package="pkg")` — relative to the literal package; without a
+        // literal package the base is unknown and no fact is emitted.
+        if (!pkg) return
+        const dots = nameLit.length - nameLit.replace(/^\.+/, "").length
+        const tail = nameLit.slice(dots).replace(/\./g, "/")
+        specs.push(`${pkg.replace(/\./g, "/")}/${tail}.py`)
+        return
+      }
+      specs.push(`${nameLit.replace(/\./g, "/")}.py`)
     })
   } else if (lang === "dart") {
     walk(root, (n) => {

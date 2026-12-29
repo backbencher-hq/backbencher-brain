@@ -210,6 +210,43 @@ async function main(): Promise<void> {
   try { await ASTEngine.parseTree("mod.pyx", "cdef int x = 1\n") } catch { pyxUnsupported = true }
   check("Cython .pyx is not routed (documented unsupported language)", pyxUnsupported)
 
+  // PY-R5-XL01: Python from-import shapes. `from . import core` (bare dots, the name is the
+  // submodule) must be RELATIVE `./core.py`, not the absolute `core.py`; `from .. import util`
+  // is `../util.py`; `from . import *` names the importer's own package (`./__init__.py`);
+  // multi-name imports (`from pkg import a, b`, `from . import a, b`) name the package/module
+  // rather than every member as a submodule; and `importlib.import_module("pkg.sub.mod")` /
+  // `from importlib import import_module as im; im("pkg.sub.mod")` emits the literal module.
+  const pyImportFacts = async (src: string): Promise<any[]> => {
+    const t: any = await ASTEngine.parseTree("pkg/mod.py", src)
+    return extractBridgeFacts({ language: "python", filePath: "pkg/mod.py", content: src, tree: t.tree.rootNode })
+      .filter((f: any) => f.mechanism === "import-path").map((f: any) => f.to?.name)
+  }
+  check("from . import core emits ./core.py (relative, not root core.py)",
+    (await pyImportFacts("from . import core\n")).includes("./core.py") && !(await pyImportFacts("from . import core\n")).includes("core.py"),
+    JSON.stringify(await pyImportFacts("from . import core\n")))
+  check("from .. import util emits ../util.py",
+    (await pyImportFacts("from .. import util\n")).includes("../util.py"),
+    JSON.stringify(await pyImportFacts("from .. import util\n")))
+  check("from . import * names the importer's package (./__init__.py)",
+    (await pyImportFacts("from . import *\n")).includes("./__init__.py"),
+    JSON.stringify(await pyImportFacts("from . import *\n")))
+  check("from . import a, b emits both submodules and does not guess members off an absolute package",
+    (await pyImportFacts("from . import a, b\n")).includes("./a.py") && (await pyImportFacts("from . import a, b\n")).includes("./b.py"),
+    JSON.stringify(await pyImportFacts("from . import a, b\n")))
+  const absMulti = await pyImportFacts("from pkg import a, b\n")
+  check("from pkg import a, b emits pkg.py / pkg/__init__.py and NOT pkg/a.py (members are not provably submodules)",
+    absMulti.includes("pkg.py") && absMulti.includes("pkg/__init__.py") && !absMulti.includes("pkg/a.py"),
+    JSON.stringify(absMulti))
+  const dynAbs = await pyImportFacts("import importlib\nm = importlib.import_module(\"pkg.sub.mod\")\n")
+  check("importlib.import_module('pkg.sub.mod') emits pkg/sub/mod.py",
+    dynAbs.includes("pkg/sub/mod.py"), JSON.stringify(dynAbs))
+  const dynAlias = await pyImportFacts("from importlib import import_module as im\nm = im(\"pkg.sub.mod\")\n")
+  check("from importlib import import_module as im; im('pkg.sub.mod') emits pkg/sub/mod.py",
+    dynAlias.includes("pkg/sub/mod.py"), JSON.stringify(dynAlias))
+  const dynName = await pyImportFacts("import importlib\nm = importlib.import_module(name)\n")
+  check("import_module with a NON-literal name emits no target fact",
+    !dynName.some((t: string) => t !== "importlib.py"), JSON.stringify(dynName))
+
   // Negative (TypeScript lane, TS-B3-001 class): a CLIENT call `api.get('/x')` is a request,
   // never a route DEFINITION — a definition needs a handler argument (`app.get('/x', h)`).
   // A definition fact here would register the client function as the server side and make a
