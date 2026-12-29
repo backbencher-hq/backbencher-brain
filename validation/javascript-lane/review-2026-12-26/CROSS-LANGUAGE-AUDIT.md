@@ -56,7 +56,17 @@ stays OPEN (a wrong edge is worse than a missing one). After: `/tmp/xp30` → `f
 produces **0** rows (honest, no module symbol); `/tmp/xp27` → Python module-level calls give
 `top_req → getTop`, `top_spawn → tool.sh` with the correct symbol type `module` and real line.
 
-### 2.3 OPEN (measured) — JS top-level request/spawn has no truthful anchor
+### 2.3 FIXED (re-verified 2026-12-28, js-wave3) — JS top-level request/spawn now bridges
+
+Re-verified against the current tree: a symbol-less JS file's top-level `fetch('/api/users')` now
+emits a two-plane `http-contract` request fact with the `(module)` anchor and pairs with a local
+Flask route (`bb bridges` on a 2-file probe → `FACTS {"http-contract":2,"import-path":1}`,
+`LINKS {"http-contract":1}`); a top-level `spawn('python3', ['tool.py'])` emits a `subprocess`
+fact and links (`FACTS {"subprocess":1}`, `LINKS {"subprocess":1}`). The anchor is the
+two-plane extractor's `(module)` symbol, not a JS analyzer module symbol (the analyzer still
+publishes none). Original OPEN note kept below for provenance.
+
+### 2.3 (was) OPEN (measured) — JS top-level request/spawn has no truthful anchor
 
 A JS file with **no symbol at all** (`client_top.js` = `fetch('/api/x')`) produces no bridge row
 even after the fixes, because the JS analyzer publishes no `module` symbol
@@ -65,7 +75,12 @@ returns null. Probe `/tmp/xp13` (the file's only row is a file-level `calls` to 
 `isExternalTarget`). **Needs** a JS analyzer change to publish a module symbol (lead owns that
 file; this report leaves the analyzer untouched). Same for a JS top-level `spawn`.
 
-### 2.4 OPEN (measured) — JS generated-code banner is invisible when it sits above the first declaration
+### 2.4 FIXED (re-verified 2026-12-28, js-wave3) — JS generated-code banner read widened
+
+The file-head banner read in `deriveGeneratedCode` now accepts `javascript`/`typescript`/`tsx`/`jsx`
+(and `rust`) besides `java` (`bannerLang` in `cross-language-bridges.ts`). Original note follows.
+
+### 2.4 (was) OPEN (measured) — JS generated-code banner is invisible when it sits above the first declaration
 
 `GENERATED_MARKERS` is matched against `brain_symbol.source_text`, which for JS starts at the
 first declaration, so a banner line above it is outside every body. The file-head banner read
@@ -85,7 +100,15 @@ made this round (out of the measured-safe scope; recommend a follow-up with a JS
 `mountedRouterPrefixes`); cross-file mounting would need the import graph the detector does not
 own. **Documented, not fixed.**
 
-### 2.6 OPEN (measured) — `express.Router()` bound to a short local name is not a definition receiver
+### 2.6 FIXED (re-verified 2026-12-28, js-wave3) — short `Router()` aliases are definition receivers
+
+The legacy pass reads file-local `Router()` aliases (`localRouterAliases` in
+`cross-language-bridges.ts`) and the two-plane extractor now does too (AST-based, `localRouterAliases`
+in `bridge-extract.ts`, `8c2b3f897`). Probe `.tmp-report/shortrouter`: `const r = Router();
+r.get("/api/short", h)` + Python `requests.get("/api/short")` → `http-contract` fact + link.
+Gate `script/xl/verify-web-assoc.mts` pins it. Original note follows.
+
+### 2.6 (was) OPEN (measured) — `express.Router()` bound to a short local name is not a definition receiver
 
 Probe `/tmp/xp31` (clean, no Python-side route declaring the same path):
 - `deptRouter = express.Router(); deptRouter.get('/api/dept', h2)` → **matched** (`client → h2`,
