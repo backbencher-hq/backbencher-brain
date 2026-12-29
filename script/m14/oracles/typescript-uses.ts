@@ -88,7 +88,7 @@
  * name, and the oracle records the mention and lets the comparison speak.
  */
 
-import { declaredNames, typePositionNodes, patternNames, paramNames, PRIMITIVES, type TruthEdge } from "./typescript-references"
+import { declaredNames, enumMemberNames, typePositionNodes, patternNames, paramNames, PRIMITIVES, type TruthEdge } from "./typescript-references"
 
 /**
  * Is this string a bare JavaScript/TypeScript IDENTIFIER?
@@ -205,6 +205,7 @@ function insideNamedDeclaration(n: any): boolean {
 
 export function deriveTypeScriptUsesTruth(root: any): TruthEdge[] {
   const declared = declaredNames(root)
+  const enumMembers = enumMemberNames(root)
   const inTypePos = typePositionNodes(root)
   const isTypePos = (n: any): boolean => inTypePos.has(`${n.startIndex}:${n.endIndex}:${n.type}`)
   const edges: TruthEdge[] = []
@@ -326,7 +327,7 @@ export function deriveTypeScriptUsesTruth(root: any): TruthEdge[] {
       // whenever `bucket` is any declared symbol. Restricting this to `members`
       // was the single largest error in the first draft: 659 missing edges on 200
       // files, nearly all of them ordinary property reads.
-      if (declared.has(n.text) && !isCalledMember(n) && source !== n.text) add(source, n.text, "field")
+      if ((declared.has(n.text) || enumMembers.has(n.text)) && !isCalledMember(n) && source !== n.text) add(source, n.text, "field")
       return
     }
 

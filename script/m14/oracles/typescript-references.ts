@@ -405,6 +405,40 @@ export function patternNames(n: any): string[] {
  * analyzer's symbol table holds members and a bare read of a member's name
  * resolves against it.
  */
+/**
+ * Names of ENUM MEMBERS declared in the file (`enum A { SETUP = 1 }` -> SETUP).
+ *
+ * `declaredNames` collects only the enum's OWN name, so the `uses` member-read surface (which
+ * requires the read name to be declared) derived nothing for `A.SETUP` while the analyzer emits
+ * `uses get -> SETUP` with the enum-static owner proof. Kept as its own set so an enum member
+ * name does not also admit a same-named TYPE mention through surface 1.
+ */
+export function enumMemberNames(root: any): Set<string> {
+  const out = new Set<string>()
+  const visit = (n: any): void => {
+    if (!n) return
+    if (n.type === "enum_assignment" || n.type === "property_identifier") {
+      const inEnum = (() => {
+        let p = n.parent
+        while (p) {
+          if (p.type === "enum_body") return true
+          if (p.type === "enum_declaration") return false
+          p = p.parent
+        }
+        return false
+      })()
+      if (inEnum) {
+        const nm = n.type === "enum_assignment" ? (n.childForFieldName?.("name") ?? n.namedChild(0)) : n
+        const txt = String(nm?.text ?? "")
+        if (isIdentifierText(txt)) out.add(txt)
+      }
+    }
+    for (const c of named(n)) visit(c)
+  }
+  visit(root)
+  return out
+}
+
 export function declaredNames(root: any): Set<string> {
   const out = new Set<string>()
   const visit = (n: any): void => {
