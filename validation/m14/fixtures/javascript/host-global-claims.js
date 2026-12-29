@@ -9,9 +9,18 @@
 // NEGATIVE CONTROL 1 — a LOCAL binding's member call (`local.getElementById`): the receiver is
 // a parameter, so the member could be a project object's method. NO claim.
 // NEGATIVE CONTROL 2 — a name the FILE declares (`function setTimeout` inside `shadowed`): the
-// bound-name set the claim pass builds is FILE-WIDE and deliberately over-collecting, so the
 // file's own declaration outranks the platform table and NO claim is made. (The conservatism
 // is the safe direction: it can only refuse a claim, never make one.)
+//
+// JA-045 (2026-12-29) — THE SHADOW TEST IS SITE-SCOPED FOR THE HOST-GLOBAL LIST. A lexical
+// binding inside ONE function (`const RegExp = ...` in `withLocalRegExp`) does NOT shadow the
+// platform global at ANOTHER function's call site (`RegExp('b')` in `bareRegExp`), so that site
+// earns the `host-global-bare` claim. The refusal is still a refusal where it belongs:
+//   · NEGATIVE CONTROL 3 — a binding IN SCOPE at the use site (`localArray`'s own `const Array`)
+//     keeps the row unclaimed (it is emitted as a local-binding row, `localArray\0Array`).
+//   · the RUNTIME/TEST-RUNNER names (`module`, `require`, `describe`, …) and `declaredHere` keep
+//     the FILE-WIDE refusal: they are a file's own CommonJS wrapper locals / test-runner globals,
+//     not a platform global whose scope is lexical.
 
 function probe(mixed) {
   document.getElementById('x')
@@ -35,4 +44,21 @@ function shadowed() {
 
 class ProbeError extends Error {
   constructor(message) { super(message) }
+}
+
+// POSITIVE CONTROL 3 (JA-045) — a local lexical binding in ONE function does not shadow the
+// platform global at ANOTHER function's call site.
+function withLocalRegExp() {
+  const RegExp = (source) => source
+  return RegExp('a')
+}
+
+function bareRegExp() {
+  return RegExp('b')
+}
+
+// NEGATIVE CONTROL 3 (JA-045) — a lexical binding IN SCOPE at the use site refuses the claim.
+function localArray() {
+  const Array = (n) => [n]
+  return Array(3)
 }

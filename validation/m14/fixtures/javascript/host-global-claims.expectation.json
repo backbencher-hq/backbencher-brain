@@ -2,7 +2,7 @@
   "fixtureId": "javascript/host-global-claims",
   "language": "javascript",
   "authoredBeforeAnalyzerRun": true,
-  "rationale": "PINS the JS external-claim pass (2026-10-18, handoff §8.5): an edge may be marked isExternalTarget about a host platform name ONLY from the CLOSED CITED vocabulary (HOST_GLOBALS 57 entries + memberChainClaim, both in src/ast/js-builtin-prototypes.ts). Two proofs: (1) the bare name is a cited global (parseInt, JSON, document, window, Date, Error); (2) the receiver CHAIN'S ROOT is one (document.getElementById, window.addEventListener, JSON.stringify, and the deep chain location-free document.body.dataset.theme whose segments inherit the root document). Two negative controls: a LOCAL binding's member call (negative(local) -> local.getElementById) and a name the FILE declares (shadowed() -> function setTimeout) must get NO claim. The marker is additive — it rewrites no target, adds no edge, and cannot move an edge out of unresolved by itself; incoming-gate.ts's extOK column is where it is counted, beside (never merged into) resolved. The bound-name refusal is FILE-WIDE by design (over-collecting can only refuse a claim, never make one), which is why the positive bare-name proof uses `parseInt` while `shadowed`'s own `function setTimeout` is the negative control.",
+  "rationale": "PINS the JS external-claim pass (2026-10-18, handoff §8.5), updated for JA-045 (2026-12-29). An edge may be marked isExternalTarget about a host platform name ONLY from the CLOSED CITED vocabulary (HOST_GLOBALS + memberChainClaim, both in src/ast/js-builtin-prototypes.ts). Two proofs: (1) the bare name is a cited global (parseInt, JSON, document, window, Date, Error); (2) the receiver CHAIN'S ROOT is one (document.getElementById, window.addEventListener, JSON.stringify, document.body.dataset.theme). NEGATIVE CONTROLS: a parameter's member call (negative(local) -> local.getElementById) gets NO claim; a name the FILE declares (shadowed() -> function setTimeout) gets NO claim (declaredHere is FILE-WIDE and outranks the platform table). JA-045 — the SHADOW TEST FOR THE HOST-GLOBAL LIST IS NOW SITE-SCOPED: a lexical binding inside ONE function (`withLocalRegExp`'s `const RegExp = ...`) no longer refuses `RegExp('b')` in ANOTHER function (`bareRegExp`), which now carries host-global-bare; a lexical binding IN SCOPE at the use site still refuses (`localArray`'s `const Array` -> the row is a local-binding spelling `localArray\\0Array`, not a claim). The RUNTIME/TEST-RUNNER list keeps the FILE-WIDE refusal. The marker is additive — it rewrites no target, adds no edge, and cannot move an edge out of unresolved by itself; incoming-gate.ts's extOK column is where it is counted. JA-045 (2026-12-29): the shadow test is SITE-SCOPED for the HOST-GLOBAL list — a lexical binding inside one function does not shadow the platform global at another function's site (bareRegExp -> RegExp host-global-bare), while a binding IN SCOPE at the use site still refuses (localArray/withLocalRegExp, forbid rows). The RUNTIME/TEST-RUNNER list and declaredHere keep the file-wide refusal.",
   "expectSymbols": [
     {
       "name": "probe",
@@ -111,6 +111,36 @@
       "target": "Error",
       "meta.isExternalTarget": true,
       "meta.externalReason": "host-global-base"
+    },
+    {
+      "type": "calls",
+      "from": "bareRegExp",
+      "target": "RegExp",
+      "meta.isExternalTarget": true,
+      "meta.externalReason": "host-global-bare",
+      "note": "JA-045: a lexical binding in ANOTHER function does not shadow the platform global at this site"
+    },
+    {
+      "type": "calls",
+      "from": "withLocalRegExp",
+      "target": "withLocalRegExp\u0000RegExp",
+      "meta.localBinding": true,
+      "note": "JA-045: the local-binding spelling, not a host-global claim (the binding is in scope)"
+    },
+    {
+      "type": "calls",
+      "from": "localArray",
+      "target": "localArray\u0000Array",
+      "meta.localBinding": true,
+      "note": "JA-045 NEGATIVE: a lexical binding in scope at the use site keeps the row unclaimed"
+    },
+    {
+      "type": "calls",
+      "from": "bareRegExp",
+      "target": "RegExp",
+      "meta.isExternalTarget": true,
+      "meta.externalReason": "host-global-bare",
+      "note": "JA-045: a lexical binding in ANOTHER function does not shadow the platform global at this site"
     }
   ],
   "forbidRelationships": [
@@ -131,6 +161,34 @@
       "from": "negative",
       "target": "local",
       "meta.isExternalTarget": true
+    },
+    {
+      "type": "calls",
+      "from": "withLocalRegExp",
+      "target": "RegExp",
+      "meta.isExternalTarget": true,
+      "note": "JA-045: an in-scope lexical binding must not be claimed as a host global"
+    },
+    {
+      "type": "calls",
+      "from": "localArray",
+      "target": "Array",
+      "meta.isExternalTarget": true,
+      "note": "JA-045: an in-scope lexical binding must not be claimed as a host global"
+    },
+    {
+      "type": "calls",
+      "from": "withLocalRegExp",
+      "target": "RegExp",
+      "meta.isExternalTarget": true,
+      "note": "JA-045 negative control: a binding IN SCOPE at the use site refuses the claim"
+    },
+    {
+      "type": "calls",
+      "from": "localArray",
+      "target": "Array",
+      "meta.isExternalTarget": true,
+      "note": "JA-045 negative control: a binding IN SCOPE at the use site refuses the claim"
     }
   ]
 }
