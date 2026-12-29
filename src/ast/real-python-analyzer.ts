@@ -3852,6 +3852,11 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     const structInfo = ownerInfo === undefined && fieldInfo === undefined && chainInfo === undefined && indexedInfo === undefined && recvExpr !== undefined
       ? this.typedStructReceiverOwner(recvExpr, ctx, this.nodeLine(calleeLeaf) ?? 0)
       : undefined
+    // `typing.cast(Widget, raw).render()` (PY-R5-A05): the chain receiver is a CAST whose first
+    // argument names the type. Only when every cheaper proof abstained.
+    const castInfo = ownerInfo === undefined && fieldInfo === undefined && chainInfo === undefined && indexedInfo === undefined && structInfo === undefined
+      ? this.castChainReceiverOwner(fullCallee, ctx)
+      : undefined
     // `super().member` — the MRO successor that DECLARES the member, proven inside this file by
     // `collectSuperMemberOwners`. Only when neither cheaper proof applied, and only for a receiver
     // that IS a `super(...)` call: `super` is an instruction about the hierarchy, so the class it
@@ -3901,6 +3906,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         : chainInfo ? { owner: chainInfo.owner, ownerEvidence: chainInfo.evidence }
         : indexedInfo ? { owner: indexedInfo.owner, ownerEvidence: indexedInfo.evidence }
         : structInfo ? { owner: structInfo.owner, ownerEvidence: structInfo.evidence }
+        : castInfo ? { owner: castInfo.owner, ownerEvidence: castInfo.evidence }
         : superInfo ? { owner: superInfo.owner, ownerEvidence: superInfo.evidence } : {}),
     }, this.nodeLine(calleeLeaf), localBindingTarget ? targetName : undefined)
   }
@@ -4848,6 +4854,76 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     if (key === undefined) return undefined
     const owner = owners.get(key)
     return owner ? { owner, evidence: "return-annotation" } : undefined
+  }
+
+  /**
+   * PY-R5-A05 — `typing.cast(Widget, raw).render()`: the receiver of the member is the VALUE
+   * `cast(...)` returns, and its type is the first argument of the cast. The callee must be
+   * PROVEN to be typing's `cast` from the file's own import binding (`ctx.moduleImportBindings`
+   * — the same proof `typingCalleeName` uses for the type-reference walk, mirrored here for the
+   * call-chain shape because this reader works on TEXT, not the node tree). The type argument
+   * must be ONE in-file class-like name — a forward-ref string is read too — and the cast must
+   * be the whole receiver (no nested call after it).
+   */
+  private castChainReceiverOwner(
+    fullCallee: string,
+    ctx: PythonContext,
+  ): { owner: string; evidence: "annotation" } | undefined {
+    let depth = 0
+    let lastDot = -1
+    for (let i = 0; i < fullCallee.length; i++) {
+      const ch = fullCallee[i]
+      if (ch === "(" || ch === "[" || ch === "{") depth++
+      else if (ch === ")" || ch === "]" || ch === "}") depth--
+      else if (ch === "." && depth === 0) lastDot = i
+    }
+    if (lastDot <= 0) return undefined
+    const recv = fullCallee.slice(0, lastDot).trim()
+    if (!recv.endsWith(")")) return undefined
+    const open = recv.indexOf("(")
+    if (open <= 0) return undefined
+    // The receiver must be exactly `callee(...)` with nothing after the matching `)`.
+    let d = 0
+    let closeAt = -1
+    for (let i = open; i < recv.length; i++) {
+      if (recv[i] === "(") d++
+      else if (recv[i] === ")") { d--; if (d === 0) { closeAt = i; break } }
+    }
+    if (closeAt !== recv.length - 1) return undefined
+    const callee = recv.slice(0, open).trim()
+    // The callee is `cast` or `typing.cast` — a plain dotted chain; the root binding must be
+    // `typing`/`typing_extensions` for the qualified form, or the name bound by a `from typing
+    // import cast` for the bare form.
+    let isCast = false
+    if (callee === "cast") {
+      const spec = ctx.moduleImportBindings.get("cast")
+      isCast = spec === "typing" || spec === "typing_extensions"
+    } else if (callee.endsWith(".cast")) {
+      const root = callee.slice(0, callee.length - ".cast".length)
+      if (!isPyIdentifier(root)) return undefined
+      const spec = ctx.moduleImportBindings.get(root)
+      isCast = spec === "typing" || spec === "typing_extensions"
+    }
+    if (!isCast) return undefined
+    const inner = recv.slice(open + 1, recv.length - 1).trim()
+    if (inner.length === 0) return undefined
+    // The first argument: up to the first top-level comma (a cast may pass a `type` and value).
+    let cdepth = 0
+    let comma = -1
+    for (let i = 0; i < inner.length; i++) {
+      const ch = inner[i]
+      if (ch === "(" || ch === "[" || ch === "{") cdepth++
+      else if (ch === ")" || ch === "]" || ch === "}") cdepth--
+      else if (ch === "," && cdepth === 0) { comma = i; break }
+    }
+    if (comma < 0) return undefined
+    let typeText = inner.slice(0, comma).trim()
+    // Forward-ref spelling: `cast("Widget", raw)` / `cast('Widget', raw)`.
+    const unquoted = pyStringLiteralContent(typeText)
+    if (unquoted !== null) typeText = unquoted.trim()
+    if (!isPyIdentifier(typeText)) return undefined
+    if (!ctx.declaredTypes.has(typeText)) return undefined
+    return { owner: typeText, evidence: "annotation" }
   }
 
   /**
