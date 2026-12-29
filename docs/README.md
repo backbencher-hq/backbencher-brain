@@ -40,6 +40,7 @@ machine-local directories are ignored; they are not repository content.
 | look up a tool | [`tools/`](./tools/) (one page per tool), or [`data/public-tools.json`](./data/public-tools.json) for machine-readable contracts |
 | understand the module layout | [`ARCHITECTURE.md`](./ARCHITECTURE.md) and [`GRAPH_ENGINE.md`](./GRAPH_ENGINE.md) |
 | read an analyzer's contract | [`analyzers/README.md`](./analyzers/README.md) — one canonical page per analyzer |
+| understand cross-language bridges (mechanisms, language clusters, `bb_cross_language` / `bb bridges`) | [`CROSS-LANGUAGE-BRIDGE-CONTRACT.md`](./CROSS-LANGUAGE-BRIDGE-CONTRACT.md) and [`BB_CROSS_LANGUAGE.md`](./BB_CROSS_LANGUAGE.md) |
 | prove the **agent** benefit (does bb help an agent, not just the analyzer) | [`benchmarks/DESIGN.md`](./benchmarks/DESIGN.md) — arms, endpoints, three report levels, transcripts-as-evidence, pre-registration, and what the benchmark may not claim |
 | run the benchmark yourself, or check one of our published runs | [`benchmarks/HARNESS.md`](./benchmarks/HARNESS.md) then [`benchmarks/METHODOLOGY.md`](./benchmarks/METHODOLOGY.md) |
 | build the harness (the current wave) | [`benchmarks/W0-PLAN.md`](./benchmarks/W0-PLAN.md) |

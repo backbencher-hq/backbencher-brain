@@ -68,7 +68,10 @@ function stringLiterals(node: TSNode): string[] {
       t === "string" || t === "template_string" || t === "string_literal" ||
       t === "interpreted_string_literal" || t === "raw_string_literal" ||
       t === "line_string_literal" || t === "multi_line_string_literal" ||
-      t === "string_content" || t === "verbatim_string_literal"
+      t === "string_content" || t === "verbatim_string_literal" ||
+      // CSS/SCSS spell a quoted string `string_value` (the @import/@use literal). It is a
+      // literal-shaped node in that grammar only, so adding it changes no other lane.
+      t === "string_value"
     if (isLiteral) {
       out.push(unquote(String(n.text ?? "")))
       return
@@ -136,6 +139,13 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
     } else if (lang === "kotlin") {
       extractKotlinChannels(root, input.filePath, lang, facts)
       extractDecoratorRoutes(root, input.filePath, lang, facts)
+      // JAVA-W3-X-003: a Kotlin Spring controller that composes a class-level
+      // `@RequestMapping("/api")` with a method-level `@GetMapping("/users/{id}")` is
+      // the SAME route shape as Java's (the JVM family writes both), and
+      // `extractDecoratorRoutes` only sees the method annotation — it emitted
+      // `GET /users/{}` for the fixture and the route never paired with
+      // `/api/users/5`. `extractKotlinComposedRoutes` composes the class prefix.
+      extractKotlinComposedRoutes(root, input.filePath, lang, facts)
       extractMessageContracts(root, input.filePath, lang, facts)
     } else if (lang === "swift") {
       extractSwiftChannels(root, input.filePath, facts)
@@ -151,6 +161,13 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
       extractRustRequests(root, input.filePath, facts)
       extractRustSubprocess(root, input.filePath, facts)
       extractRustFfi(root, input.filePath, facts)
+      extractRustGrpc(root, input.filePath, facts)
+    } else if (lang === "html" || lang === "vue" || lang === "svelte") {
+      // A Vue/Svelte SFC uses the same element/script_element/style_element nodes as html for its
+      // `<script src>` / `<style src>` / `<img src>` carriers, so one extractor serves all three.
+      extractHtmlResourceFacts(root, input.filePath, facts, lang)
+    } else if (lang === "css" || lang === "scss") {
+      extractStylesheetImportFacts(root, input.filePath, lang, facts)
     }
     extractImportFacts(root, input.filePath, lang, facts)
     extractGeneratedCodeFacts(input.filePath, lang, facts)
@@ -265,6 +282,29 @@ function extractJsRoutesAndRequests(root: TSNode, filePath: string, out: BridgeF
     if (norm) mountPrefixByRouter.set(routerVar, norm)
   })
 
+  // FILE-LOCAL ROUTER ALIASES (JA-041): `const r = Router()` / `const r = express.Router()`
+  // binds a short/arbitrary name to a router, and that name is a definition receiver even
+  // though it is neither `app|router|…` nor `*Router`. Read from the AST (the declaration the
+  // file itself states), never guessed from the name. Mirrors the legacy pass's
+  // `localRouterAliases`, which the two-plane extractor lacked (probe: `const r = Router();
+  // r.get('/api/short', h)` produced a request fact only).
+  const localRouterAliases = new Set<string>()
+  walk(root, (node) => {
+    if (node.type !== "variable_declarator") return
+    const kids = childNodes(node)
+    const nameNode = kids[0]
+    const value = kids[kids.length - 1]
+    if (!nameNode || nameNode.type !== "identifier" || !value || value.type !== "call_expression") return
+    const called = childNodes(value)[0]
+    if (!called) return
+    let ctor = String(called.text ?? "")
+    if (called.type === "member_expression") {
+      const cparts = childNodes(called)
+      ctor = String(cparts[cparts.length - 1]?.text ?? "")
+    }
+    if (ctor === "Router") localRouterAliases.add(String(nameNode.text ?? ""))
+  })
+
   walk(root, (node) => {
     // NAVIGATION REQUEST (JA-B06): `window.location = '/api/a'` is a client request the browser
     // issues to the route — an assignment, not a call. Read it from the assignment AST.
@@ -303,7 +343,8 @@ function extractJsRoutesAndRequests(root: TSNode, filePath: string, out: BridgeF
       const argsChildren = argNode ? childNodes(argNode) : []
       const hasHandlerArg = argsChildren.length >= 2
       const serverRecv = /^(app|router|server|fastify|koa|kr|routes?)$/i.test(recv) ||
-        /(?:Router|App|Server)$/.test(recv)
+        /(?:Router|App|Server)$/.test(recv) ||
+        localRouterAliases.has(recv)
       if (routeMethods.has(prop) && serverRecv && hasHandlerArg) {
         // MOUNTED ROUTER prefix composition: `app.use('/api2', mountedRouter)` +
         // `mountedRouter.get('/mounted', h)` -> `/api2/mounted`.
@@ -1399,6 +1440,20 @@ function extractDecoratorRoutes(root: TSNode, filePath: string, lang: string, ou
       path = normalizeBridgeRoutePath(lits[0]!)
     }
     if (!path || !method) return
+    // JAVA-W3-X-004: a Kotlin/Java Spring controller whose ENCLOSING class declares a
+    // `@RequestMapping("/prefix")` composes its route in `extractKotlinComposedRoutes` /
+    // `extractJavaFacts`. This per-annotation pass cannot see the class prefix, so it
+    // would emit the UNPREFIXED route (`GET /users/{}` for a controller mounted at
+    // `/api`) — a route that does not exist on the server. Skip here; the composed pass
+    // owns that controller.
+    let enclosing: TSNode = node.parent
+    while (enclosing && enclosing.type !== "class_declaration" && enclosing.type !== "object_declaration") enclosing = enclosing.parent
+    if (enclosing) {
+      const clsAnns = javaAnnotations(enclosing)
+      let classPrefix = ""
+      for (const a of clsAnns) if (a.name === "RequestMapping" && a.literals.length > 0) classPrefix = a.literals[0]!
+      if (classPrefix !== "") return
+    }
     // PY-R3-07 (finding 11): the handler is the DECLARATION the annotation/attribute is
     // attached to, read from the AST — not a regex over a sibling's whole text. A Kotlin
     // annotation lives under the declaration's `modifiers`, and its .parent is the modifiers
@@ -1454,10 +1509,72 @@ function extractDecoratorRoutes(root: TSNode, filePath: string, lang: string, ou
       from: { kind: "route", name: path, method, file: filePath, line: node.startPosition?.row + 1 },
       to: { kind: "symbol", name: handler || "(anonymous)", file: filePath, line: sibling?.startPosition?.row + 1 },
       contractKey: routeContractKey(method, path) ?? undefined,
+      // JAVA-W3-X-004: a Kotlin/Java Spring controller with a class-level
+      // `@RequestMapping` gets its composed route from the composed pass. When that
+      // composed route EXISTS, this per-annotation fact is a duplicate that would pair
+      // against a bare `/users/5` client that the real server (`/api/users/5`) does not
+      // serve — a false route. Java already emits composed-only; Kotlin gets the same
+      // guard here.
       witness: `${lang} ${t.slice(0, 60)}`,
       line: node.startPosition?.row + 1,
       sourceLanguage: lang,
     })
+  })
+}
+
+/** Kotlin Spring composed routes (JAVA-W3-X-003): a class-level `@RequestMapping("/api")`
+ *  composes with a method-level `@GetMapping("/users/{id}")` exactly as it does in Java.
+ *  `extractDecoratorRoutes` is per-annotation and cannot see the class prefix, so a Kotlin
+ *  controller emitted `GET /users/{}` and never paired with the `/api/users/5` client. */
+function extractKotlinComposedRoutes(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
+  const VERBS: Record<string, string> = {
+    GetMapping: "GET", PostMapping: "POST", PutMapping: "PUT", PatchMapping: "PATCH", DeleteMapping: "DELETE",
+  }
+  walk(root, (node) => {
+    if (node.type !== "class_declaration" && node.type !== "object_declaration") return
+    const classAnns = javaAnnotations(node)
+    let prefix = ""
+    for (const a of classAnns) {
+      if (a.name === "RequestMapping" && a.literals.length > 0) prefix = a.literals[0]!
+    }
+    if (!prefix) return
+    const body = childNodes(node).find((c) => c.type === "class_body")
+    if (!body) return
+    for (const m of childNodes(body)) {
+      if (m.type !== "function_declaration") continue
+      const mAnns = javaAnnotations(m)
+      let method: string | null = null
+      let path: string | null = null
+      for (const a of mAnns) {
+        if (a.name in VERBS && a.literals.length > 0) {
+          method = VERBS[a.name]!
+          path = joinRoute(prefix, a.literals[0]!)
+          break
+        }
+        if (a.name === "RequestMapping" && a.literals.length > 0) {
+          method = "GET"
+          path = joinRoute(prefix, a.literals[0]!)
+          break
+        }
+      }
+      if (!method || !path) continue
+      const norm = normalizeBridgeRoutePath(path)
+      if (!norm) continue
+      const nameNode = childNodes(m).find((c) => c.type === "simple_identifier" || c.type === "identifier")
+      const handler = nameNode ? String(nameNode.text ?? "") : "(anonymous)"
+      out.push({
+        mechanism: "http-contract",
+        role: "defines",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "route", name: norm, method, file: filePath, line: (m.startPosition?.row ?? 0) + 1 },
+        to: { kind: "symbol", name: handler, file: filePath, line: (m.startPosition?.row ?? 0) + 1 },
+        contractKey: routeContractKey(method, norm) ?? undefined,
+        witness: `${lang} Mapping ${JSON.stringify(path)}`,
+        line: (m.startPosition?.row ?? 0) + 1,
+        sourceLanguage: lang,
+      })
+    }
   })
 }
 
@@ -1670,18 +1787,40 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
         if (method && path) {
           const norm = normalizeBridgeRoutePath(path)
           if (norm) {
-            out.push({
-              mechanism: "http-contract",
-              role: "defines",
-              evidenceKind: "ast",
-              certainty: "declared",
-              from: { kind: "route", name: norm, method, file: filePath, line: (m.startPosition?.row ?? 0) + 1 },
-              to: { kind: "symbol", name: handler || "(anonymous)", file: filePath, line: (m.startPosition?.row ?? 0) + 1 },
-              contractKey: routeContractKey(method, norm) ?? undefined,
-              witness: `java ${isJaxRs ? "@Path" : "Mapping"} ${JSON.stringify(path)}`,
-              line: (m.startPosition?.row ?? 0) + 1,
-              sourceLanguage: "java",
-            })
+            // JAVA-W3-X-005: a `@FeignClient` (or `@HttpExchange`) interface is an HTTP
+            // CLIENT, not a server route. Emitting it as `defines` made it pair with a
+            // browser `fetch` of the same path as if the Feign interface served the
+            // route — a client↔client link with the wrong direction. The contract says
+            // the ISSUING side is `requests` (caller → method + path): a Feign method
+            // issues the request.
+            const isClient = classAnns.some((a) => a.name === "FeignClient" || a.name === "HttpExchange")
+            if (isClient) {
+              out.push({
+                mechanism: "http-contract",
+                role: "requests",
+                evidenceKind: "ast",
+                certainty: "declared",
+                from: { kind: "symbol", name: handler || "(anonymous)", file: filePath, line: (m.startPosition?.row ?? 0) + 1 },
+                to: { kind: "route", name: norm, method, file: filePath, line: (m.startPosition?.row ?? 0) + 1 },
+                contractKey: routeContractKey(method, norm) ?? undefined,
+                witness: `java FeignClient ${JSON.stringify(path)}`,
+                line: (m.startPosition?.row ?? 0) + 1,
+                sourceLanguage: "java",
+              })
+            } else {
+              out.push({
+                mechanism: "http-contract",
+                role: "defines",
+                evidenceKind: "ast",
+                certainty: "declared",
+                from: { kind: "route", name: norm, method, file: filePath, line: (m.startPosition?.row ?? 0) + 1 },
+                to: { kind: "symbol", name: handler || "(anonymous)", file: filePath, line: (m.startPosition?.row ?? 0) + 1 },
+                contractKey: routeContractKey(method, norm) ?? undefined,
+                witness: `java ${isJaxRs ? "@Path" : "Mapping"} ${JSON.stringify(path)}`,
+                line: (m.startPosition?.row ?? 0) + 1,
+                sourceLanguage: "java",
+              })
+            }
           }
         }
       }
@@ -1974,13 +2113,20 @@ function extractRustRoutes(root: TSNode, filePath: string, out: BridgeFact[]): v
       let method: string | null = null
       if (attrName in VERB_ATTRS) method = VERB_ATTRS[attrName]!
       else if (attrName === "route") {
-        // axum `#[route("/x", get)]`: method is the non-string identifier argument
-        const kids = childNodes(inner)
-        for (const k of kids) {
-          const kt = String(k.text ?? "").trim().toLowerCase()
-          if (kt in VERB_ATTRS) { method = VERB_ATTRS[kt]!; break }
-        }
-        if (!method) method = "GET"
+        // axum `#[route("/x", get)]` and `#[route("/x", method = "DELETE")]`: the arguments
+        // live in a `token_tree` whose text is the WHOLE `("/x", get)` — the old test read the
+        // token tree as one "name" (never a verb) and defaulted to GET, so every non-GET route
+        // was published with the wrong method (RUST-W3-X-02). Parse the token-tree text: strip
+        // the path string literal, then read a bare verb token or `method = "VERB"`. No verb ->
+        // no fact (never a fabricated GET).
+        const tt = childNodes(inner).find((c) => c.type === "token_tree")
+        const ttText = String(tt ? tt.text : inner.text ?? "")
+        const withoutPath = ttText.replace(/["'`][^"'`]*["'`]/, "")
+        const mv = /\b(get|post|put|delete|patch|head|options)\b/i.exec(withoutPath)
+        const mm = /method\s*=\s*["']?([A-Za-z]+)/.exec(withoutPath)
+        if (mv) method = mv[1]!.toUpperCase()
+        else if (mm) method = mm[1]!.toUpperCase()
+        if (!method) { sib = sib.previousSibling; continue }
       } else { sib = sib.previousSibling; continue }
       const lits = stringLiterals(inner)
       if (lits.length === 0) { sib = sib.previousSibling; continue }
@@ -2051,6 +2197,262 @@ function extractRustRoutes(root: TSNode, filePath: string, out: BridgeFact[]): v
       sourceLanguage: "rust",
     })
   })
+  // actix-web resource: `.to(handler)` / `.route(web::verb().to(handler))` on a
+  // `web::resource("/x")` call, and warp `path("a").path("b").and(warp::verb()).and_then(handler)`
+  // (wave-3 RUST-W3-X-03). Both are the same parse-time shape as axum: the path literal is the
+  // resource/first `path()` argument and the handler is the `to(...)`/`and_then(...)` argument.
+  const VERB_SET = new Set(["get", "post", "put", "delete", "patch", "head", "options"])
+  const findMethodInText = (text: string): string | null => {
+    const m = /\b(get|post|put|delete|patch|head|options)\b/i.exec(text)
+    return m ? m[1]!.toUpperCase() : null
+  }
+  const handlerOfArg = (text: string): string => {
+    const m = /\b(?:to|and_then|and_then_async)\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)/.exec(text)
+    return m ? m[1]! : ""
+  }
+  const ownerOf = (n: TSNode): string => {
+    let p: TSNode | null = n.parent
+    while (p) {
+      if (p.type === "function_item") {
+        const nm = p.childForFieldName?.("name")?.text ?? childNodes(p).find((c) => c.type === "identifier")?.text
+        if (nm) return String(nm)
+      }
+      p = p.parent
+    }
+    return "(module)"
+  }
+  walk(root, (node) => {
+    if (node.type !== "call_expression") return
+    const fn = childNodes(node)[0]
+    // actix: web::resource("/x").to(h) / .route(web::get().to(h))
+    if (fn && fn.type === "field_expression") {
+      const f = String(fn.childForFieldName?.("field")?.text ?? "")
+      if (f === "to" || f === "route" || f === "route_service") {
+        const recv = fn.childForFieldName?.("value")
+        const recvText = String(recv?.text ?? "")
+        if (!/(?:web|actix_web)\s*::\s*resource\b/.test(recvText)) return
+        // The literal must come from the resource(...) call, not from a handler path.
+        const firstLit = ((): string | null => {
+          const w: TSNode[] = [recv!]
+          while (w.length > 0) {
+            const q = w.pop()!
+            const l = stringLiterals(q)[0]
+            if (l) return l
+            for (let i = 0; i < q.namedChildCount; i++) { const c = q.namedChild(i); if (c) w.push(c) }
+          }
+          return null
+        })()
+        if (!firstLit) return
+        const path = normalizeBridgeRoutePath(firstLit)
+        if (!path) return
+        const argsText = String(node.text ?? "")
+        const method = findMethodInText(argsText) ?? "GET"
+        const handler = handlerOfArg(argsText) || "handler"
+        out.push({
+          mechanism: "http-contract",
+          role: "defines",
+          evidenceKind: "ast",
+          certainty: "declared",
+          from: { kind: "route", name: path, method, file: filePath, line: node.startPosition?.row + 1 },
+          to: { kind: "symbol", name: handler, file: filePath, line: node.startPosition?.row + 1 },
+          contractKey: routeContractKey(method, path) ?? undefined,
+          witness: `rust actix resource(${JSON.stringify(firstLit)}) ${f}`,
+          line: node.startPosition?.row + 1,
+          sourceLanguage: "rust",
+        })
+        return
+      }
+      // warp: path("a").path("b").and(warp::get()).and_then(h) — the outermost call has
+      // field `and_then`; join the `path("...")` literals from the receiver text in order.
+      if (f === "and_then" || f === "and_then_async") {
+        const recv = fn.childForFieldName?.("value")
+        const recvText = String(recv?.text ?? "")
+        if (!recvText.includes("path(") || !recvText.includes("warp")) return
+        const segs: string[] = []
+        const w: TSNode[] = [recv!]
+        while (w.length > 0) {
+          const q = w.pop()!
+          if (q.type === "scoped_identifier" && String(q.text ?? "").includes("path")) {
+            const par = q.parent
+            if (par && par.type === "call_expression") {
+              for (const l of stringLiterals(par)) segs.push(l)
+            }
+          }
+          for (let i = 0; i < q.namedChildCount; i++) { const c = q.namedChild(i); if (c) w.push(c) }
+        }
+        if (segs.length === 0) return
+        segs.reverse()
+        const path = normalizeBridgeRoutePath("/" + segs.join("/"))
+        if (!path) return
+        const method = findMethodInText(recvText) ?? "GET"
+        const handler = handlerOfArg(String(node.text ?? "")) || "handler"
+        out.push({
+          mechanism: "http-contract",
+          role: "defines",
+          evidenceKind: "ast",
+          certainty: "declared",
+          from: { kind: "route", name: path, method, file: filePath, line: node.startPosition?.row + 1 },
+          to: { kind: "symbol", name: handler, file: filePath, line: node.startPosition?.row + 1 },
+          contractKey: routeContractKey(method, path) ?? undefined,
+          witness: `rust warp path(${JSON.stringify(segs.join("/"))}) and_then(${handler})`,
+          line: node.startPosition?.row + 1,
+          sourceLanguage: "rust",
+        })
+        void ownerOf
+      }
+    }
+  })
+}
+
+/** Rust tonic/gRPC (wave 3, RUST-W3-X-04): a `#[tonic::async_trait] impl <Service> for <Impl>`
+ *  is a service DEFINITION (`/<Service>/<Rpc>` per method, snake→Pascal), and a call on a
+ *  `*Client<Channel>` receiver (`c.say_hello(req)`) is a REQUEST for `/<Service>/<Rpc>`. The
+ *  package is not written in hand-written Rust, so the route is the bare `/<Service>/<Rpc>`;
+ *  a proto with a `package` emits the qualified route (see bridge-extract-schema.ts) and the
+ *  bounded gRPC key matcher in bridge-contract.ts pairs the two. */
+function extractRustGrpc(root: TSNode, filePath: string, out: BridgeFact[]): void {
+  // build.rs: `tonic_build::compile_protos("proto/x.proto")` / `prost_build::Config::new()
+  // .compile_protos(&["a.proto"], …)` — the .rs generated from each proto is linked by the
+  // `.pb.rs` convention / the file banner; this fact names the PROTO the build script compiles.
+  // (`build.rs` files have no generated artifact symbol here, so the fact is a `generates`
+  // from the build script to the proto — a same-file-list convention the schema lane cannot see,
+  // because it reads each file in isolation.)
+  const isBuildScript = /(^|\/)build\.rs$/.test(filePath)
+  if (isBuildScript) {
+    walk(root, (node) => {
+      if (node.type !== "call_expression") return
+      const fld = node.childForFieldName?.("function")?.childForFieldName?.("field")?.text
+      const calleeText = String(node.childForFieldName?.("function")?.text ?? "")
+      if (fld !== "compile_protos" && !calleeText.endsWith("compile_protos")) return
+      const args = childNodes(node).find((c) => c.type === "arguments")
+      for (const lit of stringLiterals(args ?? node)) {
+        if (!lit.toLowerCase().endsWith(".proto")) continue
+        out.push({
+          mechanism: "generated-code",
+          role: "generates",
+          evidenceKind: "ast",
+          certainty: "declared",
+          from: { kind: "file", name: filePath, file: filePath, line: node.startPosition?.row + 1 },
+          to: { kind: "file", name: lit, file: lit },
+          contractKey: `gen:${lit}`,
+          witness: `rust build.rs compile_protos(${JSON.stringify(lit)})`,
+          line: node.startPosition?.row + 1,
+          sourceLanguage: "rust",
+          targetLanguage: "protobuf",
+        })
+      }
+    })
+    return
+  }
+  const pascal = (s: string): string => s.split("_").filter((x) => x.length > 0).map((x) => x[0]!.toUpperCase() + x.slice(1)).join("")
+  const ownerOf = (n: TSNode): string => {
+    let p: TSNode | null = n.parent
+    while (p) {
+      if (p.type === "function_item") {
+        const nm = p.childForFieldName?.("name")?.text ?? childNodes(p).find((c) => c.type === "identifier")?.text
+        if (nm) return String(nm)
+      }
+      p = p.parent
+    }
+    return "(module)"
+  }
+  // Client variables: `c: &mut HelloClient<Channel>` or `let mut c = HelloClient::connect(…)`.
+  const clientService = new Map<string, string>()
+  const serviceFromTypeText = (text: string): string | null => {
+    // `HelloClient<Channel>` / `&mut HelloClient<Channel>` — strip generics/refs, take the
+    // trailing identifier, require the `Client` suffix and a tonic-ish `<Channel>`/`::connect`.
+    const m = /([A-Z][A-Za-z0-9_]*)Client\s*</.exec(text)
+    if (m) return m[1]!
+    return null
+  }
+  walk(root, (node) => {
+    if (node.type === "parameter") {
+      const pat = node.childForFieldName?.("pattern")
+      if (pat?.type === "identifier") {
+        const svc = serviceFromTypeText(String(node.text ?? ""))
+        if (svc) clientService.set(String(pat.text), svc)
+      }
+      return
+    }
+    if (node.type === "let_declaration") {
+      const pat = node.childForFieldName?.("pattern")
+      if (pat?.type === "identifier") {
+        const t = String(node.text ?? "")
+        const m = /([A-Z][A-Za-z0-9_]*)Client\s*::\s*connect\b/.exec(t)
+        if (m) clientService.set(String(pat.text), m[1]!)
+        else if (serviceFromTypeText(t)) clientService.set(String(pat.text), serviceFromTypeText(t)!)
+      }
+      return
+    }
+    // Server impl: `impl Hello for HelloService { async fn say_hello(...) }`
+    if (node.type === "impl_item") {
+      const traitNode = node.childForFieldName?.("trait")
+      if (!traitNode) return
+      const traitText = String(traitNode.text ?? "").trim()
+      if (!/^[A-Z][A-Za-z0-9_]*$/.test(traitText)) return
+      // Require the tonic marker on the impl (or a `tonic::async_trait` attribute above).
+      const implText = String(node.text ?? "")
+      let tonicMarked = /tonic/.test(implText)
+      if (!tonicMarked) {
+        let sib: TSNode | null = node.previousSibling
+        for (let g = 0; sib && g < 8; g++) {
+          const st = String(sib.type ?? "")
+          if (st === "line_comment" || st === "block_comment") { sib = sib.previousSibling; continue }
+          if (st !== "attribute_item") break
+          if (String(sib.text ?? "").includes("tonic")) tonicMarked = true
+          sib = sib.previousSibling
+        }
+      }
+      if (!tonicMarked) return
+      const list = childNodes(node).find((c) => c.type === "declaration_list")
+      if (!list) return
+      for (const f of childNodes(list)) {
+        if (f.type !== "function_item") continue
+        const rpcName = f.childForFieldName?.("name")?.text ?? childNodes(f).find((c) => c.type === "identifier")?.text
+        if (!rpcName) continue
+        const rpc = pascal(String(rpcName))
+        const route = `/${traitText}/${rpc}`
+        out.push({
+          mechanism: "http-contract",
+          role: "defines",
+          evidenceKind: "ast",
+          certainty: "declared",
+          from: { kind: "symbol", name: ownerOf(f), file: filePath, line: node.startPosition?.row + 1 },
+          to: { kind: "route", name: route, method: "POST", file: filePath, line: f.startPosition?.row + 1 },
+          contractKey: routeContractKey("POST", route) ?? undefined,
+          witness: `rust tonic impl ${traitText} fn ${rpcName}`,
+          line: node.startPosition?.row + 1,
+          sourceLanguage: "rust",
+        })
+      }
+      return
+    }
+    // Client call: `c.say_hello(...)` where c is a *Client<Channel> receiver.
+    if (node.type === "call_expression") {
+      const fn = childNodes(node)[0]
+      if (!fn || fn.type !== "field_expression") return
+      const recv = fn.childForFieldName?.("value")
+      if (!recv || recv.type !== "identifier") return
+      const svc = clientService.get(String(recv.text))
+      if (!svc) return
+      const fld = String(fn.childForFieldName?.("field")?.text ?? "")
+      if (!fld || fld === "connect" || fld.startsWith("connect_")) return
+      const rpc = pascal(fld)
+      const route = `/${svc}/${rpc}`
+      out.push({
+        mechanism: "http-contract",
+        role: "requests",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "symbol", name: ownerOf(node), file: filePath, line: node.startPosition?.row + 1 },
+        to: { kind: "route", name: route, method: "POST", file: filePath, line: node.startPosition?.row + 1 },
+        contractKey: routeContractKey("POST", route) ?? undefined,
+        witness: `rust tonic client ${recv.text}.${fld}()`,
+        line: node.startPosition?.row + 1,
+        sourceLanguage: "rust",
+      })
+    }
+  })
 }
 
 /** Rust HTTP client requests from the AST: `reqwest::get("…")`, `ureq::get("…")`,
@@ -2058,8 +2460,41 @@ function extractRustRoutes(root: TSNode, filePath: string, out: BridgeFact[]): v
  *  `.get("…")` chained on a client-shaped receiver. The literal must be a URL/path
  *  literal in a call argument; `reqwest::get` is the common generated-client shape. */
 function extractRustRequests(root: TSNode, filePath: string, out: BridgeFact[]): void {
-  const CLIENT_FNS = new Set(["get", "post", "put", "delete", "patch"])
+  const CLIENT_FNS = new Set(["get", "post", "put", "delete", "patch", "head", "options", "request"])
+  // Local variable names whose initializer is a reqwest/hyper/ureq Client (`let c =
+  // reqwest::Client::new();`). `c.get("…")` is the dominant generated-client shape and the
+  // receiver `c` carries no client token, so the name alone was refused (RUST-W3-X-01).
+  const clientVars = new Set<string>()
+  const isClientInit = (text: string): boolean =>
+    /(?:reqwest::Client|hyper::Client|surf::Client|isahc::HttpClient|reqwest::Client::builder|Client::new\s*\()/i.test(text) ||
+    /\bClient\s*::\s*new\b/.test(text)
+  const methodFromText = (text: string): string | null => {
+    const m = /\b(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\b/i.exec(text)
+    if (m) return m[1]!.toUpperCase()
+    const s = /Method\s*::\s*([A-Za-z]+)/.exec(text)
+    if (s) return s[1]!.toUpperCase()
+    return null
+  }
   walk(root, (node) => {
+    if (node.type === "parameter") {
+      // A function parameter written as a Client (`c: &reqwest::Client`, `http: Client<…>`).
+      const pat = node.childForFieldName?.("pattern")
+      const nm = pat?.type === "identifier" ? pat.text : ""
+      if (nm && isClientInit(String(node.text ?? ""))) clientVars.add(String(nm))
+      return
+    }
+    if (node.type === "let_declaration") {
+      const pat = node.childForFieldName?.("pattern")
+      const nm = pat?.type === "identifier" ? pat.text : ""
+      if (nm) {
+        // The initializer is the expression child after the pattern (and optional type).
+        const init = childNodes(node).filter((c) => c.type !== "identifier" && c.type !== "type_identifier").pop()
+        const initText = String(init?.text ?? node.text ?? "")
+        if (isClientInit(initText) || isClientInit(String(node.text ?? ""))) clientVars.add(String(nm))
+        else if (clientVars.has(String(nm))) clientVars.delete(String(nm))
+      }
+      return
+    }
     if (node.type !== "call_expression") return
     const kids = childNodes(node)
     const fn = kids[0]
@@ -2072,15 +2507,38 @@ function extractRustRequests(root: TSNode, filePath: string, out: BridgeFact[]):
       const root = fnText.slice(0, fnText.lastIndexOf("::") || fnText.length)
       if (CLIENT_FNS.has(String(leaf)) && /(?:reqwest|ureq|surf|hyper|isahc)/i.test(root)) { method = String(leaf).toUpperCase(); ok = true }
     } else if (fn.type === "field_expression") {
-      const f = fn.childForFieldName?.("field")?.text ?? ""
-      const v = String(fn.childForFieldName?.("value")?.text ?? "")
-      if (CLIENT_FNS.has(String(f)) && /(?:reqwest|ureq|surf|hyper|Client::new|client)/i.test(v)) { method = String(f).toUpperCase(); ok = true }
+      const f = String(fn.childForFieldName?.("field")?.text ?? "")
+      const recvNode = fn.childForFieldName?.("value")
+      const v = String(recvNode?.text ?? "")
+      if (CLIENT_FNS.has(f) && (
+        /(?:reqwest|ureq|surf|hyper|Client::new|client)/i.test(v) ||
+        (recvNode?.type === "identifier" && clientVars.has(v))
+      )) {
+        if (f === "request") {
+          // `.request(Method::GET, "url")` — method in the first argument, path in the second.
+          const args = kids[kids.length - 1]
+          const argKids = args ? childNodes(args) : []
+          method = methodFromText(String(argKids[0]?.text ?? "")) ?? methodFromText(fnText)
+          ok = method !== null
+        } else {
+          method = f.toUpperCase()
+          ok = true
+        }
+      }
     }
     if (!ok || !method) return
     const args = kids[kids.length - 1]
     const lits = args ? stringLiterals(args) : []
     if (lits.length === 0) return
-    const path = normalizeBridgeRoutePath(lits[0]!)
+    // `.request(method, "url")` — the path is the SECOND argument, not the first (which is the
+    // method / Method value); when the first argument holds a string (a URL) use it.
+    let lit = lits[0]!
+    if (fn.type === "field_expression" && String(fn.childForFieldName?.("field")?.text ?? "") === "request") {
+      const argKids = args ? childNodes(args) : []
+      const second = argKids.length > 1 ? stringLiterals(argKids[1])[0] : undefined
+      if (second) lit = second
+    }
+    const path = normalizeBridgeRoutePath(lit)
     if (!path) return
     let caller = "(module)"
     let p: TSNode | null = node.parent
@@ -2099,7 +2557,7 @@ function extractRustRequests(root: TSNode, filePath: string, out: BridgeFact[]):
       from: { kind: "symbol", name: caller, file: filePath, line: node.startPosition?.row + 1 },
       to: { kind: "route", name: path, method, file: filePath, line: node.startPosition?.row + 1 },
       contractKey: routeContractKey(method, path) ?? undefined,
-      witness: `rust ${fnText}(${JSON.stringify(lits[0])})`,
+      witness: `rust ${fnText}(${JSON.stringify(lit)})`,
       line: node.startPosition?.row + 1,
       sourceLanguage: "rust",
     })
@@ -2228,6 +2686,123 @@ function extractRustFfi(root: TSNode, filePath: string, out: BridgeFact[]): void
 /** File-level imports that resolve to a project file (import-path). The target
  *  is resolved later by the shared pairing/read layer using the file index; here
  *  we record the specifier and the fact with kind "imports". */
+/**
+ * HTML RESOURCE ASSOCIATIONS (import-path): a document's own <script src>, <link rel=stylesheet|
+ * preload|modulepreload|icon href> and <img src> name a project file it loads. This is the HTML
+ * half of the js/html/css/scss association the stack clusters promise; without it an html file
+ * emits NO bridge fact (cluster coverage names it as a language without facts).
+ * Only a resource that names an in-project path is emitted; absolute/protocol URLs are skipped.
+ * A resource element carries the path as an attribute, so the witness reads the attribute value
+ * with stringLiteral-free attribute parsing (quoted or unquoted). (js-wave3, 2026-12-28)
+ */
+function extractHtmlResourceFacts(root: TSNode, filePath: string, out: BridgeFact[], sourceLanguage = "html"): void {
+  const RESOURCE_ATTRS = new Set(["href", "src", "srcset", "poster", "data"])
+  /** `srcset` holds comma-separated candidates each with an optional descriptor
+   *  (`a.webp 1x, b.webp 2x`); take the URL word of each candidate. Pure string ops. */
+  const srcsetUrls = (value: string): string[] => {
+    const out: string[] = []
+    for (const part of value.split(",")) {
+      const url = part.trim().split(/\s+/)[0] ?? ""
+      if (url) out.push(url)
+    }
+    return out
+  }
+  const RESOURCE_RELS = new Set(["stylesheet", "preload", "modulepreload", "icon", "shortcut", "manifest"])
+  const isProjectPath = (v: string): boolean => {
+    const t = v.trim()
+    if (t === "") return false
+    // a scheme (`http:`, `//`, `mailto:`) or an absolute root is not a project path
+    if (t.startsWith("//") || t.startsWith("/") || t.includes(":")) return false
+    return /\.(css|scss|sass|js|mjs|cjs|jsx|ts|tsx|json|png|jpe?g|svg|webp|avif|gif|ico|woff2?|ttf|eot|otf|mp4|webm|ogg|mp3|wav|pdf|html?)([?#].*)?$/.test(t)
+  }
+  const readAttrs = (tag: TSNode): Array<{ name: string; value: string }> => {
+    const attrs: Array<{ name: string; value: string }> = []
+    for (const c of childNodes(tag)) {
+      if (c.type !== "attribute") continue
+      const nameNode = childNodes(c).find((x) => x.type === "attribute_name")
+      const rawVal = childNodes(c).find((x) => x.type === "quoted_attribute_value" || x.type === "attribute_value")
+      if (!nameNode || !rawVal) continue
+      const name = String(nameNode.text ?? "").toLowerCase()
+      let val = String(rawVal.text ?? "")
+      if (val.length >= 2 && ((val[0] === '"' && val[val.length - 1] === '"') || (val[0] === "'" && val[val.length - 1] === "'"))) val = val.slice(1, -1)
+      attrs.push({ name, value: val })
+    }
+    return attrs
+  }
+  const emit = (spec: string, line: number, tag: string): void => {
+    out.push({
+      mechanism: "import-path",
+      role: "imports",
+      evidenceKind: "ast",
+      certainty: "declared",
+      from: { kind: "file", name: filePath, file: filePath },
+      to: { kind: "file", name: spec, file: spec },
+      witness: `${sourceLanguage} <${tag}> ${spec}`,
+      line,
+      sourceLanguage,
+    })
+  }
+  walk(root, (n) => {
+    if (n.type !== "element" && n.type !== "script_element" && n.type !== "style_element") return
+    // Find the start tag (element's first named child is start_tag or self_closing_tag)
+    const tagNode = childNodes(n).find((c) => c.type === "start_tag" || c.type === "self_closing_tag")
+    if (!tagNode) return
+    const tagNameNode = childNodes(tagNode).find((c) => c.type === "tag_name")
+    const tag = String(tagNameNode?.text ?? n.type).toLowerCase()
+    const attrs = readAttrs(tagNode)
+    // `<a href>` / `<area href>` is a HYPERLINK, not a fetch: the analyzer's carrier table
+    // records it as a navigation, never an import. An `href` names a loaded resource only on
+    // <link> (rel-filtered), <script>, <style> and the SVG carriers.
+    const HREF_CARRIER_TAGS = new Set(["link", "script", "style", "use", "image", "base"])
+    for (const a of attrs) {
+      if (!RESOURCE_ATTRS.has(a.name)) continue
+      if (a.name === "href") {
+        if (!HREF_CARRIER_TAGS.has(tag)) continue
+        const rel = attrs.find((x) => x.name === "rel")?.value.toLowerCase() ?? ""
+        const rels = rel.split(/\s+/).filter(Boolean)
+        if (rels.length > 0 && !rels.some((r) => RESOURCE_RELS.has(r))) continue
+      }
+      // `data` names a resource only on <object>; anywhere else it is not a carrier.
+      if (a.name === "data" && tag !== "object") continue
+      const candidates = a.name === "srcset" ? srcsetUrls(a.value) : [a.value]
+      for (const spec of candidates) {
+        if (!isProjectPath(spec)) continue
+        emit(spec, (n.startPosition?.row ?? 0) + 1, tag)
+      }
+    }
+  })
+}
+
+/**
+ * STYLESHEET IMPORT ASSOCIATIONS (import-path): a CSS/SCSS file's own `@import` / `@use` names the
+ * stylesheet it loads. Emitted as an import-path fact (file → file) so the two-plane model sees
+ * the css/scss association; the HTML↔CSS side comes from `extractHtmlResourceFacts`. Absolute or
+ * scheme URLs are skipped. (js-wave3, 2026-12-28)
+ */
+function extractStylesheetImportFacts(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
+  walk(root, (n) => {
+    // CSS `@import` + SCSS `@use` and `@forward` (a forwarded module is one the file's consumers
+    // load; the node type is `forward_statement` in the scss grammar).
+    if (n.type !== "import_statement" && n.type !== "use_statement" && n.type !== "forward_statement") return
+    for (const l of stringLiterals(n)) {
+      const spec = l.trim()
+      if (spec === "" || spec.startsWith("//") || spec.includes(":")) continue
+      // A bare module name (`@import "theme"`) is still a stylesheet the file loads; keep it.
+      out.push({
+        mechanism: "import-path",
+        role: "imports",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "file", name: filePath, file: filePath },
+        to: { kind: "file", name: spec, file: spec },
+        witness: `${lang} import ${JSON.stringify(spec)}`,
+        line: (n.startPosition?.row ?? 0) + 1,
+        sourceLanguage: lang,
+      })
+    }
+  })
+}
+
 function extractImportFacts(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
   const extOk = (spec: string): boolean => /\.(py|js|jsx|ts|tsx|mjs|cjs|dart|kt|java|swift|c|cc|cpp|h|hpp|go|rs|rb|php|cs)$/.test(spec) || spec.startsWith("./") || spec.startsWith("../")
   const specs: string[] = []

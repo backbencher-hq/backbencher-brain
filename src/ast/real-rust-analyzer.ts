@@ -355,7 +355,18 @@ export function rustModuleFileCandidates(
     // itself is not evidence), and from inside an inline module `super::X` names this file's own
     // module, so the same rule applies to it. Only a path with a MODULE segment below the anchor
     // (eff.length >= 2) can name a file this one does not already contain.
-    const mountBase = modMount.length === 0 ? dir : path.join(dir, ...modMount)
+    // The MODULE DIRECTORY of the file the `use` is written in (wave-3 fix): a non-root
+    // module file `src/foo.rs` IS module `foo`, so its module directory is `src/foo`, not `src`
+    // — inline modules inside it live under `src/foo/a/…` and `self::` inside `src/foo.rs`
+    // names `src/foo/<x>`. `lib.rs`/`main.rs`/`mod.rs` are the exceptions (the directory is the
+    // module). The old code used `dir` for every layout, so `src/foo.rs` + `mod a { use
+    // self::b::T }` claimed `src/a/b.rs` and `mod tests { use super::util::T }` claimed
+    // `src/util.rs`; both were only suppressed when `confirmModuleFile` happened to find a file
+    // there. (The cross-language resolver has the same rule — fixed in the same change.)
+    const isCrateRootFile = path.basename(filePath) === "lib.rs" || path.basename(filePath) === "main.rs"
+    const stemName = path.basename(filePath).endsWith(".rs") ? path.basename(filePath).slice(0, -3) : path.basename(filePath)
+    const moduleDir = isModRs || isCrateRootFile ? dir : (dir === "" ? stemName : path.join(dir, stemName))
+    const mountBase = modMount.length === 0 ? moduleDir : path.join(moduleDir, ...modMount)
     if (rootWord === "self") {
       // `use self::{…}` names THIS module, whose file is the edge's own file. The claim would be
       // circular (it would confirm itself), so it is refused rather than counted.
@@ -365,7 +376,7 @@ export function rustModuleFileCandidates(
     }
     if (modMount.length > 0) {
       if (eff.length < 2) return null
-      const base = path.join(dir, ...modMount.slice(0, -1))
+      const base = path.join(moduleDir, ...modMount.slice(0, -1))
       const stem = path.join(base, ...eff.slice(1))
       return [`${stem}.rs`, path.join(stem, "mod.rs")]
     }
@@ -524,12 +535,24 @@ export function rustSystemNamespaceOf(modulePath: string): string | null {
 
 const RUST_WORKSPACE_CRATES = new Map<string, Map<string, string>>()
 
+/** Per-run stat cache for `isFile` (wave-3, RUST-E-09): a file's claims ask about the same
+ *  `src/<name>.rs` path repeatedly (`isLocalModuleRoot`, module file candidates, crate root
+ *  probes). The answer cannot change while one index run is parsing a file, and the map is
+ *  bounded like the manifest caches. */
+const RUST_IS_FILE_CACHE = new Map<string, boolean>()
+
 function isFile(p: string): boolean {
+  const hit = RUST_IS_FILE_CACHE.get(p)
+  if (hit !== undefined) return hit
+  let r = false
   try {
-    return statSync(p).isFile()
+    r = statSync(p).isFile()
   } catch {
-    return false
+    r = false
   }
+  if (RUST_IS_FILE_CACHE.size > 8192) RUST_IS_FILE_CACHE.clear()
+  RUST_IS_FILE_CACHE.set(p, r)
+  return r
 }
 
 /**
@@ -1180,6 +1203,9 @@ interface RustContext {
    *  for struct/union field_declarations. Every step is an annotation written in this file, which is
    *  what lets `self.field.m()` and `x.field.m()` resolve the receiver member. */
   receiverFieldTypes: Map<string, Map<string, string>>
+  /** Struct/type names declared more than once in the file (different modules) — the field-type
+   *  map is keyed by leaf and cannot distinguish them, so those names are not recorded (wave-3). */
+  typeNameAmbiguous: Set<string>
   /**
    * THE GOVERNING MANIFEST'S DEPENDENCIES — path spelling -> manifest spelling (`rustCargoDependencyNames`).
    * The evidence for `metadata.packageScope`, empty when this file has no governing manifest, which
@@ -1287,6 +1313,19 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       useBindings: new Map<string, Map<string, string>>(),
       fnUseBindings: new Map<number, Map<string, string>>(),
       receiverFieldTypes: new Map<string, Map<string, string>>(),
+      typeNameAmbiguous: ((): Set<string> => {
+        const seen = new Map<string, number>()
+        const walkAmb = (n: Node): void => {
+          if (n.type === "struct_item" || n.type === "enum_item" || n.type === "union_item") {
+            const nm = n.childForFieldName?.("name") ?? n.namedChild(0)
+            const t = nm ? String(nm.text) : ""
+            if (t) seen.set(t, (seen.get(t) ?? 0) + 1)
+          }
+          for (let i = 0; i < n.namedChildCount; i++) { const c = n.namedChild(i); if (c) walkAmb(c) }
+        }
+        walkAmb(rootNode)
+        return new Set([...seen.entries()].filter(([, c]) => c > 1).map(([k]) => k))
+      })(),
       emittedAttrEdges: new Set<string>(),
       localReceiverTypes: new Map<number, Map<string, string | null>>(),
       cargoDependencyNames: new Map<string, string>(),
@@ -2772,6 +2811,13 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
               // 162 of its 185 refuted with the evidence keyed `crate::util:`/`std:`/`self:`.
               module: row.module,
               moduleKind: row.kind,
+              // RUST-W3-X-12 (wave 3): the INLINE-MODULE MOUNT of this `use` (`mod a { mod b {
+              // use super::util::T; } }` -> "a::b"). `importProjectFile` below already uses the
+              // mount for the analyzer's own claim, and storing it on the row lets the
+              // cross-language evidence pass resolve `self::`/`super::` against the same mount
+              // (without it, a `super::` inside an inline module was resolved from the file's
+              // directory and could name the wrong file).
+              ...(mods.length > 0 ? { moduleMount: mods.join("::") } : {}),
               // R7 / M60 #910: the source of a FILE-SCOPE dependency is the IMPORTING FILE, and this
               // flag is what makes the store write the project-relative path. It keys on the DECLARED
               // scope, not on "no inline mod": a function-local `use` is sourced at the function, so
@@ -3746,9 +3792,39 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (!value || !field || field.type !== "field_identifier") return null
       const ownerType = this.receiverExprType(ctx, node, value)
       if (!ownerType) return null
+      // A generic parameter is not a concrete type: `Foo<T> { f: T }` with `impl<T> Foo<T>`
+      // must not resolve `self.f.m()` through `T::m` (wave-3 audit).
+      if (this.isGenericParamOfEnclosing(node, ownerType)) return null
       return ctx.receiverFieldTypes.get(ownerType)?.get(field.text) ?? null
     }
     return null
+  }
+
+  /** True when `name` is a generic parameter bound by an enclosing item (fn, impl, trait, …). */
+  private isGenericParamOfEnclosing(node: Node, name: string): boolean {
+    let cur: Node | null = node
+    for (let guard = 0; cur && guard < 12; guard++) {
+      if (
+        cur.type === "function_item" || cur.type === "function_signature_item" ||
+        cur.type === "impl_item" || cur.type === "trait_item" ||
+        cur.type === "struct_item" || cur.type === "enum_item" || cur.type === "type_item"
+      ) {
+        const tp = cur.childForFieldName("type_parameters")
+        if (tp) {
+          const w: Node[] = [tp]
+          while (w.length > 0) {
+            const m = w.pop()!
+            if (m.type === "type_parameter") {
+              const idn = m.namedChild(0)
+              if (idn && String(idn.text) === name) return true
+            }
+            for (let k = 0; k < m.namedChildCount; k++) { const c = m.namedChild(k); if (c) w.push(c) }
+          }
+        }
+      }
+      cur = cur.parent
+    }
+    return false
   }
 
   private selfReceiverImplType(node: Node, functionNode: Node): string | null {
@@ -3803,7 +3879,19 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       const fqn = (s.metadata as Record<string, unknown> | undefined)?.fqn
       if (typeof fqn === "string" && fqn) declaredMembers.add(fqn)
     }
-    if (declaredMembers.size === 0) return
+    // The candidate cleanup runs UNCONDITIONALLY — a file that declares no members (the old
+    // early return here) is exactly the case where a candidate can never be proved and where the
+    // private `_receiverTypeCandidate` marker leaked onto unresolved `calls` rows (wave-3 audit).
+    const dropCandidates = (): void => {
+      for (const rel of ctx.relationships) {
+        const md = rel.metadata as Record<string, unknown> | undefined
+        if (md && "_receiverTypeCandidate" in md) delete md._receiverTypeCandidate
+      }
+    }
+    if (declaredMembers.size === 0) {
+      dropCandidates()
+      return
+    }
 
     for (const rel of ctx.relationships) {
       if (rel.type !== ASTEngine.RelationshipType.Calls) continue
@@ -3830,10 +3918,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     // Any remaining candidate is a receiver type this file does NOT declare a member for: the
     // binding is still a name-arm outcome, so the candidate marker is dropped (neither proved nor
     // left as a second spelling of proof).
-    for (const rel of ctx.relationships) {
-      const md = rel.metadata as Record<string, unknown> | undefined
-      if (md && "_receiverTypeCandidate" in md) delete md._receiverTypeCandidate
-    }
+    dropCandidates()
   }
 
   /**
@@ -4063,8 +4148,29 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
                 break
               }
             }
+            // Wave-3 audit: the field map is keyed by the TYPE's LEAF name and the call is
+            // re-spelled only when the file declares `<Leaf>::<member>`, so a field whose written
+            // type is module-qualified (`a::Bar`) or a generic parameter (`T`) must NOT be
+            // recorded under the bare leaf — `self.b.m()` then re-spelled onto another module's
+            // `Bar::m` / `T::m`. Record only a BARE nominal field type, when the struct itself
+            // carries no generic parameter of that name, and only when the struct name is unique
+            // across the file's modules (duplicate `Foo` in two modules would collide here).
             const fieldTypeLeaf = fieldTypeNode ? this.writtenTypeLeafOf(fieldTypeNode) : null
-            if (fieldTypeLeaf) {
+            const bareNominal = fieldTypeNode && fieldTypeNode.type === "type_identifier"
+            if (fieldTypeLeaf && bareNominal && fieldTypeNode && !fieldTypeNode.text.includes("::") && !(fieldTypeNode && (() => {
+              const tp = node.childForFieldName("type_parameters")
+              if (!tp) return false
+              const w: Node[] = [tp]
+              while (w.length > 0) {
+                const m = w.pop()!
+                if (m.type === "type_parameter") {
+                  const idn = m.namedChild(0)
+                  if (idn && idn.text === fieldTypeLeaf) return true
+                }
+                for (let k = 0; k < m.namedChildCount; k++) { const c = m.namedChild(k); if (c) w.push(c) }
+              }
+              return false
+            })()) && !ctx.typeNameAmbiguous.has(name)) {
               let m = ctx.receiverFieldTypes.get(name)
               if (!m) ctx.receiverFieldTypes.set(name, (m = new Map()))
               m.set(fieldName, fieldTypeLeaf)
@@ -4452,6 +4558,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     // it is published on the symbol metadata and the bridge can see a Rust foreign export without
     // widening every symbol's source range.
     let ffiExport = false
+    let ffiExportName: string | null = null
     {
       let attrSib: Node | null = node.previousSibling
       for (let guard = 0; attrSib && guard < 12; guard++) {
@@ -4466,6 +4573,14 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
           (hasBareWord(at, "no_mangle") || hasBareWord(at, "export_name"))
         ) {
           ffiExport = true
+          // The exported symbol name: `#[export_name = "renamed_c"]` exports `renamed_c` for a
+          // function declared under another name (the old bridge keyed on the Rust name and
+          // could never pair; RUST-X-14). Read the first string literal inside the attribute.
+          if (hasBareWord(at, "export_name")) {
+            const q = at.indexOf('"')
+            const q2 = q >= 0 ? at.indexOf('"', q + 1) : -1
+            if (q >= 0 && q2 > q + 1) ffiExportName = at.slice(q + 1, q2)
+          }
         }
         attrSib = attrSib.previousSibling
       }
@@ -4481,6 +4596,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         isAsyncFn,
         isUnsafeFn,
         ...(ffiExport ? { ffiExport: true } : {}),
+        ...(ffiExportName ? { ffiExportName } : {}),
         // #612 store-phase: a rust `function_item` carries a body; a
         // `function_signature_item` does not — that node is a trait method
         // signature or an `extern "C" { fn f(); }` FFI declaration. Both used
@@ -5640,6 +5756,12 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     if (!name || name === "_" || name === "self" || name === "Self" || name === "super" || name === "crate" || name.startsWith("$")) return
     const p = node.parent
 
+    // A LIFETIME's identifier (`'de` in `impl<'de> de::MapAccess<'de>`, `'l` in `fn f<'l>()`) is a
+    // lifetime name, never a value read (wave-3 audit: it published `uses A::r#impl -> de` and
+    // `uses f -> l` when the name collided with a module/const import). The grammar's `lifetime`
+    // node carries the identifier as its text child; `primitive_type`/`type_identifier` were
+    // already refused, this completes the non-value node set.
+    if (p && p.type === "lifetime") return
     // Macro RULE bodies are templates, not code (CGD5 analog) — but macro
     // INVOCATION arguments are genuine reads.
     if (this.hasAncestor(node, "macro_definition", ["macro_invocation"])) return

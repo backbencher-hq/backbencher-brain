@@ -232,9 +232,28 @@ export function bridgeClusterCoverage(
       if (fam) langsWithFacts.add(fam)
     }
     out.languagesWithoutFacts = presentFamilies.filter((l) => !langsWithFacts.has(l)).sort()
+    // A hand-off is COVERED when the language participates in it on EITHER side: a target
+    // language that only receives facts (an html→css link whose css file emits no fact of its
+    // own) HAS a hand-off and must not be named `missingLanguages` ("missing a hand-off"). The
+    // pinned gate case (swift in the flutter fixture: a language with no fact of its own AND no
+    // link) stays missing, because it is in neither set. (js-wave3, 2026-12-28)
+    const langsInLinks = new Set<string>()
+    try {
+      const linkRows = raw
+        .prepare(`SELECT COALESCE(define_language, '') AS dl, COALESCE(request_language, '') AS rl FROM brain_bridge_link WHERE project_id = ?`)
+        .all(projectId) as Array<{ dl: string; rl: string }>
+      for (const l of linkRows) {
+        for (const x of [l.dl, l.rl]) {
+          const fam = bridgeLanguageFamily(x)
+          if (fam) langsInLinks.add(fam)
+        }
+      }
+    } catch {
+      // A store without brain_bridge_link: fall back to fact-sourced coverage only.
+    }
     for (const cluster of clustersInScope(present)) {
       const presentInCluster = [...new Set(cluster.languages.map((l) => bridgeLanguageFamily(l)))].filter((l) => presentFamilies.includes(l))
-      const covered = presentInCluster.filter((l) => langsWithFacts.has(l))
+      const covered = presentInCluster.filter((l) => langsWithFacts.has(l) || langsInLinks.has(l))
       out.clusters.push({
         id: cluster.id,
         label: cluster.label,

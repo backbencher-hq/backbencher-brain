@@ -1,170 +1,219 @@
-# Cross-language bridge contract — the shared model every analyzer lane follows
+# Cross-language bridges — the two-plane model
 
-Status: **live in code** as of this change. Shared model + gate live in `src/ast/bridge-contract.ts`,
-`src/ast/bridge-extract.ts`, `src/ast/bridge-pairing.ts`, the `brain_bridge_fact` /
-`brain_bridge_link` tables, and `script/xl/verify-bridge-contract.mts`.
+`bb` records cross-language hand-offs (an HTTP route and its client, a Flutter
+channel and its host handler, an FFI declaration and its native definition, a
+spawned script, a generated artifact and its schema) as **bridge facts**, kept in
+a plane of their own rather than as fake call edges. This page is the feature
+doc: what a bridge is, the closed mechanism vocabulary, the languages that emit
+facts, how to read them, and the gates that hold the claim to the code.
 
-This is the document to hand to every analyzer lane. It is a CONTRACT, not a narrative.
+## Two planes
 
-## The two planes (why)
+A cross-language hand-off is not a call edge. It is a contract between two sides
+(a route, a channel+method, an ABI name, a script path, a generated artifact).
+`bb` therefore stores two different things:
 
-A cross-language hand-off is NOT a call edge. It is a contract between two sides (a route, a
-channel+method, an ABI name, a script path, a generated artifact). The previous implementation
-wrote synthetic `uses` rows into `brain_relationship` and marked existing rows from file-level
-imports, which made the graph claim calls that never happened. Measured on the reference store:
-57/57 flagged rows touched fixtures/scripts; 669/681 Vue rows were labelled `import-path` while
-still carrying `bindingBasis: name-only`.
+1. **Resolved symbol edges — `brain_relationship`.** A binding the resolver
+   proved from syntax to a declaration. Cross-language is an attribute of the two
+   endpoints (`is_cross_language = 1`), never evidence about the binding. Read
+   them with `bb_cross_language` (`facts`, `memberFacts`) and `bb_graph`.
+2. **Bridge facts — `brain_bridge_fact` + `brain_bridge_link`.** Analyzer-emitted
+   facts about a contract; the shared pairing pass joins two facts on their
+   contract key and writes a link. A link is a contract relationship, not a
+   synthetic call edge, and it never invents a symbol endpoint to look like one.
 
-So the model has two planes:
+The old central writer that turned name/fixture coincidences into synthetic
+`uses` rows is **retired by default**: `deriveBridgeEdges` suppresses a legacy
+`brain_relationship` row only when the two-plane model already links the same
+mechanism + file pair, so a pair the extractor does not cover still keeps its
+legacy row. `BB_XL_RETIRE_SYNTHETIC=0` opts out.
 
-1. **Resolved symbol edges — `brain_relationship` (unchanged).** A binding the resolver proved.
-   Cross-language is an attribute of the two endpoints, never evidence about the binding.
-2. **Bridge facts — `brain_bridge_fact` + `brain_bridge_link` (new).** Analyzer-emitted facts
-   about a contract; the shared pairing pass joins two facts on their contract key.
+## The closed mechanism vocabulary
 
-## What an analyzer lane emits
-
-`ParseResult.bridgeFacts?: BridgeFact[]` (the engine already forwards whatever the analyzer
-attaches; `pool-worker` forwards it too; `storeResults` stores it).
-
-```ts
-interface BridgeFact {
-  mechanism: BridgeMechanism   // closed vocabulary below
-  role: "defines" | "requests" | "binds" | "spawns" | "generates" | "imports"
-  evidenceKind: "ast" | "import-row" | "marker-comment" | "regex-fallback"
-  certainty: "declared" | "resolved" | "derived" | "candidate"
-  from: BridgeEndpoint         // { kind: "symbol"|"file"|"route"|"external", name, file?, line?, method? }
-  to: BridgeEndpoint
-  contractKey?: string         // REQUIRED for pairing mechanisms
-  witness?: string             // the literal / decorator / specifier that proves it
-  line?: number                // the site line, not the declaration
-  sourceLanguage?: string
-  targetLanguage?: string
-}
-```
-
-**Rules enforced by `bridgeFactRefusal()` (the store and the gate enforce them):**
-
-- `mechanism` must be in the closed vocabulary; `evidenceKind`, `certainty`, `role` must be declared.
-- `http-contract`, `platform-channel`, `ffi`, `message-contract`, `abi-link` MUST carry a `contractKey`.
-- An AST-derived fact must come from a syntax node (a string literal in a comment must not produce one).
-- `evidenceKind: "regex-fallback"` facts are admissible for legacy/opaque formats only and must be
-  reported as candidates; they never render as `import_evidence`.
-- No bare-name match becomes a cross-language link. If the only evidence is a shared name, the fact
-  must be `certainty: "candidate"` and must not pair.
-
-## Closed mechanism vocabulary
+`BRIDGE_MECHANISMS` in `src/ast/bridge-contract.ts` is a closed set. A fact uses
+one of these, never a free-text label and never `name-resolution` (a name match
+is not a bridge).
 
 | mechanism | evidence | granularity |
 |---|---|---|
-| `import-path` | source file's own import row names the target FILE | file → file |
-| `include-chain` | target reachable via a chain of the source's own includes | file → file |
+| `import-path` | the source file's own import row names the target FILE | file → file |
+| `include-chain` | the target is reachable through a chain of the source's own includes | file → file |
 | `ffi` | P/Invoke, JNI, cgo, ctypes, napi, wasm, `extern "C"`, `@_cdecl`, `#[no_mangle]` | symbol ↔ native symbol (same ABI name) |
-| `abi-link` | built artifact symbol table (shared library export) | symbol ↔ native symbol |
-| `subprocess` | spawn argument literal resolves to an in-project script/file | caller symbol → script file |
-| `http-contract` | route DEFINED (method + path → handler) and request ISSUED (caller → method + path) | route ↔ handler / caller |
-| `generated-code` | generated artifact → schema/source (`generatedFrom`) | file → file |
+| `abi-link` | a built artifact's symbol table: shared-library exports, JNI `RegisterNatives` | symbol ↔ native symbol |
+| `subprocess` | a spawn argument literal resolves to an in-project script/file | caller symbol → script file |
+| `http-contract` | a route DEFINED (method + path → handler) and a request ISSUED (caller → method + path) | route ↔ handler / caller |
+| `generated-code` | a generated artifact and the schema/source it came from | file → file |
 | `platform-channel` | Flutter/Dart `MethodChannel('name').invokeMethod('m')` ↔ Kotlin/Swift/ObjC/Java `setMethodCallHandler` handling `m` on the same channel | channel+method |
-| `message-contract` | Kafka topic / SQS queue / Redis channel / event name | key-based |
+| `message-contract` | a Kafka topic / SQS queue / Redis channel / event name shared across services | key-based |
 | `schema-contract` | OpenAPI/GraphQL SDL/.proto/JSON Schema and its implementer/consumer | key-based |
+
+Each fact also declares:
+
+- `role`: `defines` / `requests` / `binds` / `spawns` / `generates` / `imports`
+- `evidenceKind`: `ast` / `import-row` / `marker-comment` / `regex-fallback`
+  (the vocabulary admits `regex-fallback` for legacy/opaque formats; the shipped
+  extractors emit AST-node facts only)
+- `certainty`: `declared` / `resolved` / `derived` / `candidate`
+
+`bridgeFactRefusal()` enforces the rules that make a fact admissible: the
+mechanism, evidence kind, certainty and role must be declared; the pairing
+mechanisms `http-contract`, `platform-channel`, `ffi`, `message-contract` and
+`abi-link` must carry a non-empty `contractKey`; and a fact grounded only in a
+shared name must be `certainty: "candidate"` and never pairs.
 
 ## Cardinality — measured, never assumed
 
-The pairing pass uses contract keys, so cardinality falls out:
+The pairing pass joins facts on their contract key, so cardinality falls out of
+the data:
 
 | mechanism | shape | example |
 |---|---|---|
 | `ffi` / `abi-link` | 1↔1 (unique ABI name) | C# `[DllImport("native")] add_numbers` ↔ C `add_numbers` |
 | `subprocess` | many callers → one script | several functions spawn `tool.py` |
 | `generated-code` | one schema → many outputs | `x.proto` → `x_pb2.py`, `x.pb.go`, `X.cs` |
-| `http-contract` | **many-to-many** | one route, several handlers, several call sites |
-| `platform-channel` | **one channel → two hosts** | one Dart call ↔ Kotlin handler AND Swift handler |
-| `import-path` / `include-chain` | file → set of reached files | C translation unit → transitive headers |
+| `http-contract` | many-to-many | one route, several handlers, several call sites |
+| `platform-channel` | one channel → two hosts | one Dart call ↔ Kotlin handler AND Swift handler |
+| `import-path` / `include-chain` | file → set of reached files | a C translation unit → transitive headers |
 
-A `brain_bridge_link` row carries `cardinality` (`1:1` when one cross-family pair; `M:N` otherwise).
+A `brain_bridge_link` row carries `cardinality` (`1:1` when one cross-family pair
+shares the key, `M:N` when several do). Only facts in **different language
+families** pair (`tsx` folds to `typescript`, `jsx` to `javascript`); a
+same-family hand-off is the ordinary resolver's business and creates no link.
+Pairing rules per mechanism: `http-contract` and `platform-channel` match
+define/request by route predicate or channel key; `ffi` / `abi-link` pair
+symmetric `binds` facts on the ABI name; `message-contract` pairs
+define × request on the topic key; `subprocess`, `import-path`, `include-chain`,
+`generated-code` and `schema-contract` self-pair from → to.
 
 ## Language clusters — the must-not-miss rule
 
-`LANGUAGE_CLUSTERS` in `bridge-contract.ts` encodes real stacks. A project's presence of a
-cluster language puts the whole cluster in scope; the pairing report lists every present language
-that emitted no fact (`languagesWithoutFacts`, `clusters[].missingLanguages`). Key clusters:
+`LANGUAGE_CLUSTERS` in `bridge-contract.ts` encodes real stacks. A project's
+presence of a cluster trigger language puts the whole cluster in scope, so a
+present language is **named** rather than left looking like "no bridges exist".
+Two different questions are reported separately:
 
-- **flutter-mobile**: dart + kotlin/swift/objc/java + c/cpp/groovy — platform channels, FFI, codegen.
-- **flutter-verification**: dart/python/typescript/javascript/bash — subprocess, HTTP.
-- **nextjs-fullstack**: ts/js/tsx/jsx + html/css/scss + graphql/json — HTTP, import, codegen, schema.
-- **web-backend**: frontend ↔ python/java/kotlin/go/csharp/php/ruby/rust — HTTP, message, schema.
-- **jvm-interop**: java/kotlin/scala/groovy — FFI, platform channels, subprocess.
-- **native-bridge**: c/cpp/rust/go/swift/objc/csharp/python/java/kotlin/dart — FFI, ABI, includes.
-- **idl-codegen**: protobuf/graphql/json/yaml + consumers — generated, schema, HTTP.
-- **node-tooling**: ts/js/python/bash/groovy/java — subprocess, import, HTTP.
+- `languagesWithoutFacts` — present languages that emitted no bridge fact of
+  their own (a target language that only RECEIVES facts, like css in an
+  html→css link, is listed here and is not a gap);
+- `clusters[].missingLanguages` — present cluster languages with **no hand-off
+  at all**: no fact of their own AND no participation in any link on either
+  side. A language that receives a link counts as covered.
 
-This is a coverage checklist, not an allowlist. The contract still requires a witness for every pair.
+This is a coverage checklist, not an allowlist: the contract still requires a
+witness for every pair.
 
-## The lane's job (small)
+| cluster | languages (triggers in bold) | mechanisms |
+|---|---|---|
+| flutter-mobile | **dart**, **kotlin**, **swift**, objective-c, java, c, cpp, groovy | platform-channel, ffi, abi-link, generated-code, subprocess, schema-contract |
+| flutter-verification | **dart**, **python**, typescript, javascript, bash | subprocess, http-contract, generated-code |
+| nextjs-fullstack | **typescript**, **javascript**, **tsx**, **jsx**, html, css, scss, graphql, json | http-contract, import-path, generated-code, schema-contract, platform-channel |
+| web-backend | **python**, **java**, **kotlin**, **go**, **csharp**, **php**, **ruby**, **rust**, typescript, javascript | http-contract, schema-contract, message-contract, generated-code |
+| jvm-interop | **java**, **kotlin**, **scala**, **groovy** | ffi, platform-channel, abi-link, subprocess, generated-code |
+| native-bridge | **c**, **cpp**, **rust**, **go**, **swift**, **objective-c**, **csharp**, python, java, kotlin, dart | ffi, abi-link, include-chain, generated-code |
+| idl-codegen | **protobuf**, **graphql**, json, yaml, typescript, javascript, python, go, java, kotlin, csharp, cpp, c, ruby, dart, swift, rust | generated-code, schema-contract, http-contract |
+| node-tooling | **typescript**, **javascript**, python, bash, groovy, java | subprocess, import-path, http-contract, generated-code |
 
-1. In the language analyzer, detect the constructs the vocabulary covers and attach `bridgeFacts`
-   on the ParseResult (or rely on `bridge-extract.ts` which already handles TS/JS/Python/Dart/
-   Kotlin/Java/Swift/C/C++/C# basics).
-2. Run: `npx tsx script/xl/verify-bridge-contract.mts` (gate; must pass).
-3. Report: facts by mechanism, and the cluster languages present with no facts.
-4. Do NOT add regexes over source text; use the tree-sitter AST. Do NOT write synthetic
-   `brain_relationship` rows.
+## What is extracted, by language
+
+Facts are extracted from the tree-sitter AST, never with regexes over source
+text. The engine runs the shared extractor (`bridge-extract.ts`) plus three
+extension lanes, all deduplicated at the entry point, and also runs the shared
+extractor over `<script>` blocks embedded in Vue/Svelte SFCs and HTML (with line
+numbers shifted to the host file).
+
+- **Shared extractor** (`bridge-extract.ts`): TypeScript/JavaScript/TSX/JSX
+  (routes, HTTP requests, platform channels, subprocess, FFI, decorator routes,
+  Node addons, generated-code banners, import-path), Python (routes, requests,
+  subprocess, FFI), Dart (platform channels), Java (Spring/JAX-RS routes, JNI,
+  HTTP clients, message contracts), Kotlin (platform channels, decorator routes,
+  message contracts), Swift (platform channels), Go (routes), C/C++ (`extern "C"`
+  functions), C# (DllImport, decorator routes), Rust (routes, requests,
+  subprocess, FFI).
+- **`bridge-extract-langs.ts`**: Go (routes, HTTP, cgo FFI, subprocess, gRPC),
+  Swift (`@_cdecl`/`@_silgen_name`/`@objc` FFI, URLSession, Process),
+  Objective-C (C FFI, NSURLSession), Julia (`ccall`, `run`), PHP (curl/Guzzle/
+  `file_get_contents`, `FFI::cdef`), Ruby (Net::HTTP/Faraday/RestClient,
+  system/exec/spawn, `attach_function`), Lua (`os.execute`/`io.popen`,
+  `ffi.load`), Zig (`export fn`, `@cImport`, `std.process`), Nim (`cdecl`/
+  `exportc`, `execCmd`), Groovy & Scala (subprocess, Kafka send), C/C++
+  (`std::system`/`popen`, `extern "C"` exports), C# (`Process.Start`).
+- **`bridge-extract-schema.ts`**: `schema-contract` defines from OpenAPI/Swagger
+  JSON+YAML, GraphQL SDL, and protobuf (`service`/`rpc`, `message`);
+  `generated-code` from non-TS generator banners (`source:`/`generated from` +
+  marker) and filename conventions (`_pb2.py`, `_pb2_grpc.py`, `.pb.go/.ts/.js/
+  .cs`, `.g.cs`, `.Designer.cs`, `.g.dart`, `.freezed.dart`, `.mocks.dart`).
+- **Web associations (HTML/CSS/SCSS, shared extractor)**: an HTML document's
+  `<link rel=stylesheet|preload|modulepreload|icon|manifest|prefetch href>`,
+  `<script src>`, `<img src|srcset>`, `<source src|srcset>`, `<video src|poster>`,
+  `<audio>`, `<track>`, `<embed>`, `<iframe>/<frame>` and `<object data>` name an
+  in-project file → one `import-path` fact; the same carriers are read from Vue/Svelte
+  SFCs (`<script src>`, `<style src>`, `<img src>`), and CSS/SCSS `@import` / `@use`
+  literals emit stylesheet → stylesheet `import-path` facts. Only in-project paths are
+  emitted (a scheme, `//`, absolute root, or unknown extension is skipped). `inferLanguageFromFile`
+  maps html/css/scss/vue/svelte so an html→css or html→js fact links across families.
+- **`bridge-extract-broker.ts`**: `message-contract` producer/consumer for
+  TS/JS, Python, Go, Rust and C# broker APIs with literal topics (consumer =
+  defines, producer = requests); `abi-link` for built-artifact tables (JNI
+  `RegisterNatives`, `__declspec(dllexport)` / `visibility("default")` exports).
+  `.def` has no grammar in the engine and is a documented skip.
+
+Shared helpers live in `bridge-ast-util.ts`; nothing re-implements them. The
+indexer stores the facts and runs `pairStoredBridgeFacts` (the only writer of
+`brain_bridge_link`) after the cross-language phase on full indexes and at the
+end of bounded post-processing.
+
+## Reading bridges
+
+- **`bb_cross_language`** returns the stored bridge facts and links that touch a
+  symbol in its `bridge` section, kept separate from the resolved-edge `facts`:
+  `bridge.facts` (rows whose `from_name` is the symbol or whose `source_file` /
+  `from_file` is one of the symbol's copies), `bridge.links` (links whose
+  define/request fact is one of the shown facts), `bridge.declaredAbsent` /
+  `bridge.absenceNote`, and `bridge.clusterCoverage` (the activated clusters,
+  present/covered/missing languages, `languagesWithoutFacts`, `factsByMechanism`,
+  `linkCount`, and `available` — false, not zero, on a store written before the
+  bridge tables existed). See [`BB_CROSS_LANGUAGE.md`](./BB_CROSS_LANGUAGE.md).
+- **`bb bridges [dir] [--json]`** is the one-command project report: facts and
+  links by mechanism, links by mechanism + cardinality, activated clusters with
+  covered and MISSING languages, and the project-wide languages without bridge
+  facts. A store with no bridge tables reports `available: false` with `null`
+  counts (not established, never zero); an unindexed project exits non-zero.
+- **Editor hover** renders the same stored bridge facts in a separate **bridge
+  facts** section.
+- **Opt-in traversal.** `bb_graph` and `bb_impact` accept `includeBridges: true`
+  (default false — the call graph stays clean). `bb_graph` emits
+  `relationshipType: "bridge"` edges carrying `bridgeLinkId`, `bridgeMechanism`,
+  `contractKey`, `cardinality`, `bridgeEndpoint`, `bridgeWitness` and
+  `bridgeFactLine`, counted under `summary.edgesByType.bridge` and
+  `summary.bridgeEdges`. `bb_impact` returns a separate `bridgeDependents` array,
+  never mixed into `impact`. Both declare whether the bridge plane was searched
+  (`bridgesIncluded` / `bridgeDeclaration`) and how many stored links were not
+  emitted (`bridgeEdgesExcluded`: `notSearched`, `noMatchingLink`,
+  `bridgesInStore`, `bridgesNotEmitted`, `storeReadable`), so `0` is never read
+  as "no bridges exist".
+
+## Gates (all in `npm run test:xl`)
+
+`verify-bridge-contract.mts` (33), `verify-bridge-langs.mts` (54),
+`verify-bridge-schema.mts` (80), `verify-bridge-broker.mts` (36),
+`verify-graph-bridges.mts` (17), `verify-cli-bridges.mts` (19),
+`verify-bridge-flow.mts` (45 — the end-to-end fixture walk through the stored
+tables, `bb_cross_language`, hover, graph, impact and idempotent re-index),
+`validation/tools/bb_cross_language/verify-bridge-plane.ts` (10),
+`validation/cross-language-fixtures/routes/verify.mts` (24/24 client calls
+linked), and `verify-rvb1-3-bridges.mts` (11). The fixture stack at
+`validation/cross-language-fixtures/bridge-contract/` indexes to links across
+dart↔kotlin/swift, python↔typescript, csharp↔c, rust↔typescript/c, and more;
+comment/string text produces no fact and a same-family collision creates no link.
 
 ## The shared pieces (do not re-implement per language)
 
-- `bridge-contract.ts`: vocabulary, `BridgeFact`, `normalizeBridgeRoutePath`, `routeContractKey`,
-  `routeKeyMatches`, `LANGUAGE_CLUSTERS`, `clustersInScope`, `expectedBridgeLanguages`,
-  `bridgeFactRefusal`, `pairBridgeFacts`.
-- `bridge-extract.ts`: shared AST extractor for the constructs above.
-- `bridge-pairing.ts`: `pairStoredBridgeFacts` — the only writer of `brain_bridge_link`.
-- The indexer calls `pairStoredBridgeFacts` after the cross-language phase on full indexes and at
-  the end of bounded post-processing.
-
-## Acceptance
-
-- The fixture stack (`validation/cross-language-fixtures/bridge-contract/`) produces links
-  dart↔kotlin, dart↔swift, python↔typescript, csharp↔c, typescript→python.
-- Comment/string text produces no fact; a same-language "collision" creates no link.
-- `npx tsx script/xl/verify-bridge-contract.mts` is in `npm run test:xl`.
-
-## 0.3.x — coverage, the retirement default, and bridge-aware traversal
-
-**Extractor coverage.** `extractBridgeFacts` (the one entry the engine calls) now runs the
-shared extractor plus three extension lanes, all AST-node driven and deduplicated at the
-entry:
-
-- `bridge-extract-langs.ts` — Go (routes, HTTP, cgo FFI, subprocess, gRPC), Swift (@_cdecl /
-  @_silgen_name / @objc FFI, URLSession, Process), Objective-C (C FFI, NSURLSession),
-  Julia (ccall, run), PHP (curl/Guzzle/file_get_contents HTTP, FFI::cdef), Ruby (Net::HTTP /
-  Faraday / RestClient, system/exec/spawn, attach_function), Lua (os.execute/io.popen,
-  ffi.load), Zig (export fn, @cImport, std.process), Nim (cdecl/exportc, execCmd), Groovy &
-  Scala (subprocess, Kafka send), C/C++ (std::system/popen, extern "C" exports), C#
-  (Process.Start).
-- `bridge-extract-schema.ts` — `schema-contract` defines facts from OpenAPI/Swagger JSON+YAML
-  (`paths` + method → route key), GraphQL SDL (`Query`/`Mutation` fields), protobuf
-  (`service`/`rpc`, `message`); `generated-code` for non-TS generator banners
-  (`source:`/`generated from` + marker) and filename conventions (`_pb2.py`, `_pb2_grpc.py`,
-  `.pb.go/.ts/.js/.cs`, `.g.cs`, `.Designer.cs`, `.g.dart`, `.freezed.dart`, `.mocks.dart`).
-- `bridge-extract-broker.ts` — `message-contract` producer/consumer for TS/JS, Python, Go,
-  Rust, C# broker APIs with literal topics (consumer = defines, producer = requests); `abi-link`
-  for built-artifact tables (JNI `RegisterNatives`, `__declspec(dllexport)` /
-  `visibility("default")` exports). `.def` has no grammar in the engine and is a documented skip.
-- Shared helpers live in `bridge-ast-util.ts`; nothing re-writes them.
-
-**The legacy synthetic writer is RETIRED by default.** `deriveBridgeEdges` suppresses a legacy
-`brain_relationship` row when the two-plane model already links the same mechanism + file pair
-(the gate stays per-pair, so a pair the extractor does not cover keeps its legacy row).
-`BB_XL_RETIRE_SYNTHETIC=0` opts out. Both stated preconditions were met: the two-plane model
-covers the routes fixture 24/24 (mounted routers, chained routes, middleware, the Node client
-vocabulary) and `verify-rvb1-3-bridges.mts` has a link-based citation arm.
-
-**Bridge-aware traversal (opt-in).** `bb_graph` and `bb_impact` take `includeBridges: true`
-(default false — the call graph stays clean). `bb_graph` emits `relationshipType: "bridge"`
-edges with mechanism/contractKey/cardinality/endpoint witness; `bb_impact` returns a separate
-`bridgeDependents` array. Both declare whether the bridge plane was searched vs not established.
-Gate: `script/xl/verify-graph-bridges.mts`.
-
-**Gates (all in `npm run test:xl`):** `verify-bridge-contract` (33), `verify-bridge-langs` (54),
-`verify-bridge-schema` (44), `verify-bridge-broker` (36), `verify-graph-bridges` (17),
-`validation/tools/bb_cross_language/verify-bridge-plane.ts` (10), routes fixture (24/24),
-bridges fixture (12/12 on the two-plane model).
+- `bridge-contract.ts`: vocabulary, `BridgeFact`, `normalizeBridgeRoutePath`,
+  `routeContractKey`, `routeKeyMatches`, `LANGUAGE_CLUSTERS`, `clustersInScope`,
+  `expectedBridgeLanguages`, `bridgeFactRefusal`, `pairBridgeFacts`.
+- `bridge-extract.ts` + the three extension lanes: the AST extractors.
+- `bridge-pairing.ts`: `pairStoredBridgeFacts` — the only writer of
+  `brain_bridge_link`.
+- `src/lsp/bridge_facts.ts`: the one read surface (`storedBridgeFactsForSymbol`,
+  `bridgeClusterCoverage`) shared by `bb_cross_language` and the editor hover.
+- `src/brain/bridge-links.ts`: the `brain_bridge_link` read door.

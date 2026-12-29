@@ -48,6 +48,7 @@
 import * as Log from "../tool/brain-log"
 import { closeSync, openSync, readFileSync, readSync } from "node:fs"
 import { isNonCodeLanguage } from "./analysis-exclusions"
+import { routeKeyMatches } from "./bridge-contract"
 
 const log = Log.create({ service: "cross-language-bridges" })
 
@@ -205,7 +206,19 @@ export function deriveBridgeEdges(
   rawDb: RawDb,
   projectId: string,
   scoped: boolean,
-  opts: { retireSynthetic?: boolean } = {},
+  opts: {
+    retireSynthetic?: boolean
+    /**
+     * JAVA-R2-L-008: the bounded (`--changed`) arm's touched file ids. When present, the
+     * expensive per-file TEXT reads (http-contract file text, generated-code banner heads,
+     * subprocess file text, the python-FFI file read) are narrowed to the touched files plus
+     * the OTHER endpoint files of the bridge rows this run is about to withdraw — the only
+     * files that can carry evidence pairing with a touched file. The cheap DB queries (symbol
+     * bodies, routes) stay project-wide so a touched client still finds an untouched server
+     * definition. ABSENT = the historical full behaviour, byte-identical.
+     */
+    touchedFileIds?: readonly string[]
+  } = {},
 ): BridgeDerivationResult {
   const counts: Record<DerivedBridgeMechanism, number> = {
     "generated-code": 0,
@@ -274,7 +287,7 @@ export function deriveBridgeEdges(
         .map((r) => String(r.p ?? "").replace(/\\/g, "/"))
         .filter((p) => p.length > 0)
       const selfPairMechanisms = new Set(["subprocess", "generated-code", "import-path", "include-chain"])
-      const groupByKey = new Map<string, { defs: Array<{ sf: string; sl: string }>; reqs: Array<{ sf: string; sl: string }> }>()
+      const groupByKey = new Map<string, { defs: Array<{ sf: string; sl: string; key: string }>; reqs: Array<{ sf: string; sl: string; key: string }> }>()
       const seenMech: Record<string, number> = {}
       for (const f of factRows) {
         seenMech[f.m] = (seenMech[f.m] ?? 0) + 1
@@ -285,27 +298,34 @@ export function deriveBridgeEdges(
           continue
         }
         if (f.role !== "defines" && f.role !== "binds" && f.role !== "requests") continue
-        const gk = `${f.m}|${f.k ?? ""}`
+        // JAVA-W3-X-004 (wave-3, 2026-12-28): the suppression key must follow the SAME rule
+        // `pairBridgeFacts` uses. `http-contract`/`platform-channel` pair by a MATCH PREDICATE
+        // (a pattern definition `GET /api/users/{}` pairs with a concrete request
+        // `GET /api/users/5`), so their contract keys are NOT equal and grouping by exact key
+        // meant the legacy row was never suppressed — it survived beside the new-plane link
+        // (duplicate). Group those two by MECHANISM only, and test the pair with
+        // `routeKeyMatches` below. `message-contract` pairs defines×requests (round-2 fix), not
+        // binds×binds; only the ABI mechanisms (ffi/abi-link) are symmetric binds pairs.
+        const matchByPredicate = f.m === "http-contract" || f.m === "platform-channel"
+        const gk = matchByPredicate ? f.m : `${f.m}|${f.k ?? ""}`
         if (!groupByKey.has(gk)) groupByKey.set(gk, { defs: [], reqs: [] })
         const g = groupByKey.get(gk)!
-        const entry = { sf, sl: String(f.sl ?? "").toLowerCase() }
-        if (f.role === "requests") {
-          // Only http-contract/platform-channel/message-contract join defines × requests.
-          g.reqs.push(entry)
-        } else {
-          // http-contract defines are server-side; ffi/abi-link binds are both sides.
-          if (f.m === "http-contract") g.defs.push(entry)
-          else g.defs.push(entry)
-        }
+        const entry = { sf, sl: String(f.sl ?? "").toLowerCase(), key: String(f.k ?? "") }
+        if (f.role === "requests") g.reqs.push(entry)
+        else g.defs.push(entry)
       }
       for (const [gk, g] of groupByKey) {
-        const m = gk.slice(0, gk.indexOf("|"))
-        const isBindPair = m === "ffi" || m === "abi-link" || m === "message-contract"
+        const m = gk.slice(0, gk.indexOf("|") >= 0 ? gk.indexOf("|") : gk.length)
+        const isBindPair = m === "ffi" || m === "abi-link"
         const reqs = isBindPair ? g.defs : g.reqs
         for (const d of g.defs) {
           for (const r of reqs) {
             if (d.sf === r.sf) continue
             if (d.sl === "" || r.sl === "" || d.sl === r.sl) continue
+            // predicate mechanisms: only a MATCHING route/channel pair is suppressed by the
+            // new plane; a non-matching pair was never linked there and keeps its legacy row.
+            if (m === "http-contract" && !routeKeyMatches(d.key, r.key)) continue
+            if (m === "platform-channel" && d.key !== r.key) continue
             newPlanePairKeys.set(bridgePairKey(m, d.sf, r.sf), 1)
           }
         }
@@ -335,6 +355,46 @@ export function deriveBridgeEdges(
       ? `AND (EXISTS (SELECT 1 FROM _xl_scope xs WHERE xs.file_id = _ss.file_id)
               OR EXISTS (SELECT 1 FROM _xl_scope xt WHERE xt.file_id = _ts.file_id))`
       : ""
+    // ── JAVA-R2-L-008: the BOUNDED read scope ──────────────────────────────────────────────
+    //
+    // A bounded (`--changed`) run used to open EVERY project file for text (the banner head
+    // read, the http-contract file-text scan, the subprocess module-level text read, the
+    // python-FFI file read) — O(project) I/O for one changed file. Measured on a 180-file
+    // fixture with one touched file: 360 opens of project files per pass (2 per file), the
+    // same as a full run.
+    //
+    // The scope is `touched ∪ counterpart`: the touched files plus the OTHER endpoint files of
+    // the derived bridge rows this run goes on to withdraw (the only rows whose evidence could
+    // have changed). The DEFINITION-side scans stay project-wide because a touched client must
+    // still pair with an untouched server's route; only the per-request / per-generated /
+    // per-spawn TEXT reads are narrowed. Computed BEFORE the withdrawal below strips
+    // `xlDerived` (which is what identifies those rows). ABSENT / empty = the historical full
+    // behaviour, byte-identical.
+    let readScope: Set<string> | null = null
+    if (scoped && Array.isArray(opts.touchedFileIds) && opts.touchedFileIds.length > 0) {
+      readScope = new Set<string>(opts.touchedFileIds.map(String))
+      try {
+        const pairs = rawDb
+          .prepare(
+            `SELECT ss.file_id AS sf, ts.file_id AS tf
+               FROM brain_relationship r
+               LEFT JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+               LEFT JOIN brain_symbol ts ON ts.id = r.target_symbol_id
+              WHERE r.project_id = ?
+                AND json_extract(COALESCE(r.metadata, '{}'), '$.${DERIVED_META_KEY}') = 1
+                AND (EXISTS (SELECT 1 FROM _xl_scope xs WHERE xs.file_id = ss.file_id)
+                  OR EXISTS (SELECT 1 FROM _xl_scope xt WHERE xt.file_id = ts.file_id))`,
+          )
+          .all(projectId) as Array<{ sf: string | null; tf: string | null }>
+        for (const p of pairs) {
+          if (p.sf) readScope.add(String(p.sf))
+          if (p.tf) readScope.add(String(p.tf))
+        }
+      } catch {
+        // no _xl_scope / a minimal schema: the touched set alone is the scope (still narrower
+        // than the whole project and never wider than the full behaviour).
+      }
+    }
     rawDb.run(`
       UPDATE brain_relationship
          SET is_cross_language = 0, bridge_mechanism = NULL,
@@ -508,7 +568,7 @@ export function deriveBridgeEdges(
 
     // ── MECHANISM 1: generated-code ───────────────────────────────────────────
     try {
-      examined["generated-code"] = deriveGeneratedCode(rawDb, projectId, files, idByPath, pathById, addBridge)
+      examined["generated-code"] = deriveGeneratedCode(rawDb, projectId, files, idByPath, pathById, addBridge, readScope)
     } catch (err: any) {
       unavailableReasons["generated-code"] = `derivation failed: ${err?.message ?? String(err)}`
     }
@@ -516,6 +576,8 @@ export function deriveBridgeEdges(
     // ── MECHANISM 2: subprocess ───────────────────────────────────────────────
     try {
       examined.subprocess = deriveSubprocess(rawDb, projectId, files, idByPath, pathById, addBridge, (fileId) => {
+        // JAVA-R2-L-008: a bounded run only reads the files it can change / pair with.
+        if (readScope && !readScope.has(fileId)) return ""
         const row = rawDb.prepare(`SELECT path FROM brain_file WHERE id = ?`).get(fileId) as { path?: string | null } | undefined
         const abs = row?.path ?? ""
         if (!abs) return ""
@@ -527,7 +589,7 @@ export function deriveBridgeEdges(
 
     // ── MECHANISM 3: ffi ──────────────────────────────────────────────────────
     try {
-      examined.ffi = deriveFfi(rawDb, projectId, files, addBridge, idByPath, repByFile)
+      examined.ffi = deriveFfi(rawDb, projectId, files, addBridge, idByPath, repByFile, readScope)
     } catch (err: any) {
       unavailableReasons.ffi = `derivation failed: ${err?.message ?? String(err)}`
     }
@@ -540,7 +602,7 @@ export function deriveBridgeEdges(
     // from a gap that does not exist.
     const httpStats = { composed: 0, refused: 0, refusedReasons: new Map<string, number>() }
     try {
-      examined["http-contract"] = deriveHttpContract(rawDb, projectId, files, addBridge, httpStats)
+      examined["http-contract"] = deriveHttpContract(rawDb, projectId, files, addBridge, httpStats, undefined, readScope)
       result.httpRouteStats = httpStats
     } catch (err: any) {
       unavailableReasons["http-contract"] = `derivation failed: ${err?.message ?? String(err)}`
@@ -716,6 +778,8 @@ function deriveGeneratedCode(
   idByPath: Map<string, string>,
   pathById: Map<string, string>,
   addBridge: (m: "generated-code", s: string, t: string, c: number, e: Record<string, unknown>) => boolean,
+  /** JAVA-R2-L-008: bounded-run read scope — only these files' banner heads are read. */
+  readScope: Set<string> | null = null,
 ): number {
   // Names by basename without extension, so a generated `_pb2.py` can find its `.proto`.
   //
@@ -799,6 +863,7 @@ function deriveGeneratedCode(
   }
   for (const f of files) {
     if (!pathByIdStmt) break
+    if (readScope && !readScope.has(f.id)) continue
     if (markerByFile.has(f.id)) continue
     // Scoped to the languages whose generated files carry the banner ABOVE the first
     // declaration (Java/protoc, and the JS/TS family's generated files — a JS
@@ -1322,6 +1387,8 @@ function deriveFfi(
   addBridge: (m: "ffi", s: string, t: string, c: number, e: Record<string, unknown>, targetSymbol?: { id: string; name: string }) => boolean,
   idByPath: Map<string, string>,
   repByFile: Map<string, string>,
+  /** JAVA-R2-L-008: bounded-run read scope — only these files' text is read for the python FFI arm. */
+  readScope: Set<string> | null = null,
 ): number {
   const langById = new Map<string, string>()
   for (const f of files) langById.set(f.id, f.language)
@@ -1380,7 +1447,9 @@ function deriveFfi(
       if (!["function", "method", "variable", "constant", "property"].includes(row.symbol_type)) continue
       const qualifiedName = String(row.qualified_name ?? "") ||
         (String(row.owner_name ?? "") !== "" ? `${row.owner_name}.${row.name}` : row.name)
-      declarations.push({ symbolId: row.id, fileId: row.file_id, name: row.name, language, marker: decl.test.source.slice(0, 60), qualifiedName })
+      // Rust `#[export_name = "sym"]` exports the ABI name, not the Rust identifier (RUST-X-14).
+      const rustAbi = language === "rust" ? /"ffiExportName"\s*:\s*"([^"]+)"/.exec(ann)?.[1] : undefined
+      declarations.push({ symbolId: row.id, fileId: row.file_id, name: rustAbi ?? row.name, language, marker: decl.test.source.slice(0, 60), qualifiedName })
       break
     }
   }
@@ -1467,11 +1536,13 @@ function deriveFfi(
     )
     for (const f of pyFfiFiles) {
       let text = ""
-      try {
-        const pth = (pathStmt.get(f.id) as { path?: string | null } | undefined)?.path ?? ""
-        if (pth) text = readFileSync(pth, "utf8")
-      } catch {
-        text = ""
+      if (!readScope || readScope.has(f.id)) {
+        try {
+          const pth = (pathStmt.get(f.id) as { path?: string | null } | undefined)?.path ?? ""
+          if (pth) text = readFileSync(pth, "utf8")
+        } catch {
+          text = ""
+        }
       }
       if (text === "") continue
       if (!/(?:ctypes\s*\.\s*(?:CDLL|WinDLL|cdll|windll|PyDLL|LoadLibrary)|\bCDLL\s*\(|\bcffi\b|\bffi\s*\.\s*dlopen\b)/.test(text)) continue
@@ -1790,6 +1861,11 @@ const ROUTE_REQUESTS: ReadonlyArray<{ test: RegExp; hosts: readonly string[] }> 
   // matched on the other side by a route definition.
   { test: /(?:RestTemplate|restTemplate|WebClient|webClient|OkHttpClient|HttpClient)\s*\.\s*(?:getForObject|getForEntity|postForObject|postForEntity|put|delete|exchange|get|post|target|uri|send)\s*\(\s*(?:[^,)]{0,80},\s*)?["']([^"'\n]{1,160})["']/i, hosts: ["java", "kotlin", "scala"] },
   { test: /Uri\s*\.\s*parse\s*\(\s*["']([^"'\n]{1,160})["']/i, hosts: ["dart"] },
+  // RUST (wave-3, RUST-W3-X-10): reqwest/ureq/surf path-qualified client calls and the
+  // `Client::new().get("…")` builder chain — the legacy plane had no Rust client pattern at all.
+  { test: /\b(?:reqwest|ureq|surf|isahc|hyper)\s*::\s*(?:get|post|put|patch|delete)\s*\(\s*["']([^"'\n]{1,160})["']/i, hosts: ["rust"] },
+  { test: /Client\s*::\s*new\s*\(\s*\)\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["']([^"'\n]{1,160})["']/i, hosts: ["rust"] },
+  { test: /\b(?:client|c)\s*\.\s*(?:get|post|put|patch|delete)\s*\(\s*["']([^"'\n]{1,160})["']/i, hosts: ["rust"] },
   // Vue/React component-level instance call: `api.get('/x')` was covered above.
 ]
 
@@ -2534,6 +2610,9 @@ function deriveHttpContract(
    *  what it examined rather than only what it matched. */
   stats?: { composed: number; refused: number; refusedReasons: Map<string, number> },
   exit = { composed: 0, refused: 0, refusedReasons: new Map<string, number>() },
+  /** JAVA-R2-L-008: bounded-run read scope — only these files' TEXT is read; an absent scope
+   *  keeps the historical read-every-file behaviour byte-identical. */
+  readScope: Set<string> | null = null,
 ): number {
   const langById = new Map<string, string>()
   for (const f of files) langById.set(f.id, f.language)
@@ -2570,7 +2649,12 @@ function deriveHttpContract(
                OR s.source_text LIKE '%HandleFunc%'
                OR s.source_text LIKE '%RestTemplate%' OR s.source_text LIKE '%WebClient%'
                OR s.source_text LIKE '%OkHttpClient%' OR s.source_text LIKE '%HttpClient%'
-               OR s.source_text LIKE '%RestClient%' OR s.source_text LIKE '%Unirest%')`,
+               OR s.source_text LIKE '%RestClient%' OR s.source_text LIKE '%Unirest%'
+               -- RUST request prefilter (wave-3, RUST-W3-X-10): the client-call rows the
+               -- ROUTE_REQUESTS Rust arms match on (reqwest::get / Client::new().get).
+               OR s.source_text LIKE '%reqwest%' OR s.source_text LIKE '%ureq%'
+               OR s.source_text LIKE '%hyper%' OR s.source_text LIKE '%surf::%'
+               OR s.source_text LIKE '%isahc%')`,
     )
     .all(projectId) as Array<{
       id: string
@@ -2876,6 +2960,10 @@ function deriveHttpContract(
       if (isNonCodeLanguage(language)) continue
       const moduleSym = moduleSymbolOf(f.id)
       if (!moduleSym) continue
+      // JAVA-R2-L-008: a bounded run only re-reads the REQUEST side of touched files; a
+      // request in an untouched file cannot have changed. DEFINITION-side reads stay
+      // project-wide so a touched client still pairs with an untouched server's route.
+      if (readScope && !readScope.has(f.id)) continue
       const text = fileTextOf(f)
       if (!text) continue
       for (const req of ROUTE_REQUESTS) {

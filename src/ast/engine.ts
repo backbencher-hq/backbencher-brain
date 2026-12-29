@@ -2394,10 +2394,46 @@ recordTruncation(filePath, content.length, MAX_PARSE_BYTES)
         // Cross-language BRIDGE FACTS from the same AST. The analyzers' own
         // `bridgeFacts` (when a lane emits them) are additive to the shared
         // AST extractor; both are stored as facts, never as synthetic edges.
-        bridgeFacts: [
-          ...((result as any).bridgeFacts ?? []),
-          ...extractBridgeFacts({ language, filePath, content, tree: tree?.rootNode }),
-        ],
+        //
+        // MARKUP HOSTS (Vue/Svelte SFC, HTML): the outer tree is markup and has no
+        // JS/TS grammar, so the pre-parsed `<script>` bodies the engine hands to
+        // the analyzers (context.sfcScriptTrees / context.htmlEmbeddedTrees) are
+        // ALSO run through the extractor, with their language taken from the block
+        // and their line numbers shifted to the host file. Without this a `fetch()`
+        // or `router.get()` inside a Vue component produced no bridge fact at all.
+        bridgeFacts: (() => {
+          const out: any[] = [...((result as any).bridgeFacts ?? [])]
+          out.push(...extractBridgeFacts({ language, filePath, content, tree: tree?.rootNode }))
+          if (language === "vue" || language === "svelte" || language === "html") {
+            const embedded: Array<{ tree: any; lang: string | undefined; line: number | undefined }> = []
+            if (language === "vue" || language === "svelte") {
+              for (const [i, t] of ((context as any)?.sfcScriptTrees ?? []).entries()) {
+                if (t?.rootNode) embedded.push({ tree: t.rootNode, lang: (context as any)?.sfcScriptLangs?.[i], line: (context as any)?.sfcScriptLines?.[i] })
+              }
+            } else {
+              for (const [i, t] of ((context as any)?.htmlEmbeddedTrees ?? []).entries()) {
+                if (t?.rootNode) embedded.push({ tree: t.rootNode, lang: (context as any)?.htmlEmbeddedLangs?.[i], line: (context as any)?.htmlEmbeddedStartLines?.[i] })
+              }
+            }
+            for (const block of embedded) {
+              const blang = block.lang === "ts" ? "typescript" : block.lang === "tsx" ? "tsx" : block.lang === "js" || block.lang === "jsx" ? "javascript" : ""
+              if (blang === "") continue
+              const lineOffset = (block.line ?? 1) - 1
+              const facts = extractBridgeFacts({ language: blang, filePath, content, tree: block.tree })
+              for (const f of facts) {
+                // Shift every line the fact carries to the HOST file's numbering.
+                const shift = (n: number | undefined): number | undefined => (typeof n === "number" ? n + lineOffset : n)
+                out.push({
+                  ...f,
+                  line: shift(f.line),
+                  from: { ...f.from, line: shift(f.from?.line) },
+                  to: { ...f.to, line: shift(f.to?.line) },
+                })
+              }
+            }
+          }
+          return out
+        })(),
         rawContent: result.rawContent,
         metadata: {
           // The analyzer's OWN metadata is spread FIRST, so a lane's own keys

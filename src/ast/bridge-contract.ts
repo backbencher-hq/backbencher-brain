@@ -243,6 +243,34 @@ export function routeKeyMatches(defKey: string, requestKey: string): boolean {
   return ds.length === rs.length
 }
 
+/** Does a QUALIFIED gRPC route (`/<pkg>.<Service>/<Rpc>`, emitted by the protobuf
+ *  extractor) match a BARE one (`/<Service>/<Rpc>`, emitted by a hand-written Rust tonic
+ *  server/client, where the package is not written)? Bounded to gRPC-shaped keys: exactly
+ *  two segments, the RPC segment starts upper-case, and the service segment's last dotted
+ *  component starts upper-case; the service leaf and the RPC must be equal. This rejects
+ *  ordinary REST paths (`/api/users`, `/v2/users`, `/Users/list` vs `/Admin/list`). */
+export function grpcKeyMatches(qualifiedKey: string, bareKey: string): boolean {
+  const split = (k: string): { method: string; seg: [string, string] } | null => {
+    const sp = k.indexOf(" ")
+    if (sp <= 0) return null
+    const path = k.slice(sp + 1)
+    if (!path.startsWith("/")) return null
+    const parts = path.slice(1).split("/")
+    if (parts.length !== 2) return null
+    return { method: k.slice(0, sp), seg: [parts[0]!, parts[1]!] }
+  }
+  const isUpper = (x: string): boolean => x.length > 0 && x[0]! >= "A" && x[0]! <= "Z"
+  const a = split(qualifiedKey)
+  const b = split(bareKey)
+  if (!a || !b) return false
+  if (a.method !== b.method) return false
+  const grpcShaped = (x: { seg: [string, string] }): boolean =>
+    isUpper(x.seg[1]) && isUpper(x.seg[0].slice(x.seg[0].lastIndexOf(".") + 1))
+  if (!grpcShaped(a) || !grpcShaped(b)) return false
+  const leaf = (s: string): string => s.slice(s.lastIndexOf(".") + 1)
+  return leaf(a.seg[0]) === leaf(b.seg[0]) && a.seg[1] === b.seg[1]
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // LANGUAGE CLUSTERS — the coverage rule the owner asked for: do not link two
 // languages and silently miss the third that is commonly present in the same
@@ -356,6 +384,10 @@ export function inferLanguageFromFile(file: string | null | undefined): string {
     swift: "swift", go: "go", rs: "rust", rb: "ruby", php: "php", cs: "csharp",
     c: "c", h: "c", cpp: "cpp", cc: "cpp", hpp: "cpp", sh: "bash", bash: "bash",
     proto: "protobuf", graphql: "graphql", gql: "graphql", sql: "sql", rb2: "ruby",
+    // web association stack (js-wave3): an html/css/scss/library target must infer its language so
+    // self-pairing import-path facts link across families (html -> css, html -> js, css -> scss).
+    html: "html", htm: "html", css: "css", scss: "scss", sass: "scss",
+    vue: "vue", svelte: "svelte",
   }
   return map[ext] ?? ""
 }
@@ -485,9 +517,18 @@ export function pairBridgeFacts(
     // (measured: TS fetch `/api/users/5` + Java `@GetMapping("/users/{id}")` produced facts
     // but no link). Those two mechanisms group by MECHANISM alone; the equality mechanisms
     // (ffi/abi-link/message-contract) keep the exact-key grouping.
+    // JAVA-W3-X-001: `ffi` and `abi-link` are the SAME symmetric ABI contract class
+    // (the doc: "`ffi` / `abi-link`: define (`binds` declaration) and `binds` native").
+    // A RegisterNatives entry (`abi-link`, keyed by the canonical `Java_…` ABI name)
+    // must pair with the Java `native` declaration (`ffi`, same ABI key), so the two
+    // mechanisms group together under one ABI group; an equality mechanism that is not
+    // an ABI one keeps its own mechanism-prefixed group.
+    const isAbi = mechanism === "ffi" || mechanism === "abi-link"
     const key = mechanism === "http-contract" || mechanism === "platform-channel"
       ? mechanism
-      : `${mechanism}|${f.fact.contractKey ?? ""}`
+      : isAbi
+        ? `abi|${f.fact.contractKey ?? ""}`
+        : `${mechanism}|${f.fact.contractKey ?? ""}`
     if (!grouped.has(key)) grouped.set(key, { defs: [], reqs: [] })
     const g = grouped.get(key)!
     if (f.fact.role === "defines" || f.fact.role === "binds") {
@@ -510,7 +551,7 @@ export function pairBridgeFacts(
     // Including it in the `binds` group made `reqs` the DEFINE list, so a `defines`+`requests`
     // message pair could never link (probe `msg-pair-probe.ts`: []). Only the ABI mechanisms
     // (ffi / abi-link) are symmetric binds pairs.
-    const isBindPair = g.defs[0]!.fact.mechanism === "ffi" || g.defs[0]!.fact.mechanism === "abi-link"
+    const isBindPair = g.defs.some((f) => f.fact.mechanism === "ffi" || f.fact.mechanism === "abi-link")
     const defs = g.defs
     const reqs = isBindPair ? g.defs : g.reqs
     if (defs.length === 0 || reqs.length === 0) continue
@@ -528,7 +569,10 @@ export function pairBridgeFacts(
         if (mech === "http-contract") {
           const dk = routeContractKey(d.fact.to.method ?? d.fact.from.method, d.fact.to.kind === "route" ? d.fact.to.name : d.fact.from.name)
           const rk = routeContractKey(r.fact.to.method ?? r.fact.from.method, r.fact.to.kind === "route" ? r.fact.to.name : r.fact.from.name)
-          matches = dk !== null && rk !== null && routeKeyMatches(dk, rk)
+          // routeKeyMatches first (exact/wildcard); then the bounded gRPC qualified-vs-bare
+          // fallback (`/<pkg>.<Service>/<Rpc>` from the .proto vs `/<Service>/<Rpc>` from
+          // hand-written Rust tonic source, RUST-W3-X-04).
+          matches = dk !== null && rk !== null && (routeKeyMatches(dk, rk) || grpcKeyMatches(dk, rk) || grpcKeyMatches(rk, dk))
         } else if (mech === "platform-channel") {
           matches = (d.fact.contractKey ?? "") === (r.fact.contractKey ?? "")
         } else if (mech === "ffi" || mech === "abi-link") {

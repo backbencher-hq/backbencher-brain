@@ -2169,6 +2169,14 @@ export async function parseFile(filePath: string, projectPath: string, context?:
             if (m.isImplicitBinding === true) out.isImplicitBinding = m.isImplicitBinding
             if (typeof m.bindingSite === "string") out.bindingSite = m.bindingSite
             if (typeof m.isArray === "boolean") out.isArray = m.isArray
+            // ── rust FFI export marker (wave-3, RUST-X-13) ────────────────────────────────
+            // The old-plane FFI bridge selects Rust symbols by `annotations LIKE '%ffiExport%'`
+            // and the new-plane fact is built in the engine; but the worker mapping dropped the
+            // key, so `brain_symbol.annotations` never carried it for a real index and the
+            // old-plane Rust FFI arm could never fire end-to-end. Forward the two keys the
+            // bridge reads, under the same narrow-actual-consumer rule as the CSS/markdown keys.
+            if (m.ffiExport === true) out.ffiExport = true
+            if (typeof m.ffiExportName === "string" && m.ffiExportName.length > 0) out.ffiExportName = m.ffiExportName
 
             // ── the type hierarchy, M60/php (and every other lane that
             // declares one) ──────────────────────────────────────────────────

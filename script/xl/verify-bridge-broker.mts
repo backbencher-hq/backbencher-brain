@@ -167,12 +167,23 @@ async function main(): Promise<void> {
       `extern "C" __declspec(dllexport) int divi(int a, int b);`,
     ].join("\n"),
   )
-  check("C JNI RegisterNatives table entry nativeFoo -> abi-link binds", hasAbi(c, "nativeFoo"), JSON.stringify(c))
-  check("C JNI RegisterNatives table entry nativeBar -> abi-link binds", hasAbi(c, "nativeBar"), JSON.stringify(c))
+  // JAVA-W3-X-001: a RegisterNatives table entry names the BARE Java method, while the
+  // Java analyzer keys a `native` declaration by its mangled ABI name. The C file's
+  // `Java_com_example_Foo_*` exports name the class, so the table row is keyed by the
+  // canonical ABI name (the key the Java side uses) rather than the bare method name —
+  // otherwise the same JNI contract cannot pair across the two shapes.
+  check("C JNI RegisterNatives table entry nativeFoo -> canonical ABI key",
+    hasAbi(c, "Java_com_example_Foo_nativeFoo"), JSON.stringify(c))
+  check("C JNI RegisterNatives table entry nativeBar -> canonical ABI key",
+    hasAbi(c, "Java_com_example_Foo_nativeBar"), JSON.stringify(c))
+  check("C JNI RegisterNatives entry is keyed by the Java_ ABI spelling, not the bare method name",
+    !c.some((f: any) => f.mechanism === "abi-link" && f.contractKey === "nativeFoo"),
+    JSON.stringify(c.map((f: any) => f.contractKey)))
   check("C __declspec(dllexport) function -> abi-link binds", hasAbi(c, "sub"), JSON.stringify(c))
   check("C __attribute__((visibility(default))) function -> abi-link binds", hasAbi(c, "mul"), JSON.stringify(c))
   check("C extern C dllexport declaration -> abi-link binds", hasAbi(c, "divi"), JSON.stringify(c))
-  check("C JNI entry from is the bound native function", c.some((f: any) => f.contractKey === "nativeFoo" && f.from?.name === "foo"), JSON.stringify(c))
+  check("C JNI entry from is the bound native function",
+    c.some((f: any) => f.contractKey === "Java_com_example_Foo_nativeFoo" && f.from?.name === "foo"), JSON.stringify(c))
 
   // ── `.def` — no grammar, skipped (documented) ─────────────────────────────
   let defHasGrammar = true

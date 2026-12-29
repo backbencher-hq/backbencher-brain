@@ -107,6 +107,10 @@ export interface JavaImportGuardResult {
   /** Rows that could not be decided because the target file has no package root. Counted, never
    *  dropped silently. */
   undecidable: number
+  /** JAVA-W3-L-019 (wave-3, 2026-12-29): of `withdrawn`, rows RE-BOUND to the declaration the
+   *  file's own import names (a project class with that qualified name exists). The import is
+   *  stronger evidence than the name ranking that bound the wrong class. */
+  reboundToImport: number
 }
 
 /**
@@ -120,7 +124,7 @@ export function applyJavaStaticImportPrecedenceGuard(
   rawDb: any,
   projectId: string,
 ): JavaImportGuardResult {
-  const out: JavaImportGuardResult = { withdrawn: 0, scanned: 0, agreed: 0, undecidable: 0 }
+  const out: JavaImportGuardResult = { withdrawn: 0, scanned: 0, agreed: 0, undecidable: 0, reboundToImport: 0 }
 
   // The source side comes from the ROW ID, not from `source_symbol_id` (see the header): every row
   // here is member-level so the column is usually present, but the pass must not depend on it, and
@@ -163,6 +167,31 @@ export function applyJavaStaticImportPrecedenceGuard(
       WHERE id = ? AND project_id = ? AND target_symbol_id IS NOT NULL`,
   )
 
+  // JAVA-W3-L-019: when the file's own import names a class THIS PROJECT declares (exactly one
+  // declaration carries that qualified name), the contradiction is not a dead end — the row's
+  // correct target is the imported class. Bind to it instead of leaving the row unresolved (a
+  // probe with `import org.b.Property; @Property` and two Property classes: the eager/r2 name
+  // pass bound org.a.Property, this guard withdrew it, and the row stayed NULL although org.b
+  // is declared and named by the import).
+  const importedTarget = rawDb.prepare(
+    `SELECT s.id AS id, s.file_id AS fileId
+       FROM brain_symbol s
+       JOIN brain_file f ON f.id = s.file_id
+      WHERE s.project_id = ? AND s.qualified_name = ?
+      LIMIT 2`,
+  )
+  const rebind = rawDb.prepare(
+    `UPDATE brain_relationship
+        SET target_symbol_id = ?,
+            is_cross_file = CASE
+              WHEN (SELECT file_id FROM brain_symbol WHERE id = ?) = (SELECT file_id FROM brain_symbol WHERE id = brain_relationship.source_symbol_id) THEN 0 ELSE 1 END,
+            metadata = json_set(COALESCE(metadata, '{}'),
+              '$.bindingBasis', 'r1-imported-from',
+              '$.bindingPolicy', NULL,
+              '$.reasonCode', NULL)
+      WHERE id = ? AND project_id = ?`,
+  )
+
   for (const r of rows) {
     out.scanned++
     const importedFrom = String(r.importedFrom ?? "")
@@ -175,6 +204,13 @@ export function applyJavaStaticImportPrecedenceGuard(
     if (containerDeclaresTarget(container, targetFqn)) { out.agreed++; continue }
 
     // CONTRADICTION: the source imports this name from `container`; the row points elsewhere.
+    // The import names a project declaration: bind to it (exactly one candidate).
+    const impHits = importedTarget.all(projectId, importedFrom) as Array<{ id: string; fileId: string }>
+    if (impHits.length === 1) {
+      const info = rebind.run(impHits[0]!.id, impHits[0]!.id, r.id, projectId)
+      if (Number(info?.changes ?? 0) > 0) out.reboundToImport++
+      continue
+    }
     const info = unbind.run(String(r.targetSymbolId), String(r.targetPath ?? ""), r.id, projectId)
     if (Number(info?.changes ?? 0) > 0) out.withdrawn++
     void targetFqn

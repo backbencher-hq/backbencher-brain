@@ -617,10 +617,72 @@ function extractAbiC(root: TSNode, filePath: string, content: string, lang: stri
 
   // 1. JNI RegisterNatives table: `static JNINativeMethod methods[] = {
   //      {"nativeFoo", "(I)V", (void*)&foo}, ... }`
+  //
+  // JAVA-W3-X-001 (wave 3): the table entry names the BARE Java method (`nativeFoo`),
+  // while the Java side's `extractJavaFacts` keys a `native` declaration by its MANGLED
+  // ABI name (`Java_com_example_Foo_nativeFoo`). Keying this row by the bare name made
+  // the same JNI contract unable to pair (probe r3-jni-registernatives-probe.ts:
+  // RegisterNatives entry paired with Java nativeFoo -> false). RegisterNatives is the
+  // runtime-registration variant of the SAME ABI: the class it registers on is the
+  // class named by a `Java_*` function in the same C file (the file that also defines
+  // the bound function), so the canonical key is `Java_<mangled class>_<mangled
+  // method>`. When the C file names no `Java_*` class symbol the class is unrecoverable
+  // from the C side; the fact keeps the bare key and the witness says so — it is a
+  // visible fact that cannot pretend to be a paired ABI name.
   if (jniContext) {
+    // Every `Java_<class>_<method>` export in this file, with its mangled class part.
+    const javaExports: string[] = []
+    // A `FindClass("com/example/Foo")` literal names the class the table is registered on
+    // — the usual RegisterNatives shape (`JNI_OnLoad` -> FindClass -> RegisterNatives).
+    let findClassLiteral = ""
+    walk(root, (n) => {
+      if (findClassLiteral || !n) return
+      if (n.type !== "call_expression" || calleeName(n) !== "FindClass") return
+      const args = argsNode(n)
+      const kids = args ? childNodes(args) : []
+      for (const k of kids) {
+        if (!isStringNode(k)) continue
+        const lit = directString(k)
+        if (lit) { findClassLiteral = lit; break }
+      }
+    })
+    walk(root, (n) => {
+      if (!n || n.type !== "function_definition") return
+      const nm = functionDeclaratorName(n)
+      if (nm.startsWith("Java_") && nm.length > "Java_".length && !javaExports.includes(nm)) javaExports.push(nm)
+    })
+    // JNI method-name mangling: `_` -> `_1`, `$` -> `_00024`, other non-alnum -> `_0xxxx`.
+    const jniMethodMangle = (text: string): string => {
+      let out = ""
+      for (const ch of text) {
+        if (ch === "_") out += "_1"
+        else if (ch === "$") out += "_00024"
+        else if (/[A-Za-z0-9]/.test(ch)) out += ch
+        else out += "_0" + (ch.codePointAt(0) ?? 0).toString(16).padStart(4, "0")
+      }
+      return out
+    }
+    /** The mangled class part the table registers on, or "". Priority: an explicit
+     *  `FindClass` literal; a unique `Java_*` class export in the file; the unique export
+     *  whose suffix names this method. Any ambiguity yields "" (bare key, declared gap). */
+    const classPartForMethod = (methodName: string): string => {
+      if (findClassLiteral) return findClassLiteral.replace(/\./g, "/").replace(/\//g, "_")
+      const suffixes = javaExports.map((nm) => nm.slice("Java_".length))
+      const suffix = "_" + jniMethodMangle(methodName)
+      const matches: string[] = []
+      for (const rest of suffixes) if (rest.endsWith(suffix)) matches.push(rest.slice(0, rest.length - suffix.length))
+      const uniq = new Set(matches)
+      if (uniq.size === 1) return [...uniq][0]!
+      // The class part of every export in the file, when they all agree on one class.
+      const classParts = new Set<string>()
+      for (const rest of suffixes) {
+        const cut = rest.lastIndexOf("_")
+        if (cut > 0) classParts.add(rest.slice(0, cut))
+      }
+      return classParts.size === 1 ? [...classParts][0]! : ""
+    }
     walk(root, (node) => {
       if (!node || node.type !== "declaration") return
-      const declText = String(node.type ?? "")
       // The table's type must be JNINativeMethod in the declaration text.
       if (!String(node.text ?? "").includes("JNINativeMethod")) return
       walk(node, (row) => {
@@ -633,20 +695,24 @@ function extractAbiC(root: TSNode, filePath: string, content: string, lang: stri
         const boundFn = kids[2] ? firstIdentifierText(kids[2]) : ""
         if (!boundFn) return
         const line = (row.startPosition?.row ?? 0) + 1
+        // Canonical ABI key: `Java_<mangled class>_<mangled method>` when the class is
+        // recoverable (FindClass literal, or the file's Java_* class exports), else the
+        // bare name (declared gap, visible in the witness).
+        const cls = classPartForMethod(methodName)
+        const abiKey = cls ? `Java_${cls}_${jniMethodMangle(methodName)}` : methodName
         emit({
           mechanism: "abi-link",
           role: "binds",
           evidenceKind: "ast",
           certainty: "declared",
           from: { kind: "symbol", name: boundFn, file: filePath, line },
-          to: { kind: "external", name: methodName, file: filePath },
-          contractKey: methodName,
-          witness: `${lang} JNI RegisterNatives entry ${JSON.stringify(methodName)} -> ${boundFn}`,
+          to: { kind: "external", name: abiKey, file: filePath },
+          contractKey: abiKey,
+          witness: `${lang} JNI RegisterNatives entry ${JSON.stringify(methodName)} -> ${boundFn}${cls ? ` (JNI ABI ${abiKey})` : " (bare key: no Java_ class export in file)"}`,
           line,
           sourceLanguage: lang,
         })
       })
-      void declText
     })
   }
 
