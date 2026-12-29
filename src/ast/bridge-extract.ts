@@ -2077,6 +2077,39 @@ function extractRustRoutes(root: TSNode, filePath: string, out: BridgeFact[]): v
  *  a proto with a `package` emits the qualified route (see bridge-extract-schema.ts) and the
  *  bounded gRPC key matcher in bridge-contract.ts pairs the two. */
 function extractRustGrpc(root: TSNode, filePath: string, out: BridgeFact[]): void {
+  // build.rs: `tonic_build::compile_protos("proto/x.proto")` / `prost_build::Config::new()
+  // .compile_protos(&["a.proto"], …)` — the .rs generated from each proto is linked by the
+  // `.pb.rs` convention / the file banner; this fact names the PROTO the build script compiles.
+  // (`build.rs` files have no generated artifact symbol here, so the fact is a `generates`
+  // from the build script to the proto — a same-file-list convention the schema lane cannot see,
+  // because it reads each file in isolation.)
+  const isBuildScript = /(^|\/)build\.rs$/.test(filePath)
+  if (isBuildScript) {
+    walk(root, (node) => {
+      if (node.type !== "call_expression") return
+      const fld = node.childForFieldName?.("function")?.childForFieldName?.("field")?.text
+      const calleeText = String(node.childForFieldName?.("function")?.text ?? "")
+      if (fld !== "compile_protos" && !calleeText.endsWith("compile_protos")) return
+      const args = childNodes(node).find((c) => c.type === "arguments")
+      for (const lit of stringLiterals(args ?? node)) {
+        if (!lit.toLowerCase().endsWith(".proto")) continue
+        out.push({
+          mechanism: "generated-code",
+          role: "generates",
+          evidenceKind: "ast",
+          certainty: "declared",
+          from: { kind: "file", name: filePath, file: filePath, line: node.startPosition?.row + 1 },
+          to: { kind: "file", name: lit, file: lit },
+          contractKey: `gen:${lit}`,
+          witness: `rust build.rs compile_protos(${JSON.stringify(lit)})`,
+          line: node.startPosition?.row + 1,
+          sourceLanguage: "rust",
+          targetLanguage: "protobuf",
+        })
+      }
+    })
+    return
+  }
   const pascal = (s: string): string => s.split("_").filter((x) => x.length > 0).map((x) => x[0]!.toUpperCase() + x.slice(1)).join("")
   const ownerOf = (n: TSNode): string => {
     let p: TSNode | null = n.parent
