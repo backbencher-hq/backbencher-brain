@@ -5618,7 +5618,6 @@ export function applyP02BindingGates(
 ): { unbound: number } {
   if (!P02_BINDING_POLICY.enabled) return { unbound: 0 }
   const nonCode = p02NonCodeSqlList()
-  const allowedPairs = p02AllowedPairSqlList()
   // AB-15 (Fix 1a, SECOND SITE): a refusal must clear the basis it overrides.
   //
   // Fix 1a taught the WITHDRAWAL path (`member-owner-resolution.ts`) to write both halves of what
@@ -5956,9 +5955,9 @@ export function applyP02BindingGates(
          WHERE ss.id = brain_relationship.source_symbol_id
            AND COALESCE(sf.language, '') <> '' AND COALESCE(tf.language, '') <> ''
            AND ${LANG_FAMILY_SF} <> ${LANG_FAMILY_TF})`,
-    // 4. NO LABEL BINDS ACROSS LANGUAGES except a DECLARED interop pair
-    //    (java-scala, ts-js, …). For every other pair the binding is a name
-    //    coincidence; leave it unresolved.
+    // 4. NO LABEL BINDS ACROSS LANGUAGES without evidence (an external bridge mechanism
+    //    or an import/module path). A declared interop pair is NOT itself evidence; see the
+    //    XL-4/XL-10 note on the SQL predicate below.
     //
     //    THE LABEL LIST USED TO BE `imports`/`calls`/`instantiates`, and the exclusion was
     //    not a rule about those three: it was the order the defect was found in. A `uses`
@@ -9697,6 +9696,56 @@ async function resolveRelationships(projectId: ProjectID): Promise<ResolvePlanSt
     // ordering as the eager path (same file, then own line, then declaration, then id), with
     // the project-wide fallback only when the edge's own file declares no such name.
     applyContainsLineHint(rawDb as any, projectId)
+
+    // ── THE `importedFrom` SEAM (JAVA-W3-L-017, 2026-12-29) ──────────────────────────────────
+    //
+    // The Java analyzer publishes `metadata.importedFrom` on type-shaped reference edges whose
+    // target's first segment is a single-type import of the file (`import org.a.Log;` +
+    // `Log log;` -> `importedFrom: "org.a.Log"`), and has done since task-17. NOTHING in the
+    // store consumed it: with two classes named `Log` (org.a and org.b) the row stayed
+    // unresolved even though the file's own import names the exact qualified name, and the
+    // symbol table already carries `qualified_name = "org.a.Log"`. Measured in a two-class
+    // probe: `Log` bound by luck when the eager lookup chose org.a and stayed NULL when it
+    // chose org.b — the import was never consulted.
+    //
+    // An import is STRONGER evidence than any name ranking, so it runs before the own-file
+    // name passes (the same placement rule as `resolveImportTargets` above). It binds ONLY via
+    // the exact qualified name (`_res_qname.qualified_name = importedFrom`), so an import of a
+    // name the project does not declare (an external library) binds nothing and stays NULL.
+    // `bindingBasis` is `r1-imported-from` so a reader can audit which rows the seam decided.
+    try {
+      const impFrom = rawDb.run(`
+        UPDATE brain_relationship
+        SET target_symbol_id = _res_qname.symbol_id,
+            metadata = json_set(COALESCE(metadata, '{}'), '$.bindingBasis', 'r1-imported-from'),
+            is_cross_file = CASE
+              WHEN ${sourceFileIdSql()} IS NULL OR _res_qname.file_id IS NULL THEN brain_relationship.is_cross_file
+              WHEN ${sourceFileIdSql()} <> _res_qname.file_id THEN 1 ELSE 0 END
+        FROM _res_qname
+        WHERE brain_relationship.target_external IS NOT NULL
+          AND brain_relationship.project_id = '${projectId}'
+          AND json_extract(brain_relationship.metadata, '$.importedFrom') = _res_qname.qualified_name
+          AND (
+            brain_relationship.target_symbol_id IS NULL
+            -- EVIDENCE PRECEDENCE: the eager lookup / name passes pick by NAME, and the file's own
+            -- import statement is stronger evidence than any name ranking. A row bound by a name
+            -- basis to a declaration whose qualified name is NOT the imported one is re-bound to
+            -- the imported class here; the static-import precedence guard (applyJavaStaticImportPrecedence-
+            -- Guard) would otherwise only WITHDRAW it, leaving a resolvable row unresolved
+            -- (probe deco3: import org.b.Property; @Property bound to org.a.Property by r2-bare-name,
+            -- then withdrawn -> NULL).
+            OR json_extract(brain_relationship.metadata, '$.bindingBasis') IN
+               ('eager-target-lookup', 'r2-bare-name', 'r2-bare-name-same-file', 'r1-qualified-name')
+          )
+      `)
+      if (Number(impFrom?.changes ?? 0) > 0) {
+        log.debug("importedFrom resolution bound rows", { count: Number(impFrom?.changes ?? 0) })
+      }
+    } catch (e: any) {
+      // A store whose metadata is not JSON, or an older schema without the column, simply
+      // binds nothing here — the name passes still run.
+      log.warn("importedFrom resolution failed (resolution continues without it)", { error: e?.message })
+    }
 
     // P1-3 completion: bind Go selector calls whose RECEIVER type is declared in
     // the calling file (project types only). Runs BEFORE the name passes so a

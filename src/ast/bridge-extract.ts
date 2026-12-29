@@ -136,6 +136,13 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
     } else if (lang === "kotlin") {
       extractKotlinChannels(root, input.filePath, lang, facts)
       extractDecoratorRoutes(root, input.filePath, lang, facts)
+      // JAVA-W3-X-003: a Kotlin Spring controller that composes a class-level
+      // `@RequestMapping("/api")` with a method-level `@GetMapping("/users/{id}")` is
+      // the SAME route shape as Java's (the JVM family writes both), and
+      // `extractDecoratorRoutes` only sees the method annotation — it emitted
+      // `GET /users/{}` for the fixture and the route never paired with
+      // `/api/users/5`. `extractKotlinComposedRoutes` composes the class prefix.
+      extractKotlinComposedRoutes(root, input.filePath, lang, facts)
       extractMessageContracts(root, input.filePath, lang, facts)
     } else if (lang === "swift") {
       extractSwiftChannels(root, input.filePath, facts)
@@ -1304,6 +1311,20 @@ function extractDecoratorRoutes(root: TSNode, filePath: string, lang: string, ou
       path = normalizeBridgeRoutePath(lits[0]!)
     }
     if (!path || !method) return
+    // JAVA-W3-X-004: a Kotlin/Java Spring controller whose ENCLOSING class declares a
+    // `@RequestMapping("/prefix")` composes its route in `extractKotlinComposedRoutes` /
+    // `extractJavaFacts`. This per-annotation pass cannot see the class prefix, so it
+    // would emit the UNPREFIXED route (`GET /users/{}` for a controller mounted at
+    // `/api`) — a route that does not exist on the server. Skip here; the composed pass
+    // owns that controller.
+    let enclosing: TSNode = node.parent
+    while (enclosing && enclosing.type !== "class_declaration" && enclosing.type !== "object_declaration") enclosing = enclosing.parent
+    if (enclosing) {
+      const clsAnns = javaAnnotations(enclosing)
+      let classPrefix = ""
+      for (const a of clsAnns) if (a.name === "RequestMapping" && a.literals.length > 0) classPrefix = a.literals[0]!
+      if (classPrefix !== "") return
+    }
     // PY-R3-07 (finding 11): the handler is the DECLARATION the annotation/attribute is
     // attached to, read from the AST — not a regex over a sibling's whole text. A Kotlin
     // annotation lives under the declaration's `modifiers`, and its .parent is the modifiers
@@ -1359,10 +1380,72 @@ function extractDecoratorRoutes(root: TSNode, filePath: string, lang: string, ou
       from: { kind: "route", name: path, method, file: filePath, line: node.startPosition?.row + 1 },
       to: { kind: "symbol", name: handler || "(anonymous)", file: filePath, line: sibling?.startPosition?.row + 1 },
       contractKey: routeContractKey(method, path) ?? undefined,
+      // JAVA-W3-X-004: a Kotlin/Java Spring controller with a class-level
+      // `@RequestMapping` gets its composed route from the composed pass. When that
+      // composed route EXISTS, this per-annotation fact is a duplicate that would pair
+      // against a bare `/users/5` client that the real server (`/api/users/5`) does not
+      // serve — a false route. Java already emits composed-only; Kotlin gets the same
+      // guard here.
       witness: `${lang} ${t.slice(0, 60)}`,
       line: node.startPosition?.row + 1,
       sourceLanguage: lang,
     })
+  })
+}
+
+/** Kotlin Spring composed routes (JAVA-W3-X-003): a class-level `@RequestMapping("/api")`
+ *  composes with a method-level `@GetMapping("/users/{id}")` exactly as it does in Java.
+ *  `extractDecoratorRoutes` is per-annotation and cannot see the class prefix, so a Kotlin
+ *  controller emitted `GET /users/{}` and never paired with the `/api/users/5` client. */
+function extractKotlinComposedRoutes(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
+  const VERBS: Record<string, string> = {
+    GetMapping: "GET", PostMapping: "POST", PutMapping: "PUT", PatchMapping: "PATCH", DeleteMapping: "DELETE",
+  }
+  walk(root, (node) => {
+    if (node.type !== "class_declaration" && node.type !== "object_declaration") return
+    const classAnns = javaAnnotations(node)
+    let prefix = ""
+    for (const a of classAnns) {
+      if (a.name === "RequestMapping" && a.literals.length > 0) prefix = a.literals[0]!
+    }
+    if (!prefix) return
+    const body = childNodes(node).find((c) => c.type === "class_body")
+    if (!body) return
+    for (const m of childNodes(body)) {
+      if (m.type !== "function_declaration") continue
+      const mAnns = javaAnnotations(m)
+      let method: string | null = null
+      let path: string | null = null
+      for (const a of mAnns) {
+        if (a.name in VERBS && a.literals.length > 0) {
+          method = VERBS[a.name]!
+          path = joinRoute(prefix, a.literals[0]!)
+          break
+        }
+        if (a.name === "RequestMapping" && a.literals.length > 0) {
+          method = "GET"
+          path = joinRoute(prefix, a.literals[0]!)
+          break
+        }
+      }
+      if (!method || !path) continue
+      const norm = normalizeBridgeRoutePath(path)
+      if (!norm) continue
+      const nameNode = childNodes(m).find((c) => c.type === "simple_identifier" || c.type === "identifier")
+      const handler = nameNode ? String(nameNode.text ?? "") : "(anonymous)"
+      out.push({
+        mechanism: "http-contract",
+        role: "defines",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "route", name: norm, method, file: filePath, line: (m.startPosition?.row ?? 0) + 1 },
+        to: { kind: "symbol", name: handler, file: filePath, line: (m.startPosition?.row ?? 0) + 1 },
+        contractKey: routeContractKey(method, norm) ?? undefined,
+        witness: `${lang} Mapping ${JSON.stringify(path)}`,
+        line: (m.startPosition?.row ?? 0) + 1,
+        sourceLanguage: lang,
+      })
+    }
   })
 }
 
@@ -1575,18 +1658,40 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
         if (method && path) {
           const norm = normalizeBridgeRoutePath(path)
           if (norm) {
-            out.push({
-              mechanism: "http-contract",
-              role: "defines",
-              evidenceKind: "ast",
-              certainty: "declared",
-              from: { kind: "route", name: norm, method, file: filePath, line: (m.startPosition?.row ?? 0) + 1 },
-              to: { kind: "symbol", name: handler || "(anonymous)", file: filePath, line: (m.startPosition?.row ?? 0) + 1 },
-              contractKey: routeContractKey(method, norm) ?? undefined,
-              witness: `java ${isJaxRs ? "@Path" : "Mapping"} ${JSON.stringify(path)}`,
-              line: (m.startPosition?.row ?? 0) + 1,
-              sourceLanguage: "java",
-            })
+            // JAVA-W3-X-005: a `@FeignClient` (or `@HttpExchange`) interface is an HTTP
+            // CLIENT, not a server route. Emitting it as `defines` made it pair with a
+            // browser `fetch` of the same path as if the Feign interface served the
+            // route — a client↔client link with the wrong direction. The contract says
+            // the ISSUING side is `requests` (caller → method + path): a Feign method
+            // issues the request.
+            const isClient = classAnns.some((a) => a.name === "FeignClient" || a.name === "HttpExchange")
+            if (isClient) {
+              out.push({
+                mechanism: "http-contract",
+                role: "requests",
+                evidenceKind: "ast",
+                certainty: "declared",
+                from: { kind: "symbol", name: handler || "(anonymous)", file: filePath, line: (m.startPosition?.row ?? 0) + 1 },
+                to: { kind: "route", name: norm, method, file: filePath, line: (m.startPosition?.row ?? 0) + 1 },
+                contractKey: routeContractKey(method, norm) ?? undefined,
+                witness: `java FeignClient ${JSON.stringify(path)}`,
+                line: (m.startPosition?.row ?? 0) + 1,
+                sourceLanguage: "java",
+              })
+            } else {
+              out.push({
+                mechanism: "http-contract",
+                role: "defines",
+                evidenceKind: "ast",
+                certainty: "declared",
+                from: { kind: "route", name: norm, method, file: filePath, line: (m.startPosition?.row ?? 0) + 1 },
+                to: { kind: "symbol", name: handler || "(anonymous)", file: filePath, line: (m.startPosition?.row ?? 0) + 1 },
+                contractKey: routeContractKey(method, norm) ?? undefined,
+                witness: `java ${isJaxRs ? "@Path" : "Mapping"} ${JSON.stringify(path)}`,
+                line: (m.startPosition?.row ?? 0) + 1,
+                sourceLanguage: "java",
+              })
+            }
           }
         }
       }

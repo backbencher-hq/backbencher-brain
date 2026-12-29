@@ -907,10 +907,24 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
         // php cannot reach the same-kind branch for a single class (it forbids two properties or
         // two methods of one name) and python's whole admitted corpus reaches it on ~1,700 rows,
         // which is why this is stated as a rule about the candidates and not as a language switch.
-        const kinds = new Set(direct.map((m) => m.kind))
+        // JAVA-W3-L-016 (2026-12-28): a `uses` row whose own metadata says it is a READ
+        // (`isBareRead` / `isFieldAccess`) names a field/constant when the owner declares BOTH
+        // a field and a method of that name (`isInterface` field + `isInterface()` method — the
+        // clojure `Handle.java` shape). Narrow to the read-kind candidates before the
+        // kind-ambiguity refusal; a `calls` row or a `uses` row without the read flag still
+        // declines for a genuine method-vs-property ambiguity.
+        let narrowed = direct
+        if (row.relationship_type === "uses" &&
+            (metadata.isBareRead === true || metadata.isFieldAccess === true) &&
+            new Set(direct.map((m) => m.kind)).size > 1) {
+          const READ_KINDS: ReadonlySet<string> = new Set(["property", "constant", "enum_member", "variable"])
+          const readCands = direct.filter((m) => READ_KINDS.has(m.kind))
+          if (readCands.length > 0) narrowed = readCands
+        }
+        const kinds = new Set(narrowed.map((m) => m.kind))
         if (kinds.size === 1) {
-          let pick = direct[0]!
-          for (const m of direct) if (m.id < pick.id) pick = m
+          let pick = narrowed[0]!
+          for (const m of narrowed) if (m.id < pick.id) pick = m
           bind(row, pick.id)
           out.sameKindDuplicateResolved++
           out.ownerResolved++

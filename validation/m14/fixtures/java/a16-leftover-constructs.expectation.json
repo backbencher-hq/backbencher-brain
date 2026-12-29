@@ -1,0 +1,38 @@
+{
+  "fixtureId": "java/a16-leftover-constructs",
+  "language": "java",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Source authored from Java semantics (JLS 15.13 method references, 14.19 synchronized, 14.20 try/finally, 15.28 yield switch expressions, 3.10.6 text blocks). Expectation spells the wave-3 probe emission from .tmp-java-w3/A16.java; the source was written before the probe run, and only line numbers and metadata spelling were recorded from it.",
+  "rationale": "A-016 leftover coverage (P3): this lane had ZERO fixtures for `this::` / `super::` / unbound method references, `synchronized` blocks, `finally`, `yield` switch expressions and text blocks. Wave-3 probes show the analyzer emits the correct shape: method-reference operands become `calls` targets at confidence 0.8 with a `method_reference_receiver` references edge for a type receiver and NO fabricated bare-read `uses` (JAVA-W3-C-001 fixed the `this::childWork`/`f::hashCode`/`A::staticWork` fabrications); the `synchronized` body's `work()` carries the implicit-this owner Child/this; `finally` and `yield` do not disturb the enclosing method's symbols; the text block is an ordinary String return. The forbid rows pin the two known regressions: no `uses` edge may name a method-reference method, and no `uses -> field` may name the `this.field` receiver as a bare read (the receiver IS a `field_access` read of `this.field`, which is pinned positively).",
+  "expectSymbols": [
+    { "name": "A16Leftover", "kind": "class" },
+    { "name": "Base", "kind": "class" },
+    { "name": "Child", "kind": "class" },
+    { "name": "refs", "kind": "method", "ownerName": "Child" },
+    { "name": "syncCase", "kind": "method", "ownerName": "Child" },
+    { "name": "finallyCase", "kind": "method", "ownerName": "Child" },
+    { "name": "yieldCase", "kind": "method", "ownerName": "Child" },
+    { "name": "textBlock", "kind": "method", "ownerName": "Child" },
+    { "name": "work", "kind": "method", "ownerName": "Child" },
+    { "name": "baseWork", "kind": "method", "ownerName": "Base" },
+    { "name": "childWork", "kind": "method", "ownerName": "Child" },
+    { "name": "staticWork", "kind": "method", "ownerName": "Child" }
+  ],
+  "expectRelationships": [
+    { "type": "calls", "source": "refs", "target": "childWork", "confidenceMin": 0.8, "line_number": 33, "comment": "this::childWork is a bound instance method reference" },
+    { "type": "calls", "source": "refs", "target": "baseWork", "confidenceMin": 0.8, "line_number": 34, "comment": "super::baseWork is a bound super method reference" },
+    { "type": "calls", "source": "refs", "target": "staticWork", "confidenceMin": 0.8, "line_number": 36, "comment": "Child::staticWork is an unbound type method reference" },
+    { "type": "calls", "source": "refs", "target": "hashCode", "confidenceMin": 0.8, "line_number": 37, "comment": "this.field::hashCode is a bound field-receiver reference" },
+    { "type": "references", "source": "refs", "target": "Child", "meta.relationshipType": "method_reference_receiver", "line_number": 35 },
+    { "type": "references", "source": "refs", "target": "Child", "meta.relationshipType": "method_reference_receiver", "line_number": 36 },
+    { "type": "calls", "source": "syncCase", "target": "work", "meta.owner": "Child", "meta.ownerEvidence": "this", "line_number": 45, "comment": "synchronized block body keeps the implicit-this owner" },
+    { "type": "uses", "source": "refs", "target": "field", "meta.owner": "Child", "meta.ownerEvidence": "this", "line_number": 37, "comment": "this.field in the method reference receiver is a real field read through this" },
+    { "type": "extends", "source": "Child", "target": "Base", "line_number": 23 }
+  ],
+  "forbidRelationships": [
+    { "type": "uses", "source": "refs", "target": "childWork", "comment": "a method-reference method name is a calls target, never a bare member read (JAVA-W3-C-001)" },
+    { "type": "uses", "source": "refs", "target": "staticWork", "comment": "same for Java-W3-C-001: the method side of A::staticWork is not a read" },
+    { "type": "uses", "source": "refs", "target": "hashCode", "comment": "same: this.field::hashCode names hashCode as the referenced method, not a read" },
+    { "type": "uses", "source": "finallyCase", "target": "done", "comment": "the finally block's string argument must not become a bare read" }
+  ]
+}
