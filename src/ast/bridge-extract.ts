@@ -1607,7 +1607,12 @@ function extractMessageContracts(root: TSNode, filePath: string, lang: string, o
     const lits = stringLiterals(args)
     if (lits.length === 0) return
     const topic = lits[0]!
-    if (!topic || topic.startsWith("/")) return
+    // JAVA-W4-X-06b (2026-12-29): a URL literal is an HTTP request, not a message topic —
+    // `java.net.http.HttpClient.send(URI.create("http://…/api/orders/5"))` and
+    // `HttpUrl.parse("http://…")` reached this `.send(literal)` arm and emitted a
+    // message-contract fact for the URL beside the correct http-contract fact. The scheme
+    // is a property of the literal, not a guess: skip it here (the HTTP-client arm owns it).
+    if (!topic || topic.startsWith("/") || topic.startsWith("http://") || topic.startsWith("https://") || topic.startsWith("ws://") || topic.startsWith("wss://")) return
     out.push({
       mechanism: "message-contract",
       role: "requests",
