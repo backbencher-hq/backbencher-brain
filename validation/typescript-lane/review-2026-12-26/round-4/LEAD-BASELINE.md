@@ -67,3 +67,16 @@ publishes (commit ee9fa2ee6) and a statement block's local declarators suppress 
 `references` row (commit d04ee326b). The remaining unexplained are uses=9/refs=9 on vue-core and
 uses=22/refs=10 on element-plus (namespace-attributed type mentions and module-level annotated
 `uses` are the two oracle gaps not yet closed).
+
+## A/B on one pinned sample (`5a46e33cb486cc6d` vue-core / `0ac6ce3365f3e822` element-plus)
+
+Same sample, same analyzer, only `script/m14/oracles/typescript-uses.ts` varied (HEAD~1 oracle vs
+the template-wrap + nested-declaration fixes, commit 4354aa845):
+
+| lane | before MISSING | before unexplained | after MISSING | after unexplained |
+|---|---:|---:|---:|---:|
+| vue-core | 138 | 50 (3.0%) | **127** | **42 (2.5%)** |
+| element-plus | 43 | 15 (2.4%) | **36** | **14 (2.2%)** |
+
+Both lanes improve in both directions on the identical sample. The earlier pair (vue-core 41 -> 18,
+element-plus 41 -> 32) was the first oracle round on sample `c3c40e55`/`7253a40d`.
