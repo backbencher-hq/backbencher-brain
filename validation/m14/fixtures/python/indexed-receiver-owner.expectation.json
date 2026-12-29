@@ -1,0 +1,72 @@
+{
+ "fixtureId": "python/indexed-receiver-owner",
+ "language": "python",
+ "authoredBeforeAnalyzerRun": false,
+ "rationale": "R5-A01: an indexed receiver (`d[\"k\"]`, `xs[0]`, `self.cache[\"a\"]`) is the container's value/element type, which the annotation writes down. The receiver text reaches the owner lookup as a SUBSCRIPT; a one-level subscript over an annotated container now yields `owner` with the existing `annotation-element` evidence kind (mapping value for `dict`, element for `list`). Refused: a nested subscript, an unannotated container (`plain[\"x\"]`), and the container's own member access (`self.store.get` keeps no owner).",
+ "expectRelationships": [
+  {
+   "type": "calls",
+   "from": "go",
+   "target": "render",
+   "line_number": 22,
+   "meta.owner": "Widget",
+   "meta.ownerEvidence": "annotation-element",
+   "note": "d[\"k\"] where d: dict[str, Widget]"
+  },
+  {
+   "type": "calls",
+   "from": "go",
+   "target": "render",
+   "line_number": 23,
+   "meta.owner": "Widget",
+   "meta.ownerEvidence": "annotation-element",
+   "note": "xs[0] where xs: list[Widget]"
+  },
+  {
+   "type": "calls",
+   "from": "go",
+   "target": "render",
+   "line_number": 24,
+   "meta.owner": "Widget",
+   "meta.ownerEvidence": "annotation-element",
+   "note": "self.store[\"a\"] where self.store: dict[str, Widget] = {} in __init__"
+  },
+  {
+   "type": "calls",
+   "from": "go",
+   "target": "render",
+   "line_number": 25,
+   "meta.owner": "Widget",
+   "meta.ownerEvidence": "annotation-element",
+   "note": "self.cache[\"b\"] where class body cache: dict[str, Widget]"
+  },
+  {
+   "type": "calls",
+   "from": "go",
+   "target": "render",
+   "line_number": 26,
+   "meta.owner": "Widget",
+   "meta.ownerEvidence": "annotation-element",
+   "note": "self.items[0] where class body items: list[Widget]"
+  },
+  {
+   "type": "uses",
+   "from": "go",
+   "target": "label",
+   "meta.owner": "Widget",
+   "meta.ownerEvidence": "annotation-element",
+   "note": "d[\"k\"].label read also gets the value owner",
+   "line_number": 28
+  }
+ ],
+ "forbidRelationships": [
+  {
+   "type": "calls",
+   "from": "go",
+   "target": "render",
+   "line_number": 27,
+   "meta.owner": "Widget",
+   "note": "UNANNOTATED CONTAINER: plain[\"x\"] \u2014 no owner"
+  }
+ ]
+}
