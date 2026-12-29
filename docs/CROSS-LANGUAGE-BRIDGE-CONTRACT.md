@@ -89,8 +89,16 @@ define × request on the topic key; `subprocess`, `import-path`, `include-chain`
 
 `LANGUAGE_CLUSTERS` in `bridge-contract.ts` encodes real stacks. A project's
 presence of a cluster trigger language puts the whole cluster in scope, so a
-present language that emitted no fact is **named** (`languagesWithoutFacts`,
-`clusters[].missingLanguages`) rather than left looking like "no bridges exist".
+present language is **named** rather than left looking like "no bridges exist".
+Two different questions are reported separately:
+
+- `languagesWithoutFacts` — present languages that emitted no bridge fact of
+  their own (a target language that only RECEIVES facts, like css in an
+  html→css link, is listed here and is not a gap);
+- `clusters[].missingLanguages` — present cluster languages with **no hand-off
+  at all**: no fact of their own AND no participation in any link on either
+  side. A language that receives a link counts as covered.
+
 This is a coverage checklist, not an allowlist: the contract still requires a
 witness for every pair.
 
