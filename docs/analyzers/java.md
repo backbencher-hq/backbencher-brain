@@ -1475,3 +1475,44 @@ composed routes are limited to the JVM families explicitly.
 
 Round-2 ledgers: `validation/java-lane/review-2026-12-26/JAVA-ROUND2-LEDGER.md`,
 `ROUND2-XLANG.md`.
+
+---
+
+## 2026-12-29 — WAVE 3 (resolution seams, bridge pairing, receiver typing)
+
+Whole-population indexed arm (11,152 files, 19 repos): edges 1,539,312 · resolved **663,827** ·
+ambiguous 167,066 · unresolved **140,142** · residual **307,208** (wave-2 end: 1,539,757 / 663,228 /
+166,667 / 141,585 / 308,252). `uses` resolved 73,249 → **73,919**; the owner channel's
+`kindAmbiguous` class 969 → **0**.
+
+**Resolution seams.** The `importedFrom` metadata the analyzer publishes on type-shaped references
+was never consumed by the store, so `import org.a.Log; Log log;` stayed unresolved when the project
+declared two `Log` classes (or bound by luck to whichever sorted first). A new resolution strategy
+binds it by exact qualified name (`bindingBasis: r1-imported-from`), and the Java static-import
+precedence guard now re-binds to the imported class instead of only withdrawing the wrong binding.
+The project index also reads a file's Java `package` declaration as the qualifier
+(`JAVA_DECLARATION_SPEC.packageQualifier`): a flat layout (`a/Log.java` declaring `package org.a;`)
+previously indexed `a.Log`, so the import-locality check missed a project class and claimed it
+external.
+
+**Owner channel.** A `uses` row the analyzer marks as a read (`isBareRead` / `isFieldAccess`) now
+narrows a field-vs-method name clash to the read kind instead of declining; the gate's
+`ownerChannelVerdict` mirror follows the same rule. Library-typed receiver owners (86,520
+`ownerAbsent` rows) remain withdrawn by design — probe `outputStream.toByteArray()` shows the only
+in-repo `toByteArray` is `ClassWriter`s, so a name binding would be a wrong edge.
+
+**Receiver typing.** Method-reference operands are no longer bare member reads; primitive array
+bindings carry no class owner (`uses length` no longer gets owner `byte`/`int`); project method
+chains are typed through each declaring type's return (type-scoped, inherited-aware), so
+`p.get().act()` gets its owner while library chains stay owner-less; A-016 leftovers are pinned by
+fixture `a16-leftover-constructs` (suite 125).
+
+**Bridge pairing.** JNI `RegisterNatives` entries and Java `native` declarations now share the
+canonical `Java_<mangled>` ABI key (grouped under one `abi|` key so `ffi`/`abi-link` pair); Kotlin
+Spring controllers compose the class `@RequestMapping` prefix; `@FeignClient` emits a `requests`
+fact rather than a route definition; `retireSynthetic` suppression follows the same pattern-route
+predicate as `pairBridgeFacts` (a pattern `defines` suppresses its legacy row for a concrete
+`requests`); `bridge-links` reads "no such table" without a regex.
+
+Wave-3 ledger: `validation/java-lane/review-2026-12-28/JAVA-WAVE3-LEDGER.md` with reports
+`ROUND3-CORE.md` and `ROUND3-XLANG.md`.

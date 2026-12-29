@@ -254,6 +254,18 @@ export interface DeclarationSpec {
    */
   qualifyTypeWithFile?: boolean
   /**
+   * JAVA-W3-L-018 (wave-3, 2026-12-29): the PACKAGE a compilation unit declares, read from the
+   * tree root (`package org.a;`). When present, THIS is the qualifier for the file's types — a
+   * Java file's `package` declaration is authoritative, not its directory path. `qualifyTypeWithFile`
+   * could only derive FQNs from the path, so a non-Maven layout (`a/Log.java` declaring
+   * `package org.a;`) indexed `a.Log` instead of `org.a.Log`; the Java analyzer's own
+   * "is this imported type outside the project" check (`projectIndex.typeKinds.has("org.a.Log")`)
+   * then missed a project class and claimed it external.
+   * Return `undefined` when the file declares no package (the default package), and the path
+   * suffix rule still applies; return "" likewise.
+   */
+  packageQualifier?: (root: Node) => string | undefined
+  /**
    * Resolve a declaration's KIND from its own node, when the grammar spells TWO DIFFERENT kinds
    * with the SAME node type. `typeNodes` is a static map, so it can only answer a question the
    * grammar already separated — and F# does not separate this one: `type I = abstract member M :
@@ -1231,6 +1243,18 @@ export const JAVA_DECLARATION_SPEC: DeclarationSpec = {
   // TYPE node — is the working half, exactly as it is for cpp.
   baseResolver: javaBaseNames,
   qualifyTypeWithFile: true,
+  // JAVA-W3-L-018: a Java compilation unit's package declaration is the authoritative qualifier
+  // (`package org.a;` in `a/Log.java`). Read from the tree root.
+  packageQualifier: (root: Node): string | undefined => {
+    for (let i = 0; i < root.namedChildCount; i++) {
+      const c = root.namedChild(i)
+      if (c && c.type === "package_declaration") {
+        const id = c.namedChild(0)
+        if (id) return String(id.text ?? "").trim()
+      }
+    }
+    return undefined
+  },
 }
 
 export const FSHARP_DECLARATION_SPEC: DeclarationSpec = {
@@ -1660,6 +1684,10 @@ export function indexTree(root: Node, index: ProjectIndex, spec: DeclarationSpec
    *  reads a different name. */
   const nameOf = (n: Node): string =>
     spec.nameResolver !== undefined ? spec.nameResolver(n, fileName) : (n.childForFieldName("name")?.text ?? "")
+  // JAVA-W3-L-018: the file's OWN package declaration, when the spec supplies one. Resolved once
+  // per tree (not per declaration). Empty/undefined -> fall back to the path-suffix rule below.
+  const declaredPackage: string =
+    spec.packageQualifier !== undefined ? String(spec.packageQualifier(root) ?? "") : ""
   while (stack.length > 0) {
     const { node, owner, scopes } = stack.pop()!
     let nextOwner = owner
@@ -1683,12 +1711,22 @@ export function indexTree(root: Node, index: ProjectIndex, spec: DeclarationSpec
         // directory path plus the declared name. Suffixes rather than one guess at the source root,
         // because the builder is not told where the source root is: `a/b/src/main/java/org/x/Foo.java`
         // yields `org.x.Foo` (a suffix) and also longer forms that simply never match an import.
-        if (spec.qualifyTypeWithFile === true && fileName !== undefined && fileName !== "") {
-          const rel = fileName.split(/[\\/]/).filter((seg) => seg.length > 0)
-          rel.pop() // the file itself
-          for (let i = 0; i < rel.length; i++) {
-            const prefix = rel.slice(i).join(".")
-            if (prefix === "") continue
+        if (spec.qualifyTypeWithFile === true) {
+          // JAVA-W3-L-018: when the file DECLARES a package, that is the qualifier — the path is a
+          // build-layout convention and is wrong for a flat layout. Path suffixes stay as the
+          // fallback only when no package declaration is present.
+          const prefixes: string[] = []
+          if (declaredPackage.length > 0) {
+            prefixes.push(declaredPackage)
+          } else if (fileName !== undefined && fileName !== "") {
+            const rel = fileName.split(/[\\/]/).filter((seg) => seg.length > 0)
+            rel.pop() // the file itself
+            for (let i = 0; i < rel.length; i++) {
+              const prefix = rel.slice(i).join(".")
+              if (prefix !== "") prefixes.push(prefix)
+            }
+          }
+          for (const prefix of prefixes) {
             const qualified = `${prefix}.${name}`
             if (!index.typeKinds.has(qualified)) index.typeKinds.set(qualified, kind)
             index.symbolNames.add(qualified)

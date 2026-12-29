@@ -172,9 +172,13 @@ export type OwnerChannelVerdict = {
  * The pass's decision for ONE edge. `type` must be `calls` or `uses` (the only rows the store
  * channel touches); anything else is `notApplicable` and the caller must fall back to the name model.
  */
+/** The member kinds a READ can name (JAVA-W3-L-016). A `uses` row the analyzer marked as a
+ *  read (`isBareRead`/`isFieldAccess`) names a field/constant, never a method. */
+const READ_MEMBER_KINDS: ReadonlySet<string> = new Set(["property", "constant", "enum_member", "variable"])
+
 export function ownerChannelVerdict(
   pools: OwnerProjectPools,
-  edge: { type: string; target: string; owner: string; srcFile: string; line: number | null },
+  edge: { type: string; target: string; owner: string; srcFile: string; line: number | null; memberRead?: boolean },
 ): OwnerChannelVerdict {
   const allowed = OWNER_FILTER_KINDS[edge.type]
   if (!allowed) return { outcome: "declined", reason: "notApplicable" }
@@ -203,7 +207,19 @@ export function ownerChannelVerdict(
   const candidatesOf = (key: string): { key: string; kind: string }[] =>
     (pools.membersByOwnerKey.get(key)?.get(memberName) ?? []).filter((m) => allowed.has(m.kind))
 
-  const direct = candidatesOf(ownerKey)
+  let direct = candidatesOf(ownerKey)
+  if (direct.length > 1) {
+    // JAVA-W3-L-016 (2026-12-28): a READ (`uses` + the analyzer's own read flags) names a
+    // field/constant when the owner declares BOTH a field and a method of that name
+    // (`isInterface` field + `isInterface()` method). Narrow to the read-kind candidates before
+    // the kind refusal; the refusal still applies to a genuine ambiguity (methods vs
+    // constructors on a `calls` row, where no flag states the member kind).
+    const kinds = new Set(direct.map((m) => m.kind))
+    if (kinds.size > 1 && edge.type === "uses" && edge.memberRead === true) {
+      const readCands = direct.filter((m) => READ_MEMBER_KINDS.has(m.kind))
+      if (readCands.length > 0) direct = readCands
+    }
+  }
   if (direct.length === 1) return { outcome: "resolved", reason: "direct" }
   if (direct.length > 1) {
     const kinds = new Set(direct.map((m) => m.kind))

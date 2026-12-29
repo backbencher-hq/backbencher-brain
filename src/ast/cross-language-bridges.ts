@@ -48,6 +48,7 @@
 import * as Log from "../tool/brain-log"
 import { closeSync, openSync, readFileSync, readSync } from "node:fs"
 import { isNonCodeLanguage } from "./analysis-exclusions"
+import { routeKeyMatches } from "./bridge-contract"
 
 const log = Log.create({ service: "cross-language-bridges" })
 
@@ -286,7 +287,7 @@ export function deriveBridgeEdges(
         .map((r) => String(r.p ?? "").replace(/\\/g, "/"))
         .filter((p) => p.length > 0)
       const selfPairMechanisms = new Set(["subprocess", "generated-code", "import-path", "include-chain"])
-      const groupByKey = new Map<string, { defs: Array<{ sf: string; sl: string }>; reqs: Array<{ sf: string; sl: string }> }>()
+      const groupByKey = new Map<string, { defs: Array<{ sf: string; sl: string; key: string }>; reqs: Array<{ sf: string; sl: string; key: string }> }>()
       const seenMech: Record<string, number> = {}
       for (const f of factRows) {
         seenMech[f.m] = (seenMech[f.m] ?? 0) + 1
@@ -297,27 +298,34 @@ export function deriveBridgeEdges(
           continue
         }
         if (f.role !== "defines" && f.role !== "binds" && f.role !== "requests") continue
-        const gk = `${f.m}|${f.k ?? ""}`
+        // JAVA-W3-X-004 (wave-3, 2026-12-28): the suppression key must follow the SAME rule
+        // `pairBridgeFacts` uses. `http-contract`/`platform-channel` pair by a MATCH PREDICATE
+        // (a pattern definition `GET /api/users/{}` pairs with a concrete request
+        // `GET /api/users/5`), so their contract keys are NOT equal and grouping by exact key
+        // meant the legacy row was never suppressed — it survived beside the new-plane link
+        // (duplicate). Group those two by MECHANISM only, and test the pair with
+        // `routeKeyMatches` below. `message-contract` pairs defines×requests (round-2 fix), not
+        // binds×binds; only the ABI mechanisms (ffi/abi-link) are symmetric binds pairs.
+        const matchByPredicate = f.m === "http-contract" || f.m === "platform-channel"
+        const gk = matchByPredicate ? f.m : `${f.m}|${f.k ?? ""}`
         if (!groupByKey.has(gk)) groupByKey.set(gk, { defs: [], reqs: [] })
         const g = groupByKey.get(gk)!
-        const entry = { sf, sl: String(f.sl ?? "").toLowerCase() }
-        if (f.role === "requests") {
-          // Only http-contract/platform-channel/message-contract join defines × requests.
-          g.reqs.push(entry)
-        } else {
-          // http-contract defines are server-side; ffi/abi-link binds are both sides.
-          if (f.m === "http-contract") g.defs.push(entry)
-          else g.defs.push(entry)
-        }
+        const entry = { sf, sl: String(f.sl ?? "").toLowerCase(), key: String(f.k ?? "") }
+        if (f.role === "requests") g.reqs.push(entry)
+        else g.defs.push(entry)
       }
       for (const [gk, g] of groupByKey) {
-        const m = gk.slice(0, gk.indexOf("|"))
-        const isBindPair = m === "ffi" || m === "abi-link" || m === "message-contract"
+        const m = gk.slice(0, gk.indexOf("|") >= 0 ? gk.indexOf("|") : gk.length)
+        const isBindPair = m === "ffi" || m === "abi-link"
         const reqs = isBindPair ? g.defs : g.reqs
         for (const d of g.defs) {
           for (const r of reqs) {
             if (d.sf === r.sf) continue
             if (d.sl === "" || r.sl === "" || d.sl === r.sl) continue
+            // predicate mechanisms: only a MATCHING route/channel pair is suppressed by the
+            // new plane; a non-matching pair was never linked there and keeps its legacy row.
+            if (m === "http-contract" && !routeKeyMatches(d.key, r.key)) continue
+            if (m === "platform-channel" && d.key !== r.key) continue
             newPlanePairKeys.set(bridgePairKey(m, d.sf, r.sf), 1)
           }
         }
