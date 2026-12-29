@@ -247,6 +247,43 @@ async function main(): Promise<void> {
   check("import_module with a NON-literal name emits no target fact",
     !dynName.some((t: string) => t !== "importlib.py"), JSON.stringify(dynName))
 
+  // PY-R5-XL02: same-file router mounting composes route prefixes.
+  //   FastAPI: app.include_router(router, prefix="/api/v1") + APIRouter(prefix="/users")
+  //            -> GET /api/v1/users/{}.
+  //   Flask:   app.register_blueprint(bp, url_prefix="/api") OVERRIDES the blueprint's own
+  //            url_prefix="/orders" (Flask registration semantics) -> GET /api/list.
+  //   Flask:   a blueprint registered with no url_prefix keeps its own -> GET /orders/list.
+  const routeKeys = async (src: string): Promise<string[]> => {
+    const t: any = await ASTEngine.parseTree("web.py", src)
+    return extractBridgeFacts({ language: "python", filePath: "web.py", content: src, tree: t.tree.rootNode })
+      .filter((f: any) => f.mechanism === "http-contract" && f.role === "defines").map((f: any) => f.contractKey)
+  }
+  const faKeys = await routeKeys(`from fastapi import FastAPI, APIRouter\nrouter = APIRouter(prefix="/users")\n@router.get("/{id}")\ndef get_user(id): ...\napp = FastAPI()\napp.include_router(router, prefix="/api/v1")\n`)
+  check("FastAPI include_router(prefix=) composes with APIRouter(prefix=)",
+    faKeys.includes("GET /api/v1/users/{}"), JSON.stringify(faKeys))
+  const flOverride = await routeKeys(`from flask import Flask, Blueprint\nbp = Blueprint("bp", __name__, url_prefix="/orders")\n@bp.route("/list", methods=["GET"])\ndef list_orders(): ...\napp = Flask(__name__)\napp.register_blueprint(bp, url_prefix="/api")\n`)
+  check("Flask register_blueprint(url_prefix=) overrides the blueprint's own url_prefix",
+    flOverride.includes("GET /api/list") && !flOverride.includes("GET /orders/list"), JSON.stringify(flOverride))
+  const flOwn = await routeKeys(`from flask import Flask, Blueprint\nbp = Blueprint("bp", __name__, url_prefix="/orders")\n@bp.route("/list", methods=["GET"])\ndef list_orders(): ...\napp = Flask(__name__)\napp.register_blueprint(bp)\n`)
+  check("Flask register_blueprint without url_prefix keeps the blueprint's own prefix",
+    flOwn.includes("GET /orders/list"), JSON.stringify(flOwn))
+
+  // PY-R5-XL03: Python HTTP client receivers beyond `requests.get`: a session object bound
+  // from a client constructor (`s = requests.Session()`, `with requests.Session() as s:`,
+  // `c = httpx.Client()`) still issues an http-contract request with a static path.
+  const pySessionFacts = async (src: string): Promise<any[]> => {
+    const t: any = await ASTEngine.parseTree("s.py", src)
+    return extractBridgeFacts({ language: "python", filePath: "s.py", content: src, tree: t.tree.rootNode })
+      .filter((f: any) => f.mechanism === "http-contract" && f.role === "requests")
+  }
+  const sessReq = await pySessionFacts(`import requests\ns = requests.Session()\ns.get("/api/items")\nwith requests.Session() as w:\n    w.post("/api/orders")\n`)
+  check("requests.Session() receivers (assignment and with-block) issue static requests",
+    sessReq.some((f: any) => f.contractKey === "GET /api/items") && sessReq.some((f: any) => f.contractKey === "POST /api/orders"),
+    JSON.stringify(sessReq.map((f: any) => f.contractKey)))
+  const notClient = await pySessionFacts(`obj.get("/api/not-http")\ndef helper(x): pass\nhelper.get("/api/x")\n`)
+  check("an arbitrary receiver's .get('/...') is NOT a Python HTTP request",
+    notClient.length === 0, JSON.stringify(notClient.map((f: any) => f.contractKey)))
+
   // Negative (TypeScript lane, TS-B3-001 class): a CLIENT call `api.get('/x')` is a request,
   // never a route DEFINITION — a definition needs a handler argument (`app.get('/x', h)`).
   // A definition fact here would register the client function as the server side and make a

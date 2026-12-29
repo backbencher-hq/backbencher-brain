@@ -911,6 +911,69 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
       prefixByVar.set(String(left.text ?? ""), pref.strings[0]!)
     }
   })
+  // PY-R5-XL02: mounted routers declared in the SAME FILE.
+  //   FastAPI: `app.include_router(router, prefix="/api/v1")` — the prefix COMPOSES with the
+  //   router's own `APIRouter(prefix="/items")`, so a route on `router` is served at
+  //   `/api/v1/items/...`.
+  //   Flask: `app.register_blueprint(bp, url_prefix="/api")` — an explicit registration
+  //   `url_prefix` OVERRIDES the blueprint's own `Blueprint(..., url_prefix="/orders")`
+  //   (Flask BlueprintSetupState: options.get("url_prefix") or blueprint.url_prefix); without
+  //   one the blueprint's own prefix applies. Nested registrations compose with the parent's.
+  //   Cross-file mounting (`from .routes import router` then `app.include_router(router, ...)`)
+  //   is NOT derivable from this file alone and is a documented limit (no guess).
+  type PyMount = { parent: string; child: string; explicit: string; kind: "fastapi" | "flask" }
+  const mounts: PyMount[] = []
+  walk(root, (node) => {
+    if (node.type !== "call") return
+    const kids = childNodes(node)
+    const callee = kids[0]
+    if (!callee || callee.type !== "attribute") return
+    const parts = childNodes(callee)
+    const prop = String(parts[parts.length - 1]?.text ?? "")
+    if (prop !== "include_router" && prop !== "register_blueprint") return
+    const parentVar = String(parts[0]?.text ?? "")
+    if (!parentVar) return
+    const argList = kids[1]
+    if (!argList) return
+    const first = childNodes(argList)[0]
+    if (!first || first.type !== "identifier") return
+    const childVar = String(first.text ?? "")
+    const kw = pythonKeywordArgs(argList)
+    const explicit = (kw.get("prefix") ?? kw.get("url_prefix"))?.strings[0] ?? ""
+    if (explicit !== "" && !explicit.startsWith("/")) return
+    mounts.push({ parent: parentVar, child: childVar, explicit, kind: prop === "include_router" ? "fastapi" : "flask" })
+  })
+  /** Effective prefixes for a router var. A recursive walk over the mount graph: a router
+   *  can be mounted more than once (release prefixes / nested blueprints), so the result is
+   *  a set; a cycle is cut (a router cannot mount itself, and if source says so we refuse). */
+  const effectivePrefixes = (variable: string, visiting: Set<string> = new Set()): string[] => {
+    if (visiting.has(variable)) return []
+    const own = prefixByVar.get(variable) ?? ""
+    const incoming = mounts.filter((m) => m.child === variable)
+    if (incoming.length === 0) return [own]
+    const next = new Set(visiting)
+    next.add(variable)
+    const result = new Set<string>()
+    for (const m of incoming) {
+      const parentEffective = effectivePrefixes(m.parent, next)
+      // `composePythonRoutePrefix("", "")` = "" (no prefix) — pass through the empty side.
+      const compose = (a: string, b: string): string => {
+        if (a === "") return b
+        if (b === "") return a
+        return composePythonRoutePrefix(a, b)
+      }
+      if (m.kind === "fastapi") {
+        for (const pe of parentEffective) result.add(compose(compose(pe, m.explicit), own))
+      } else if (m.explicit !== "") {
+        // Flask: registration url_prefix overrides the blueprint's own prefix.
+        for (const pe of parentEffective) result.add(compose(pe, m.explicit))
+      } else {
+        // Flask: no registration prefix -> the blueprint's own prefix, under the parent's.
+        for (const pe of parentEffective) result.add(compose(pe, own))
+      }
+    }
+    return [...result]
+  }
   // Decorators: @app.route('/x', methods=['POST'])
   // PY-R3-06: EVERY decorator on a decorated_definition is read, not only the first. A
   // route decorator that is not first (`@auth_required` then `@bp.route("/secret")`) was
@@ -936,25 +999,28 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
         const argList = kids[1]
         const lits = argList ? stringLiterals(argList) : []
         if (lits.length === 0) continue
-        const composed = composePythonRoutePrefix(prefixByVar.get(recv) ?? "", lits[0]!)
-        const path = normalizeBridgeRoutePath(composed)
-        if (!path) continue
-        let methods: string[] = []
-        if (prop !== "route") methods = [prop.toUpperCase()]
-        else methods = httpMethodsFromArgs(argList)
-        if (methods.length === 0) methods = ["GET"]
-        for (const method of methods) {
-          out.push({
-            mechanism: "http-contract",
-            role: "defines",
-            evidenceKind: "ast",
-            certainty: "declared",
-            from: { kind: "route", name: path, method, file: filePath, line: dec.startPosition?.row + 1 },
-            to: { kind: "symbol", name: handler, file: filePath, line: fn.startPosition?.row + 1 },
-            contractKey: routeContractKey(method, path) ?? undefined,
-            witness: `@${recv ? recv + "." : ""}${prop}(${JSON.stringify(lits[0])})${prefixByVar.get(recv) ? ` under ${JSON.stringify(prefixByVar.get(recv))}` : ""} on ${handler}`,
-            line: dec.startPosition?.row + 1,
-          })
+        const prefixes = effectivePrefixes(recv)
+        for (const prefix of prefixes) {
+          const composed = composePythonRoutePrefix(prefix, lits[0]!)
+          const path = normalizeBridgeRoutePath(composed)
+          if (!path) continue
+          let methods: string[] = []
+          if (prop !== "route") methods = [prop.toUpperCase()]
+          else methods = httpMethodsFromArgs(argList)
+          if (methods.length === 0) methods = ["GET"]
+          for (const method of methods) {
+            out.push({
+              mechanism: "http-contract",
+              role: "defines",
+              evidenceKind: "ast",
+              certainty: "declared",
+              from: { kind: "route", name: path, method, file: filePath, line: dec.startPosition?.row + 1 },
+              to: { kind: "symbol", name: handler, file: filePath, line: fn.startPosition?.row + 1 },
+              contractKey: routeContractKey(method, path) ?? undefined,
+              witness: `@${recv ? recv + "." : ""}${prop}(${JSON.stringify(lits[0])})${prefix ? ` under ${JSON.stringify(prefix)}` : ""} on ${handler}`,
+              line: dec.startPosition?.row + 1,
+            })
+          }
         }
       }
       return
@@ -972,7 +1038,17 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
       } else if (callee.type === "identifier") {
         recv = String(callee.text ?? "")
       }
-      if (!clientMethods.has(prop) || !/^(requests|httpx|session|client|http)$/i.test(recv)) return
+      // PY-R5-XL03: a Python HTTP client is not only `requests.get`: a session/client object
+      // created from a client constructor (`s = requests.Session()`,
+      // `with requests.Session() as s:`, `c = httpx.Client()`, `aiohttp.ClientSession()`) is
+      // the receiver in real code, and `self.session.get(...)` is the common attribute spelling.
+      // A variable is accepted when the SAME file assigned it from a client constructor (same
+      // AST evidence rule as the router prefix), or when its final attribute segment names a
+      // client. The path still has to be a static literal beginning with `/`.
+      const clientVars = pythonHttpClientVars(root)
+      const recvLeaf = recv.includes(".") ? recv.slice(recv.lastIndexOf(".") + 1) : recv
+      const recvKnown = /^(requests|httpx|session|client|http)$/i.test(recv) || clientVars.has(recv) || clientVars.has(recv.split(".")[0] ?? "") || /^(session|client|http|https)$/i.test(recvLeaf)
+      if (!clientMethods.has(prop) || !recvKnown) return
       const argList = kids[1]
       // PY-R4-XL02: a STATIC literal path only — see pythonStaticPathArg.
       const lit = argList ? pythonStaticPathArg(argList) : null
@@ -993,6 +1069,43 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
       })
     }
   })
+}
+
+/** Variables in this file bound to a Python HTTP client constructor:
+ *  `s = requests.Session()`, `with requests.Session() as s:`, `c = httpx.Client()`,
+ *  `c = httpx.AsyncClient()`, `s = aiohttp.ClientSession()`, and the bare-imported
+ *  `Session()` / `Client()` spellings. AST only: the RHS call's callee is inspected. */
+const PY_HTTP_CLIENT_CTOR = /^(?:requests\.(?:Session|session)|httpx\.(?:Client|AsyncClient)|aiohttp\.ClientSession|Session|Client|AsyncClient)$/
+function pythonHttpClientVars(root: TSNode): Set<string> {
+  const out = new Set<string>()
+  const isClientCtorCall = (call: TSNode | null): boolean => {
+    if (!call || call.type !== "call") return false
+    const callee = childNodes(call)[0]
+    return PY_HTTP_CLIENT_CTOR.test(String(callee?.text ?? ""))
+  }
+  walk(root, (node) => {
+    if (node.type === "assignment") {
+      const kids = childNodes(node)
+      const left = kids[0]
+      const right = kids[1]
+      if (left && left.type === "identifier" && isClientCtorCall(right)) out.add(String(left.text ?? ""))
+      return
+    }
+    if (node.type === "with_item") {
+      // `with requests.Session() as s:` — the `as_pattern` carries the call and the target.
+      const asPat = childNodes(node).find((c) => c.type === "as_pattern")
+      if (!asPat) return
+      const ak = childNodes(asPat)
+      const call = ak.find((c) => c.type === "call")
+      const target = ak.find((c) => c.type === "as_pattern_target")
+      if (!call || !target) return
+      if (!isClientCtorCall(call)) return
+      const id = childNodes(target).find((c) => c.type === "identifier") ?? target
+      const nm = String(id.text ?? "").trim()
+      if (nm) out.add(nm)
+    }
+  })
+  return out
 }
 
 /** `methods=[...]` from the AST: the keyword argument's VALUE is a list whose
