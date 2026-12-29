@@ -3629,19 +3629,43 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
     }
 
-    if (text.includes("#[test]") || text.includes("#[cfg(test)") || text.includes("#[tokio::test")) {
+    // RUST-W4-S-05 (wave 4): classify by the attribute's own NAME, never a substring of its
+    // arguments — `#[allow(deprecated)]` is an allow, not a deprecated API; `#[doc = "derives"]`
+    // is a doc, not a derive; `#[serde(rename = "must_use")]` is a serde rename. The name of an
+    // `attribute_item` is the first identifier after `#[` (bare or a path root).
+    const attrName = ((): string => {
+      const open = text.indexOf("#[")
+      if (open < 0) return ""
+      let i = open + 2
+      while (i < text.length) {
+        const ch = text[i]!
+        if (ch === " " || ch === "\t" || ch === "\n" || ch === "\r") { i++; continue }
+        break
+      }
+      let j = i
+      while (j < text.length) {
+        const ch = text[j]!
+        const ok = (ch >= "a" && ch <= "z") || (ch >= "A" && ch <= "Z") || (ch >= "0" && ch <= "9") || ch === "_" || ch === ":" || ch === "$"
+        if (!ok) break
+        j++
+      }
+      return text.slice(i, j)
+    })()
+    const attrRoot = attrName.split("::")[0]!
+    const attrLeaf = attrName.split("::").pop()!
+    if (attrName === "test" || (attrRoot === "cfg" && text.includes("test")) || attrRoot === "tokio" && attrLeaf === "test") {
       if (!ctx.metadata.patterns) ctx.metadata.patterns = []
       if (ctx.metadata.patterns.indexOf("Testing") === -1) ctx.metadata.patterns.push("Testing")
     }
-    if (text.includes("derive")) {
+    if (attrName === "derive") {
       if (!ctx.metadata.patterns) ctx.metadata.patterns = []
       if (ctx.metadata.patterns.indexOf("Derive Macros") === -1) ctx.metadata.patterns.push("Derive Macros")
     }
-    if (text.includes("must_use")) {
+    if (attrName === "must_use") {
       if (!ctx.metadata.patterns) ctx.metadata.patterns = []
       if (ctx.metadata.patterns.indexOf("Must Use") === -1) ctx.metadata.patterns.push("Must Use")
     }
-    if (text.includes("deprecated")) {
+    if (attrName === "deprecated") {
       if (!ctx.metadata.patterns) ctx.metadata.patterns = []
       if (ctx.metadata.patterns.indexOf("Deprecated API") === -1) ctx.metadata.patterns.push("Deprecated API")
     }
