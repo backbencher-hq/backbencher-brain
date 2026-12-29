@@ -111,6 +111,23 @@ attach workspace rows before this pass could label them external); it only selec
   `reasonCode: name-bound-in-a-local-scope-...`; the policy is already a by-design standalone
   claim in `binding-policy-taxonomy.ts` (registered), so these are correctly counted and need
   no relabel. Samples: `setup` 21, `useTree` 21, `useSelect` 20, `load` 16 — local functions.
+  Probe `store4-tlb-check.ts`: of the 1,394 rows, **0** have a leaf that is ALSO imported by the
+  same file, so there is no local-const-of-imported-value class to track; the bucket is genuine
+  local bindings.
+- **TS-R-055 residual 244 workspace rows** after the pass: `@element-plus/utils` 219
+  (`isArray` 71, `isFunction` 51, `isString` 33, `isObject` 28, `hasOwn` 17, …). These are
+  re-exported by `packages/utils/types.ts` FROM `@vue/shared`, an external package: the workspace
+  entry `packages/utils/index.ts` does `export * from './types'`, the star walk reaches
+  `types.ts`, and `types.ts`'s clause for `isArray` names external `@vue/shared` (no project
+  declaration) — so these stay external, correctly. `@element-plus/build-utils` 12 and
+  `@element-plus/build-constants` 3 are workspace members (`internal/*`, declared in
+  `pnpm-workspace.yaml`) whose `package.json#main`/`module`/`types` point at `dist/...` (not
+  indexed) while the source entry is `src/index.ts`; the candidate probe only tries
+  `base`, `base/index.*`, so no entry file is found. No `src/index.ts` fallback was added
+  (conservative: a manifest heuristic, left open). Then `@element-plus/constants` 5,
+  `@element-plus/icons-vue` 4 (external), `@element-plus/locale/lang/en` 1.
+  Total unresolved workspace rows 244 (912 before), of which 232 genuinely external
+  (`@vue/shared` re-exports + icon package) and 12 resolvable only with a `src/` entry probe.
 
 ## Open items
 
