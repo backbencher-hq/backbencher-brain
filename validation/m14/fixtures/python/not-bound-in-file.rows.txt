@@ -52,10 +52,8 @@ calls	otp/lib/asn1/test/asn1_SUITE_data/From.py	From	FROM	bare-name-callee
 calls	otp/lib/asn1/test/asn1_SUITE_data/Import.py	Import	ccitt	bare-name-callee
 calls	otp/lib/asn1/test/asn1_SUITE_data/Import.py	Import	roving	bare-name-callee
 references	otp/lib/asn1/test/asn1_SUITE_data/Int.py	Int	int11	annotation-type
-references	otp/lib/asn1/test/asn1_SUITE_data/Int.py	Int	correct	annotation-type
 calls	otp/lib/asn1/test/asn1_SUITE_data/LargeConstraints.py	LargeConstraints	bsl	bare-name-callee
 calls	otp/lib/asn1/test/asn1_SUITE_data/MAP-commonDataTypes.py	MAP_commonDataTypes	organization	bare-name-callee
-calls	otp/lib/asn1/test/asn1_SUITE_data/MAP-commonDataTypes.py	MAP_commonDataTypes	CommonDataTypes	bare-name-callee
 calls	otp/lib/asn1/test/asn1_SUITE_data/MAP-commonDataTypes.py	MAP_commonDataTypes	SIZE	bare-name-callee
 references	otp/lib/asn1/test/asn1_SUITE_data/MAP-commonDataTypes.py	MAP_commonDataTypes	SIZE	annotation-type
 references	otp/lib/asn1/test/asn1_SUITE_data/MAP-commonDataTypes.py	MAP_commonDataTypes	TBCD	annotation-type
