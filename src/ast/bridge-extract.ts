@@ -2685,7 +2685,9 @@ function extractHtmlResourceFacts(root: TSNode, filePath: string, out: BridgeFac
  */
 function extractStylesheetImportFacts(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
   walk(root, (n) => {
-    if (n.type !== "import_statement" && n.type !== "use_statement") return
+    // CSS `@import` + SCSS `@use` and `@forward` (a forwarded module is one the file's consumers
+    // load; the node type is `forward_statement` in the scss grammar).
+    if (n.type !== "import_statement" && n.type !== "use_statement" && n.type !== "forward_statement") return
     for (const l of stringLiterals(n)) {
       const spec = l.trim()
       if (spec === "" || spec.startsWith("//") || spec.includes(":")) continue

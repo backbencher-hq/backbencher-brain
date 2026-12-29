@@ -54,6 +54,8 @@ const scss = `@use "./mixins";\n@import "theme";\n`
 const sf = await factsOf("main.scss", "scss", scss)
 check("scss @use emits import-path -> ./mixins", sf.some((f: any) => f.to?.name === "./mixins"), JSON.stringify(sf))
 check("scss @import emits import-path -> theme", sf.some((f: any) => f.to?.name === "theme"), JSON.stringify(sf))
+const fwd = await factsOf("fwd.scss", "scss", `@forward "./tokens";\n`)
+check("scss @forward emits import-path -> ./tokens", fwd.some((f: any) => f.mechanism === "import-path" && f.to?.name === "./tokens"), JSON.stringify(fwd))
 const cssNeg = `/* @import "./reset.css"; */\n.btn { color: red; }\n`
 const cn = await factsOf("neg.css", "css", cssNeg)
 check("css comment-only import yields no fact", cn.length === 0, JSON.stringify(cn))
