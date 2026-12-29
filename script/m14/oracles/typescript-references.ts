@@ -326,6 +326,30 @@ function insideNamedDeclaration(n: any): boolean {
  * class body is the function-scoped surface (`uses` only), which is what the one-label ruling is
  * about.
  */
+/**
+ * True when the mention sits inside the `type_arguments` of an unannotated variable declarator's
+ * INITIALIZER and is therefore owned by that declarator (`const w = wrap<Baz>()` -> `w -> Baz`,
+ * fixture `instantiation-refs`). The enclosing declaration must not collect it again.
+ */
+function insideDeclaratorTypeArgs(n: any): string | null {
+  let cur = n?.parent
+  let sawTypeArgs = false
+  while (cur) {
+    if (cur.type === "type_arguments") sawTypeArgs = true
+    if (cur.type === "variable_declarator") {
+      if (!sawTypeArgs) return null
+      if (cur.childForFieldName?.("type") != null) return null
+      const nm = cur.childForFieldName?.("name")
+      if (nm && nm.type === "variable_declarator") return null
+      const txt = String(nm?.text ?? "")
+      return isIdentifierText(txt) ? txt : null
+    }
+    if (cur.type === "function_declaration" || cur.type === "method_definition" || cur.type === "statement_block" || cur.type === "program") return null
+    cur = cur.parent
+  }
+  return null
+}
+
 function declarationOwnedTypeSurface(n: any): boolean {
   let cur = n?.parent
   while (cur) {
@@ -663,8 +687,11 @@ export function deriveTypeScriptReferencesTruth(root: any): TruthEdge[] {
         !keepsBothSurfaces &&
         insideNamedDeclaration(n) &&
         !declarationOwnedTypeSurface(n)
+      const declaratorTypeArgOwner = insideDeclaratorTypeArgs(n)
+      const ownedByAnotherDeclarator = declaratorTypeArgOwner !== null && declaratorTypeArgOwner !== sourceName
       const mentionable =
         surfaceOk &&
+        !ownedByAnotherDeclarator &&
         name !== sourceName &&
         !childBound.has(name) &&
         (typeSurface ? !PRIMITIVES.has(name) : declared.has(name)) &&
@@ -762,6 +789,43 @@ export function deriveTypeScriptReferencesTruth(root: any): TruthEdge[] {
       const fp = paramNodeOf(n)
       if (fp) for (const b of paramNames(fp)) bound.add(b)
       for (const c of named(n)) collect(c, name!, new Set(bound))
+    } else if (
+      n.type === "variable_declarator" &&
+      name !== null &&
+      isIdentifierText(name) &&
+      n.childForFieldName?.("type") == null && // an annotated declarator is handled above
+      (() => {
+        // GENERIC CALL TYPE ARGUMENTS IN AN INITIALIZER belong to the DECLARATOR, not to the
+        // enclosing declaration: `const w = wrap<Baz>(qux)` is `w -> Baz`, pinned by
+        // `instantiation-refs` ("wrap<Baz>(qux) ... The type argument Baz is a type reference
+        // from w"), and the analyzer publishes `references w -> Baz` (plus the uses row). The
+        // oracle only made a function-valued declarator a source, so every
+        // `const props = defineProps<{...}>()`-style generic type argument was missing from the
+        // truth and the analyzer's reads counted unexplained (element-plus configProviderProps
+        // Language / ButtonConfigContext / ... 7 rows in one file).
+        const v = n.childForFieldName?.("value")
+        let found = false
+        const scan = (x: any): void => {
+          if (!x || found) return
+          if (x.type === "type_arguments") { found = true; return }
+          for (const c of named(x)) scan(c)
+        }
+        scan(v)
+        return found
+      })()
+    ) {
+      becameSource = name
+      const bound = new Set<string>()
+      // ONLY the type-argument mentions of the initializer: the value reads in the initializer
+      // stay with the enclosing declaration (`f -> qux`, not `w -> qux` — measured; collecting
+      // the whole declarator also invented `w -> qux` and a duplicate `f -> Baz`).
+      const collectTypeArgs = (x: any): void => {
+        if (!x) return
+        if (x.type === "type_arguments") { collect(x, name!, new Set(bound)); return }
+        if (x.type === "arrow_function" || x.type === "function_expression" || x.type === "function_declaration") return
+        for (const c of named(x)) collectTypeArgs(c)
+      }
+      collectTypeArgs(n.childForFieldName?.("value"))
     } else if (owner && OWNED_BY_OWNER.has(n.type)) {
       // A field or property signature is owned by its class/interface, so its
       // mentions are made by the owner. Nothing ELSE is re-walked here: an
