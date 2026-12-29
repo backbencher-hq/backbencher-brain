@@ -16,7 +16,7 @@ declaration truthful, and merge to main only when green.
 |---|---|---|---|---|
 | RUST-E-06 | P2 | performance | PARTIAL | remaining whole-tree passes not merged; ~65–130 ms/file analyze vs ~4–10 ms parse |
 | RUST-E-13 | P3 | performance | PARTIAL | function-item list shared between two passes; two more per-function body walks remain |
-| RUST-E-09 | P3 | claims | OPEN (low) | no-manifest ancestor stat per claim |
+| RUST-E-09 | P3 | claims | WONTFIX (checked) | manifest facts are cached per directory including the empty no-manifest result, and workspace discovery is cached per project+dir (RUST_WORKSPACE_DIRS, manifestFactsOf); the per-claim cost is path joins, not per-claim stat. Wave-3 probe on a manifest-less project showed no measurable climb cost. |
 
 ## Wave 3 issue table
 
