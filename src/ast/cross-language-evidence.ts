@@ -546,14 +546,49 @@ function markImportPathEdges(
 
   // Import rows per source file. Cached: a file with many cross-family edges has
   // one import list, not one per edge.
-  const importsByFile = new Map<string, string[]>()
-  const importsOf = (fileId: string): string[] => {
+  const importsByFile = new Map<string, Array<{ spec: string; mount: string[] }>>()
+  /** Inline-module mounts stored on the `imports` relationship rows (RUST-W3-X-12, wave 3):
+   *  `mod a { mod b { use super::util::T; } }` carries moduleMount "a::b" on the row. The
+   *  specifier in brain_import has no mount, so without this a `super::`/`self::` inside an
+   *  inline module resolved from the file's directory and could name the wrong module file. */
+  const mountsByFile = new Map<string, Map<string, string[]>>()
+  const mountsForFile = (fileId: string): Map<string, string[]> => {
+    const cached = mountsByFile.get(fileId)
+    if (cached) return cached
+    const out = new Map<string, string[]>()
+    try {
+      const rows = rawDb
+        .prepare(
+          `SELECT json_extract(r.metadata, '$.module') AS spec,
+                  json_extract(r.metadata, '$.moduleMount') AS mount
+             FROM brain_relationship r
+             JOIN brain_symbol s ON s.id = r.source_symbol_id
+            WHERE r.project_id = ? AND r.relationship_type = 'imports' AND s.file_id = ?
+              AND json_extract(r.metadata, '$.moduleMount') IS NOT NULL`,
+        )
+        .all(projectId, fileId) as Array<{ spec: string | null; mount: string | null }>
+      for (const r of rows) {
+        if (typeof r.spec !== "string" || typeof r.mount !== "string" || r.mount.length === 0) continue
+        const parts = r.mount.split("::").filter((x) => x.length > 0)
+        if (parts.length > 0) out.set(r.spec, parts)
+      }
+    } catch {
+      // A store without the metadata column simply has no mounts.
+    }
+    mountsByFile.set(fileId, out)
+    return out
+  }
+  const importsOf = (fileId: string): Array<{ spec: string; mount: string[] }> => {
     const cached = importsByFile.get(fileId)
     if (cached) return cached
     const rows = rawDb
       .prepare(`SELECT import_path AS p FROM brain_import WHERE file_id = ?`)
       .all(fileId) as Array<{ p: string }>
-    const list = rows.map((r) => r.p).filter((p) => typeof p === "string" && p.length > 0)
+    const mounts = mountsForFile(fileId)
+    const list = rows
+      .map((r) => r.p)
+      .filter((p) => typeof p === "string" && p.length > 0)
+      .map((spec) => ({ spec, mount: mounts.get(spec) ?? [] }))
     importsByFile.set(fileId, list)
     return list
   }
@@ -672,8 +707,8 @@ function markImportPathEdges(
     const cached = resolvedTargetsCache.get(sourceFileId)
     if (cached) return cached
     const out = new Set<string>()
-    for (const spec of importsOf(sourceFileId)) {
-      const candidates = resolveSpecifierCandidates(spec, sourceRelPath, declaredModules, (p) => idByRelPath.has(p))
+    for (const { spec, mount } of importsOf(sourceFileId)) {
+      const candidates = resolveSpecifierCandidates(spec, sourceRelPath, declaredModules, (p) => idByRelPath.has(p), mount)
       // JVM dotted import (unique file match only) — searched BEFORE the path arms because a
       // dotted package is resolved by the file tree, not by relative paths.
       const jvmHits = jvmPathIndex.get(spec.trim().replace(/;$/, "").replace(/\*/g, "").replace(/\.$/, ""))
@@ -753,8 +788,8 @@ function markImportPathEdges(
       else filesByBasename.set(base, [id])
     }
   }
-  const resolveChainSpecifier = (spec: string, importerRelPath: string): string[] => {
-    const pathBased = resolveSpecifierCandidates(spec, importerRelPath, declaredModules, (p) => idByRelPath.has(p))
+  const resolveChainSpecifier = (spec: string, importerRelPath: string, mount: string[] = []): string[] => {
+    const pathBased = resolveSpecifierCandidates(spec, importerRelPath, declaredModules, (p) => idByRelPath.has(p), mount)
       .map((p) => idByRelPath.get(p))
       .filter((id): id is string => typeof id === "string")
     if (pathBased.length > 0) return pathBased
@@ -807,8 +842,8 @@ function markImportPathEdges(
     if (cached) return cached
     const out: string[] = []
     const dedup = new Set<string>()
-    for (const spec of importsOf(fileId)) {
-      for (const id of resolveChainSpecifier(spec, relPath)) {
+    for (const { spec, mount } of importsOf(fileId)) {
+      for (const id of resolveChainSpecifier(spec, relPath, mount)) {
         if (dedup.has(id)) continue
         dedup.add(id)
         out.push(id)
@@ -1068,6 +1103,12 @@ export function resolveSpecifierCandidates(
    * candidates rather than one root.
    */
   hasFile?: (relPath: string) => boolean,
+  /**
+   * The Rust INLINE-MODULE MOUNT of the specifier (outermost first), e.g. ["a","b"] for a
+   * `use super::util::T;` inside `mod a { mod b { … } }` in one file (RUST-W3-X-12). Empty for
+   * every other specifier and for file-scope uses.
+   */
+  mount: readonly string[] = [],
 ): string[] {
   const out: string[] = []
   const push = (p: string) => {
@@ -1118,6 +1159,21 @@ export function resolveSpecifierCandidates(
         const stem = base === "" ? segs.join("/") : `${base}/${segs.join("/")}`
         push(`${stem}.rs`)
         push(`${stem}/mod.rs`)
+      }
+      // RUST-W3-X-12: an inline-module mount changes what `self::`/`super::` anchors on. Mirror
+      // `rustModuleFileCandidates`' arithmetic: for `mod a { mod b { use super::util::T } }` in
+      // `src/m.rs` (mount a::b, dir src): `super::util` -> src/a/util.{rs,mod.rs};
+      // `self::util` -> src/a/b/util.{rs,mod.rs}; a one-segment path names an item (refused).
+      const mountSegs = mount.filter((x) => typeof x === "string" && x.length > 0)
+      if (mountSegs.length > 0 && (rootWord === "self" || rootWord === "super")) {
+        if (eff.length < 2) return out
+        const tail = eff.slice(1)
+        const baseParts = rootWord === "self"
+          ? [importerDir, ...mountSegs]
+          : [importerDir, ...mountSegs.slice(0, -1)]
+        const base = baseParts.filter((x) => x.length > 0).join("/")
+        emitUnder(base, tail)
+        return out
       }
       if (rootWord === "crate") {
         const segs = segmentsAfter(1)
