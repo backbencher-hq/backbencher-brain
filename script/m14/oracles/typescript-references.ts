@@ -350,7 +350,7 @@ function insideDeclaratorTypeArgs(n: any): string | null {
   return null
 }
 
-function declarationOwnedTypeSurface(n: any): boolean {
+export function declarationOwnedTypeSurface(n: any): boolean {
   let cur = n?.parent
   while (cur) {
     const t = String(cur.type ?? "")
