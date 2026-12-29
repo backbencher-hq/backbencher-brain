@@ -115,7 +115,7 @@ Owner channel / gates (lead):
 | ID | Sev | Area | Issue | Evidence | State |
 |---|---|---|---|---|---|
 | JAVA-W3-L-017 | P2 | resolution seam | The `importedFrom` seam the analyzer publishes on type-shaped references was NOT CONSUMED by any store strategy: `import org.a.Log; Log log;` with two `Log` classes stayed unresolved, and the eager lookup bound it by luck (org.a when the first symbol sorted there, NULL when it sorted elsewhere — the import was never consulted). | probe `.tmp-java-w3/impf3` Maven layout: before unresolved; after `target_symbol_id = a/Log.java:Log:2`, `bindingBasis = r1-imported-from`. Flat-layout probe exposed a second issue (L-018). | FIXED `(this commit)` — `r1-imported-from` strategy in `resolveRelationships`: exact `_res_qname.qualified_name = importedFrom` match, before the name passes, binds only when the project declares that qualified name. |
-| JAVA-W3-L-018 | P2 | project index / Java packages | `ProjectIndex` `qualifyTypeWithFile` derives a Java type's FQN from the FILE PATH, but a Java file's `package` declaration is authoritative. In a non-Maven layout (`a/Log.java` declaring `package org.a;`) the index holds `a.Log`, not `org.a.Log` — so the analyzer's own "imported type is outside the project" check (`projectIndex.typeKinds.has(path)`) misses a project class and the `importedBinding` claim marks it external (`declared-external-import`, `isExternalTarget:1`). In the Maven layout (`src/main/java/org/a/Log.java`) the path suffix matches the package and everything works. | probe `.tmp-java-w3/impf2` (flat) vs `impf3` (Maven): flat → row refused `declared-external-import`; Maven → bound `r1-imported-from` and resolved. | OPEN — fix belongs in `src/ast/project-index.ts` (`JAVA_DECLARATION_SPEC` / the qualifier must read the `package` declaration node for Java, as the analyzer's `qualifiedName` already does); shared file, next pass. |
+| JAVA-W3-L-018 | P2 | project index / Java packages | `ProjectIndex` `qualifyTypeWithFile` derives a Java type's FQN from the FILE PATH, but a Java file's `package` declaration is authoritative. In a non-Maven layout (`a/Log.java` declaring `package org.a;`) the index holds `a.Log`, not `org.a.Log` — so the analyzer's own "imported type is outside the project" check (`projectIndex.typeKinds.has(path)`) misses a project class and the `importedBinding` claim marks it external (`declared-external-import`, `isExternalTarget:1`). In the Maven layout (`src/main/java/org/a/Log.java`) the path suffix matches the package and everything works. | probe `.tmp-java-w3/impf2` (flat) vs `impf3` (Maven): flat → row refused `declared-external-import`; Maven → bound `r1-imported-from` and resolved. | FIXED `783414c02` — `packageQualifier` hook in `project-index.ts`; `JAVA_DECLARATION_SPEC` reads the `package_declaration`; flat layout probe now binds `r1-imported-from` |
 
 ## Open after wave 3
 
@@ -124,3 +124,25 @@ Owner channel / gates (lead):
 - **C-004** — library fluent chains have no safe analyzer-side owner (no JDK signature table).
 - **C-005 (wave-3 id, nested `Outer.Inner` receiver)** — dotted owners dropped by A-004; resolving an
   in-file nested type leaf when unique is a possible low-priority follow-up.
+
+
+## After arm (2026-12-29)
+
+Whole-population arm after wave-3 (`.tmp-java-w3/arm-w3-after.txt`, before L-017/L-018):
+
+| row | before | after |
+| --- | ---: | ---: |
+| edges | 1,539,757 | 1,539,312 |
+| resolved | 663,228 | **663,827** (+599) |
+| ambiguous | 166,667 | 167,066 |
+| unresolved | 141,585 | **140,142** (−1,443) |
+| residual | 308,252 | **307,208** (−1,044) |
+| extOK | 565,377 | 565,377 |
+
+Per kind: `uses` resolved 73,249 → **73,919** (+670, unresolved 3,569 → 2,059) — the pattern-binder and
+method-reference fixes; `calls` resolved 143,268 → 143,197 (−71), unresolved 88,004 → 88,071.
+`references`, `decorates`, `instantiates`, `overrides`, `imports`, `exports`, `extends`, `implements`
+unchanged. Owner channel: resolved 159,561 → 160,180; kindAmbiguous 969 → 0 (L-016 fixed).
+
+L-017 (`r1-imported-from`) and L-018 (package qualifier) land AFTER this arm; their effect is
+store-side (the gate models per-file resolution) and was verified by the two-layout probes.
