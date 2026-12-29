@@ -52,3 +52,8 @@ contains 1026/1026, imports 591/255, references 565/267, decorates 142/5, overri
 extends 63/43, instantiates 35/35, exports 25/25, implements 3/0.
 Wave-5 gains so far: +2 calls, +2 uses via indexed/NamedTuple/isinstance/chained-typed-root
 owner evidence (the corpus exercises only a few shapes of each).
+
+## Wave-5 cross-language on requests
+import-path facts 279 (round-5 start) -> 284 (after py-xl's PY-R5-XL01 import-path shapes:
+bare-dot `from . import x`, star, multi-name, importlib.import_module literals).
+No cross-family Python links on requests (no second language pairs by contract).
