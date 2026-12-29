@@ -59,6 +59,12 @@ the analyzer's embedded-polyglot path still covers their internal imports.
 `fetch('https://external.example.com/api/ext')` emits request `/api/ext`, which pairs with a local
 `@app.route('/api/ext')` in a 2-file probe (probe `.tmp-report/htmlprobe.mts` / `htmlb.mts`). The
 legacy pass does this deliberately — `normalizeRoutePath` strips the host ("The host is not part of
-the contract") — and every lane's route facts use the same normaliser. Changing it is a shared
-contract decision (a host is the only evidence that a request is NOT for the local server), so it
-is recorded here rather than changed unilaterally.
+the contract") — and every lane's route facts use the same normaliser.
+
+IMPORTANT NUANCE (measured in the routes fixture): `validation/cross-language-fixtures/routes/client.ts`
+PINS `fetch('http://localhost:5000/api/a')` → `get_a` (verify.mts case 31), so the host-strip is the
+intended contract for a LOCAL server. The residual wrong-claim risk is only a NON-local host
+(`external.example.com`) pairing with a local route. A narrow safe fix would strip the host only
+when it is localhost/127.0.0.1/::1 and keep (or refuse) a foreign host; that changes the shared
+normaliser for every lane, so it is a contract decision recorded here rather than changed by the
+JS/XL wave.

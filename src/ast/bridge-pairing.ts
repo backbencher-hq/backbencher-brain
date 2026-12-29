@@ -125,7 +125,20 @@ export function pairStoredBridgeFacts(rawDb: RawDb, projectId: string): BridgePa
     for (const r of rows) byMechanism[r.mechanism] = (byMechanism[r.mechanism] ?? 0) + 1
 
     const mapped = rows.map(rowToFact)
-    const pairings = pairBridgeFacts(mapped)
+    // The project's file census, so a self-pair (import/spawn/generated-code) never
+    // links to a target the project does not contain. External package specifiers
+    // (`dayjs/plugin/localeData.js`) and unresolved glob strings in configs were
+    // producing cross-language links to absent files (TS-C4-006).
+    let knownFiles: Set<string> | undefined
+    try {
+      const census = rawDb
+        .prepare(`SELECT relative_path AS p FROM brain_file WHERE project_id = ?`)
+        .all(projectId) as Array<{ p: string | null }>
+      knownFiles = new Set(census.map((r) => String(r.p ?? "").replace(/\\/g, "/")).filter((p) => p !== ""))
+    } catch {
+      knownFiles = undefined
+    }
+    const pairings = pairBridgeFacts(mapped, { knownFiles })
 
     rawDb.prepare(`DELETE FROM brain_bridge_link WHERE project_id = ?`).run(projectId)
     const ins = rawDb.prepare(

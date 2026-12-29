@@ -252,6 +252,18 @@ function messageFact(
 // ── TypeScript / JavaScript ─────────────────────────────────────────────────
 
 function extractTsJsMessages(root: TSNode, filePath: string, lang: string, emit: (f: BridgeFact) => void): void {
+  // The RECEIVER names the messaging API. Without this guard every `res.send("...")`,
+  // `socket.send("ping")` and `client.send("GET /x")` in a TS project became a
+  // message-contract request — measured: Express `res.send("<html>")` emitted
+  // `message-contract requests "<html>"` (TS-C4-004). `send` is read only when the
+  // receiver is a KafkaJS producer / a typed producer variable, or when the FIRST
+  // argument is the `{ topic: ... }` object shape.
+  const isProducerReceiver = (node: TSNode): boolean => {
+    const callee = calleeNode(node)
+    const recv = callee && callee.type === "member_expression" ? String(callee.childForFieldName?.("object")?.text ?? childNodes(callee)[0]?.text ?? "") : ""
+    if (recv === "") return false
+    return /producer|kafka|kafkajs/i.test(recv)
+  }
   walk(root, (node) => {
     if (!node || node.type !== "call_expression") return
     const name = calleeName(node)
@@ -267,9 +279,11 @@ function extractTsJsMessages(root: TSNode, filePath: string, lang: string, emit:
       // KafkaJS: producer.send({ topic: 'x', messages: [] })
       const topic = objectPropString(args, "topic")
       if (topic) { add("requests", topic, "producer.send({topic})"); return }
-      // Some wrappers: producer.send('topic', ...)
-      const s = firstDirectStringArg(args)
-      if (s) add("requests", s, "send(literal)")
+      // Some wrappers: producer.send('topic', ...) — only a producer/kafka receiver.
+      if (isProducerReceiver(node)) {
+        const s = firstDirectStringArg(args)
+        if (s) add("requests", s, "send(literal)")
+      }
       return
     }
     if (name === "sendToQueue") {
@@ -292,6 +306,18 @@ function extractTsJsMessages(root: TSNode, filePath: string, lang: string, emit:
       return
     }
     if (name === "subscribe" || name === "psubscribe") {
+      // KafkaJS: consumer.subscribe({ topic: 'orders' }) / { topics: ['a','b'] }
+      const topicObj = objectPropString(args, "topic")
+      if (topicObj) { add("defines", topicObj, `kafkajs consumer.subscribe({topic})`); return }
+      let topicsArr: string[] = []
+      walk(args, (n) => {
+        if (topicsArr.length || !n || n.type !== "pair") return
+        const kids = childNodes(n)
+        if (kids.length < 2 || String(kids[0]?.text ?? "").trim() !== "topics") return
+        topicsArr = stringLiterals(kids[1]).filter((x) => x !== "")
+      })
+      for (const t of topicsArr) add("defines", t, `kafkajs consumer.subscribe({topics})`)
+      if (topicsArr.length > 0) return
       const s = firstDirectStringArg(args)
       if (s) add("defines", s, `redis.${name}(channel)`)
       return

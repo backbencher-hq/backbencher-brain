@@ -88,7 +88,7 @@
  * name, and the oracle records the mention and lets the comparison speak.
  */
 
-import { declaredNames, typePositionNodes, patternNames, paramNames, PRIMITIVES, type TruthEdge } from "./typescript-references"
+import { declaredNames, enumMemberNames, typePositionNodes, patternNames, paramNames, PRIMITIVES, type TruthEdge } from "./typescript-references"
 
 /**
  * Is this string a bare JavaScript/TypeScript IDENTIFIER?
@@ -205,6 +205,7 @@ function insideNamedDeclaration(n: any): boolean {
 
 export function deriveTypeScriptUsesTruth(root: any): TruthEdge[] {
   const declared = declaredNames(root)
+  const enumMembers = enumMemberNames(root)
   const inTypePos = typePositionNodes(root)
   const isTypePos = (n: any): boolean => inTypePos.has(`${n.startIndex}:${n.endIndex}:${n.type}`)
   const edges: TruthEdge[] = []
@@ -221,6 +222,42 @@ export function deriveTypeScriptUsesTruth(root: any): TruthEdge[] {
    * in scope — and only those, which is the whole of surface 3: a parameter is not
    * in this set, so a template reading a parameter still publishes.
    */
+  /**
+   * Names declared by LOCAL `const`/`let`/`var` DECLARATORS in one statement block.
+   *
+   * The analyzer's rule (fixture `interp-local-binding`) is that a local declarator suppresses a
+   * template read EVEN FROM A SIBLING STATEMENT (`console.log(...)` is a sibling of
+   * `const local = ...`), and nested functions/classes own their own scopes. The previous walk
+   * bound only a declarator's OWN subtree, so the truth published `suppressesLocal -> local` and
+   * `suppressesSiblingLocal -> local` where the analyzer correctly emits nothing. This pre-scan
+   * is what makes the truth agree with the lane's published surface: it descends the block, does
+   * NOT descend into function-like or class nodes (their locals are theirs), and does NOT bind
+   * for-in/catch bindings (R13: a loop-variable read publishes).
+   */
+  const blockDeclarators = (block: any): string[] => {
+    const out: string[] = []
+    const visitBlock = (n: any): void => {
+      if (!n) return
+      if (PUSHES.has(n.type) || n.type === "class_declaration" || n.type === "class" || n.type === "catch_clause") return
+      if (n.type === "variable_declarator") {
+        for (const b of patternNames(n.childForFieldName?.("name"))) out.push(b)
+        return
+      }
+      for (const c of named(n)) visitBlock(c)
+    }
+    for (const c of named(block)) visitBlock(c)
+    return out
+  }
+
+  // Declarations that are their own source and must not be walked as part of an outer one.
+  const NESTED_SOURCES = new Set([
+    "function_declaration", "generator_function_declaration", "method_definition",
+    "class_declaration", "abstract_class_declaration", "interface_declaration",
+    "type_alias_declaration", "enum_declaration", "variable_declarator",
+  ])
+  // The node whose body is currently being walked (the visited declaration itself).
+  let rootDecl: any = null
+
   const walk = (n: any, source: string, bound: Set<string>): void => {
     if (!n) return
     const t = n.type
@@ -235,29 +272,37 @@ export function deriveTypeScriptUsesTruth(root: any): TruthEdge[] {
       return
     }
 
+    // A NESTED NAMED DECLARATION OWNS ITS BODY. A class method, a nested function declaration,
+    // a nested class or a nested local declarator IS a source of its own (`visit()` walks it with
+    // its own name), so the OUTER declaration must not re-attribute its reads: the analyzer emits
+    // `m -> x` for `class A { m(x){ \`${x}\` } }` and never `A -> x` (probe `r4_cls_matrix.ts`).
+    // Before this, the outer walk descended into every nested declaration and derived those
+    // truth-only rows.
+    if (n !== rootDecl && NESTED_SOURCES.has(t)) return
+
     if (PUSHES.has(t)) {
-      // MEASURED AND REVERTED 2026-10-09. Reading the parameter node under the
-      // SINGULAR `parameter` field too (the fix the `references` oracle needed,
-      // and the analyzer needed) makes THIS label worse: truth 1331 -> 1314,
-      // covered 941 -> 924, unexplained 49 -> 50, cov% 70.7 -> 70.3 against the
-      // same corpus and matching rule. It is not a bug on this side: surface 3
-      // publishes a template read of a PARAMETER on purpose (the `interp-uses`
-      // fixture pins `greet -> name` for a template interpolation of its own
-      // parameter), so a nested arrow's parameter is a name this label WANTS to
-      // publish, and binding it deletes real edges. The `references` rule is the
-      // opposite one — a bound name is not a reference — which is why the same
-      // grammar fact is a fix on one label and an experiment here.
-      const next = new Set(bound)
-      const fp = n.childForFieldName?.("parameters")
-      if (fp) for (const b of paramNames(fp)) next.add(b)
-      for (const c of named(n)) walk(c, source, next)
+      // A FUNCTION-LIKE BODY DOES NOT BIND ITS PARAMETERS FOR THIS LABEL (fixed 2026-12-28).
+      // The rule above and the `interp-uses` fixture are explicit: a template substitution
+      // reading a PARAMETER PUBLISHES (`greet -> name`), while a local DECLARATOR suppresses.
+      // Seeding the parameter list here made `greet(name)`'s `${name}` vanish from the truth
+      // (probe `r4_oracle_param.ts`: direct-param -> []), so the analyzer's CORRECT row read as
+      // unexplained. The nested-arrow case is the same rule: its parameter is a name this label
+      // wants to publish, so it must not enter the bound set either.
+      for (const c of named(n)) walk(c, source, bound)
       return
     }
 
     let childBound = bound
-    if (t === "variable_declarator" || t === "for_in_statement" || t === "catch_clause") {
+    // A STATEMENT BLOCK binds the locals its own declarators write for the WHOLE block — the
+    // analyzer suppresses a template read from a SIBLING statement (`const local = 1; log(...)`).
+    // Nested functions/classes own their own scopes (blockDeclarators does not descend into them);
+    // for-in/catch bindings are NOT bound (R13: a loop-variable read publishes).
+    if (t === "statement_block" || t === "program") {
       childBound = new Set(bound)
-      const target = t === "variable_declarator" ? n.childForFieldName?.("name") : n.namedChild(0)
+      for (const b of blockDeclarators(n)) childBound.add(b)
+    } else if (t === "variable_declarator") {
+      childBound = new Set(bound)
+      const target = n.childForFieldName?.("name")
       for (const b of patternNames(target)) childBound.add(b)
     }
 
@@ -282,20 +327,46 @@ export function deriveTypeScriptUsesTruth(root: any): TruthEdge[] {
       // whenever `bucket` is any declared symbol. Restricting this to `members`
       // was the single largest error in the first draft: 659 missing edges on 200
       // files, nearly all of them ordinary property reads.
-      if (declared.has(n.text) && !isCalledMember(n) && source !== n.text) add(source, n.text, "field")
+      if ((declared.has(n.text) || enumMembers.has(n.text)) && !isCalledMember(n) && source !== n.text) add(source, n.text, "field")
       return
     }
 
     // Surface 3: a template substitution reads an identifier. Only a local
     // declarator suppresses it — a parameter does not.
     if (t === "template_substitution") {
-      for (const c of named(n)) {
-        if (c.type === "identifier" && !childBound.has(c.text) && source !== c.text) {
-          add(source, c.text, "expr")
-          continue
+      // The analyzer recurses through the substitution expression (`${typeof cleanupFn}`,
+      // `${msg.message}`, `${a + b}`) and publishes every read identifier it finds, UNLESS the
+      // identifier is part of a callee expression or an assignment target. The oracle looked only
+      // at DIRECT identifier children, so a wrapped read produced no truth row while the analyzer
+      // emitted `onUnmount -> cleanupFn`, `defaultOnWarn -> msg` (probe `r4_tpl_typeof.ts`) and
+      // those correct rows were counted unexplained. Mirror the analyzer's recursion.
+      const inCalleeOrWrite = (id: any): boolean => {
+        let cur: any = id
+        while (cur) {
+          const p = cur.parent
+          if (!p || p.type === "template_substitution") break
+          if (p.type === "call_expression") {
+            const g = p.childForFieldName?.("function")
+            if (g && g.startIndex <= id.startIndex && id.endIndex <= g.endIndex) return true
+          }
+          if (p.type === "assignment_expression" || p.type === "augmented_assignment_expression") {
+            const left = p.childForFieldName?.("left") ?? p.namedChild(0)
+            if (left && left.startIndex <= id.startIndex && id.endIndex <= left.endIndex) return true
+          }
+          cur = p
         }
-        walk(c, source, childBound)
+        return false
       }
+      const subRead = (nn: any): void => {
+        for (const c of named(nn)) {
+          if (c.type === "identifier") {
+            if (!childBound.has(c.text) && source !== c.text && !inCalleeOrWrite(c)) add(source, c.text, "expr")
+          } else if (c.type !== "property_identifier" && c.type !== "private_property_identifier") {
+            subRead(c)
+          }
+        }
+      }
+      subRead(n)
       return
     }
 
@@ -326,10 +397,12 @@ export function deriveTypeScriptUsesTruth(root: any): TruthEdge[] {
     let name: string | null = null
     if (SOURCES.has(n.type)) name = field(n, "name")
     if (name && isIdentifierToken(name)) {
-      const bound = new Set<string>()
-      const fp = n.childForFieldName?.("parameters")
-      if (fp) for (const b of paramNames(fp)) bound.add(b)
-      for (const c of named(n)) walk(c, name, new Set(bound))
+      // Parameter names are NOT seeded into `bound`: surface 3 publishes a template read of a
+      // parameter on purpose (see the rule above and the `interp-uses` fixture). Only local
+      // DECLARATORS suppress, and `walk` adds those itself.
+      rootDecl = n
+      for (const c of named(n)) walk(c, name, new Set())
+      rootDecl = null
     }
     for (const c of named(n)) visit(c)
   }

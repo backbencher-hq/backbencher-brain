@@ -3512,6 +3512,15 @@ class TypeScriptAnalysisRunner {
   // Locals/params/lambda-params inside a function body are NOT symbols
   // (C#-family contract); only module/namespace/class-level declarations are.
   private insideFunctionDepth = 0
+  /** Callback-bound object-literal binding names (TS-R-050, round 4). The oracle's containment rule
+   *  (`typescript-contains.ts` `ctx === "callback"`) treats an object literal bound inside a
+   *  CALL-ARGUMENT function body as a container (`it("x", () => { const App = { setup(){} } })` ->
+   *  `contains App->setup`), while a plain function-local literal is not (`function f(){ const
+   *  App = {...} }` -> no edge). The containment pass needs an owner SYMBOL in `symbols` to emit,
+   *  and a callback local is not a symbol (TS-A3-003) — so these names are recorded here and
+   *  `addContainmentRelationships` emits their member rows too. Function-local (non-callback)
+   *  literals are NOT recorded, so they stay edge-less exactly as the oracle derives. */
+  private _callbackBoundObjectOwners: Set<string> = new Set()
   /** Per-FILE facts every payload rule needs, gathered in ONE walk (the walk
    *  the React gate already paid for): JSX presence, a react/preact import, a
    *  solid-js import, and a child_process import. The sink rules need the last
@@ -3913,6 +3922,7 @@ class TypeScriptAnalysisRunner {
     this._overloadSignaturesToSkip = new Set(
       [...this.collectStatementOverloadGroups(rootNode).keys()],
     )
+    this._callbackBoundObjectOwners = new Set()
     this.extractSymbols(rootNode, symbols)
 
     // PHASE 2.5 (M49 dup-key ruling, Option A — #746): object-literal
@@ -5908,6 +5918,16 @@ class TypeScriptAnalysisRunner {
     for (const rel of relationships) {
       if (rel.type === ASTEngine.RelationshipType.References)
         alreadyPublished.add(`${rel.source}|${rel.target}`)
+      else if (rel.type === ASTEngine.RelationshipType.Uses)
+        // ALSO TRACK THE `uses` SURFACE (TS-A4-002, round 4): the main pass publishes a type
+        // mention as `uses` with `isTypeReference` for a class/interface FIELD annotation
+        // (`class C { field: Id }`), and this pass published a SECOND `uses C -> Id` with
+        // `declaredTypeRole` beside it — the differential counted the duplicate as unexplained
+        // (`class C { field: Id }` probe: two rows, one truth row). `references` was deduped here
+        // but `uses` was not, so the two labels' overlap was invisible. Keyed separately
+        // (`uses|…`) so a `references` row being present never suppresses the `uses` row, and a
+        // declaration-owned `uses` row still lands when the main pass published none.
+        alreadyPublished.add(`uses|${rel.source}|${rel.target}`)
     }
 
     const emit = (
@@ -6859,6 +6879,63 @@ class TypeScriptAnalysisRunner {
   // (the outermost binding names the value). The resolver's method_definition
   // branch then attributes calls to the method symbol itself (matching the
   // JS contract: run -> helper, never util -> helper).
+  /**
+   * TRUE when an object literal's member sits under a variable binding declared inside a
+   * CALL-ARGUMENT callback body — the oracle's `ctx === "callback"` (`typescript-contains.ts`).
+   * The walk: member -> enclosing `object` literal -> up through the same value wrappers and
+   * containers `bindingNameAbove` crosses -> a `variable_declarator` binding the literal -> the
+   * nearest enclosing FUNCTION-LIKE ancestor of that declarator -> its parent must be an
+   * `arguments` node of a call/new expression. A plain function body (declaration, arrow bound to a
+   * variable, class method) is NOT a callback, and the oracle derives no containment there.
+   */
+  private objectLiteralInCallbackBody(member: Node): boolean {
+    let obj: Node | null = member.parent
+    while (obj && obj.type !== "object") obj = obj.parent
+    if (!obj) return false
+    let q: Node | null = obj.parent
+    while (
+      q &&
+      (q.type === "pair" ||
+        q.type === "object" ||
+        q.type === "array" ||
+        q.type === "class" ||
+        q.type === "class_body" ||
+        q.type === "return_statement" ||
+        q.type === "expression_statement" ||
+        q.type === "export_statement" ||
+        q.type === "as_expression" ||
+        q.type === "satisfies_expression" ||
+        q.type === "parenthesized_expression" ||
+        q.type === "non_null_expression")
+    ) {
+      q = q.parent
+    }
+    if (!q || q.type !== "variable_declarator") return false
+    let f: Node | null = q.parent
+    while (
+      f &&
+      ![
+        "function_declaration",
+        "generator_function_declaration",
+        "function_signature",
+        "function_expression",
+        "arrow_function",
+        "method_definition",
+        "function",
+      ].includes(f.type)
+    ) {
+      f = f.parent
+    }
+    if (!f) return false
+    const args = f.parent?.type === "arguments" ? f.parent : null
+    if (!args) return false
+    const call = args.parent
+    return (
+      !!call &&
+      (call.type === "call_expression" || call.type === "new_expression")
+    )
+  }
+
   private extractObjectLiteralMethod(
     node: Node,
     symbols: ASTEngine.UniversalSymbol[],
@@ -6916,6 +6993,12 @@ class TypeScriptAnalysisRunner {
     // = { m(){} } } }` already emitted no `K->m`. So the fallback was never
     // load-bearing for a literal that HAS a name; it only ever fired for the
     // nameless ones, which is exactly where it invented an owner.
+    // TS-R-050: a callback-bound object literal's members still carry the binding as their owner;
+    // record the name so the containment pass can emit `contains` even though the binding is not a
+    // published symbol (callback locals are not symbols, TS-A3-003).
+    if (ownerName && this.objectLiteralInCallbackBody(node)) {
+      this._callbackBoundObjectOwners.add(ownerName)
+    }
     const ownerInfo = ownerName
       ? {
           ownerName,
@@ -12604,6 +12687,21 @@ class TypeScriptAnalysisRunner {
     for (const symbol of symbols) {
       if (symbol.ownerName) {
         const owner = firstByName.get(symbol.ownerName)
+        // TS-R-050: a callback-bound object literal's binding is not a published symbol, so the
+        // owner-symbol lookup misses it; the recorded name still containers its member rows.
+        if (!owner && this._callbackBoundObjectOwners.has(symbol.ownerName)) {
+          relationships.push({
+            source: symbol.ownerName,
+            target: symbol.name,
+            type: ASTEngine.RelationshipType.Contains,
+            confidence: 1.0,
+            ...(symbol.range?.startLine
+              ? { line_number: symbol.range.startLine }
+              : {}),
+            metadata: { callbackBoundLiteral: true },
+          })
+          continue
+        }
         if (owner) {
           // Leaf identity: container is the namespace full name (Example.Domain)
           // or class/interface/enum leaf (UserService); member is the leaf name.

@@ -1,0 +1,36 @@
+{
+  "fixtureId": "typescript/callback-bound-literal-containment",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Round-4 review fixture (TS-R-050). Read off the run after the fix; the oracle (typescript-contains.ts) was probed on the same shapes and agrees on every row.",
+  "rationale": "An object literal bound inside a CALL-ARGUMENT callback body (`describe`/`it`/`run(function(){...})`) is a container: the oracle's `ctx === \"callback\"` derives `contains <binding> -> <method>` for it, and the JavaScript twin emits the same edge. The TS analyzer dropped the row because its containment pass requires the owner to be a published symbol and callback locals are not symbols (TS-A3-003). The callback-bound binding name is now recorded and the containment pass emits its member rows. A plain function-local literal derives NO edge in the oracle, and it stays edge-less (the control): the rule is callback-as-declaration-context, not function depth.",
+  "expectSymbols": [
+    { "name": "plainLocal", "kind": "function" },
+    { "name": "setup", "kind": "method", "ownerName": "App" },
+    { "name": "run", "kind": "method", "ownerName": "handler" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "contains",
+      "from": "App",
+      "target": "setup",
+      "meta.callbackBoundLiteral": true,
+      "note": "THE PIN: the callback-bound object literal keeps its containment row"
+    },
+    {
+      "type": "contains",
+      "from": "handler",
+      "target": "run",
+      "meta.callbackBoundLiteral": true,
+      "note": "THE PIN: function-expression callback argument too"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "contains",
+      "from": "local",
+      "target": "setup",
+      "note": "THE CONTROL: a plain function-local object literal is not a container (the oracle derives no edge there)"
+    }
+  ]
+}

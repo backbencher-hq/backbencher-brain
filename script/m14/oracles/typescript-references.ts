@@ -316,6 +316,31 @@ function insideNamedDeclaration(n: any): boolean {
  * BOTH labels (`KEEPS_BOTH` in `dropDuplicateTypeMentionLabels`), so the references truth keeps
  * its row there even when the target is a file-declared name.
  */
+/**
+ * True when a type mention sits on the DECLARATION-OWNED surface the fixtures pin
+ * (`type-reference-uses-surfaces`, `type-alias-mentions-own-alias`): an interface member's type,
+ * a type alias's right-hand side, or a variable annotation. The analyzer publishes BOTH rows
+ * there — the `references` mention (from `extractDeclaredTypeRefs`) and the declaration-owned
+ * `uses` (with `declaredTypeRole`) — and the fixtures pin the pair, so `oneLabelPublishedAsUses`
+ * must NOT suppress the `references` row for these owners. A mention inside a function/method/
+ * class body is the function-scoped surface (`uses` only), which is what the one-label ruling is
+ * about.
+ */
+function declarationOwnedTypeSurface(n: any): boolean {
+  let cur = n?.parent
+  while (cur) {
+    const t = String(cur.type ?? "")
+    if (t === "interface_declaration" || t === "type_alias_declaration" || t === "variable_declarator") return true
+    if (
+      t === "function_declaration" || t === "generator_function_declaration" ||
+      t === "function_expression" || t === "arrow_function" || t === "method_definition" ||
+      t === "class_declaration" || t === "class" || t === "abstract_class_declaration"
+    ) return false
+    cur = cur.parent
+  }
+  return false
+}
+
 function insideConstraintOrPredicate(n: any): boolean {
   let cur = n?.parent
   while (cur) {
@@ -380,6 +405,40 @@ export function patternNames(n: any): string[] {
  * analyzer's symbol table holds members and a bare read of a member's name
  * resolves against it.
  */
+/**
+ * Names of ENUM MEMBERS declared in the file (`enum A { SETUP = 1 }` -> SETUP).
+ *
+ * `declaredNames` collects only the enum's OWN name, so the `uses` member-read surface (which
+ * requires the read name to be declared) derived nothing for `A.SETUP` while the analyzer emits
+ * `uses get -> SETUP` with the enum-static owner proof. Kept as its own set so an enum member
+ * name does not also admit a same-named TYPE mention through surface 1.
+ */
+export function enumMemberNames(root: any): Set<string> {
+  const out = new Set<string>()
+  const visit = (n: any): void => {
+    if (!n) return
+    if (n.type === "enum_assignment" || n.type === "property_identifier") {
+      const inEnum = (() => {
+        let p = n.parent
+        while (p) {
+          if (p.type === "enum_body") return true
+          if (p.type === "enum_declaration") return false
+          p = p.parent
+        }
+        return false
+      })()
+      if (inEnum) {
+        const nm = n.type === "enum_assignment" ? (n.childForFieldName?.("name") ?? n.namedChild(0)) : n
+        const txt = String(nm?.text ?? "")
+        if (isIdentifierText(txt)) out.add(txt)
+      }
+    }
+    for (const c of named(n)) visit(c)
+  }
+  visit(root)
+  return out
+}
+
 export function declaredNames(root: any): Set<string> {
   const out = new Set<string>()
   const visit = (n: any): void => {
@@ -602,7 +661,8 @@ export function deriveTypeScriptReferencesTruth(root: any): TruthEdge[] {
         (t === "type_identifier" || t === "nested_type_identifier") &&
         declared.has(name) &&
         !keepsBothSurfaces &&
-        insideNamedDeclaration(n)
+        insideNamedDeclaration(n) &&
+        !declarationOwnedTypeSurface(n)
       const mentionable =
         surfaceOk &&
         name !== sourceName &&

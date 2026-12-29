@@ -4170,6 +4170,11 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
               ...this.lineField(fn.type === "member_expression" ? (fn.childForFieldName("property") ?? fn) : fn),
               metadata: {
                 calleeExpression: fullCallee,
+                // JA-045: the callee's own source offset, so the claim pass can ask the LEXICAL SCOPE
+                // at THIS site whether the name is bound, instead of refusing on the file-wide name
+                // set (a local `const RegExp = ...` inside one function shadowed every `RegExp(...)`
+                // call in the file). Additive; consumers that do not read it are unaffected.
+                claimSiteStartIndex: fn.startIndex,
                 // THE RECEIVER'S NODE TYPE, captured from the AST at emission time so the claim pass
                 // can classify a literal receiver WITHOUT testing source text. See
                 // jsLiteralReceiverBaseFromType. Written only for a member callee; a bare callee has
@@ -5546,6 +5551,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                 ...this.lineField(root!),
                 metadata: {
                   isFieldAccess: true, bareRead: true, callReceiver: true,
+                  ...(root && typeof root.startIndex === "number" ? { claimSiteStartIndex: root.startIndex } : {}),
                   ...(boundRecv ? { localBinding: true } : {}),
                   ...(recvScopeId ? { localBindingScope: recvScopeId } : {}),
                   ...(importedRecv ? { importedBinding: importedRecv } : {}),
@@ -5632,6 +5638,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                     ...this.lineField(cur),
                     metadata: {
                       isFieldAccess: true, chainRoot: true,
+                      ...(cur && typeof cur.startIndex === "number" ? { claimSiteStartIndex: cur.startIndex } : {}),
                       ...(boundRoot ? { localBinding: true } : {}),
                       ...(rootScopeId ? { localBindingScope: rootScopeId } : {}),
                       ...(importedRoot ? { importedBinding: importedRoot } : {}),
@@ -5709,7 +5716,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                     // re-deriving the chain from text. Additive; consumers that do not read it are unaffected.
                     metadata: {
                       isFieldAccess: true,
-                      ...(cur?.type === "identifier" && head ? { receiverRoot: head } : {}),
+                      ...(cur?.type === "identifier" && head ? { receiverRoot: head, claimSiteStartIndex: cur.startIndex } : {}),
                       ...(recvOwner ? { owner: recvOwner.type, ownerEvidence: recvOwner.evidence } : {}),
                       // A REASON THAT SAYS "NOT TYPABLE" MUST ALSO CARRY THE WITHDRAWAL MARKER.
                       //
@@ -5892,6 +5899,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                   // store keeps declaring it (`localBinding: true`) exactly as before the marker
                   // was introduced.
                   bareRead: true,
+                  claimSiteStartIndex: node.startIndex,
                   ...(boundRead ? { localBinding: true } : {}),
                   ...(bScopeId ? { localBindingScope: bScopeId } : {}),
                   ...(importedRead ? { importedBinding: importedRead } : {}),
@@ -5962,6 +5970,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                   ...this.lineField(c),
                   metadata: {
                     isTemplateInterpolation: true,
+                    claimSiteStartIndex: c.startIndex,
                     ...(boundTmpl ? { localBinding: true } : {}),
                     ...(importedTmpl ? { importedBinding: importedTmpl } : {}),
                   },
@@ -6558,6 +6567,22 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
     const declaredHere = new Set<string>()
     for (const s of symbols) if (s.name) declaredHere.add(String(s.name))
     const bound = this.bindingModel ? this.bindingModel.allNames : this.collectBoundNames(rootNode)
+    // JA-045 — SITE-SCOPED SHADOW TEST FOR THE HOST-GLOBAL ARMS.
+    //
+    // `bound` is FILE-WIDE and stays that way for the RUNTIME/TEST-RUNNER list (`module`, `require`,
+    // `describe`, …) and for `declaredHere`: a name published as a symbol in this file is the file's
+    // own declaration and outranks the platform table wherever it reads. But for a HOST platform name
+    // (`RegExp`, `Array`, `window`, …) a lexical binding in ONE function — `var RegExp = context.RegExp`
+    // inside lodash's `runInContext` — does not shadow the platform global at another function's call
+    // site. The emission site's own offset (`claimSiteStartIndex`, recorded on the row) lets the claim
+    // pass ask the LEXICAL scope at that position; without the offset the file-wide set is the answer
+    // (fail-closed, exactly the old behaviour).
+    const boundAtSite = (md: Record<string, unknown>, name: string): boolean => {
+      if (!bound.has(name)) return false
+      const site = typeof md.claimSiteStartIndex === "number" ? md.claimSiteStartIndex : undefined
+      if (site === undefined || !this.bindingModel) return true
+      return this.resolveBindingScope(this.bindingModel, site, name) !== null
+    }
     let marked = 0
     for (const r of relationships) {
       const label = String(r.type ?? "")
@@ -6581,16 +6606,18 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (label === "calls") {
         const callee = String(md.calleeExpression ?? "")
         if (callee.length > 0 && callee === target) {
-          if (!bound.has(target)) {
-            citation = hostGlobalCitation(target)
-            if (citation !== null) reason = "host-global-bare"
-            else {
-              // THE SECOND CLOSED LIST: the RUNTIME (Node host) and TEST-RUNNER globals, cited in
-              // js-runtime-globals.ts. Only a BARE name is claimed — a member of these globals
-              // (`jest.fn()`, `process.argv.slice`) names a leaf a project may genuinely declare.
-              citation = runtimeGlobalCitation(target)
-              if (citation !== null) reason = runtimeGlobalReason(target)
-            }
+          // HOST-GLOBAL bare name: site-scoped shadow test (JA-045). A lexical binding at THIS
+          // position refuses the claim the same way the file-wide set did; a binding elsewhere in the
+          // file no longer does. `declaredHere` (above) still refuses a name the file publishes.
+          const hostCite = hostGlobalCitation(target)
+          if (hostCite !== null) {
+            if (!boundAtSite(md, target)) { citation = hostCite; reason = "host-global-bare" }
+          } else if (!bound.has(target)) {
+            // THE SECOND CLOSED LIST: the RUNTIME (Node host) and TEST-RUNNER globals, cited in
+            // js-runtime-globals.ts. Only a BARE name is claimed — a member of these globals
+            // (`jest.fn()`, `process.argv.slice`) names a leaf a project may genuinely declare.
+            citation = runtimeGlobalCitation(target)
+            if (citation !== null) reason = runtimeGlobalReason(target)
           }
         } else if (callee.length > 0 && callee.endsWith(`.${target}`)) {
           // The receiver CHAIN's root, which is what memberChainClaim is defined on:
@@ -6598,7 +6625,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
           const recvChain = callee.slice(0, callee.length - target.length - 1)
           const rootEnd = jsIdentifierPrefixEnd(recvChain)
           const root = recvChain.slice(0, rootEnd)
-          if (root.length > 0 && isPlainJsIdentifier(root) && !bound.has(root) && !declaredHere.has(root)) {
+          if (root.length > 0 && isPlainJsIdentifier(root) && !boundAtSite(md, root) && !declaredHere.has(root)) {
             citation = memberChainClaim(root, target)
             if (citation !== null) { reason = "host-global-member"; receiver = root }
           }
@@ -6653,17 +6680,18 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
       } else if (label === "uses") {
         const isBareRead = md.bareRead === true || md.chainRoot === true || md.callReceiver === true || md.isTemplateInterpolation === true
         if (isBareRead) {
-          if (!bound.has(target)) {
-            citation = hostGlobalCitation(target)
-            if (citation !== null) reason = "host-global-bare"
-            else {
-              citation = runtimeGlobalCitation(target)
-              if (citation !== null) reason = runtimeGlobalReason(target)
-            }
+          // HOST-GLOBAL bare read: site-scoped shadow test (JA-045); the runtime list keeps the
+          // file-wide refusal for the reason the calls arm states.
+          const hostCite = hostGlobalCitation(target)
+          if (hostCite !== null) {
+            if (!boundAtSite(md, target)) { citation = hostCite; reason = "host-global-bare" }
+          } else if (!bound.has(target)) {
+            citation = runtimeGlobalCitation(target)
+            if (citation !== null) reason = runtimeGlobalReason(target)
           }
         } else if (md.isFieldAccess === true) {
           const root = String(md.receiverRoot ?? "")
-          if (root.length > 0 && isPlainJsIdentifier(root) && !bound.has(root) && !declaredHere.has(root)) {
+          if (root.length > 0 && isPlainJsIdentifier(root) && !boundAtSite(md, root) && !declaredHere.has(root)) {
             citation = memberChainClaim(root, target)
             if (citation !== null) { reason = "host-global-member"; receiver = root }
           }

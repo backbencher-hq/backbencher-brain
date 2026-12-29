@@ -245,6 +245,21 @@ async function main(): Promise<void> {
   check("an export { x } from './util' re-export yields an import-path fact",
     reexpFacts.some((f: any) => f.mechanism === "import-path" && f.to?.name === "./util"), JSON.stringify(reexpFacts))
 
+  // Framework route-file conventions (TS-C4-002): SvelteKit `+server.ts` exports per-verb
+  // handlers like Next.js app-router `route.ts`; only EXPORTED handlers are routes (an
+  // unexported helper named GET inside the same file is not an HTTP handler).
+  const svelteTree: any = await ASTEngine.parseTree("src/routes/api/users/[id]/+server.ts",
+    `export async function GET({ params }) { return json({}) }\n` +
+      `export const POST = async (event) => new Response("ok")\n` +
+      `function DELETE() { return new Response(null) }\n`)
+  const svelteFacts: any[] = extractBridgeFacts({ language: "typescript", filePath: "src/routes/api/users/[id]/+server.ts", content: "", tree: svelteTree.tree.rootNode })
+  check("a SvelteKit +server.ts exported GET/POST defines the composed route",
+    svelteFacts.some((f: any) => f.mechanism === "http-contract" && f.role === "defines" && f.contractKey === "GET /api/users/{}" && f.to?.name === "GET") &&
+      svelteFacts.some((f: any) => f.contractKey === "POST /api/users/{}"),
+    JSON.stringify(svelteFacts))
+  check("a SvelteKit unexported helper named DELETE is NOT a route",
+    !svelteFacts.some((f: any) => f.contractKey === "DELETE /api/users/{}"), JSON.stringify(svelteFacts))
+
   // A wildcard route method (Express app.all / NestJS @All) answers every verb and must pair
   // with a specific-method request — the key must normalize to the `*` wildcard, not `ALL`.
   const { routeContractKey, routeKeyMatches, normalizeBridgeMethod } = await import(join(ROOT, "src/ast/bridge-contract.ts"))
@@ -268,6 +283,23 @@ async function main(): Promise<void> {
     { id: "c3", language: "typescript", fact: { mechanism: "subprocess", role: "spawns", evidenceKind: "ast", certainty: "candidate", from: { kind: "symbol", name: "run", file: "a.ts" }, to: { kind: "file", name: "tool.py", file: "tool.py" }, targetLanguage: "python" } },
   ] as any)
   check("a candidate-certainty fact never self-pairs (subprocess)", candidateSelf.length === 0, JSON.stringify(candidateSelf))
+
+  // TS-C4-006: a self-pair names a target FILE, and when the project file census is
+  // supplied the target must exist in it. An import specifier for an external package
+  // (`dayjs/plugin/localeData.js`) or an unresolved glob in a config must not become a
+  // cross-language `import-path` link to a file the project does not contain.
+  const importToExternal = pairBridgeFacts([
+    { id: "i1", language: "typescript", fact: { mechanism: "import-path", role: "imports", evidenceKind: "import-row", certainty: "declared", from: { kind: "file", name: "src/a.ts", file: "src/a.ts" }, to: { kind: "file", name: "dayjs/plugin/localeData.js", file: "dayjs/plugin/localeData.js" } } },
+  ] as any, { knownFiles: new Set(["src/a.ts", "src/b.js"]) })
+  check("an import-path fact to a file absent from the census does not link", importToExternal.length === 0, JSON.stringify(importToExternal))
+  const importToPresent = pairBridgeFacts([
+    { id: "i2", language: "typescript", fact: { mechanism: "import-path", role: "imports", evidenceKind: "import-row", certainty: "declared", from: { kind: "file", name: "src/a.ts", file: "src/a.ts" }, to: { kind: "file", name: "src/b.py", file: "src/b.py" } } },
+  ] as any, { knownFiles: new Set(["src/a.ts", "src/b.py"]) })
+  check("an import-path fact to a file present in the census still links (cross-family)", importToPresent.length === 1 && importToPresent[0]?.mechanism === "import-path", JSON.stringify(importToPresent))
+  const importRelativePresent = pairBridgeFacts([
+    { id: "i3", language: "typescript", fact: { mechanism: "import-path", role: "imports", evidenceKind: "import-row", certainty: "declared", from: { kind: "file", name: "src/a.ts", file: "src/a.ts" }, to: { kind: "file", name: "./b.py", file: "./b.py" } } },
+  ] as any, { knownFiles: new Set(["src/a.ts", "src/b.py"]) })
+  check("a relative import-path target resolves against the importer's directory for the census", importRelativePresent.length === 1, JSON.stringify(importRelativePresent))
 
   db.close()
   report()

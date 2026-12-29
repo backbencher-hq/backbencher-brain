@@ -51,7 +51,7 @@ import {
   routeContractKey,
   type BridgeFact,
 } from "./bridge-contract"
-import { childNodes, stringLiterals, unquote, walk, type TSNode } from "./bridge-ast-util"
+import { childNodes, enclosingFunctionName, stringLiterals, unquote, walk, type TSNode } from "./bridge-ast-util"
 
 export interface BridgeSchemaExtractInput {
   language: string
@@ -419,6 +419,269 @@ function extractProtobufFacts(root: TSNode, filePath: string, lang: string, out:
   })
 }
 
+// ── 3b. schema-contract: GraphQL CONSUMERS (TS/JS request facts) ────────────
+//
+// TS↔GraphQL consumer facts (TS-C4-001). `gql\`query GetUser { user(id: $id) { id } }\``
+// (Apollo/urql/graphql-tag) or `graphql(\`...\`)` (graphql-request) names the SDL
+// root field the client actually requests. The SDL lane above emits `Query.user` /
+// `Mutation.createUser`; without this arm the two sides never share a contract key
+// and a TS project that consumes a `.graphql` schema linked to nothing.
+//
+// The GraphQL DOCUMENT inside the literal is read with a tiny structural scanner
+// (a name/punctuator lexer over the literal's own text — not a regex over source,
+// and never over a comment or a plain string: only a call/tagged-template whose
+// tag is a known GraphQL document tag reaches the scanner). Contract key is
+// `<Root>.<field>` so it joins the SDL `defines` fact verbatim in `pairBridgeFacts`.
+
+/** Packages whose default import or `gql`/`graphql` named import is a GraphQL
+ *  document tag. Only bindings imported from these are admitted as tags, plus
+ *  the canonical bare names (`gql`, `graphql`) regardless of import. */
+const GRAPHQL_TAG_PACKAGES = new Set([
+  "@apollo/client", "@apollo/client/core", "@apollo/client/link/core", "graphql-tag",
+  "graphql-request", "@urql/core", "urql", "apollo-boost", "@apollo/react-hooks",
+  "graphql", "@graphql-typed-document-node/core",
+])
+
+const GRAPHQL_ROOT_TYPES: Record<string, "Query" | "Mutation" | "Subscription"> = {
+  query: "Query",
+  mutation: "Mutation",
+  subscription: "Subscription",
+}
+
+function isNameStartCode(c: number): boolean {
+  return (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95
+}
+
+function isNamePartCode(c: number): boolean {
+  return isNameStartCode(c) || (c >= 48 && c <= 57)
+}
+
+function graphQlLiteralText(node: TSNode): string {
+  return unquote(String(node?.text ?? ""))
+}
+
+interface GqlDocField {
+  root: "Query" | "Mutation" | "Subscription"
+  field: string
+  offset: number
+}
+
+/** Structural scan of one GraphQL document literal: the root fields of every
+ *  operation (`query`/`mutation`/`subscription`, or shorthand `{ ... }` which is
+ *  a Query). Returns nothing for a non-GraphQL literal (e.g. a URL string). It
+ *  reads names and brackets only — no regex, and no match on comments (a `#`
+ *  line is skipped, exactly as GraphQL treats it). */
+function scanGraphQlRootFields(text: string): GqlDocField[] {
+  type Tok = { kind: "name" | "punct" | "string"; value: string; offset: number }
+  const toks: Tok[] = []
+  let i = 0
+  const n = text.length
+  while (i < n) {
+    const ch = text[i]!
+    const code = text.charCodeAt(i)
+    if (ch === " " || ch === "\t" || ch === "\n" || ch === "\r" || ch === "," || code === 0xfeff) { i++; continue }
+    if (ch === "#") { while (i < n && text[i] !== "\n") i++; continue }
+    if (ch === '"') {
+      const start = i
+      if (text.startsWith('"""', i)) {
+        i += 3
+        while (i < n && !text.startsWith('"""', i)) { if (text[i] === "\\") i++; i++ }
+        i = Math.min(n, i + 3)
+      } else {
+        i++
+        while (i < n && text[i] !== '"') { if (text[i] === "\\") i++; i++ }
+        i = Math.min(n, i + 1)
+      }
+      toks.push({ kind: "string", value: text.slice(start, i), offset: start })
+      continue
+    }
+    if (isNameStartCode(code)) {
+      const start = i
+      i++
+      while (i < n && isNamePartCode(text.charCodeAt(i))) i++
+      toks.push({ kind: "name", value: text.slice(start, i), offset: start })
+      continue
+    }
+    if (ch === "." && text.startsWith("...", i)) { toks.push({ kind: "punct", value: "...", offset: i }); i += 3; continue }
+    toks.push({ kind: "punct", value: ch, offset: i })
+    i++
+  }
+  const fields: GqlDocField[] = []
+  let p = 0
+  const at = (k: number): Tok | undefined => toks[k]
+  const skipBalanced = (open: string, close: string): void => {
+    if (at(p)?.value !== open) return
+    let depth = 0
+    while (p < toks.length) {
+      const v = at(p)!.value
+      if (v === open) depth++
+      else if (v === close) { depth--; p++; if (depth === 0) return; continue }
+      p++
+    }
+  }
+  const skipDirectives = (): void => {
+    while (at(p)?.kind === "punct" && at(p)!.value === "@") {
+      p++
+      if (at(p)?.kind === "name") p++
+      if (at(p)?.kind === "punct" && at(p)!.value === "(") skipBalanced("(", ")")
+    }
+  }
+  /** Read the ROOT selection set at `p` (which must be `{`): collect each field
+   *  name at this depth (alias `a: b` records `b`), skip arguments, directives
+   *  and nested selection sets. */
+  const readRootSelection = (root: "Query" | "Mutation" | "Subscription"): void => {
+    if (at(p)?.value !== "{") return
+    p++
+    while (p < toks.length) {
+      const t = at(p)!
+      if (t.kind === "punct" && t.value === "}") { p++; return }
+      if (t.kind === "punct" && t.value === "...") {
+        p++
+        if (at(p)?.kind === "name" && at(p)!.value === "on") {
+          p++
+          if (at(p)?.kind === "name") p++
+        } else if (at(p)?.kind === "name") {
+          p++
+        }
+        skipDirectives()
+        if (at(p)?.value === "{") skipBalanced("{", "}")
+        continue
+      }
+      if (t.kind === "name") {
+        p++
+        let fieldTok = t
+        if (at(p)?.kind === "punct" && at(p)!.value === ":") {
+          p++
+          if (at(p)?.kind === "name") { fieldTok = at(p)!; p++ }
+        }
+        if (at(p)?.kind === "punct" && at(p)!.value === "(") skipBalanced("(", ")")
+        skipDirectives()
+        if (at(p)?.value === "{") skipBalanced("{", "}")
+        fields.push({ root, field: fieldTok.value, offset: fieldTok.offset })
+        continue
+      }
+      p++
+    }
+  }
+  while (p < toks.length) {
+    const t = at(p)!
+    if (t.kind === "name" && GRAPHQL_ROOT_TYPES[t.value] !== undefined) {
+      const root = GRAPHQL_ROOT_TYPES[t.value]!
+      p++
+      if (at(p)?.kind === "name") p++ // optional operation name
+      if (at(p)?.kind === "punct" && at(p)!.value === "(") skipBalanced("(", ")")
+      skipDirectives()
+      if (at(p)?.value === "{") readRootSelection(root)
+      continue
+    }
+    if (t.kind === "punct" && t.value === "{") { readRootSelection("Query"); continue }
+    if (t.kind === "name" && t.value === "fragment") {
+      while (p < toks.length && at(p)!.value !== "{") p++
+      if (p < toks.length) skipBalanced("{", "}")
+      continue
+    }
+    if (t.kind === "name" && (t.value === "type" || t.value === "interface" || t.value === "enum" ||
+        t.value === "input" || t.value === "scalar" || t.value === "union" || t.value === "directive" ||
+        t.value === "schema" || t.value === "extend")) {
+      // A literal carrying SDL (e.g. a test inline schema) is not a request: skip to
+      // its balanced selection/arguments so type fields are not misread as operations.
+      p++
+      while (p < toks.length && at(p)!.value !== "{" && at(p)!.value !== "(") p++
+      if (at(p)?.value === "{") skipBalanced("{", "}")
+      else if (at(p)?.value === "(") skipBalanced("(", ")")
+      continue
+    }
+    p++
+  }
+  return fields
+}
+
+/** The GraphQL tags bound by the file's imports (a default or `gql`/`graphql`
+ *  binding from a known GraphQL client package) plus the canonical bare names. */
+function graphQlTagNames(root: TSNode): Set<string> {
+  const tags = new Set(["gql", "graphql"])
+  walk(root, (node) => {
+    if (node.type !== "import_statement") return
+    const src = stringLiterals(node)[0] ?? ""
+    if (!GRAPHQL_TAG_PACKAGES.has(src)) return
+    for (const c of childNodes(node)) {
+      if (c.type === "identifier") tags.add(String(c.text ?? ""))
+      if (c.type !== "import_clause") continue
+      for (const cc of childNodes(c)) {
+        if (cc.type === "identifier") tags.add(String(cc.text ?? ""))
+        if (cc.type === "named_imports") {
+          for (const spec of childNodes(cc)) {
+            if (spec.type !== "import_specifier") continue
+            const names = childNodes(spec)
+            const imported = String(names[0]?.text ?? "")
+            const local = String(names[names.length - 1]?.text ?? imported)
+            if (imported === "gql" || imported === "graphql") tags.add(local)
+          }
+        }
+      }
+    }
+  })
+  return tags
+}
+
+/** Emit `schema-contract`/`requests` facts for TS/JS GraphQL document tags. */
+function extractGraphQlConsumerFacts(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
+  const tags = graphQlTagNames(root)
+  walk(root, (node) => {
+    if (node.type !== "call_expression") return
+    const kids = childNodes(node)
+    const callee = kids[0]
+    if (!callee || (callee.type !== "identifier" && callee.type !== "member_expression")) return
+    let tag = ""
+    if (callee.type === "identifier") tag = String(callee.text ?? "")
+    else {
+      const parts = childNodes(callee)
+      tag = String(parts[parts.length - 1]?.text ?? "")
+    }
+    if (!tags.has(tag)) return
+    // The document literal(s) among the call's child subtrees: a tagged template
+    // (`gql\`...\``) carries the template_string directly; a function call
+    // (`graphql(\`...\`)`, `graphql(endpoint, doc)`) carries it in the arguments.
+    const literalNodes: TSNode[] = []
+    const collect = (n: TSNode): void => {
+      if (!n) return
+      if (n.type === "template_string" || n.type === "string") { literalNodes.push(n); return }
+      for (const c of childNodes(n)) collect(c)
+    }
+    for (const k of kids.slice(1)) collect(k)
+    const caller = enclosingFunctionName(node) ?? "(module)"
+    for (const lit of literalNodes) {
+      const text = graphQlLiteralText(lit)
+      if (text === "") continue
+      const fields = scanGraphQlRootFields(text)
+      if (fields.length === 0) continue
+      const baseRow = lit.startPosition?.row ?? node.startPosition?.row ?? 0
+      for (const f of fields) {
+        const offsetNewlines = countNewlines(text.slice(0, f.offset))
+        const line = baseRow + offsetNewlines + 1
+        out.push({
+          mechanism: "schema-contract",
+          role: "requests",
+          evidenceKind: "ast",
+          certainty: "declared",
+          from: { kind: "symbol", name: caller, file: filePath, line: node.startPosition?.row !== undefined ? (node.startPosition.row + 1) : undefined },
+          to: { kind: "symbol", name: f.field, line },
+          contractKey: `${f.root}.${f.field}`,
+          witness: `GraphQL consumer ${tag} requests ${f.root}.${f.field}`,
+          line,
+          sourceLanguage: lang,
+        })
+      }
+    }
+  })
+}
+
+function countNewlines(s: string): number {
+  let n = 0
+  for (let i = 0; i < s.length; i++) if (s.charCodeAt(i) === 10) n++
+  return n
+}
+
 // ── 4. generated-code: leading comment banners ──────────────────────────────
 
 const COMMENT_TYPES = new Set(["comment", "line_comment", "block_comment", "doc_comment"])
@@ -616,6 +879,16 @@ export function extractBridgeSchemaFacts(input: BridgeSchemaExtractInput): Bridg
       extractJsonSchemaFacts(root, filePath, lang, facts)
     } else if (lang === "graphql") extractGraphQlFacts(root, filePath, lang, facts)
     else if (lang === "protobuf") extractProtobufFacts(root, filePath, lang, facts)
+    // GraphQL consumers: a TS/JS `gql\`...\`` / `graphql(...)` document requests the
+    // schema's root fields (TS-C4-001). Paired with the SDL `defines` facts above by
+    // `pairBridgeFacts` on the `<Root>.<field>` key, cross-family only.
+    if (TS_LANES.has(lang)) {
+      try {
+        extractGraphQlConsumerFacts(root, filePath, lang, facts)
+      } catch {
+        // ignore
+      }
+    }
   } catch {
     // A malformed tree yields no schema facts, not a failed index.
   }

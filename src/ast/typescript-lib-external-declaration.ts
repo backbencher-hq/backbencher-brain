@@ -145,6 +145,16 @@ export interface TypeScriptLibExternalResult {
 /** The policy written. A declared external is its own column in the contract, never by-design. */
 export const TS_LIB_EXTERNAL_POLICY = "declared-external"
 
+/**
+ * The lib vocabulary names map `name -> citing lib file`, or null when no lib could be read.
+ * Exported so the TypeScript external-receiver disposition can cite the same vocabulary for a
+ * member call on a lib global (`Math.max`, `Object.keys`, `document.createElement`): the
+ * declaration lives in the language's own library and no project symbol can be its target.
+ */
+export function typescriptLibVocabulary(): { names: Map<string, string>; size: number } | null {
+  return loadVocabulary()
+}
+
 /** The `externalReason` value, so the class is greppable in the store. */
 export const TS_LIB_EXTERNAL_REASON = "typescript-stdlib-declaration"
 

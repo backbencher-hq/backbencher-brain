@@ -275,3 +275,76 @@ already-in-main and dropped). What is left, in priority order:
 7. **TS↔X per-pair coverage table** — the current table (which mechanisms fire per language pair)
    is in `review-2026-12-26/round-3/XL-CONTRACT-ROUND2.md` and `B.md`; extend it when new arms
    land.
+
+## Round 4 — cross-language gem audit + unresolved buckets (2026-12-28/29)
+
+Worktree `.agents/worktrees/typescript-round4-clean` (branch `typescript-round4-clean-2026-12-29`,
+main @ `8f2ed262d`). Evidence: `review-2026-12-26/round-4/{LEAD-BASELINE,A,B,C}.md`.
+
+### Cross-language bridge contract (lane C, ts-review-c) — `round-4/C.md`
+
+| ID | Sev | Fix |
+|---|---|---|
+| TS-C4-001 | high | TS↔GraphQL consumer facts: `gql`/`graphql` tagged templates and `graphql()` calls emit `schema-contract` requests keyed `<Root>.<field>`; schema-contract is a define×request join so consumers pair with SDL `Query`/`Mutation` (it was self-paired) |
+| TS-C4-002 | med | SvelteKit `src/routes/**/+server.ts` and exported-const Next.js handlers become route definitions (only EXPORTED handlers count); routes fixture 24→27 |
+| TS-C4-003 | med | KafkaJS `consumer.subscribe({topic})` emits message-contract defines |
+| TS-C4-004 | med | TS `send(literal)` only from a producer/kafka receiver (no `res.send`/`socket.send` false claims) |
+| TS-C4-005 | high | C/C++ `ffi` facts only for exported functions (static helpers/`main` are not boundaries) |
+| TS-C4-006 | high | self-pair links require the target file in the project census (element-plus import-path links 20→2, vue-core 8→1) |
+| TS-C4-007 | med | OpenAPI schema-contract route defines pair with http-contract consumer requests |
+| TS-C4-008 | low | retired legacy rows named in the zero-mechanism reason |
+
+Retirement audit: default legacy rows 0, retiredDuplicates 11 (generated-code 1, subprocess 5,
+ffi 2, http-contract 3), links 26; opt-out legacy rows 11 (10 distinct pairs), LOST legacy-only
+pairs **0**. Gates: contract 39/39, langs 62/62, schema 105/0, broker 41/41, graph 18/18, flow
+46/46, cli 19 checks, bridge-plane 10/10, routes 27/27.
+DECISION: TS↔Java/Kotlin/Go/C#/Dart/Swift package-import bridge DECLARED NOT-IN-CONTRACT (no
+shared contract key; a package-name join would be name-resolution).
+
+### Store resolution (lane B, ts-review-b) — `round-4/B.md`
+
+| ID | Fix | Measured (fresh element-plus store, 2,583 files) |
+|---|---|---|
+| TS-R-055 | workspace-package imports bind to their own member (`buildBindingIndex` → `workspacePackages` from the project's own `package.json#workspaces` + `pnpm-workspace.yaml`; `bindingCandidateFiles` resolves a bare workspace specifier to the member dir) | unresolved workspace rows 912 → 244; 2,324 rows attached (669 workspace) |
+| TS-R-054/058 | lib-global receiver arm: `withdrawn-unproven-receiver` rows whose callee is `Head.member` with `Head` a TS-lib global (Math/Object/Array/Number/document/window/…) → `declared-external`, `externalReason lib-global-receiver` | withdrawn-unproven-receiver 2,770 → 2,189 (581 declared); declared-external 232 → 898 |
+| TS-R-056 | 1,394 `terminal-local-binding` rows: 0 have a leaf also imported by the file → genuine locals, no relabel |
+| TS-R-057 | residual unmarked gaps after both arms: 74 |
+| TS-R-060 | 506 unbound imports/exports; 290 relative, 261 target files have no `exports` row (vue SFC default exports) — analyzer-side, OPEN |
+
+### Wiring (lead) — indexer
+
+- `applyTypeScriptExternalReceiverDisposition` wired on the full path (after binders + alias/
+  path-alias/lib arms) and the bounded path (after field-access restore); it only labels rows
+  still unbound. Previously only `apply-guards.ts` had it, so a real `bb index` never applied it.
+- Bounded path now runs `buildBindingIndex` + `resolveImportBoundTargets` before its TS passes
+  (parity with full: TS-R-055 bindings re-attach on `--changed`); bounded super list gains python.
+
+### Differential and oracle truth (lead)
+
+Baseline 30-file differential on main: vue-core MISSING 55 / unexplained 41 (3.5%); element-plus
+MISSING 17 / unexplained 41 (5.9%); TS fixtures 147/0.
+
+Oracle fixes (all verified against the pinned fixtures and the analyzer):
+- `typescript-uses.ts`: a template read of a PARAMETER publishes (`interp-uses` contract);
+  statement-block local declarators suppress sibling reads (`interp-local-binding`); template
+  reads inside wrapped expressions (`${typeof cleanupFn}`, `${msg.message}`) are read; nested
+  named declarations own their bodies.
+- `typescript-references.ts`: declaration-owned type mentions (interface member, type-alias RHS,
+  variable annotation) keep their `references` row — the one-label ruling is the function-scoped
+  surface only; the pre-authored fixtures pin both rows.
+
+Measured (pinned sample `c3c40e55`/`7253a40d`): vue-core unexplained 41 → **18 (1.5%)**,
+MISSING 55 → 53; element-plus unexplained 41 → **32 (4.6%)**, MISSING 17 → 16.
+A/B on one sample (`5a46e33c`/`0ac6ce33`, only the uses oracle varied): vue-core 50 → 42
+unexplained, 138 → 127 MISSING; element-plus 15 → 14 unexplained, 43 → 36 MISSING.
+
+### Still open after round 4
+
+- TS-R-048/049/050/051 analyzer recall (ts-review-a in progress: type refs, local binding refs,
+  `contains Owner->setup` for callback object literals, destructured props reads).
+- TS-R-060 (261 vue SFC default-export imports have no `exports` row) — analyzer-side.
+- TS-R-003 BLOCKED (needs a tsconfig-paths corpus; element-plus has 0 aliasRebind rows).
+- TS↔GraphQL in-store links (fixture gates cover; element-plus has no gql consumer);
+  TS↔Java/Kotlin/Go/C#/Dart/Swift remains http-contract only; Go gRPC Invoke path vs proto
+  Service.Rpc key not joined (low).
+- Existing stores need one re-pair (full index or `--post`) to pick up the new bridge arms.

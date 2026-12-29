@@ -1,0 +1,82 @@
+# Round 4 — lead baseline measurements (2026-12-28)
+
+Worktree: `.agents/worktrees/typescript-round4`, branch `typescript-round4-2026-12-28`, from
+`main` @ `2bd3b8eeb` (0.3.0 + xl bridge completion + bb bridges report).
+
+## Gates at start
+
+- TS fixtures: 147 pass / 0 fail
+- `npx tsc --noEmit`: clean
+- `ts-no-regex-count`: 0 regex patterns
+- xl gates: verify-bridge-contract 33/33, verify-bridge-langs 54/54, verify-bridge-schema 80 checks,
+  verify-bridge-broker 36/36, verify-graph-bridges 17/17, verify-bridge-flow 45/45,
+  verify-cli-bridges 19 checks
+
+## Differential (30-file, `--lang typescript --sample 30 --no-batch`, sample hashes
+`c3c40e5566eccc91` vue-core / `7253a40d48a3c178` element-plus)
+
+| lane | MISSING | unexplained | analyzer edges |
+|---|---:|---:|---:|
+| vue-core | 55 | 41 (3.5%) | 1188 |
+| element-plus | 17 | 41 (5.9%) | 693 |
+
+Unexplained buckets: vue-core references 28 / uses 13 (`component\0name`-style NUL local-binding
+spelling: 10, plain `references App->AppConfig` style type mentions: 31); element-plus uses 22 /
+references 19 (NUL: 4, plain: 37).
+
+MISSING buckets: vue-core references(type) 20, references(resolved) 13, uses(expr) 8,
+uses(field) 6, uses(type) 5, contains 2, calls 1; element-plus uses(field) 6, uses(expr) 4,
+references(type) 3, references(resolved) 2, contains 1, uses(type) 1.
+
+## Fresh store (element-plus, 2,583 files, 9 languages, all derived phases ok)
+
+Index took **33m 22s** (parse 680s, derive 1,233s) — a performance observation in its own right.
+
+TS-source relationship rows: 17,686 total, 8,174 resolved (46.2%). Unresolved by policy:
+| policy | rows |
+|---|---:|
+| declared-external-import | 2,680 calls + 1,183 refs + … |
+| withdrawn-unproven-receiver | 2,653 calls + 117 uses |
+| terminal-local-binding | 973 calls + 280 refs + 141 uses |
+| external-marked (no policy) | 689 refs + 128 calls |
+| withdrawn-owner-without-provable-member | 150 calls + 52 uses |
+| (gap — no policy, no marker) | 108 calls + 40 refs + 10 uses + 4 renders + 2 extends |
+| declared-external | 136 calls + 93 refs |
+
+## Candidate defects seen while triaging (handed to the lane owners)
+
+1. **Double emission for declared-type mentions.** `interface App { config: AppConfig }` emits BOTH
+   `references App->AppConfig` (declared_type) and `uses App->AppConfig`, while the TS references
+   oracle derives neither for that interface member. Probe `r4_truth_probe3.ts` reproduces on a
+   3-line source. Either the oracle lacks interface-owned member type mentions (a harness gap to
+   record) or the duplicate is a real double edge (P3) — the same pair is emitted for `Plugin`.
+2. **`component\0name` NUL-spelling rows**: the local-binding seam re-spells `uses`/`calls` targets
+   as `<callable>\0<binding>` (`applyLocalBindingSpellings`), and the differential oracle has no
+   rule for the NUL spelling in `uses` (10 unexplained vue-core rows). Probe `r4_lead_probe.ts`.
+
+## After the oracle fixes (same pinned sample this run: c3c40e5566eccc91 / 7253a40d48a3c178)
+
+| lane | before MISSING | before unexplained | after MISSING | after unexplained |
+|---|---:|---:|---:|---:|
+| vue-core | 55 | 41 (3.5%) | **53** | **18 (1.5%)** |
+| element-plus | 17 | 41 (5.9%) | **16** | **32 (4.6%)** |
+
+Fixes behind the move (lead): `typescript-uses.ts` — a template read of a PARAMETER now
+publishes (commit ee9fa2ee6) and a statement block's local declarators suppress sibling reads
+(commit 0a1428491); `typescript-references.ts` — declaration-owned type mentions keep their
+`references` row (commit d04ee326b). The remaining unexplained are uses=9/refs=9 on vue-core and
+uses=22/refs=10 on element-plus (namespace-attributed type mentions and module-level annotated
+`uses` are the two oracle gaps not yet closed).
+
+## A/B on one pinned sample (`5a46e33cb486cc6d` vue-core / `0ac6ce3365f3e822` element-plus)
+
+Same sample, same analyzer, only `script/m14/oracles/typescript-uses.ts` varied (HEAD~1 oracle vs
+the template-wrap + nested-declaration fixes, commit 4354aa845):
+
+| lane | before MISSING | before unexplained | after MISSING | after unexplained |
+|---|---:|---:|---:|---:|
+| vue-core | 138 | 50 (3.0%) | **127** | **42 (2.5%)** |
+| element-plus | 43 | 15 (2.4%) | **36** | **14 (2.2%)** |
+
+Both lanes improve in both directions on the identical sample. The earlier pair (vue-core 41 -> 18,
+element-plus 41 -> 32) was the first oracle round on sample `c3c40e55`/`7253a40d`.

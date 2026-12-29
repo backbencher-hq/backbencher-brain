@@ -210,6 +210,31 @@ async function main(): Promise<void> {
   )
   check("TS comment/string only yields NO fact", negTs.length === 0, JSON.stringify(negTs))
 
+  // TS-C4-004: `send` is a message-contract request only from a producer/kafka
+  // receiver (or the KafkaJS `{topic}` object). Express `res.send('<html>')` and a
+  // WebSocket `socket.send('ping')` are NOT message topics.
+  const nonProducer = await factsFor(
+    "handler.ts",
+    [
+      `app.post('/api/msg', (req, res) => { res.send('<html>hello</html>') })`,
+      `const socket = new WebSocket(url)`,
+      `socket.send('ping')`,
+      `const res = await client.send('GET /x')`,
+    ].join("\n"),
+  )
+  const tsMsgNonProducer = nonProducer.filter((f) => f.mechanism === "message-contract")
+  check("TS res.send / socket.send / client.send are NOT message-contract topics", tsMsgNonProducer.length === 0, JSON.stringify(tsMsgNonProducer))
+  const producerVar = await factsFor("producer.ts", `producer.send('orders', payload)\nkafkaProducer.send('payments', payload)\n`)
+  check("TS producer.send('orders') still requests the topic", hasMsg(producerVar, "requests", "orders") && hasMsg(producerVar, "requests", "payments"), JSON.stringify(producerVar))
+
+  // TS-C4-003: KafkaJS consumer.subscribe({ topic }) carries the topic in an object.
+  const kafkaSub = await factsFor(
+    "subscribe.ts",
+    [`consumer.subscribe({ topic: 'orders' })`, `consumer.subscribe({ topics: ['orders', 'payments'] })`].join("\n"),
+  )
+  check("TS kafkajs consumer.subscribe({topic}) -> defines", hasMsg(kafkaSub, "defines", "orders"), JSON.stringify(kafkaSub))
+  check("TS kafkajs consumer.subscribe({topics:[...]}) -> defines each", hasMsg(kafkaSub, "defines", "payments"), JSON.stringify(kafkaSub))
+
   const negPy = await factsFor(
     "neg.py",
     [

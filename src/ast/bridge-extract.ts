@@ -452,23 +452,33 @@ function extractJsRoutesAndRequests(root: TSNode, filePath: string, out: BridgeF
     }
   })
 
-  // Next.js route file convention: app/<segments>/route.ts exporting GET/POST...
-  if (filePath.includes("/route.") && (filePath.startsWith("app/") || filePath.includes("/app/"))) {
+  // Framework FILE-CONVENTION routes. Both Next.js app-router (`app/**/route.ts`) and
+  // SvelteKit (`src/routes/**/+server.ts`) export per-verb handlers; a `<script>`-embedded
+  // SvelteKit page is not a server route. The path comes from the file's directory, with
+  // dynamic segments normalized exactly like every other route ([id] -> {}, [...rest] -> {*}).
+  const isNextRoute = filePath.includes("/route.") && (filePath.startsWith("app/") || filePath.includes("/app/"))
+  const isSvelteKitServer = filePath.includes("/+server.") || filePath.startsWith("+server.")
+  if (isNextRoute || isSvelteKitServer) {
     let rel = filePath
-    const appIdx = rel.indexOf("app/")
-    if (appIdx >= 0) rel = rel.slice(appIdx + 4)
-    const noFile = rel.replace(/\/?route\.[a-z]+$/i, "")
+    if (isNextRoute) {
+      const appIdx = rel.indexOf("app/")
+      if (appIdx >= 0) rel = rel.slice(appIdx + 4)
+    } else {
+      const routesIdx = rel.indexOf("routes/")
+      rel = routesIdx >= 0 ? rel.slice(routesIdx + 7) : rel
+    }
+    const noFile = isNextRoute
+      ? rel.replace(/\/?route\.[a-z]+$/i, "")
+      : rel.replace(/\/?\+server\.[a-z]+$/i, "")
     const segments = noFile.split("/").filter((s) => s.length > 0 && !(s.startsWith("(") && s.endsWith(")")))
     const normalized = "/" + segments.map((s) => {
       if (s.startsWith("[") && s.endsWith("]")) return s.startsWith("[...") ? "{*}" : "{}"
       return s
     }).join("/")
     const path = normalizeBridgeRoutePath(normalized)
+    const routeFileKind = isNextRoute ? "Next.js" : "SvelteKit"
     if (path) {
-      walk(root, (n) => {
-        if (n.type !== "function_declaration" && n.type !== "function") return
-        const nameNode = childNodes(n).find((c) => c.type === "identifier")
-        const name = String(nameNode?.text ?? "")
+      const emit = (nameNode: TSNode, name: string, decl: TSNode): void => {
         const method = name.toUpperCase()
         if (!routeMethods.has(name.toLowerCase())) return
         out.push({
@@ -476,12 +486,46 @@ function extractJsRoutesAndRequests(root: TSNode, filePath: string, out: BridgeF
           role: "defines",
           evidenceKind: "ast",
           certainty: "declared",
-          from: { kind: "route", name: path, method, file: filePath, line: n.startPosition?.row + 1 },
-          to: { kind: "symbol", name, file: filePath, line: n.startPosition?.row + 1 },
+          from: { kind: "route", name: path, method, file: filePath, line: decl.startPosition?.row + 1 },
+          to: { kind: "symbol", name, file: filePath, line: decl.startPosition?.row + 1 },
           contractKey: routeContractKey(method, path) ?? undefined,
-          witness: `Next.js route handler export ${name} in ${filePath}`,
-          line: n.startPosition?.row + 1,
+          witness: `${routeFileKind} route handler export ${name} in ${filePath}`,
+          line: decl.startPosition?.row + 1,
         })
+      }
+      // Exported handlers only: `export async function GET` (function declaration) and
+      // `export const POST = ...` (a variable bound to a function/arrow). An internal
+      // unexported helper named GET is not an HTTP handler.
+      const visit = (n: TSNode, exported: boolean): void => {
+        if (!n) return
+        if (n.type === "export_statement") {
+          for (const c of childNodes(n)) visit(c, true)
+          return
+        }
+        if (n.type === "function_declaration" || n.type === "function") {
+          const nameNode = childNodes(n).find((c) => c.type === "identifier")
+          const name = String(nameNode?.text ?? "")
+          if (name && routeMethods.has(name.toLowerCase()) && exported) emit(nameNode, name, n)
+          return
+        }
+        if (n.type === "variable_declarator") {
+          const nameNode = childNodes(n).find((c) => c.type === "identifier")
+          const name = String(nameNode?.text ?? "")
+          const value = childNodes(n)[childNodes(n).length - 1]
+          const isFn = !!value && (value.type === "arrow_function" || value.type === "function_expression" || value.type === "function")
+          if (name && isFn && routeMethods.has(name.toLowerCase()) && exported) emit(nameNode, name, n)
+          return
+        }
+        if (n.type === "lexical_declaration" || n.type === "variable_declaration") {
+          for (const c of childNodes(n)) if (c.type === "variable_declarator") visit(c, exported)
+          return
+        }
+        for (const c of childNodes(n)) visit(c, exported)
+      }
+      walk(root, (n) => {
+        if (n.type === "export_statement") {
+          visit(n, true)
+        }
       })
     }
   }
@@ -1318,6 +1362,23 @@ function extractSwiftChannels(root: TSNode, filePath: string, out: BridgeFact[])
 }
 
 function extractCFunctions(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
+  // A plain C file does NOT declare an FFI boundary (TS-C4-005). Before this guard
+  // every `function_definition` in a .c/.cpp file — including `static` helpers and
+  // `main` — emitted an `ffi`/`binds` fact, so a C# DllImport or a TS `.node`
+  // require could pair with an unrelated C function of the same name. A C/C++
+  // function is a boundary only when it is EXPORTED: an `extern "C"` linkage
+  // specification (C++, handled below), a default-visibility attribute
+  // (`__attribute__((visibility("default")))`), `__declspec(dllexport)`, or a
+  // non-static declaration (a public symbol a foreign linker can actually reach).
+  // `static` and `main` are internal and never exported.
+  const isExported = (node: TSNode): boolean => {
+    const head = String(node.text ?? "").split("{")[0] ?? ""
+    if (/\bstatic\b/.test(head)) return false
+    if (/\bmain\s*\(/.test(head)) return false
+    if (head.includes("dllexport") || head.includes("visibility")) return true
+    // non-static: an external symbol in the object file
+    return true
+  }
   walk(root, (node) => {
     if (node.type !== "function_definition") return
     const fnDecl = childNodes(node).find((c) => c.type === "function_declarator")
@@ -1329,6 +1390,10 @@ function extractCFunctions(root: TSNode, filePath: string, lang: string, out: Br
     // MACRO call, not a C function. It is handled below as the abi-link PyInit_native entry;
     // the macro name itself is not an ABI symbol and is not emitted as a generic `ffi` fact.
     if (name === "PYBIND11_MODULE") return
+    // main (TS-C4-005): a plain C function is a boundary only when EXPORTED (non-static,
+    // not main, or with default visibility). PyInit_<module> entries are non-static, so
+    // they pass this guard and keep the CPython extension ABI handling below.
+    if (!isExported(node)) return
     // PY-R4-XL07: a CPython extension entry point `PyInit_<module>` is the C symbol the
     // interpreter resolves when importing the built extension; it is an ABI export like any
     // other. Emitted as an abi-link binds fact keyed on the entry symbol, with the module
@@ -1344,7 +1409,7 @@ function extractCFunctions(root: TSNode, filePath: string, lang: string, out: Br
       contractKey: name,
       witness: isPyInit
         ? `${lang} CPython extension entry ${name} (module ${name.slice("PyInit_".length)})`
-        : `${lang} function definition ${name}`,
+        : `${lang} exported function definition ${name}`,
       line: node.startPosition?.row + 1,
       sourceLanguage: lang,
     })
