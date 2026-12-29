@@ -1518,6 +1518,11 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
      *  (`isBareRead` / `isFieldAccess` in metadata). When the owner declares BOTH a field and
      *  a method of the target name, the read kind settles which member the row names. */
     memberRead: boolean
+    /** JAVA-W4-L-003 (2026-12-29): `metadata.importedFrom` — the analyzer named the type the
+     *  row was imported from (a full qualified name). Production's `r1-imported-from` strategy
+     *  binds the row when that qualified name is declared in the project; the gate did not model
+     *  it, so rows production resolves read ambiguous/unresolved here. */
+    importedFrom: string | null
   }
   const pending: PendingEdge[] = []
   /** file -> specifier -> local names bound, from the run's own IMPORT edges. The evidence the
@@ -1897,7 +1902,9 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
       const edgeReasonCode = String((rel as any)?.metadata?.reasonCode ?? "")
       const edgeOwnerEvidence = String((rel as any)?.metadata?.ownerEvidence ?? "")
       const edgeMemberRead = (rel as any)?.metadata?.isBareRead === true || (rel as any)?.metadata?.isFieldAccess === true
-      pending.push({ label, tgt, claim, owner, identity, sig, repo: repoOf(f), srcFile: f, line: edgeLine, bindReason: edgeBindReason, reasonCode: edgeReasonCode, ownerEvidence: edgeOwnerEvidence, memberRead: edgeMemberRead })
+      const edgeImportedFromRaw = (rel as any)?.metadata?.importedFrom
+      const edgeImportedFrom = typeof edgeImportedFromRaw === "string" && edgeImportedFromRaw.length > 0 ? edgeImportedFromRaw : null
+      pending.push({ label, tgt, claim, owner, identity, sig, repo: repoOf(f), srcFile: f, line: edgeLine, bindReason: edgeBindReason, reasonCode: edgeReasonCode, ownerEvidence: edgeOwnerEvidence, memberRead: edgeMemberRead, importedFrom: edgeImportedFrom })
       continue
     }
   }
@@ -2191,6 +2198,18 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
         })
       : undefined
     const qj = qualifiedJoinFor(e.repo, e.tgt, e.srcFile)
+    // THE `importedFrom` CHANNEL (JAVA-W4-L-003, 2026-12-29): production's `r1-imported-from`
+    // strategy (`parallel-indexer.ts` resolveRelationships) binds a row whose analyzer-published
+    // `metadata.importedFrom` equals a declaration's `qualified_name` in the project. The gate key
+    // space already holds qualified names as keys (`countKey(q, ...)`), so the channel is a lookup
+    // in the SAME map the name model uses: exactly ONE declaration answering to the imported
+    // qualified name -> resolved. `undefined` means the row carries no `importedFrom`.
+    const importedFromJoin = e.importedFrom !== null
+      ? (() => {
+          const count = projectDecl.get(e.repo)?.get(e.importedFrom) ?? 0
+          return count === 1 ? { outcome: "resolved" as const } : undefined
+        })()
+      : undefined
     // THE IDENTITY CHANNEL - production's reconcilePhpTypeTargets rule, modelled: the analyzer's own
     // canonical identity resolves the row when exactly ONE declaration answers to it. Consultable only
     // where the metadata exists (this lane), so no other lane moves.
@@ -2218,6 +2237,7 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
       projectDecl.get(e.repo)!, projectKinds.get(e.repo)!, e.tgt, e.claim, facts, isContains, ownFileDeclares,
       ownerVerdict === undefined ? undefined : { outcome: ownerVerdict.outcome }, e.srcFile,
       qj, edgeRelFile(e.repo, e.srcFile), implClassLike, moduleVerdict ?? identityVerdict,
+      importedFromJoin,
     )
     if (qj !== undefined) {
       if (qj.branch === "slash") joinAskedSlash++
@@ -3088,6 +3108,29 @@ function selfTest(): { ok: boolean; failures: string[] } {
     const off = classifyEdge(declCount, kinds, "Widget.run", { kind: "moduleNamespace", module: "Widget" })
     if (off.outcome === "resolved") {
       failures.push("control (module channel): a qualified target resolved WITHOUT the channel's verdict — the claim may only demote it")
+    }
+  }
+
+  // THE `importedFrom` CHANNEL (JAVA-W4-L-003, 2026-12-29): production's `r1-imported-from`
+  // binds a row whose analyzer-published imported qualified name is declared in the project.
+  // Three arms: with the caller's verdict the row resolves and NAMES the mechanism; without it
+  // the same ambiguous row must NOT resolve (the channel can only resolve, nothing else); and a
+  // verdict on an ALREADY-unique row is harmless.
+  {
+    const decl2 = new Map<string, number>([["OutputType", 3], ["CompareObjectsSettings.OutputType", 1]])
+    const k2 = new Map<string, Set<string>>([["OutputType", new Set(["enum"])]])
+    const ch = classifyEdge(decl2, k2, "OutputType", null, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, { outcome: "resolved" })
+    if (ch.outcome !== "resolved" || ch.verifiedBy !== "importedFrom") {
+      failures.push(`control (importedFrom channel): a channel verdict read ${ch.outcome}/${ch.verifiedBy ?? "-"}, expected resolved/importedFrom`)
+    }
+    const off = classifyEdge(decl2, k2, "OutputType", null)
+    if (off.outcome === "resolved") {
+      failures.push("control (importedFrom channel): an ambiguous row resolved WITHOUT the channel's verdict — only the channel may resolve it")
+    }
+    const projectA = new Map<string, number>([["OutputType", 3]])
+    const projectAh = classifyEdge(projectA, k2, "OutputType", null, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, { outcome: "resolved" })
+    if (projectAh.outcome !== "resolved") {
+      failures.push(`control (importedFrom channel): a row whose imported qualified name the project declares did not resolve (${projectAh.outcome})`)
     }
   }
 
