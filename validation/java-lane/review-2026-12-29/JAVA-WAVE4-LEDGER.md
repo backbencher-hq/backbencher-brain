@@ -57,6 +57,12 @@ import edges, and `receiverImport` on the use row when the owner is a single-typ
 type, target is a plain member leaf, project index complete, and the project does NOT declare the
 owner. Fail-closed: a project-declared owner type is never claimed.
 
+### JAVA-W4-L-007 (verification, uses side) — `receiverImport` covers field-access reads too
+`import org.eclipse.swt.events.MouseEvent;` + `void mouseUp(MouseEvent e) { int x = e.x; int y = e.y; }`
+on an indexed store: the `uses` rows carry `owner=MouseEvent` + `receiverImport`, `target_basis='external'`.
+This is the `uses` half of the same class (`uses` unresolved 2,059; top targets `y` 252, `x` 251,
+`width` 162, `height` 151 — all SWT field reads on imported external types).
+
 ### JAVA-W4-L-006 (lead, P2) — store did not know `receiverImport` (fixed)
 After the receiver-import claim landed, the probe showed the store left the row
 `target_basis='unresolved'` while the gate classified the same claim `bindingVerified` (bindOK): the
