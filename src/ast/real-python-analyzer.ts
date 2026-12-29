@@ -3836,7 +3836,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     // up to the last dot), and the same `returnAnnotationOwner` map that types
     // `w = Svc.create()` answers it. Only when every cheaper proof abstained.
     const chainInfo = ownerInfo === undefined && fieldInfo === undefined
-      ? this.chainedCallReceiverOwner(fullCallee, ctx, ctx.currentClass)
+      ? this.chainedCallReceiverOwner(fullCallee, ctx, ctx.currentClass, this.nodeLine(calleeLeaf) ?? 0)
       : undefined
     // INDEXED RECEIVER (`d["k"].render()`, `xs[0].render()`, `self.cache["a"].render()`, PY-R5-01):
     // the receiver is a SUBSCRIPT of an annotated container, and python's typing rule gives the
@@ -4796,6 +4796,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     fullCallee: string,
     ctx: PythonContext,
     enclosingClass: string | undefined,
+    line: number,
   ): { owner: string; evidence: "return-annotation" } | undefined {
     const owners = ctx.returnAnnotationOwner
     if (!owners || owners.size === 0) return undefined
@@ -4833,6 +4834,14 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       const leaf = callee.slice(dot + 1)
       if ((root === "self" || root === "cls") && enclosingClass) key = `${enclosingClass}.${leaf}`
       else if (!root.includes(".") && ctx.declaredTypes.has(root)) key = `${root}.${leaf}`
+      else if (!root.includes(".") && ctx.receiverTypeOwner) {
+        // PY-R5-A04: the receiver ROOT is a typed local/parameter (`ctor: Factory` ->
+        // `ctor.create().render()`). The root's proven type names the class whose `create`
+        // return annotation types the chain — the same `receiverTypeOwner` map that types
+        // `v = ctor.build()`. Only when the root has a proven class-like type.
+        const recvOwner = ctx.receiverTypeOwner(root, line)?.owner
+        if (recvOwner !== undefined) key = `${recvOwner}.${leaf}`
+      }
     } else {
       key = callee
     }
