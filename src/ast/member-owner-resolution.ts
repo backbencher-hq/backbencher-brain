@@ -318,7 +318,7 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
     // Retain the edge and spelling, but withdraw any generic name binding.
     const unknown = rawDb.prepare(`
       SELECT id, metadata FROM brain_relationship WHERE project_id = ?
-        AND relationship_type IN ('calls','uses')
+        AND relationship_type IN ('calls','uses','instantiates')
         -- NO "target_symbol_id IS NOT NULL" HERE. That clause made this withdrawal a no-op on
         -- EXACTLY the rows whose cause it exists to record: a row that was never bound is born
         -- NULL, so it was never selected, and no policy was ever written for it. The marker was
@@ -392,7 +392,7 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
           SET target_symbol_id = NULL, is_cross_file = 0, is_cross_language = 0, bridge_mechanism = NULL,
               ${withdrawMetadataSql("unproven-receiver")}
         WHERE project_id = ? AND id IN (
-          SELECT id FROM brain_relationship WHERE project_id = ? AND relationship_type IN ('calls','uses')${whereExact}
+          SELECT id FROM brain_relationship WHERE project_id = ? AND relationship_type IN ('calls','uses','instantiates')${whereExact}
         )`,
     )
     const changed = setBased.run(projectId, projectId)

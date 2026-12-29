@@ -4337,6 +4337,12 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
               ? this.localBindingTarget(ctor, ctorName, callSource)
               : null
             const importedCtor = boundCtor ? null : (ctor.type === "identifier" ? this.importedBindingFor(ctor, ctorName) : null)
+            // A MEMBER-EXPRESSION CONSTRUCTOR (`new ns.Thing()`) IS NOT A BARE NAME: the edge
+            // target is the LEAF (TSD3 leaf identity), but the RECEIVER is the only evidence of
+            // WHICH `Thing` is constructed. Measured before: `new mapCaches.Hash(pairs)` bound to
+            // `Hash@lib/common/mapping.js`, `new ns.Thing()` to an unrelated `Thing@a_mine.js`,
+            // `new Backbone.Model()` to a local `Model` — all by `r2-bare-name`. (JA-065)
+            const memberCtor = ctor.type === "member_expression"
             relationships.push({
               source: callSource,
               target: boundCtor ?? ctorName,
@@ -4344,8 +4350,27 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
               confidence: 0.95,
               // The CLASS NAME node: for `new ns.Thing()` the property leaf,
               // since the target is the leaf (TSD3 leaf identity).
-              ...this.lineField(ctor.type === "member_expression" ? (ctor.childForFieldName("property") ?? ctor) : ctor),
-              metadata: boundCtor ? { localBinding: true } : (importedCtor ? { importedBinding: importedCtor } : {}),
+              ...this.lineField(memberCtor ? (ctor.childForFieldName("property") ?? ctor) : ctor),
+              metadata: {
+                ...(boundCtor ? { localBinding: true } : {}),
+                ...(importedCtor ? { importedBinding: importedCtor } : {}),
+                // A MEMBER-EXPRESSION CONSTRUCTOR (`new ns.Thing()`, `new this.Thing()`) is a
+                // receiver-based reference exactly like a member CALL: the leaf alone cannot
+                // identify WHICH `Thing` is constructed. Stamp it the same way the calls arm does
+                // (`javascriptUnresolvedReceiver` + `bindReason`) so the store's owner withdrawal
+                // NULLs the name-pass guess and `binding-resolution`'s receiver routes re-attach
+                // only the IMPORT-proven ones (namespace / default / require). Measured before:
+                // `new ns.Other()` and `new mapCaches.Hash(pairs)` bound by `r2-bare-name` to an
+                // unrelated same-named declaration (probes `.tmp-probe/newmem2/3-lead.mts`).
+                // (JA-065, 2026-12-29)
+                ...(memberCtor
+                  ? {
+                      calleeExpression: String(ctor.text ?? ""),
+                      javascriptUnresolvedReceiver: true,
+                      bindReason: "receiver-type-unknown",
+                    }
+                  : {}),
+              },
             })
           }
         }
