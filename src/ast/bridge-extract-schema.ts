@@ -327,6 +327,16 @@ function extractGraphQlFacts(root: TSNode, filePath: string, lang: string, out: 
  *  An rpc's contract key is `<Service>.<Rpc>` (the gRPC method family; two
  *  services may both have `Get`); a message's is its name. */
 function extractProtobufFacts(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
+  // The proto package (`package hello.v1;`) prefixes the gRPC wire path
+  // `/<pkg>.<Service>/<Rpc>`. Read once from the root's `package` node; a file
+  // with no package declaration emits the bare `/<Service>/<Rpc>`.
+  let protoPackage = ""
+  for (const c of childNodes(root)) {
+    if (c.type !== "package") continue
+    const ident = childNodes(c).find((x) => x.type === "full_ident")
+    protoPackage = String(ident?.text ?? "").trim()
+    break
+  }
   walk(root, (n) => {
     if (n.type === "import") {
       // protobuf `import "other.proto";` (public/weak modifiers are anonymous in
@@ -368,6 +378,24 @@ function extractProtobufFacts(root: TSNode, filePath: string, lang: string, out:
           to: { kind: "symbol", name: contractKey, file: filePath, line: lineOf(rpc) },
           contractKey,
           witness: `protobuf rpc ${contractKey}(${types[0] ?? ""}) returns (${types[1] ?? ""})`,
+          line: lineOf(rpc),
+          sourceLanguage: lang,
+        })
+        // RUST-W3-X-04 (wave 3): the gRPC wire path a client sends is
+        // `/<pkg>.<Service>/<Rpc>` (Go `Invoke`, Rust tonic). Without this
+        // fact a gRPC request pairs with NOTHING — schema-contract self-pairs.
+        // Emit the SAME rpc as an http-contract defines so the route pairing
+        // reaches it; the schema-contract fact above stays for the schema plane.
+        const grpcRoute = "/" + (protoPackage ? protoPackage + "." : "") + serviceName + "/" + rpcName
+        out.push({
+          mechanism: "http-contract",
+          role: "defines",
+          evidenceKind: "ast",
+          certainty: "declared",
+          from: { kind: "file", name: filePath, file: filePath, line: lineOf(rpc) },
+          to: { kind: "route", name: grpcRoute, method: "POST", file: filePath, line: lineOf(rpc) },
+          contractKey: routeContractKey("POST", grpcRoute) ?? undefined,
+          witness: `protobuf rpc route ${grpcRoute}`,
           line: lineOf(rpc),
           sourceLanguage: lang,
         })

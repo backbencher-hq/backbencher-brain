@@ -196,9 +196,16 @@ async function main(): Promise<void> {
     'syntax = "proto3";\nservice UserService {\n  rpc GetUser (GetUserRequest) returns (User);\n}\nmessage User { string id = 1; }\n',
   )
   collect("user.proto", protoFacts)
-  check("protobuf: rpc + message read", protoFacts.length === 2, `got ${protoFacts.length}`)
-  check("protobuf: rpc key UserService.GetUser", protoFacts.some((f) => f.contractKey === "UserService.GetUser"))
-  check("protobuf: message key User", protoFacts.some((f) => f.contractKey === "User"))
+  const protoSchemaFacts = protoFacts.filter((f) => f.mechanism === "schema-contract")
+  check("protobuf: rpc + message read", protoSchemaFacts.length === 2, `got ${protoSchemaFacts.length}`)
+  check("protobuf: rpc key UserService.GetUser", protoSchemaFacts.some((f) => f.contractKey === "UserService.GetUser"))
+  check("protobuf: message key User", protoSchemaFacts.some((f) => f.contractKey === "User"))
+  // RUST-W3-X-04 (wave 3): every rpc also emits its gRPC wire route as an
+  // http-contract defines (`/<Service>/<Rpc>` without a package), so a gRPC
+  // client request can pair with it.
+  check("protobuf: rpc route is an http-contract defines", protoFacts.some((f) => f.mechanism === "http-contract" && f.role === "defines" && f.contractKey === "POST /UserService/GetUser"))
+  const protoPkgFacts = await factsFor("protobuf", "hello.proto", 'syntax = "proto3";\npackage hello.v1;\nservice Hello { rpc SayHello (Req) returns (Resp); }\nmessage Req { string a = 1; }\n')
+  check("protobuf: package prefix in the rpc route", protoPkgFacts.some((f) => f.mechanism === "http-contract" && f.contractKey === "POST /hello.v1.Hello/SayHello"))
 
   // ── protobuf `import` ───────────────────────────────────────────────────
   console.log("protobuf imports")

@@ -2788,6 +2788,13 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
               // 162 of its 185 refuted with the evidence keyed `crate::util:`/`std:`/`self:`.
               module: row.module,
               moduleKind: row.kind,
+              // RUST-W3-X-12 (wave 3): the INLINE-MODULE MOUNT of this `use` (`mod a { mod b {
+              // use super::util::T; } }` -> "a::b"). `importProjectFile` below already uses the
+              // mount for the analyzer's own claim, and storing it on the row lets the
+              // cross-language evidence pass resolve `self::`/`super::` against the same mount
+              // (without it, a `super::` inside an inline module was resolved from the file's
+              // directory and could name the wrong file).
+              ...(mods.length > 0 ? { moduleMount: mods.join("::") } : {}),
               // R7 / M60 #910: the source of a FILE-SCOPE dependency is the IMPORTING FILE, and this
               // flag is what makes the store write the project-relative path. It keys on the DECLARED
               // scope, not on "no inline mod": a function-local `use` is sourced at the function, so
