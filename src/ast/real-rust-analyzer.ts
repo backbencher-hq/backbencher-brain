@@ -1253,6 +1253,10 @@ interface RustContext {
   /** Struct/type names declared more than once in the file (different modules) — the field-type
    *  map is keyed by leaf and cannot distinguish them, so those names are not recorded (wave-3). */
   typeNameAmbiguous: Set<string>
+  /** Written types of module/file-scope `const`/`static` items (RUST-W4-R-06): `static X: Foo;`
+   *  then `X.m()` — the same parse-time annotation D45 accepts for params/lets. Keyed by name;
+   *  a duplicate name with a different type is dropped (null), never guessed. */
+  namedItemReceiverTypes: Map<string, string | null>
   /**
    * THE GOVERNING MANIFEST'S DEPENDENCIES — path spelling -> manifest spelling (`rustCargoDependencyNames`).
    * The evidence for `metadata.packageScope`, empty when this file has no governing manifest, which
@@ -1360,6 +1364,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       useBindings: new Map<string, Map<string, string>>(),
       fnUseBindings: new Map<number, Map<string, string>>(),
       receiverFieldTypes: new Map<string, Map<string, string>>(),
+      namedItemReceiverTypes: new Map<string, string | null>(),
       typeNameAmbiguous: ((): Set<string> => {
         const seen = new Map<string, number>()
         const walkAmb = (n: Node): void => {
@@ -3874,7 +3879,14 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         while (cur && cur.type !== "impl_item") cur = cur.parent
         return cur ? this.implSelfTypeName(cur.childForFieldName("type")) : null
       }
-      return this.localReceiverTypeOf(ctx, node, text)
+      const local = this.localReceiverTypeOf(ctx, node, text)
+      if (local) return local
+      // RUST-W4-R-06: a module-scope `static X: Foo` / `const C: Bar` is the same written-type
+      // evidence; only when the file's own declaration names a nominal type and the kind is not a
+      // generic parameter of the allocation.
+      const named = ctx.namedItemReceiverTypes.get(text)
+      if (named && !this.isGenericParamOfEnclosing(node, named)) return named
+      return null
     }
     if (recv.type === "field_expression") {
       const value = recv.childForFieldName("value")
@@ -6204,6 +6216,25 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
 
     const symbol = this.createSymbol(name, ASTEngine.SymbolKind.Variable, node, parent, { type: node.type })
     this.applyItemSurface(symbol, node, { generic: false })
+    // RUST-W4-R-06: record the WRITTEN type of a const/static item (same parse-time annotation
+    // D45 accepts for fn params and `let` annotations) so `X.m()` on a module-scope item resolves
+    // the receiver member. Two different annotations for one name conflict -> null (never guessed).
+    if (node.type === "const_item" || node.type === "static_item") {
+      let tyNode: Node | null = node.childForFieldName("type")
+      if (!tyNode) {
+        for (let i = 0; i < node.namedChildCount; i++) {
+          const c = node.namedChild(i)
+          if (!c) continue
+          if (c.type === "type_identifier" || c.type === "generic_type" || c.type === "scoped_type_identifier" || c.type === "reference_type") { tyNode = c; break }
+        }
+      }
+      const leaf = tyNode ? this.writtenTypeLeafOf(tyNode) : null
+      if (leaf) {
+        if (ctx.namedItemReceiverTypes.has(name)) {
+          if (ctx.namedItemReceiverTypes.get(name) !== leaf) ctx.namedItemReceiverTypes.set(name, null)
+        } else ctx.namedItemReceiverTypes.set(name, leaf)
+      } else if (!ctx.namedItemReceiverTypes.has(name)) ctx.namedItemReceiverTypes.set(name, null)
+    }
     // RUST-W4-S-03 (wave 4): a `pub static` inside an `extern "C" { … }` block declares a symbol
     // the LINKER provides (the fn sibling already carries `isDeclaration`); publish the same fact
     // on the static so the "declaration, not this file's publication" reading holds for statics.
@@ -6752,7 +6783,13 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     } else {
       const recvIdent = this.receiverIdentifierOf(functionNode)
       if (recvIdent !== null) {
+        // RUST-W4-R-06: the local binding first, then the module-scope const/static item of the
+        // same name (`static X: Foo;` ... `X.m()`), both written-type evidence (receiverExprType).
         const writtenType = this.localReceiverTypeOf(ctx, node, recvIdent)
+          ?? ((): string | null => {
+            const named = ctx.namedItemReceiverTypes.get(recvIdent)
+            return named && !this.isGenericParamOfEnclosing(node, named) ? named : null
+          })()
         if (writtenType) {
           const candidates = ctx.qualifiedCallCandidates ?? (ctx.qualifiedCallCandidates = new Map())
           candidates.set(callRel, `${writtenType}::${target}`)
