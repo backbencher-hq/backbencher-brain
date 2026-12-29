@@ -122,7 +122,16 @@ Owner channel / gates (lead):
 ## Open after wave 3
 
 - **X-010 / JAVA-R2-L-008** — bounded-path read narrowing rejected as unsafe (above); needs shared design.
-- **X-006** — Java gRPC new-plane extraction (new extractor arm + fixture); not a regression.
+- **X-006** — Java gRPC new-plane extraction: NOT implemented, and the reason is the bridge contract's
+  own rule. Joining a Java stub call (`GreeterGrpc.newBlockingStub(...).sayHello(...)`) or an impl
+  (`extends GreeterGrpc.GreeterImplBase`) to the protobuf `schema-contract` key `Greeter.SayHello`
+  requires deriving the service name by stripping the `Grpc` suffix and the rpc name by
+  re-capitalising the lowerCamel stub method — a NAME convention, not an AST fact. The contract says
+  a fact whose only evidence is a shared name is `candidate` and must not materialise a link, so an
+  arm built this way would be a guess the two-plane model exists to refuse. Doing it honestly needs
+  either an explicit generated-code binding (`GreeterGrpc.java` <- `greeter.proto` already linked by
+  the generated-code plane) plus reading the generated stub's method table, or a candidate-only fact
+  with a non-linking status. Recorded as a design item, not a defect.
 - **C-004** — library fluent chains have no safe analyzer-side owner (no JDK signature table).
 - **C-005 (wave-3 id, nested `Outer.Inner` receiver)** — dotted owners dropped by A-004; resolving an
   in-file nested type leaf when unique is a possible low-priority follow-up.
@@ -148,3 +157,26 @@ unchanged. Owner channel: resolved 159,561 → 160,180; kindAmbiguous 969 → 0 
 
 L-017 (`r1-imported-from`) and L-018 (package qualifier) land AFTER this arm; their effect is
 store-side (the gate models per-file resolution) and was verified by the two-layout probes.
+
+
+## Round close (2026-12-29)
+
+All wave-3 work is merged into `main` (merge `f692a59d8`, docs `2dbc1d28e`; java branch
+`java-wave3-2026-12-28` is an ancestor of `main`).
+
+Verified on the branch and on merged `main`: `npx tsc --noEmit` exit 0 · Java fixtures **125/125** ·
+bridge-contract 34/34 · bridge-langs 54/54 · bridge-broker 37/37 · graph-bridges 18/18 ·
+bridge-schema 44 checks 0 failed · resolution-fixes 48/48 · xl-admission 10/10 · routes 24/24 ·
+Java import/static-receiver/c5 guards GREEN · Java store e2e PASS · regex policy PASS (0 new).
+
+Wave-3 fixes: L-016 (read-kind narrowing in owner channel + gate mirror, kindAmbiguous 969 → 0),
+L-017 (`importedFrom` resolution seam), L-018 (Java `package` is the project-index qualifier),
+L-019 (static-import guard re-binds to the imported class), X-001 (JNI RegisterNatives canonical ABI
+key + ffi/abi-link pairing), X-002 (Kotlin composed Spring routes), X-003 (FeignClient requests),
+X-004 (retireSynthetic pattern-route suppression), X-005 (Java graph-bridge fixture),
+X-008 (unused pair-list binding removed), X-011 (bridge-links regex), plus core C-001..C-003/C-006.
+
+Open after wave 3 (all documented above): X-010/L-008 bounded-path read narrowing (needs shared
+design; a naive implementation loses rows), X-006 Java gRPC (convention guess the contract refuses),
+C-004 library fluent chains (no JDK signature table), C-005 nested `Outer.Inner` receiver leaf,
+B-015 discovery wiring (shared decision).
