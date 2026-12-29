@@ -35,3 +35,11 @@ XL facts: import-path 279 only; links 0 (no cross-family counterpart in requests
 The dominant ambiguous causes are receiver-type-dependent calls (dispatch-on-receiver, member-read):
 the analyzer has no receiver type for most member calls/reads. Static type evidence the analyzer
 can still add (annotations, return types, container elements, narrowing) is the lever.
+
+## Host-load note (2026-12-29 09:30)
+An index of requests during the wave took 9m48s and dropped `tests/test_requests.py` (73/74
+files) with the watchdog deferring (`loadAverage1m: 44` on 8 CPUs, other lanes indexing in
+parallel), then `SIGTERM` cancelled it. The requests baseline earlier took 70.9s with the same
+tree. So the slow wall-clock is HOST CONTENTION from parallel lane jobs, not a Python analyzer
+or store regression — the 30-min sqlalchemy / 25-min cython timings observed in round 4 are
+the same contention. No perf fix is warranted without a quiet host; re-measure then.
