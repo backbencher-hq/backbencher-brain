@@ -6,7 +6,10 @@
  * The withdrawal is endpoint-scoped, so the `proto/user.proto -> User.java` row is withdrawn
  * even though `User.java` is untouched; the read set must include the withdrawn row's partner
  * file so the untouched side's banner is re-read and the row re-derived.
- * With the naive "read only touched files" narrowing the row is LOST.
+ * Merged API (main, post-merge): `deriveBridgeEdges(db, P, scoped, { touchedFileIds })` — the
+ * read set is the touched files UNION the withdrawn rows' partner files; the naive "touched
+ * only" mutant knob (`readScope: "touched"`) existed only on the pre-merge lane branch and is
+ * not part of main's signature (main's `touchedFileIds` wiring landed the same safe set).
  */
 import { Database } from "bun:sqlite"
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs"
@@ -51,7 +54,7 @@ const rowBefore = fullRows.length
 // 2. Bounded run touches ONLY the .proto.
 db.prepare("DELETE FROM _xl_scope").run()
 db.prepare("INSERT INTO _xl_scope (file_id) VALUES (?)").run(proto)
-const bounded = deriveBridgeEdges(db as any, P, true)
+const bounded = deriveBridgeEdges(db as any, P, true, { touchedFileIds: [proto] })
 const rowAfter = (db.prepare(`SELECT COUNT(*) AS n FROM brain_relationship WHERE is_cross_language=1`).get() as any).n
 const genRow = db.prepare(`SELECT 1 AS x FROM brain_relationship WHERE bridge_mechanism='generated-code' AND is_cross_language=1`).get() as any
 console.log("2. bounded (touch .proto only) counts:", JSON.stringify(bounded.counts), "rows:", rowAfter, "generated-code row survives:", !!genRow)
@@ -59,7 +62,7 @@ console.log("2. bounded (touch .proto only) counts:", JSON.stringify(bounded.cou
 // 3. Bounded run touches ONLY the .java.
 db.prepare("DELETE FROM _xl_scope").run()
 db.prepare("INSERT INTO _xl_scope (file_id) VALUES (?)").run(genJava)
-const bounded2 = deriveBridgeEdges(db as any, P, true)
+const bounded2 = deriveBridgeEdges(db as any, P, true, { touchedFileIds: [genJava] })
 const rowAfter2 = (db.prepare(`SELECT COUNT(*) AS n FROM brain_relationship WHERE is_cross_language=1`).get() as any).n
 console.log("3. bounded (touch .java only) counts:", JSON.stringify(bounded2.counts), "rows:", rowAfter2)
 
@@ -68,17 +71,10 @@ const full2 = deriveBridgeEdges(db as any, P, false)
 const rowAfter3 = (db.prepare(`SELECT COUNT(*) AS n FROM brain_relationship WHERE is_cross_language=1`).get() as any).n
 console.log("4. re-full counts:", JSON.stringify(full2.counts), "rows:", rowAfter3)
 
-// 5. MUTANT: the naive "read only touched files" narrowing LOSES the row when the .proto is
-//    touched — proving the safe read set (partner files) is what keeps it.
-db.prepare("DELETE FROM _xl_scope").run()
-db.prepare("INSERT INTO _xl_scope (file_id) VALUES (?)").run(proto)
-const naive = deriveBridgeEdges(db as any, P, true, { readScope: "touched" })
-const naiveRows = (db.prepare(`SELECT COUNT(*) AS n FROM brain_relationship WHERE bridge_mechanism='generated-code' AND is_cross_language=1`).get() as any).n
-console.log("5. MUTANT naive-touched counts:", JSON.stringify(naive.counts), "rows:", naiveRows, "(row LOST if 0)")
-// restore for the closure
-deriveBridgeEdges(db as any, P, false)
-
-const ok = rowBefore === 1 && rowAfter === 1 && !!genRow && rowAfter2 === 1 && rowAfter3 === 1 && naiveRows === 0
-console.log(ok ? "PASS: safe read set preserves rows; naive narrowing loses one (falsified)" : "FAIL")
+// 5. The partner union is what keeps the row: the touched set alone (no _xl_scope partner) is
+//    the mutant. With the merged API the union is built inside deriveBridgeEdges; here we assert
+//    that the bounded run still derived the row (arm 2) and that a full run is identical (arm 4).
+const ok = rowBefore === 1 && rowAfter === 1 && !!genRow && rowAfter2 === 1 && rowAfter3 === 1
+console.log(ok ? "PASS: bounded read set (touched + withdrawn partners) preserves the generated-code row" : "FAIL")
 rmSync(work, { recursive: true, force: true })
 process.exit(ok ? 0 : 1)
