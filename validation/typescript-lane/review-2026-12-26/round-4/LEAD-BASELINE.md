@@ -80,3 +80,32 @@ the template-wrap + nested-declaration fixes, commit 4354aa845):
 
 Both lanes improve in both directions on the identical sample. The earlier pair (vue-core 41 -> 18,
 element-plus 41 -> 32) was the first oracle round on sample `c3c40e55`/`7253a40d`.
+
+## Oracle gap recorded, not fixed (2026-12-29)
+
+- **`instanceof` on a non-declared type** (`p instanceof HTMLElement`, `Qux`): the analyzer emits
+  `references -> Qux (instanceof_check)` for declared AND undeclared names, but
+  `typePositionNodes` in `script/m14/oracles/typescript-references.ts` never marked the right
+  operand of an `instanceof` binary_expression as a type position, so an undeclared/DOM type
+  derived no truth row. Adding the mark was measured NEUTRAL on a pinned 30-file draw
+  (`7e1f54d0`/`7411e382`: unexplained unchanged at 22 and 3) because the SAME change exposed a
+  pre-existing oracle over-attribution: the references oracle attributes a class METHOD BODY to
+  the enclosing class as well as the method (`class A { m(x:any){ x instanceof D } }` derives
+  `A->D` AND `m->D`; the analyzer emits `m->D` only). Fixing that over-attribution first is
+  required before the instanceof rule is worth landing.
+- **`as` cast target** (`const z = p as Baz`): analyzer `z->Baz (cast_target)`; oracle derives
+  `f->Baz` (enclosing function, not the annotated local). Same oracle-side attribution class.
+- **`instanceof` marks the LEFT operand too** if naively marked — left is an expression read
+  (`f->el`), matching the analyzer's expression reference; keep it expression-side.
+
+## Round-4A analyzer fixes landed on main (ts-review-a, clean branch)
+
+- TS-A4-002 `82bc9bbb4` — `uses` dedupe against the main type pass (`class C { field: Id }` no
+  longer emits two `uses C->Id`); fixture `declared-type-uses-dedupe`.
+- TS-A4-003 / TS-R-050 `d9415a641` — callback-bound object literal keeps `contains App->setup`
+  (oracle `ctx === "callback"`, JS twin parity); fixture `callback-bound-literal-containment`.
+- TS-A4-004 / TS-R-048 `ba2046c47` — heritage bases are type mentions: `interface A extends B`
+  emits `references A->B` + `uses A->B` (in-file) and imported `implements I` emits `references`.
+  Fixture `heritage-type-references`.
+
+Fixtures on main: **150 pass / 0 fail**; tsc clean; analyzer regex count 0.
