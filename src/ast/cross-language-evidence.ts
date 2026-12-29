@@ -1168,9 +1168,12 @@ export function resolveSpecifierCandidates(
       if (mountSegs.length > 0 && (rootWord === "self" || rootWord === "super")) {
         if (eff.length < 2) return out
         const tail = eff.slice(1)
+        // The mount is relative to the FILE's module directory, which for a non-root file
+        // `src/foo.rs` is `src/foo` (not its directory `src`) — the same rule as the analyzer's
+        // `rustModuleFileCandidates`.
         const baseParts = rootWord === "self"
-          ? [importerDir, ...mountSegs]
-          : [importerDir, ...mountSegs.slice(0, -1)]
+          ? [moduleDir, ...mountSegs]
+          : [moduleDir, ...mountSegs.slice(0, -1)]
         const base = baseParts.filter((x) => x.length > 0).join("/")
         emitUnder(base, tail)
         return out
