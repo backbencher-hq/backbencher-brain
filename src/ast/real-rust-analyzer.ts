@@ -120,6 +120,51 @@ function visibilitySpelling(text: string): string {
   return "private"
 }
 
+/** True when a WRITTEN type spelling names a callable value: a function pointer (`fn(u32) ->
+ *  u32`), a `dyn Fn`/`impl Fn` trait object, or an `Fn`/`FnMut`/`FnOnce` trait bound. Pure code
+ *  points so the lane keeps zero regex literals (RUST-W4-D-01). */
+function isCallableTypeSpelling(tyText: string): boolean {
+  const t = stripWhitespace(tyText)
+  if (hasBareWord(t, "Fn") || hasBareWord(t, "FnMut") || hasBareWord(t, "FnOnce")) return true
+  // `fn(` as a bare type head; a `fn` that is part of an identifier is not a type spelling.
+  for (let i = 0; i + 3 <= t.length; i++) {
+    if (t.slice(i, i + 3) !== "fn(") continue
+    if (i === 0) return true
+    const prev = t.charCodeAt(i - 1)
+    const isWord = (prev >= 48 && prev <= 57) || (prev >= 65 && prev <= 90) || (prev >= 97 && prev <= 122) || prev === 95
+    if (!isWord) return true
+  }
+  return false
+}
+
+/** True when the clause text binds generic parameter `name` with an `Fn`-family bound
+ *  (`<F: FnMut(..)>` or `where F: FnMut(..)`), pure code points (RUST-W4-D-01). */
+function isFnBoundedGeneric(clauseText: string, name: string): boolean {
+  const t = stripWhitespace(clauseText)
+  let i = t.indexOf(name)
+  while (i >= 0) {
+    const before = i > 0 ? t.charCodeAt(i - 1) : 0
+    const after = i + name.length < t.length ? t.charCodeAt(i + name.length) : 0
+    const word = (c: number): boolean =>
+      (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95
+    if (!word(before) && !word(after)) {
+      // Find the `:` bound after the name, up to `,`/`;`/`>`/`{`, and test for an Fn trait.
+      const colon = t.indexOf(":", i + name.length)
+      if (colon >= 0) {
+        let end = colon + 1
+        while (end < t.length) {
+          const ch = t[end]!
+          if (ch === "," || ch === ";" || ch === ">" || ch === "{") break
+          end++
+        }
+        if (isCallableTypeSpelling(t.slice(colon + 1, end))) return true
+      }
+    }
+    i = t.indexOf(name, i + 1)
+  }
+  return false
+}
+
 function startsUpperAscii(s: string): boolean {
   if (s.length === 0) return false
   const c = s.charCodeAt(0)
@@ -5624,6 +5669,11 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       const bound = new Set<string>()
       const fnMods = this.enclosingMods(fn)
       const resolves = (nm: string): boolean => {
+        // Wave-4: an UPPER-CASE pattern name that is a PRELUDE path (`Err(e)`, `Some(v)`, `None`)
+        // is a PATH pattern, never a binding — the prelude is not in `valueOwners`, so without this
+        // `Err`/`Ok` bound in the match arm and the new call-shadow check then suppressed the
+        // legitimate `Err(..)` call in that arm's body.
+        if (RUST_PRELUDE_NAME_SET.has(nm)) return true
         const owners = valueOwners.get(nm)
         if (!owners) return useBound(fn, nm)
         if (owners.has("")) return true
@@ -6333,6 +6383,9 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
   ): void {
     const functionNode = node.childForFieldName("function")
     if (!functionNode) return
+    // Set when the bare callee is a local callable VALUE (parameter/closure binding): the call
+    // goes through the binding, so the item-name resolution claim must not be attached (R-02).
+    let shadowedValueCall = false
     // RUST-W4-R-01/R-02 (wave 4): a BARE callee that a local binder SHADOWS (`let foo = || 1;
     // foo();`, a closure/param/for/match binding named like a function) is NOT a call of the
     // file's item — the read path already consults `fnBindings` (handleIdentifierRead), the call
@@ -6345,25 +6398,79 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       while (ownerFn && ownerFn.type !== "function_item") ownerFn = ownerFn.parent
       const bound = ownerFn ? fnBindings.get(ownerFn.startIndex) : undefined
       if (bound && bound.has(functionNode.text)) {
-        // A parameter whose WRITTEN type is callable (`cb: fn(u32) -> u32`, `|x| …` as
-        // `dyn Fn`/`impl Fn`) IS the call target the source names (`cb(...)` calls the value the
-        // parameter holds) — the fixture `bare-value-reads` pins `calls takes_cb -> cb`. Only a
-        // non-callable shadow (a `let`/closure/matched binding, or a data parameter) suppresses
-        // the call to the file's item (RUST-W4-R-01).
-        let callableParam = false
-        const params = ownerFn?.childForFieldName("parameters")
-        if (params) {
-          for (let i = 0; i < params.namedChildCount; i++) {
-            const p = params.namedChild(i)
-            if (!p || p.type !== "parameter") continue
-            const pat = p.childForFieldName("pattern")
-            if (!pat || pat.type !== "identifier" || pat.text !== functionNode.text) continue
-            const ty = p.childForFieldName("type")
-            const tyText = ty ? String(ty.text) : String(p.text)
-            if (/\bfn\s*\(|\bFn(Mut|Once)?\b/.test(tyText)) callableParam = true
+        // RUST-W4-R-01 (wave 4): a bare callee that a local binder SHADOWS is the critical case.
+        // Three distinctions decide whether the call edge survives:
+        //  (1) `let x = x(...)` — the initializer runs BEFORE the binding is in scope, so a call
+        //      inside the initializer of the `let` that binds the same name refers to the outer
+        //      item (`fn ov(...)`, then `let ov = ov(&[])` in the corpus). Keep the edge.
+        //  (2) a binding that is a CALLABLE VALUE (fn pointer param, `dyn Fn`/`impl Fn`, a
+        //      generic `F: FnMut(..)`, or a `let f = |…|` closure) is what the call goes through:
+        //      keep the edge (the source names the value), and the item's name-claim is dropped
+        //      below so the row does not claim a dependency it does not resolve through.
+        //  (3) any other binder (a `let` of a plain value, a data parameter, a match/for binding)
+        //      makes the call a call through a non-callable value → not a call of the file's item.
+        const name = functionNode.text
+        // (1) initializer of a `let` that binds `name`
+        let initOfOwnBinding = false
+        {
+          let cur: Node | null = node.parent
+          while (cur && cur.type !== "function_item") {
+            if (cur.type === "let_declaration") {
+              const pat = cur.childForFieldName("pattern")
+              // The initializer is the LAST named child; the pattern is the first.
+              const init = cur.namedChild(cur.namedChildCount - 1)
+              const inInit = init && node.startIndex >= init.startIndex && node.endIndex <= init.endIndex
+              if (inInit && pat && pat.type === "identifier" && pat.text === name) { initOfOwnBinding = true; break }
+              if (inInit && pat && pat.text && this.patternIdentifiers(pat).includes(name)) { initOfOwnBinding = true; break }
+            }
+            cur = cur.parent
           }
         }
-        if (!callableParam) return
+        let callableParam = false
+        if (!initOfOwnBinding) {
+          const params = ownerFn?.childForFieldName("parameters")
+          if (params) {
+            for (let i = 0; i < params.namedChildCount; i++) {
+              const p = params.namedChild(i)
+              if (!p || p.type !== "parameter") continue
+              const pat = p.childForFieldName("pattern")
+              if (!pat || pat.type !== "identifier" || pat.text !== name) continue
+              const ty = p.childForFieldName("type")
+              const tyText = ty ? String(ty.text) : String(p.text)
+              if (isCallableTypeSpelling(tyText)) callableParam = true
+              // A generic type parameter bounded by Fn/FnMut (`fn f<F: FnMut(..)>(matched: F)`,
+              // `where F: FnMut(..)`) is a callable value too.
+              if (!callableParam && isIdentifierAscii(tyText.trim())) {
+                const head = String(ownerFn?.text ?? "")
+                const brace = head.indexOf("{")
+                if (isFnBoundedGeneric(brace >= 0 ? head.slice(0, brace) : head, tyText.trim())) callableParam = true
+              }
+            }
+          }
+          // A `let f = |…|` closure or `let f = some_fn` binder is a callable value.
+          if (!callableParam) {
+            let fnNode2: Node | null = node.parent
+            while (fnNode2 && fnNode2.type !== "function_item") fnNode2 = fnNode2.parent
+            if (fnNode2) {
+              const st: Node[] = [fnNode2]
+              while (st.length > 0) {
+                const m = st.pop()!
+                if (m.type === "let_declaration") {
+                  const pat = m.childForFieldName("pattern")
+                  if (pat && pat.type === "identifier" && pat.text === name) {
+                    const init = m.namedChild(m.namedChildCount - 1)
+                    if (init && (init.type === "closure_expression" || init.type === "identifier" || init.type === "field_expression")) callableParam = true
+                  }
+                }
+                for (let i = m.namedChildCount - 1; i >= 0; i--) { const c = m.namedChild(i); if (c) st.push(c) }
+              }
+            }
+          }
+          if (!callableParam) return
+          shadowedValueCall = true
+        } else {
+          callableParam = true
+        }
       }
     }
 
@@ -6539,8 +6646,10 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       this.resolutionClaimFor(target, calleePath, ctx, node, {
         // ONLY A BARE CALLEE can be a name this file's `use` binds, or a prelude FUNCTION (`drop(x)`,
         // `panic!(..)` as a call); a METHOD call's leaf is a member, not a scope name.
-        allowImportedName: functionNode.type === "identifier",
-        allowPrelude: functionNode.type === "identifier",
+        // A shadowed value call (`cb: fn(..)`, `let f = |…|`) is the binding, not the item — no
+        // name claim (RUST-W4-R-02).
+        allowImportedName: functionNode.type === "identifier" && !shadowedValueCall,
+        allowPrelude: functionNode.type === "identifier" && !shadowedValueCall,
       }),
     )
     // Awaited call sites carry the isAwait marker on the canonical edge
