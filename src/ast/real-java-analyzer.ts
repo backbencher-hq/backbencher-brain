@@ -2850,6 +2850,13 @@ export class RealJavaAnalyzer implements ASTEngine.LanguageAnalyzer {
     // file's own import is the evidence the arbiter verifies the claim against. The analyzer
     // half is the emission below; the arbiter half is the claim kind that already exists.
     this.attachJavaSingleTypeImportBindingClaims(relationships, symbols, receiverTypes, context?.projectIndex)
+    // THE RECEIVER-POSITION IMPORT CLAIM (wave-4 review 2026-12-29, JAVA-W4-C-001): a member
+    // call/read on a receiver whose declared type is a type this file SINGLE-TYPE-IMPORTS from
+    // an EXTERNAL specifier (`import org.eclipse.swt.widgets.Text; Text f; f.getText()`) states
+    // `metadata.receiverImport = { specifier, binding }` — the live claim kind JS and Python
+    // already emit. It is verified by the arbiter against the file's own import evidence
+    // (`importedBindings` + `module` on the imports edge) and lands in bindOK, never resolved.
+    this.attachJavaReceiverImportClaims(relationships, symbols, receiverTypes, context?.projectIndex)
     // AMBIGUOUS REFERENCE TARGETS (java lane, 2026-11-17). Run LAST, after every pass
     // that reads a target's spelling, so nothing above sees a rewritten name. A bare
     // reference to a type whose SIMPLE NAME the project declares more than once is the
@@ -4264,6 +4271,119 @@ currentPackage,
       const path = eligible.get(target)
       if (!path) continue
       md.importedBinding = { specifier: path, binding: target }
+    }
+  }
+
+  /**
+   * JAVA-W4-C-001 — THE RECEIVER-POSITION IMPORT CLAIM FOR JAVA.
+   *
+   * THE POPULATION. The largest unresolved class in the whole-population arm is the owner
+   * channel's declined rows whose `metadata.owner` names a type the file single-type-imports
+   * from an external specifier but which is not a project declaration (ownerAbsent 86,022 rows;
+   * on an 800-file sample 1,459 ownerAbsent + 543 noMember + 252 ownerAmbiguous + 250
+   * chainAmbiguous of them single-type-import an external owner). The analyzer already publishes
+   * the owner (`Text`) and the import (`org.eclipse.swt.widgets.Text`) but no claim, so the row
+   * stays NULL.
+   *
+   * THE CLAIM. `metadata.receiverImport = { specifier, binding }` (plus the flat mirrors
+   * `receiverImportSpecifier`/`receiverImportBinding`, the shape the JS lane's contract uses) on
+   * a `calls`/`uses` row whose target is a member leaf accessed on the imported receiver binding.
+   * The arbiter reads it in `externalClaimOf` and verifies it against the run's own import
+   * evidence (`importedBindings` + `module` on the imports edge) — `bindingVerified`, the bindOK
+   * family, NEVER folded into `resolved`. The statement is true by JLS 6.4.1: a single-type
+   * import binds the simple name throughout the compilation unit.
+   *
+   * IT COVERS ALL FOUR OWNER-CHANNEL DECLINE REASONS — `ownerAbsent`, `noMember`,
+   * `ownerAmbiguous`, `chainAmbiguous`. The claim is about the RECEIVER's type, not about
+   * whether the owner channel can find the member: an external owner has no project member map
+   * (ownerAbsent), a member inherited from a library supertype is absent by construction
+   * (noMember/chainAmbiguous), and a project class of the same simple name elsewhere is
+   * shadowed inside this file by the import (ownerAmbiguous).
+   *
+   * THE GUARDS, ALL FAIL-CLOSED:
+   *  1. A COMPLETE PROJECT INDEX IS REQUIRED — the externality of the import path is a statement
+   *     about the project, and without the index the claim would have to assume it;
+   *  2. THE IMPORT PATH IS NOT PROJECT CODE — the exact path, or a TYPE prefix of it (a nested
+   *     type of a project type), must not be declared by the project. This is the test that
+   *     keeps `import org.a.Log; Log l; l.toString()` (a project type) unclaimed: the owner
+   *     channel resolves project types, and a claim there would replace a resolution with a
+   *     binding;
+   *  3. THE FILE DOES NOT DECLARE THE NAME — a declaration in the unit shadows the import
+   *     (JLS 6.4.1);
+   *  4. THE OWNER IS A PLAIN IDENTIFIER and the TARGET is a PLAIN MEMBER LEAF DISTINCT FROM IT
+   *     (the arbiter refutes `target == binding` and non-name shapes);
+   *  5. ONLY A MEMBER ACCESS — a `calls` row whose written call expression carries a receiver
+   *     (a dot), or a `uses` row that is a field access. A bare read's owner is the enclosing
+   *     type, not a receiver type; an unqualified call's owner is not a receiver either.
+   *
+   * EVIDENCE IS PUBLISHED ONLY FOR THE IMPORTS THAT BACK A CLAIM. The gate's `importsByFile` is
+   * built from `metadata.importedBindings` + `metadata.module` on `imports` edges, and the
+   * EXISTING tie-breaker claim (`attachJavaSingleTypeImportBindingClaims`) publishes that
+   * evidence for TIE imports only — its fixture `single-type-import-binding` FORBIDS evidence on
+   * imports the name model answers uniquely, and the `singleimportproject/ExternalUse` fixture
+   * FORBIDS it on a project import. Publishing evidence for every external single-type import
+   * would therefore break both pinned contracts. Instead the pass publishes the evidence on
+   * exactly the imports whose bound name the claim uses, which is the half the arbiter verifies.
+   */
+  private attachJavaReceiverImportClaims(
+    relationships: ASTEngine.UniversalRelationship[],
+    symbols: ASTEngine.UniversalSymbol[],
+    index: JavaReceiverTypeIndex,
+    projectIndex?: ProjectIndex,
+  ): void {
+    if (projectIndex?.complete !== true) return
+    if (index.importSinglePaths.size === 0) return
+    const fileDeclared = new Set<string>()
+    for (const s of symbols) if (s && s.name) fileDeclared.add(s.name)
+    // A PATH IS PROJECT CODE when the project declares it, or a TYPE PREFIX of it (a nested
+    // type of a project type: `import com.acme.Outer.Inner` under a project `com.acme.Outer`).
+    const projectOwnsImportPath = (path: string): boolean => {
+      if (projectIndex.typeKinds.has(path) || projectIndex.symbolNames.has(path)) return true
+      const segs = path.split(".")
+      for (let i = segs.length - 1; i >= 2; i--) {
+        if (projectIndex.typeKinds.has(segs.slice(0, i).join("."))) return true
+      }
+      return false
+    }
+    const claimedPaths = new Map<string, string>()
+    for (const r of relationships) {
+      const label = String(r.type ?? "")
+      if (label !== "calls" && label !== "uses") continue
+      const md = r.metadata as Record<string, unknown> | undefined
+      if (!md || typeof md !== "object") continue
+      if (md.receiverImport !== undefined || md.importedBinding !== undefined) continue
+      const owner = typeof md.owner === "string" ? md.owner : ""
+      if (!owner || !isPlainJavaIdentifier(owner)) continue
+      if (fileDeclared.has(owner)) continue
+      const specifier = index.importSinglePaths.get(owner)
+      if (!specifier || specifier.length === 0) continue
+      if (projectOwnsImportPath(specifier)) continue
+      const target = String(r.target ?? "")
+      if (!isPlainJavaIdentifier(target) || target === owner) continue
+      if (label === "calls") {
+        const expr = typeof md.javaCallExpression === "string" ? md.javaCallExpression : ""
+        if (expr.length === 0 || expr.indexOf(".") === -1) continue
+      } else if (md.isFieldAccess !== true) {
+        continue
+      }
+      md.receiverImport = { specifier, binding: owner }
+      md.receiverImportSpecifier = specifier
+      md.receiverImportBinding = owner
+      claimedPaths.set(specifier, owner)
+    }
+    if (claimedPaths.size === 0) return
+    for (const r of relationships) {
+      if (String(r.type ?? "") !== "imports") continue
+      const md = r.metadata as Record<string, unknown> | undefined
+      if (!md || typeof md !== "object") continue
+      if (md.isStatic === true || md.isWildcard === true) continue
+      const target = String(r.target ?? "")
+      const leaf = claimedPaths.get(target)
+      if (!leaf) continue
+      const dot = target.lastIndexOf(".")
+      if (dot <= 0 || target.slice(dot + 1) !== leaf) continue
+      md.importedBindings = [leaf]
+      md.module = target
     }
   }
 
