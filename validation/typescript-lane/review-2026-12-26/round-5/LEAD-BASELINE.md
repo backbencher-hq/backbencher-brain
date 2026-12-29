@@ -96,3 +96,21 @@ Unresolved by policy:
 3. **TS↔GraphQL / OpenAPI / proto / gRPC / message / FFI / subprocess / generated-code**: none fire
    on element-plus; the round-4C fixture gates cover them. Re-verify each on the round-4
    bridge-contract fixture and record a per-mechanism truth check on a corpus that has them.
+
+## Resolution-potential analysis on the round-5 store (lead)
+
+- 1,924 unresolved TS-source rows have a leaf name that IS declared somewhere in the project
+  (the plausible-resolution pool): 865 withdrawn-unproven-receiver, 202
+  withdrawn-owner-without-provable-member, 589 declared-external-import (mostly same-name
+  coincidences with workspace/package symbols), 9 unmarked gap.
+- 430 unresolved rows carry `metadata.owner`; 146 of those have an owner that IS a project
+  symbol name; 79 of those have a member symbol of the target name owned by a symbol with that
+  owner name (i.e. a real member binding is reachable once the owner proof is joined).
+- Owner histogram of the 430: HTMLElement 41, Dayjs 40, SelectProps 29, KeyboardEvent 27,
+  Table 18, Set 17, Node 17, Store 15, Map 15, Date 15, TinyColor 14, MarkdownRenderer 11,
+  Array 11, XMLHttpRequest 8, WeakMap 7. Most are lib/DOM/external types (genuinely external);
+  the project-typed owners (SelectProps, Table, Store, MarkdownRenderer, …) are where member
+  proofs can still bind.
+- Note: `metadata.calleeExpression` for chained calls is sometimes a multi-line slice of the
+  call chain (`diffOutput\n .split('\n')\n .map(...)\n .filter`) — a consumer reading
+  calleeExpression for the receiver must tolerate that; the leaf (`r.target_external`) is safe.
