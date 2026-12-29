@@ -14,3 +14,11 @@ Starting point after round 4 (whole-population verdict artifact, 11,490 files, 1
    more row types), owner-resolution for all evidence kinds, ambiguity handling.
 3. Cross-language (PY-R5-XL*): close parked items (routes fixture new-extractor shapes, rvb1-3 link arm),
    re-measure coverage, remaining Python bridge shapes, perf profile.
+
+## Requests corpus baseline (wave-5 start)
+Indexed requests: 74 files, 8 languages, 70.9s total (parse 66.5s, derive 3.8s — the 30-min
+sqlalchemy time observed earlier was worker contention across parallel lanes, not a fixed cost).
+Python: calls 2070/1138 resolved, uses 1487/1066, contains 1026/1026, imports 591/255,
+references 565/267, decorates 142/5, overrides 64/64, extends 63/43, instantiates 35/35,
+exports 25/25, implements 3/0.
+XL facts: import-path 279 only; links 0 (no cross-family counterpart in requests).
