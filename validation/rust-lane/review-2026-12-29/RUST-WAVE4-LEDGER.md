@@ -45,10 +45,10 @@ Baseline: `bun run script/m14/run-fixtures.ts --lang rust` → 45/45 pass.
 | RUST-W4-D-01 | P1 | policy | regex literal in the analyzer broke the zero-regex invariant | PASS-W4-C-SYMPERF.md | FIXED (8dfa0cba4) | pure code-point helpers; regex census gate PASSED |
 | RUST-W4-D-02 | P2 | docs | declaration prose stale vs its own closure | PASS-W4-C-SYMPERF.md | FIXED (2d61127d6) | prose counts refreshed |
 | RUST-W4-D-03/04 | P3 | docs | fixture count 43→45; parseErrors wording | PASS-W4-C-SYMPERF.md | FIXED (fd7d8b513) | docs corrected |
-| RUST-W4-R-06 | P2 | receiver | typed static/const receivers and enum-payload pattern bindings not consumed | PASS-W4-A-REL.md | OPEN | — |
+| RUST-W4-R-06 | P2 | receiver | typed static/const receivers not consumed (`static X: Foo` then `X.m()`) | PASS-W4-A-REL.md | FIXED (53b297d9b) | module-scope const/static written types recorded per name (conflicting -> null); `X.m()`/`C.m()` resolve the receiver member through the same file-declares-the-member-key guard. Enum-payload pattern bindings stay open (0 measurable sites in the corpus). |
 | RUST-W4-R-07 | P2 | exports | `pub use m::*;` glob re-export publishes no exports | PASS-W4-A-REL.md | OPEN | — |
 | RUST-W4-S-04 | P2 | symbols | `#[cfg(test)]` items publish normally (no cfg model) | PASS-W4-C-SYMPERF.md | OPEN | — |
-| RUST-W4-P-01 | P2 | performance | caching node.parent per tree is the big lever (~37% on 60 cargo files; parent+type ~51%) | PASS-W4-C-SYMPERF.md | OPEN | — |
+| RUST-W4-P-01 | P2 | performance | caching node.parent per tree is the big lever | PASS-W4-C-SYMPERF.md | OPEN — MEASURED, NOT APPLIED (lane-external) | the A/B probe re-confirmed it (parent cache ~2.4×, type+parent ~4× on a load-contended run; output hash identical). Applying it means patching web-tree-sitter's Node.prototype (or a per-analyzer wrapper) engine-wide — every language, not a lane change; left for an engine-level decision. |
 | RUST-W4-R-12 | P3 | differential | calls oracle has no shadowing mirror (silent on R-01) | PASS-W4-A-REL.md | OPEN | — |
 | RUST-W4-R-08 | P2 | overrides | blanket impl with method emits no override (consistent with RUST-D41 ruling) | PASS-W4-A-REL.md | WONTFIX (ruling stands) | — |
 
