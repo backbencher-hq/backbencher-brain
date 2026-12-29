@@ -20,7 +20,7 @@ function mkdb(): any {
   const db = new Database(":memory:")
   db.exec(`
     CREATE TABLE brain_file(id TEXT PRIMARY KEY, project_id TEXT, relative_path TEXT, language TEXT);
-    CREATE TABLE brain_symbol(id TEXT PRIMARY KEY, project_id TEXT, file_id TEXT, name TEXT, symbol_type TEXT, super_types TEXT, owner_symbol_id TEXT);
+    CREATE TABLE brain_symbol(id TEXT PRIMARY KEY, project_id TEXT, file_id TEXT, name TEXT, symbol_type TEXT, super_types TEXT, owner_symbol_id TEXT, qualified_name TEXT);
     CREATE TABLE brain_relationship(id TEXT PRIMARY KEY, project_id TEXT, source_symbol_id TEXT,
       target_symbol_id TEXT, relationship_type TEXT, line_number INTEGER, is_cross_file INTEGER, is_cross_language INTEGER DEFAULT 0, bridge_mechanism TEXT, metadata TEXT);
   `)
@@ -174,7 +174,7 @@ async function main() {
   const single = new Database(":memory:")
   single.exec(`
     CREATE TABLE brain_file(id TEXT PRIMARY KEY, project_id TEXT, relative_path TEXT, language TEXT);
-    CREATE TABLE brain_symbol(id TEXT PRIMARY KEY, project_id TEXT, file_id TEXT, name TEXT, symbol_type TEXT, super_types TEXT, owner_symbol_id TEXT);
+    CREATE TABLE brain_symbol(id TEXT PRIMARY KEY, project_id TEXT, file_id TEXT, name TEXT, symbol_type TEXT, super_types TEXT, owner_symbol_id TEXT, qualified_name TEXT);
     CREATE TABLE brain_relationship(id TEXT PRIMARY KEY, project_id TEXT, source_symbol_id TEXT, target_symbol_id TEXT, relationship_type TEXT, line_number INTEGER, is_cross_file INTEGER, is_cross_language INTEGER DEFAULT 0, bridge_mechanism TEXT, metadata TEXT);
   `)
   const S1=(i:string,p:string,lang:string)=>single.prepare("INSERT INTO brain_file VALUES (?,?,?,?)").run(i,"p",p,lang)

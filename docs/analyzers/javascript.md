@@ -1452,6 +1452,20 @@ mechanism. Audited 2026-12-27 (`validation/javascript-lane/review-2026-12-26/CRO
 | `import-path` | a JS/TS file's `imports`/`calls` row pointing into another family; file-level rows included via the row-id `:rel:file:` anchor | YES |
 | `include-chain` | C/C++ headers only; not a JS mechanism | n/a |
 
-Known limits (measured, not silent): a JS file with no symbol at all (a lone top-level
-`fetch('/api/x')`) has no anchor for a bridge row; mounted-routers are same-file only;
+**Two-plane bridge facts (the current plane).** `bridge-extract.ts` emits JS/TS facts into
+`brain_bridge_fact` and the pairing pass joins them into `brain_bridge_link`: `http-contract`
+route definitions and client requests, `subprocess` spawns, `ffi` (NAPI / `.node`), and
+`import-path`. A top-level `fetch('/api/x')` or `spawn('python3', ['tool.py'])` in a file with
+NO enclosing symbol now anchors to a `(module)` endpoint and pairs across families (verified
+2026-12-28: 2-file JS+Flask probe → `http-contract` link; JS+Python spawn → `subprocess` link).
+A short `Router()` alias (`const r = Router()`, `require('express').Router()`, imported
+`Router()`, `r.route().get()`) is a definition receiver in both planes. Web associations:
+HTML `<link>/<script>/<img srcset>/<source>/<video>/<audio>/<track>/<embed>/<iframe>/<object>`
+and CSS/SCSS `@import`/`@use` emit `import-path` facts; Vue/Svelte SFC `<script src>`/`<style src>`
+do too, so html→css and html→js links form and cluster coverage sees the web stack.
+
+Known limits (measured, not silent): the legacy `is_cross_language` rows are suppressed by
+default now that the two-plane model owns those pairs (`BB_XL_RETIRE_SYNTHETIC=0` opts out);
+mounted-routers are same-file only; an absolute-URL `fetch('https://host/api/x')` still
+normalises to `/api/x` (shared normaliser decision, recorded in the web-association audit);
 `receiverImport` is a gate-side claim read by the arbiter, not by resolution.

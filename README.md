@@ -1,7 +1,10 @@
 # Backbencher Brain (`bb`)
 
 <p align="center">
-  <a href="https://backbencher.cc"><img src="https://backbencher.cc/web-app-manifest-512x512.png" width="88" alt="bb logo" /></a>
+  <a href="https://backbencher.cc">
+    <img src="https://raw.githubusercontent.com/backbencher-hq/backbencher-brain/main/assets/brand/trace-badge.png"
+         width="88" height="88" alt="Backbencher Brain" />
+  </a>
 </p>
 
 <p align="center">

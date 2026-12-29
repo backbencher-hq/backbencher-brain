@@ -1514,6 +1514,10 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
      * DUMP FIELD INDEX 15. Absent (`-`) means the row carries no owner.
      */
     ownerEvidence: string
+    /** JAVA-W3-L-016 (2026-12-28): the analyzer stated this `uses` row is a READ
+     *  (`isBareRead` / `isFieldAccess` in metadata). When the owner declares BOTH a field and
+     *  a method of the target name, the read kind settles which member the row names. */
+    memberRead: boolean
   }
   const pending: PendingEdge[] = []
   /** file -> specifier -> local names bound, from the run's own IMPORT edges. The evidence the
@@ -1892,7 +1896,8 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
       const edgeBindReason = String((rel as any)?.metadata?.bindReason ?? "")
       const edgeReasonCode = String((rel as any)?.metadata?.reasonCode ?? "")
       const edgeOwnerEvidence = String((rel as any)?.metadata?.ownerEvidence ?? "")
-      pending.push({ label, tgt, claim, owner, identity, sig, repo: repoOf(f), srcFile: f, line: edgeLine, bindReason: edgeBindReason, reasonCode: edgeReasonCode, ownerEvidence: edgeOwnerEvidence })
+      const edgeMemberRead = (rel as any)?.metadata?.isBareRead === true || (rel as any)?.metadata?.isFieldAccess === true
+      pending.push({ label, tgt, claim, owner, identity, sig, repo: repoOf(f), srcFile: f, line: edgeLine, bindReason: edgeBindReason, reasonCode: edgeReasonCode, ownerEvidence: edgeOwnerEvidence, memberRead: edgeMemberRead })
       continue
     }
   }
@@ -2182,6 +2187,7 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
           owner: e.owner,
           srcFile: e.srcFile,
           line: e.line,
+          memberRead: e.memberRead,
         })
       : undefined
     const qj = qualifiedJoinFor(e.repo, e.tgt, e.srcFile)

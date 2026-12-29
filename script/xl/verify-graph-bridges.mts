@@ -244,6 +244,55 @@ async function main(): Promise<void> {
     impactGoodText.slice(0, 200),
   )
 
+  // ── 5. JAVA ROW (JAVA-W3-X-006): a Java Spring route ↔ TypeScript fetch link is
+  //      traversed as a bridge edge from the JAVA side too. The fixture's existing
+  //      row is dart↔kotlin; this proves the JVM/HTTP family is not special-cased out
+  //      of the opt-in bridge plane.
+  file("src/main/java/com/example/orders/OrderController.java", "java")
+  sym(`${P}:src/main/java/com/example/orders/OrderController.java`, "getOrder", 20)
+  sym(`${P}:web/api.ts`, "loadOrder", 30)
+  const javaFact = `${P}:bridge:src/main/java/com/example/orders/OrderController.java:http-contract:defines`
+  const tsFact = `${P}:bridge:web/api.ts:http-contract:requests`
+  insFact.run(
+    javaFact, P, "http-contract", "defines", "ast", "declared", "GET /api/orders/{}",
+    "route", "/api/orders/{}", "src/main/java/com/example/orders/OrderController.java", 21, "GET",
+    "symbol", "getOrder", "src/main/java/com/example/orders/OrderController.java", 21, null,
+    'java Mapping "/api/orders/{id}"', 21, "src/main/java/com/example/orders/OrderController.java", "java", null,
+    now, now, now,
+  )
+  insFact.run(
+    tsFact, P, "http-contract", "requests", "ast", "declared", "GET /api/orders/5",
+    "symbol", "loadOrder", "web/api.ts", 31, null,
+    "route", "/api/orders/5", "web/api.ts", 31, "GET",
+    "fetch(\"/api/orders/5\")", 31, "web/api.ts", "typescript", null,
+    now, now, now,
+  )
+  raw
+    .prepare(
+      `INSERT OR IGNORE INTO brain_bridge_link (id, project_id, mechanism, contract_key, define_fact_id, request_fact_id,
+         define_language, request_language, cardinality, time_created, time_updated) VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+    )
+    .run(`${P}:bridge-link:java-order`, P, "http-contract", "GET /api/orders/{}", javaFact, tsFact, "java", "typescript", "1:1", now, now)
+
+  const javaOn = await graphTraversal(P, "getOrder", { direction: "both", maxDepth: 2, includeBridges: true })
+  const javaBridgeEdges = [...javaOn.callers, ...javaOn.callees].filter(
+    (e) => e.relationshipType === "bridge" && e.bridgeMechanism === "http-contract",
+  )
+  // The traversal emits the link on both sides of the pair; the edge OUT of the Java
+  // handler (`getOrder`) is the one that proves the Java side is traversed.
+  const javaOut = javaBridgeEdges.find(
+    (e) => e.from.endsWith(":getOrder:20") && e.to.endsWith(":loadOrder:30"),
+  )
+  check(
+    "includeBridges: a Java Spring route ↔ TypeScript fetch link traverses from the Java handler (http-contract, contract key, counterpart)",
+    !!javaOut &&
+      javaOut.contractKey === "GET /api/orders/{}" &&
+      javaOut.bridgeEndpoint?.side === "define" &&
+      javaOut.bridgeEndpoint?.toName === "getOrder" &&
+      javaOut.bridgeEndpoint?.counterpartName === "loadOrder",
+    JSON.stringify(javaBridgeEdges.map((e) => ({ from: e.from, to: e.to, side: e.bridgeEndpoint?.side, toName: e.bridgeEndpoint?.toName, cp: e.bridgeEndpoint?.counterpartName }))),
+  )
+
   raw.close?.()
   console.log(`\n${checks - failures.length}/${checks} passed`)
   if (failures.length > 0) {

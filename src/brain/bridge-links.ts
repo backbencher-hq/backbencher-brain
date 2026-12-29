@@ -159,7 +159,7 @@ export function getBridgeLinks(
       truncated: false,
       totalCount: 0,
       storeReadable: false,
-      unavailable: /no such table/i.test(message) ? "the store has no brain_bridge_link table (older schema)" : message,
+      unavailable: message.toLowerCase().includes("no such table") ? "the store has no brain_bridge_link table (older schema)" : message,
     }
   }
 }
@@ -188,7 +188,7 @@ export function getBridgeLinkCounts(
       byMechanism: {},
       total: 0,
       storeReadable: false,
-      unavailable: /no such table/i.test(message) ? "the store has no brain_bridge_link table (older schema)" : message,
+      unavailable: message.toLowerCase().includes("no such table") ? "the store has no brain_bridge_link table (older schema)" : message,
     }
   }
 }
