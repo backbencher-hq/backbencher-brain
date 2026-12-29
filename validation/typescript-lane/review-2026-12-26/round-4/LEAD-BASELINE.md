@@ -53,3 +53,17 @@ TS-source relationship rows: 17,686 total, 8,174 resolved (46.2%). Unresolved by
 2. **`component\0name` NUL-spelling rows**: the local-binding seam re-spells `uses`/`calls` targets
    as `<callable>\0<binding>` (`applyLocalBindingSpellings`), and the differential oracle has no
    rule for the NUL spelling in `uses` (10 unexplained vue-core rows). Probe `r4_lead_probe.ts`.
+
+## After the oracle fixes (same pinned sample this run: c3c40e5566eccc91 / 7253a40d48a3c178)
+
+| lane | before MISSING | before unexplained | after MISSING | after unexplained |
+|---|---:|---:|---:|---:|
+| vue-core | 55 | 41 (3.5%) | **53** | **18 (1.5%)** |
+| element-plus | 17 | 41 (5.9%) | **16** | **32 (4.6%)** |
+
+Fixes behind the move (lead): `typescript-uses.ts` — a template read of a PARAMETER now
+publishes (commit ee9fa2ee6) and a statement block's local declarators suppress sibling reads
+(commit 0a1428491); `typescript-references.ts` — declaration-owned type mentions keep their
+`references` row (commit d04ee326b). The remaining unexplained are uses=9/refs=9 on vue-core and
+uses=22/refs=10 on element-plus (namespace-attributed type mentions and module-level annotated
+`uses` are the two oracle gaps not yet closed).
