@@ -1,0 +1,60 @@
+{
+  "fixtureId": "typescript/declared-type-uses-dedupe",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Round-4 review fixture (TS-A4-002). Read off the run after the fix. The exact-count pin is the guard that can fail: pre-fix the class field emitted 2 `uses` rows; expectSymbols/expectRelationships are >=1-match and would pass on the duplicate.",
+  "rationale": "The usage pass publishes a class/interface field annotation's type mention as `uses` with `isTypeReference`; the declared-type pass publishes the same mention under `declaredTypeRole` for declaration-owned positions. `alreadyPublished` tracked only `references` targets, so the two `uses` rows both landed (`class C { field: Id }` -> two `uses C -> Id`, oracle one). The dedupe now tracks the `uses` surface too (keyed `uses|source|target`, so it cannot suppress a row the main pass never published). Interface-member / type-alias / module-level annotation keep BOTH labels as pinned by type-reference-uses-surfaces and type-alias-mentions-own-alias.",
+  "expectSymbols": [
+    { "name": "Id", "kind": "interface" },
+    { "name": "Holder", "kind": "class" },
+    { "name": "field", "kind": "property", "ownerName": "Holder" },
+    { "name": "WithField", "kind": "interface" },
+    { "name": "Alias", "kind": "type" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "uses",
+      "from": "Holder",
+      "target": "Id",
+      "note": "the class field annotation's type mention is a uses row"
+    },
+    {
+      "type": "references",
+      "from": "WithField",
+      "target": "Id",
+      "meta.relationshipType": "declared_type",
+      "note": "CONTROL: the interface member keeps its references row (lead ruling: declaration-owned surface keeps both labels)"
+    },
+    {
+      "type": "uses",
+      "from": "WithField",
+      "target": "Id",
+      "meta.declaredTypeRole": "declared_type",
+      "note": "CONTROL: and its uses row"
+    },
+    {
+      "type": "references",
+      "from": "Alias",
+      "target": "Id",
+      "meta.relationshipType": "type_alias",
+      "note": "CONTROL: the type alias keeps both labels too"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "references",
+      "from": "Holder",
+      "target": "Id",
+      "note": "the class field's type mention is a `uses` row in the main pass, not a `references` row"
+    }
+  ],
+  "expectRelationshipCount": [
+    {
+      "type": "uses",
+      "from": "Holder",
+      "target": "Id",
+      "equals": 1,
+      "note": "THE PIN. Pre-fix 2 rows (isTypeReference + declaredTypeRole)."
+    }
+  ]
+}

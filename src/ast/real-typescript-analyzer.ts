@@ -5908,6 +5908,16 @@ class TypeScriptAnalysisRunner {
     for (const rel of relationships) {
       if (rel.type === ASTEngine.RelationshipType.References)
         alreadyPublished.add(`${rel.source}|${rel.target}`)
+      else if (rel.type === ASTEngine.RelationshipType.Uses)
+        // ALSO TRACK THE `uses` SURFACE (TS-A4-002, round 4): the main pass publishes a type
+        // mention as `uses` with `isTypeReference` for a class/interface FIELD annotation
+        // (`class C { field: Id }`), and this pass published a SECOND `uses C -> Id` with
+        // `declaredTypeRole` beside it — the differential counted the duplicate as unexplained
+        // (`class C { field: Id }` probe: two rows, one truth row). `references` was deduped here
+        // but `uses` was not, so the two labels' overlap was invisible. Keyed separately
+        // (`uses|…`) so a `references` row being present never suppresses the `uses` row, and a
+        // declaration-owned `uses` row still lands when the main pass published none.
+        alreadyPublished.add(`uses|${rel.source}|${rel.target}`)
     }
 
     const emit = (
