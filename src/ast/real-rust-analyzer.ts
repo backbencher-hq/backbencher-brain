@@ -2778,7 +2778,25 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
           // whether or not they resolve: a re-export of a foreign item is the
           // fact that this module publishes `Flag`, and dropping it silently is
           // how the export surface lost its re-exports.
-          const reExports = exportSource ? row.items.filter((x) => !!x && x !== "*" && x !== "_") : []
+          // RUST-W4-R-07 (wave 4): a GLOB re-export (`pub use m::*;`) binds every public name of
+          // module `m`. When `m` is an INLINE module of THIS file the names are laid out by the
+          // symbol table (ownerName === "m", visibility public), so the glob expands exactly.
+          // When `m` is another file (or a crate), the names are not in this file and the glob
+          // binds nothing here (the `imports` row still records the dependency). `*` itself is
+          // never a re-exported name.
+          const reExports: string[] = []
+          if (exportSource) {
+            if (row.items.includes("*")) {
+              const globModule = String(row.module ?? "")
+              const inlineLeaf = globModule.split("::").filter((x) => x.length > 0).pop() ?? ""
+              if (inlineLeaf.length > 0) {
+                for (const sym of ctx.symbols) {
+                  if (sym.ownerName === inlineLeaf && sym.name && sym.visibility === "public") reExports.push(sym.name)
+                }
+              }
+            }
+            for (const x of row.items) if (x && x !== "*" && x !== "_") reExports.push(x)
+          }
           // The PUBLICATION runs before the dependency dedupe, and that ordering
           // is load-bearing. `use crate::flags::Flag;` followed by `pub use
           // crate::flags::Flag;` is ONE dependency read twice, so the second
