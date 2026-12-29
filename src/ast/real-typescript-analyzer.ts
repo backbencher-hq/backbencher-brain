@@ -6071,7 +6071,48 @@ class TypeScriptAnalysisRunner {
             const right = n.namedChild(n.namedChildCount - 1)
             // Expression position: the target lexes as identifier, not
             // type_identifier — emit() handles both shapes.
-            if (right) emit(resolveOwner(n), [right], "instanceof_check")
+            if (right) {
+              // TS PARITY WITH JS JA-066 (2026-12-29): a MEMBER-EXPRESSION `instanceof` type
+              // (`v instanceof ns.Thing`) is a RECEIVER reference, not a bare name — the same
+              // defect JA-065 fixed for `new ns.Thing()`. emit() walks only TYPE nodes, so a
+              // `member_expression` RHS published NOTHING at all; earlier the leaf was never a
+              // type_identifier. Publish the LEAF as the row target with the receiver evidence
+              // (`calleeExpression` + `typescriptUnresolvedReceiver` + `bindReason`), exactly
+              // like a member call and the JS twin's JA-066 row: the owner withdrawal NULLs
+              // the name-pass guess and binding-resolution re-attaches only an IMPORT-proven
+              // receiver. A BARE `v instanceof Thing` is unchanged (emit() below).
+              if (
+                right.type === "member_expression" ||
+                right.type === "nested_identifier"
+              ) {
+                const prop =
+                  right.childForFieldName("property") ??
+                  right.namedChild(right.namedChildCount - 1)
+                const leaf = prop ? prop.text : ""
+                const owner = resolveOwner(n)
+                if (owner && leaf.length > 0 && !PRIMITIVES.has(leaf)) {
+                  const key = `${owner.name}|${leaf}|instanceof_check|member`
+                  if (!emitted.has(key)) {
+                    emitted.add(key)
+                    relationships.push({
+                      source: owner.name,
+                      target: leaf,
+                      type: ASTEngine.RelationshipType.References,
+                      confidence: 0.95,
+                      ...this.lineField(prop ?? right),
+                      metadata: {
+                        relationshipType: "instanceof_check",
+                        calleeExpression: String(right.text ?? ""),
+                        typescriptUnresolvedReceiver: true,
+                        bindReason: "receiver-type-unknown",
+                      },
+                    })
+                  }
+                }
+                break
+              }
+              emit(resolveOwner(n), [right], "instanceof_check")
+            }
           }
           break
         }
@@ -11734,6 +11775,18 @@ class TypeScriptAnalysisRunner {
     // filters (family parity with JS).
     if (JS_GLOBAL_CONSTRUCTORS.has(className)) return
 
+    // TS PARITY WITH JS JA-065 (2026-12-29): a MEMBER-EXPRESSION CONSTRUCTOR
+    // (`new ns.Thing()`, `new this.Thing()`) is a RECEIVER reference, not a bare name. The edge
+    // target is the LEAF (TSD3 leaf identity), but the leaf alone cannot identify WHICH `Thing`
+    // is constructed; publishing it with no receiver evidence let the store's name pass bind
+    // `new ns.Thing()` to an unrelated same-named local. Stamp the same unresolved-receiver
+    // evidence a member CALL carries (`typescriptUnresolvedReceiver` + `calleeExpression` +
+    // `bindReason`) so the owner withdrawal NULLs the name-pass guess and binding-resolution
+    // re-attaches only the import-proven ones (namespace / default / require). A BARE
+    // `new Thing()` keeps no marker and is unchanged.
+    const memberCtor =
+      constructor.type === "member_expression" ||
+      constructor.type === "nested_identifier"
     relationships.push({
       source: source.name,
       target: className,
@@ -11755,6 +11808,13 @@ class TypeScriptAnalysisRunner {
             ? (constructor.childForFieldName("property") ?? constructor)
             : constructor
           ).startPosition.row + 1,
+        ...(memberCtor
+          ? {
+              calleeExpression: String(constructor.text ?? ""),
+              typescriptUnresolvedReceiver: true,
+              bindReason: "receiver-type-unknown",
+            }
+          : {}),
       } as any,
     })
   }
