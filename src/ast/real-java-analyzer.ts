@@ -4332,7 +4332,9 @@ currentPackage,
     projectIndex?: ProjectIndex,
   ): void {
     if (projectIndex?.complete !== true) return
-    if (index.importSinglePaths.size === 0) return
+    // NOT gated on `importSinglePaths.size`: a `java.lang` receiver has NO import edge (JLS 7.3
+    // implicit import) and is claimed from the closed vocabulary below. Every other owner needs
+    // a single-type import and the lookup fails closed.
     const fileDeclared = new Set<string>()
     for (const s of symbols) if (s && s.name) fileDeclared.add(s.name)
     // A PATH IS PROJECT CODE when the project declares it, or a TYPE PREFIX of it (a nested
@@ -4355,8 +4357,26 @@ currentPackage,
       const owner = typeof md.owner === "string" ? md.owner : ""
       if (!owner || !isPlainJavaIdentifier(owner)) continue
       if (fileDeclared.has(owner)) continue
-      const specifier = index.importSinglePaths.get(owner)
-      if (!specifier || specifier.length === 0) continue
+      // JAVA-W4-C-006 (wave-4 review, 2026-12-29): JLS 7.3 makes `java.lang.*` implicitly
+      // imported into every compilation unit, so a receiver typed `StringBuilder` / `String`
+      // has NO `import` edge for the importsByFile evidence. The same claim is published with
+      // the synthesised specifier `java.lang.<Owner>`; the verifier treats `java.lang.<X>` as
+      // implicitly imported (a shared-file change, co-ordinated with the lead).
+      // FAIL-CLOSED: only the closed JDK java.lang vocabulary, only when this file binds no
+      // single-type import for the name (an import of `foo.String` shadows java.lang.String),
+      // only when the COMPLETE project index declares no type of that name (a project class
+      // named `String` is project code and must resolve through the owner channel), and only
+      // when no type prefix of `java.lang.<Owner>` is project code.
+      const importedSpecifier = index.importSinglePaths.get(owner)
+      let specifier: string | null = null
+      if (importedSpecifier && importedSpecifier.length > 0) {
+        specifier = importedSpecifier
+      } else if (JAVA_LANG_TYPES.has(owner)) {
+        if (projectIndex.symbolNames.has(owner) || projectIndex.typeKinds.has(owner)) continue
+        specifier = `java.lang.${owner}`
+      } else {
+        continue
+      }
       if (projectOwnsImportPath(specifier)) continue
       const target = String(r.target ?? "")
       if (!isPlainJavaIdentifier(target) || target === owner) continue
