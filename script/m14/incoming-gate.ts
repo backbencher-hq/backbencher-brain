@@ -1523,6 +1523,10 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
      *  binds the row when that qualified name is declared in the project; the gate did not model
      *  it, so rows production resolves read ambiguous/unresolved here. */
     importedFrom: string | null
+    /** JAVA-W4-L-004 (2026-12-29): `metadata.receiverImport` — the receiver is an imported
+     *  EXTERNAL binding, so the owner channel declines (a single-type import shadows a
+     *  same-named project class, JLS 6.4.1). Mirrored from the store's guard. */
+    receiverImport: boolean
   }
   const pending: PendingEdge[] = []
   /** file -> specifier -> local names bound, from the run's own IMPORT edges. The evidence the
@@ -1904,7 +1908,8 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
       const edgeMemberRead = (rel as any)?.metadata?.isBareRead === true || (rel as any)?.metadata?.isFieldAccess === true
       const edgeImportedFromRaw = (rel as any)?.metadata?.importedFrom
       const edgeImportedFrom = typeof edgeImportedFromRaw === "string" && edgeImportedFromRaw.length > 0 ? edgeImportedFromRaw : null
-      pending.push({ label, tgt, claim, owner, identity, sig, repo: repoOf(f), srcFile: f, line: edgeLine, bindReason: edgeBindReason, reasonCode: edgeReasonCode, ownerEvidence: edgeOwnerEvidence, memberRead: edgeMemberRead, importedFrom: edgeImportedFrom })
+      const edgeReceiverImport = (rel as any)?.metadata?.receiverImport !== undefined
+      pending.push({ label, tgt, claim, owner, identity, sig, repo: repoOf(f), srcFile: f, line: edgeLine, bindReason: edgeBindReason, reasonCode: edgeReasonCode, ownerEvidence: edgeOwnerEvidence, memberRead: edgeMemberRead, importedFrom: edgeImportedFrom, receiverImport: edgeReceiverImport })
       continue
     }
   }
@@ -2198,6 +2203,7 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
           srcFile: e.srcFile,
           line: e.line,
           memberRead: e.memberRead,
+          receiverImport: e.receiverImport,
         })
       : undefined
     const qj = qualifiedJoinFor(e.repo, e.tgt, e.srcFile)

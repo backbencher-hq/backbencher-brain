@@ -178,10 +178,15 @@ const READ_MEMBER_KINDS: ReadonlySet<string> = new Set(["property", "constant", 
 
 export function ownerChannelVerdict(
   pools: OwnerProjectPools,
-  edge: { type: string; target: string; owner: string; srcFile: string; line: number | null; memberRead?: boolean },
+  edge: { type: string; target: string; owner: string; srcFile: string; line: number | null; memberRead?: boolean; receiverImport?: boolean },
 ): OwnerChannelVerdict {
   const allowed = OWNER_FILTER_KINDS[edge.type]
   if (!allowed) return { outcome: "declined", reason: "notApplicable" }
+  // JAVA-W4-L-004 (2026-12-29): the receiver is an imported EXTERNAL binding. A single-type
+  // import shadows a same-named project class (JLS 6.4.1), so the owner channel must not bind a
+  // same-named project type — production declines it (`ownerNotInPopulation` in
+  // member-owner-resolution.ts); the row's `receiverImport` claim is the answer.
+  if (edge.receiverImport === true) return { outcome: "declined", reason: "ownerAbsent" }
 
   // ---- OWNER IDENTITY -------------------------------------------------------------------------
   // Rule 0 approximation: the innermost class-like declaration in the edge's own file whose extent
