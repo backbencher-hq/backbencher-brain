@@ -19,3 +19,6 @@ Starting point = end of wave 5 (whole-population verdict artifact: 11,490 files,
 2. Store (PY-R6-0*): colon-target import decoy bind; owner/policy consistency; same-file preference.
 3. Cross-language (PY-R6-XL*): verify R5 truthfully on corpora; residual Python shapes; consumers; gates;
    clean-host bridge timings.
+
+## Baseline gates at 0b8de5dea
+- python fixtures 102/0; bridge contract 58/58; xl-fixes 9/9; tsc clean.
