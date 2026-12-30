@@ -4337,6 +4337,12 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
               ? this.localBindingTarget(ctor, ctorName, callSource)
               : null
             const importedCtor = boundCtor ? null : (ctor.type === "identifier" ? this.importedBindingFor(ctor, ctorName) : null)
+            // A MEMBER-EXPRESSION CONSTRUCTOR (`new ns.Thing()`) IS NOT A BARE NAME: the edge
+            // target is the LEAF (TSD3 leaf identity), but the RECEIVER is the only evidence of
+            // WHICH `Thing` is constructed. Measured before: `new mapCaches.Hash(pairs)` bound to
+            // `Hash@lib/common/mapping.js`, `new ns.Thing()` to an unrelated `Thing@a_mine.js`,
+            // `new Backbone.Model()` to a local `Model` — all by `r2-bare-name`. (JA-065)
+            const memberCtor = ctor.type === "member_expression"
             relationships.push({
               source: callSource,
               target: boundCtor ?? ctorName,
@@ -4344,8 +4350,27 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
               confidence: 0.95,
               // The CLASS NAME node: for `new ns.Thing()` the property leaf,
               // since the target is the leaf (TSD3 leaf identity).
-              ...this.lineField(ctor.type === "member_expression" ? (ctor.childForFieldName("property") ?? ctor) : ctor),
-              metadata: boundCtor ? { localBinding: true } : (importedCtor ? { importedBinding: importedCtor } : {}),
+              ...this.lineField(memberCtor ? (ctor.childForFieldName("property") ?? ctor) : ctor),
+              metadata: {
+                ...(boundCtor ? { localBinding: true } : {}),
+                ...(importedCtor ? { importedBinding: importedCtor } : {}),
+                // A MEMBER-EXPRESSION CONSTRUCTOR (`new ns.Thing()`, `new this.Thing()`) is a
+                // receiver-based reference exactly like a member CALL: the leaf alone cannot
+                // identify WHICH `Thing` is constructed. Stamp it the same way the calls arm does
+                // (`javascriptUnresolvedReceiver` + `bindReason`) so the store's owner withdrawal
+                // NULLs the name-pass guess and `binding-resolution`'s receiver routes re-attach
+                // only the IMPORT-proven ones (namespace / default / require). Measured before:
+                // `new ns.Other()` and `new mapCaches.Hash(pairs)` bound by `r2-bare-name` to an
+                // unrelated same-named declaration (probes `.tmp-probe/newmem2/3-lead.mts`).
+                // (JA-065, 2026-12-29)
+                ...(memberCtor
+                  ? {
+                      calleeExpression: String(ctor.text ?? ""),
+                      javascriptUnresolvedReceiver: true,
+                      bindReason: "receiver-type-unknown",
+                    }
+                  : {}),
+              },
             })
           }
         }
@@ -5340,6 +5365,14 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
               emitted.add(key)
               const boundRef = right.type === "identifier" ? this.localBindingTarget(right, right.text, source) : null
               const importedRef = boundRef ? null : (right.type === "identifier" ? this.importedBindingFor(right, right.text) : null)
+              // A MEMBER-EXPRESSION TYPE (`x instanceof ns.Thing`) IS A RECEIVER REFERENCE, not a
+              // bare name — the same defect JA-065 fixed for `new ns.Thing()`. Publishing the leaf
+              // with no receiver evidence let the name pass bind `x instanceof ns.Thing` to an
+              // unrelated local `Thing` (probe `.tmp-probe/instof-lead.mts`: `Thing@a_mine.js`).
+              // Stamp the unresolved-receiver evidence a member CALL carries, so the owner
+              // withdrawal NULLs the guess and binding-resolution re-attaches only an IMPORT-proven
+              // receiver. A bare `x instanceof Thing` is unchanged. (JA-066, 2026-12-29)
+              const memberRef = right.type === "member_expression"
               relationships.push({
                 source,
                 target: boundRef ?? rightName,
@@ -5350,6 +5383,13 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                   relationshipType: "instanceof_check",
                   ...(boundRef ? { localBinding: true } : {}),
                   ...(importedRef ? { importedBinding: importedRef } : {}),
+                  ...(memberRef
+                    ? {
+                        calleeExpression: String(right.text ?? ""),
+                        javascriptUnresolvedReceiver: true,
+                        bindReason: "receiver-type-unknown",
+                      }
+                    : {}),
                 },
               })
             }
@@ -6668,7 +6708,8 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
             // The builtin constructor name must NOT be a file declaration / binding: `class Map {}`
             // in this file makes `new Map()` the project's class, never the ECMA-262 builtin.
             if (ownerName.length > 0 && isJsBuiltin(ownerName) && jsBuiltinHasMember(ownerName, target) &&
-                (ownerEv === "new" || ownerEv === "factory-return" || ownerEv === "cast") &&
+                (ownerEv === "new" || ownerEv === "factory-return" || ownerEv === "cast" ||
+                 ownerEv === "jsdoc" || ownerEv === "assignment") &&
                 !declaredHere.has(ownerName) && !bound.has(ownerName)) {
               reason = "builtin-owner-member"
               receiver = ownerName
@@ -6694,6 +6735,25 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
           if (root.length > 0 && isPlainJsIdentifier(root) && !boundAtSite(md, root) && !declaredHere.has(root)) {
             citation = memberChainClaim(root, target)
             if (citation !== null) { reason = "host-global-member"; receiver = root }
+          }
+          // A MEMBER READ ON A BUILTIN THE IDENTIFIER'S OWN TYPE STATEMENT NAMES — the `uses`
+          // twin of the calls arm's builtin-owner claim (JA-046). `/** @param {Array} array */`
+          // + `array.length`, or `const m = new Map(); m.size`: the owner is a cited ECMA-262
+          // builtin and the member is in its cited prototype, so the read is the builtin's, not a
+          // project declaration's. The builtin name must NOT be a file declaration/binding
+          // (`class Array {}` makes it the project's). Before this those 91 lodash `uses` rows
+          // stayed `owner-member` (unclaimed). (JA-068, 2026-12-29)
+          if (reason === null) {
+            const ownerName = typeof md.owner === "string" ? md.owner : ""
+            const ownerEv = typeof md.ownerEvidence === "string" ? md.ownerEvidence : ""
+            if (ownerName.length > 0 && isJsBuiltin(ownerName) && jsBuiltinHasMember(ownerName, target) &&
+                (ownerEv === "new" || ownerEv === "factory-return" || ownerEv === "cast" ||
+                 ownerEv === "jsdoc" || ownerEv === "assignment") &&
+                !declaredHere.has(ownerName) && !bound.has(ownerName)) {
+              reason = "builtin-owner-member"
+              receiver = ownerName
+              citation = `${ownerName} prototype member — the receiver \`${root || ownerName}\` is typed ${ownerName} (ownerEvidence ${ownerEv}), so \`${target}\` is the builtin prototype's, not a project declaration`
+            }
           }
         }
       } else if (label === "imports") {

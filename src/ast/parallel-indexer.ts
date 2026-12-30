@@ -20,6 +20,7 @@ import { applyTypeScriptAliasRebind } from "./typescript-alias-rebind"
 import { resolveTypeScriptNamespaceOwners } from "./typescript-namespace-owner-resolution"
 import { applyTypeScriptPathAliasResolution } from "./typescript-path-alias-resolution"
 import { applyTypeScriptFieldAccessRestore } from "./typescript-field-access-restore"
+import { applyTypeScriptExternalReceiverDisposition } from "./typescript-external-receiver-disposition"
 import { applyGoStdlibPromotedMethods } from "./go-stdlib-promoted-method"
 import { applyCLibraryExternal } from "./c-library-external"
 import { applyCppTemplateParameterDisposition } from "./cpp-template-parameter"
@@ -5493,15 +5494,16 @@ export function refuteUnprovableExternalClaims(
       // Clearing the marker on a bound row is safe by construction: this pass edits metadata only
       // and never touches `target_symbol_id`, so a binding the gate might have withdrawn is not
       // created or destroyed here — the only thing removed is a claim the store can disprove.
-      `SELECT id AS id,
-              json_extract(COALESCE(metadata, '{}'), '$.externalSpecifier') AS spec,
-              json_extract(COALESCE(metadata, '{}'), '$.isStdlib') AS is_stdlib,
-              target_external AS te
-         FROM brain_relationship
-        WHERE project_id = ?
-          AND json_extract(COALESCE(metadata, '{}'), '$.isExternalTarget') = 1`,
+      `SELECT r.id AS id,
+              json_extract(COALESCE(r.metadata, '{}'), '$.externalSpecifier') AS spec,
+              json_extract(COALESCE(r.metadata, '{}'), '$.isStdlib') AS is_stdlib,
+              r.target_external AS te,
+              (SELECT sf.relative_path FROM brain_symbol ss JOIN brain_file sf ON sf.id = ss.file_id WHERE ss.id = r.source_symbol_id LIMIT 1) AS src_path
+         FROM brain_relationship r
+        WHERE r.project_id = ?
+          AND json_extract(COALESCE(r.metadata, '{}'), '$.isExternalTarget') = 1`,
     )
-    .all(projectId) as Array<{ id: string; spec: string | null; is_stdlib: number | null; te: string | null }>
+    .all(projectId) as Array<{ id: string; spec: string | null; is_stdlib: number | null; te: string | null; src_path: string | null }>
   if (claimed.length === 0) return { examined: 0, refuted: 0 }
 
   const paths = (rawDb
@@ -5539,9 +5541,43 @@ export function refuteUnprovableExternalClaims(
     if (n.length === 0) continue
     declsByName.set(n, (declsByName.get(n) ?? 0) + 1)
   }
+  const normalizedSet = new Set<string>()
+  for (const raw of paths) {
+    let m = ""
+    for (let i = 0; i < raw.length; i++) m += raw[i] === "\\" ? "/" : raw[i]
+    if (m.length > 0) normalizedSet.add(m)
+  }
   const leafOf = (spelling: string): string => {
     const cut = firstIndexOfEither(spelling, "/", ":")
     return cut >= 0 ? spelling.slice(cut + 1) : spelling
+  }
+  // ── PYTHON RELATIVE IMPORT (R4, PY-R4-02): a PEP 328 specifier is PROJECT-LOCAL when the
+  //   module it names exists beside the importer ─────────────────────────────────────────────
+  //
+  // `from .Nodes import Node` in `Cython/Compiler/ExprNodes.py` carries
+  // `externalSpecifier: ".Nodes"` and the analyzer's external claim, but `.Nodes` is the sibling
+  // `Cython/Compiler/Nodes.py`, which this project indexes. `storeModuleVerdict` returns
+  // `unknown` for EVERY leading-dot specifier (by rule: a dot is a relative module path), so the
+  // claim survived and Node(+ its 4864 sibling `member-read`-shaped rows) stayed refused.
+  // PEP 328: one leading dot is the importer's package, each further dot climbs one, dots in the
+  // module part are separators. The claim is refuted only when the computed file or package
+  // exists in the project's own `brain_file` census — a relative module that is NOT indexed
+  // stays claimed (an honest external).
+  const relModuleInProject = (spec: string, srcPath: string | null): boolean => {
+    if (!spec.startsWith(".") || !srcPath) return false
+    const clean = srcPath.replace(/\\/g, "/")
+    const dots = spec.length - spec.replace(/^\.+/, "").length
+    if (dots <= 0) return false
+    const rest = spec.slice(dots)
+    const parts = clean.includes("/") ? clean.slice(0, clean.lastIndexOf("/")).split("/").filter(Boolean) : []
+    for (let i = 1; i < dots; i++) {
+      if (parts.length === 0) return false
+      parts.pop()
+    }
+    const base = [...parts, ...(rest ? rest.split(".") : [])].join("/")
+    if (base.length === 0) return false
+    const field = normalizedSet
+    return field.has(`${base}.py`) || field.has(`${base}/__init__.py`)
   }
   let refuted = 0
   for (const row of claimed) {
@@ -5553,7 +5589,11 @@ export function refuteUnprovableExternalClaims(
     if (Number(row.is_stdlib ?? 0) === 1) continue
     const spec = String(row.spec ?? "")
     if (spec.length > 0) {
-      if (verdict(spec) !== "project-local") continue
+      // A PEP 328 relative specifier resolves against the IMPORTER's package; the generic
+      // verdict refuses every leading-dot spec as `unknown`, so it is handled here.
+      if (spec.startsWith(".")) {
+        if (!relModuleInProject(spec, row.src_path ?? null)) continue
+      } else if (verdict(spec) !== "project-local") continue
     } else {
       // No specifier: the leaf must name exactly ONE project declaration.
       const leaf = leafOf(String(row.te ?? ""))
@@ -5699,6 +5739,64 @@ export function applyP02BindingGates(
       }
     }
   }
+  // ── PYTHON RELATIVE-IMPORT SPECIFIERS THAT RESOLVE TO A PROJECT FILE (R4, PY-R4-02) ──────
+  //
+  // The external-claim gates below exclude JS relative specifiers by spelling (`./%`, `../%`,
+  // `/%`). PYTHON relative imports are spelled with LEADING DOTS only (`.Nodes`, `..Compiler.Main`)
+  // and are excluded by none of them, so a PEP 328 import of a project module was read as an
+  // EXTERNAL dependency: measured on Cython, `from .Nodes import Node` in
+  // `Cython/Compiler/ExprNodes.py` (the sibling `Cython/Compiler/Nodes.py` exists) became
+  // `declared-external-import`, `externalSpecifier: ".Nodes"`, and the 4,864 sibling
+  // `member-read` rows stayed refused. Materialise the ROW IDS whose relative specifier resolves
+  // to a project file, by the same PEP 328 arithmetic, and exclude exactly those rows from the
+  // external-claim gates. A relative specifier whose module is NOT indexed stays external.
+  const pyLocalRelRows = new Set<string>()
+  if (canPrecompute && typeof (rawDb as any).prepare === "function") {
+    try {
+      const relRows = (rawDb as any)
+        .prepare(
+          `SELECT r.id AS id, json_extract(COALESCE(r.metadata, '{}'), '$.importedBinding.specifier') AS spec,
+                  json_extract(COALESCE(r.metadata, '{}'), '$.externalSpecifier') AS espec,
+                  (SELECT sf.relative_path FROM brain_symbol ss JOIN brain_file sf ON sf.id = ss.file_id WHERE ss.id = r.source_symbol_id LIMIT 1) AS src
+             FROM brain_relationship r
+            WHERE r.project_id = ?
+              AND COALESCE(json_extract(r.metadata, '$.importedBinding.specifier'), '') LIKE '.%'`,
+        )
+        .all(projectId) as Array<{ id: string; spec: string | null; espec: string | null; src: string | null }>
+      if (relRows.length > 0) {
+        const filePaths = (rawDb as any)
+          .prepare(`SELECT relative_path AS p FROM brain_file WHERE project_id = ?`)
+          .all(projectId) as Array<{ p: string | null }>
+        const pathSet = new Set(filePaths.map((r: any) => String(r.p ?? "").replace(/\\/g, "/")).filter(Boolean))
+        for (const r of relRows) {
+          const spec = String(r.spec ?? "")
+          const src = String(r.src ?? "").replace(/\\/g, "/")
+          if (!spec.startsWith(".") || !src) continue
+          const dots = spec.length - spec.replace(/^\.+/, "").length
+          const rest = spec.slice(dots)
+          const parts = src.includes("/") ? src.slice(0, src.lastIndexOf("/")).split("/").filter(Boolean) : []
+          let ok = true
+          for (let i = 1; i < dots; i++) {
+            if (parts.length === 0) { ok = false; break }
+            parts.pop()
+          }
+          if (!ok) continue
+          const base = [...parts, ...(rest ? rest.split(".") : [])].join("/")
+          if (base.length === 0) continue
+          if (pathSet.has(`${base}.py`) || pathSet.has(`${base}/__init__.py`)) pyLocalRelRows.add(String(r.id))
+        }
+      }
+    } catch {
+      /* a store without the expected columns: no Python relative rows to exempt */
+    }
+  }
+  rawDb.run(`CREATE TEMP TABLE IF NOT EXISTS _p02_py_local_rel (id TEXT PRIMARY KEY)`)
+  rawDb.run(`DELETE FROM _p02_py_local_rel`)
+  if (pyLocalRelRows.size > 0 && canPrecompute) {
+    const insPyRel = (rawDb as any).prepare(`INSERT OR IGNORE INTO _p02_py_local_rel (id) VALUES (?)`)
+    for (const id of pyLocalRelRows) insPyRel.run(id)
+  }
+  const pyLocalRelGuardSql = `NOT EXISTS (SELECT 1 FROM _p02_py_local_rel b WHERE b.id = brain_relationship.id)`
   rawDb.run(`CREATE TEMP TABLE IF NOT EXISTS _p02_blocked_spec (s TEXT PRIMARY KEY)`)
   rawDb.run(`DELETE FROM _p02_blocked_spec`)
   if (blockedSpecs.size > 0 && canPrecompute) {
@@ -5839,7 +5937,19 @@ export function applyP02BindingGates(
                 -- project-internal specifier, not an external module: the external-claim statement
                 -- below already excludes '#%' for the same reason (JA-050, 2026-12-27). Treating it
                 -- as external refused every bare read bound through such an import.
-                AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '#%')
+                AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '#%'
+                -- PYTHON relative import that resolves to a project file (R4): .Nodes is not
+                -- ./x spelled differently, and it is not external either when the sibling module exists.
+                AND ${pyLocalRelGuardSql})
+            -- JAVA-W4-L-006 (2026-12-29): a receiverImport row ({specifier, binding}) is the
+            -- same imported-binding claim in RECEIVER position — the receiver's type is imported
+            -- from an external specifier, so a same-named project member must not be bound to it
+            -- (JLS 6.4.1 shadowing). Mirrors the importedBinding disjunct above.
+            OR (json_extract(metadata, '$.receiverImport') IS NOT NULL
+                AND COALESCE(json_extract(metadata, '$.receiverImport.specifier'), '') NOT LIKE './%'
+                AND COALESCE(json_extract(metadata, '$.receiverImport.specifier'), '') NOT LIKE '../%'
+                AND COALESCE(json_extract(metadata, '$.receiverImport.specifier'), '') NOT LIKE '/%'
+                AND COALESCE(json_extract(metadata, '$.receiverImport.specifier'), '') NOT LIKE '#%')
             OR (json_extract(metadata, '$.isPackageQualified') = 1
                 AND COALESCE(json_extract(metadata, '$.bindingBasis'), '') NOT IN ('import-path', 'receiver-type')))`,
     // 1c. THE FIELD-ACCESS REFUSAL, NAMED FOR WHAT IT IS (fix 1b).
@@ -5906,17 +6016,26 @@ export function applyP02BindingGates(
      SET metadata = json_set(json_remove(COALESCE(metadata, '{}'), '$.bindingBasis'),
            '$.isExternalTarget', 1,
            '$.externalReason', 'imported-from-external-module',
-           '$.externalSpecifier', json_extract(COALESCE(metadata, '{}'), '$.importedBinding.specifier'),
+           '$.externalSpecifier', COALESCE(json_extract(COALESCE(metadata, '{}'), '$.importedBinding.specifier'),
+                                            json_extract(COALESCE(metadata, '{}'), '$.receiverImport.specifier')),
            '$.externalProof', 'the analyzer proved this binding was imported from a module outside the project''s own space (importedBinding.specifier is neither relative nor a project path alias)',
            '$.bindingPolicy', 'declared-external-import')
      WHERE project_id = '${projectId}' AND target_symbol_id IS NULL
        AND json_extract(metadata, '$.isExternalTarget') IS NOT 1
-       AND json_extract(metadata, '$.importedBinding') IS NOT NULL
-       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') <> ''
-       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE './%'
-       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '../%'
-       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '/%'
-       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'), '') NOT LIKE '#%'
+       AND (json_extract(metadata, '$.importedBinding') IS NOT NULL
+            OR json_extract(metadata, '$.receiverImport') IS NOT NULL)
+       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'),
+                    json_extract(metadata, '$.receiverImport.specifier'), '') <> ''
+       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'),
+                    json_extract(metadata, '$.receiverImport.specifier'), '') NOT LIKE './%'
+       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'),
+                    json_extract(metadata, '$.receiverImport.specifier'), '') NOT LIKE '../%'
+       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'),
+                    json_extract(metadata, '$.receiverImport.specifier'), '') NOT LIKE '/%'
+       AND COALESCE(json_extract(metadata, '$.importedBinding.specifier'),
+                    json_extract(metadata, '$.receiverImport.specifier'), '') NOT LIKE '#%'
+       -- PYTHON relative import that resolves to a project file (R4): not an external dependency.
+       AND ${pyLocalRelGuardSql}
        -- A NESTED-TYPE IMPORT OF PROJECT CODE IS NOT AN EXTERNAL DEPENDENCY.
        --
        -- 'import com.foo.LocalCache.Strength;' names a MEMBER TYPE of a type this project declares.
@@ -14898,7 +15017,7 @@ export async function runPostProcessing(
         const bindingIndex = buildBindingIndex(rawDb as any, projectId)
         const bound = resolveImportBoundTargets(rawDb as any, projectId, {
           index: bindingIndex.index,
-          languages: ["javascript", "jsx", "typescript", "tsx"],
+          languages: ["javascript", "jsx", "typescript", "tsx", "python"],
         })
         if (bound.attached + bound.corrected > 0) {
           _log.log(
@@ -15055,6 +15174,23 @@ export async function runPostProcessing(
         }
       } catch (tsFarErr: any) {
         log.warn("typescript field-access restore failed", { error: tsFarErr?.message })
+      }
+      // TYPESCRIPT EXTERNAL RECEIVER DISPOSITION, WIRED INTO THE INDEXER (TS-R-054/055/058,
+      // round 4). Runs AFTER the binders and the alias/path-alias/lib arms and only labels rows
+      // still unbound, so it can never outrank a proven binding: a call on an externally-typed
+      // receiver (`dayjs().startOf()`, `Math.max()`) or through a barrel that re-exports an
+      // external package is declared external with the reason that proves it, instead of sitting
+      // an unmarked gap or a withdrawn-unproven-receiver. It never sets a target.
+      try {
+        const tsExt = applyTypeScriptExternalReceiverDisposition(rawDb as any, projectId)
+        if (tsExt.declared + tsExt.libReceiver > 0) {
+          _log.log(
+            `        typescript external receivers: declared ${tsExt.declared} (owner ${tsExt.ownerExternal}, barrel ${tsExt.barrelExternal}), ` +
+              `lib-global ${tsExt.libReceiver} of ${tsExt.libReceiverScanned} scanned`,
+          )
+        }
+      } catch (tsExtErr: any) {
+        log.warn("typescript external receiver disposition failed", { error: tsExtErr?.message })
       }
       // ── DECLARE THE EXTERNALS THE ANALYZER ALREADY ASSERTED ──────────────────────────────────
       //
@@ -16629,6 +16765,27 @@ export async function runBoundedPostProcessing(
       // re-stored a changed file's `contains` rows unresolved and nothing ever bound them.
       const containsBound = applyContainsLineHint(rawDb as any, projectId)
       if (containsBound > 0) _log.log(`  bounded: bound ${containsBound} \`contains\` row(s) by the line hint`)
+      // BOUNDED-PATH BINDING RESOLUTION (TS-R-055 parity, round 4): the full path runs
+      // `buildBindingIndex` + `resolveImportBoundTargets` before its TS passes; the bounded path
+      // had only `applyFileClaimResolution`, so an import-bound edge (and the workspace-package
+      // specifier binding TS-R-055 adds) was attached by a full index and never re-attached by a
+      // `--changed` refresh. Same order as the full path: gates first, then the binders.
+      try {
+        const bBindingIndex = buildBindingIndex(rawDb as any, projectId)
+        const bBound = resolveImportBoundTargets(rawDb as any, projectId, {
+          index: bBindingIndex.index,
+          // PY-R5-02: the FULL path passes python here; the bounded path did not, so a
+          // `--changed` refresh of a Python file dropped the import-bound bindings the full
+          // pass makes and left them NULL until a full re-index. Same list at both sites.
+          languages: ["javascript", "jsx", "typescript", "tsx", "python"],
+        })
+        if (bBound.attached + bBound.corrected > 0) {
+          _log.log(
+            `  bounded: import-bound binding resolution attached ${bBound.attached}, corrected ${bBound.corrected} ` +
+              `of ${bBound.scanned} scanned`,
+          )
+        }
+      } catch (e: any) { log.warn("bounded import-bound binding resolution failed", { error: e?.message }) }
       // TYPESCRIPT STORE PASSES ON THE BOUNDED PATH (TS-B-008).
       //
       // These five run on the full post-processing path but not on a `--changed` refresh, so a
@@ -16664,7 +16821,15 @@ export async function runBoundedPostProcessing(
         if (bFar.restored > 0) _log.log(`  bounded: typescript field-access restore restored ${bFar.restored} of ${bFar.scanned}`)
       } catch (e: any) { log.warn("bounded typescript field-access restore failed", { error: e?.message }) }
       try {
-        const bSuper = applySuperSelfBindingRefusal(rawDb as any, projectId, ["kotlin", "java", "typescript", "tsx"])
+        const bExt = applyTypeScriptExternalReceiverDisposition(rawDb as any, projectId)
+        if (bExt.declared + bExt.libReceiver > 0)
+          _log.log(
+            `  bounded: typescript external receivers declared ${bExt.declared} (owner ${bExt.ownerExternal}, barrel ${bExt.barrelExternal}), ` +
+              `lib-global ${bExt.libReceiver} of ${bExt.libReceiverScanned}`,
+          )
+      } catch (e: any) { log.warn("bounded typescript external receiver disposition failed", { error: e?.message }) }
+      try {
+        const bSuper = applySuperSelfBindingRefusal(rawDb as any, projectId, ["kotlin", "java", "typescript", "tsx", "python"])
         if (bSuper.scanned > 0) _log.log(`  bounded: super self-binding withdrew ${bSuper.withdrawn} of ${bSuper.scanned}`)
       } catch (e: any) { log.warn("bounded super self-binding failed", { error: e?.message }) }
     } catch (e: any) {

@@ -318,7 +318,7 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
     // Retain the edge and spelling, but withdraw any generic name binding.
     const unknown = rawDb.prepare(`
       SELECT id, metadata FROM brain_relationship WHERE project_id = ?
-        AND relationship_type IN ('calls','uses')
+        AND relationship_type IN ('calls','uses','instantiates','references')
         -- NO "target_symbol_id IS NOT NULL" HERE. That clause made this withdrawal a no-op on
         -- EXACTLY the rows whose cause it exists to record: a row that was never bound is born
         -- NULL, so it was never selected, and no policy was ever written for it. The marker was
@@ -392,7 +392,7 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
           SET target_symbol_id = NULL, is_cross_file = 0, is_cross_language = 0, bridge_mechanism = NULL,
               ${withdrawMetadataSql("unproven-receiver")}
         WHERE project_id = ? AND id IN (
-          SELECT id FROM brain_relationship WHERE project_id = ? AND relationship_type IN ('calls','uses')${whereExact}
+          SELECT id FROM brain_relationship WHERE project_id = ? AND relationship_type IN ('calls','uses','instantiates','references')${whereExact}
         )`,
     )
     const changed = setBased.run(projectId, projectId)
@@ -768,6 +768,18 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
       })()
       const owner = typeof metadata.owner === "string" ? metadata.owner : ""
       if (!owner) continue // no declared receiver: not this pass's input, by the analyzer's design
+      // JAVA-W4-L-004 (2026-12-29): THE RECEIVER IS AN IMPORTED EXTERNAL BINDING.
+      // `receiverImport = {specifier, binding}` states the receiver's type is a name this file
+      // imports from an external specifier (`import org.eclipse.swt.widgets.Text; Text f; f.getText()`).
+      // A same-named PROJECT class is NOT the receiver — a single-type import shadows a type of
+      // the same simple name (JLS 6.4.1), so binding the row to `org.use.Text` is a wrong edge
+      // (probe: `import org.eclipse.swt.widgets.Text` + project `org.use.Text` bound the call to
+      // org.use.Text:getText). The owner channel cannot resolve an external type; decline so the
+      // row keeps its receiverImport claim (bindOK) instead of being bound to the wrong class.
+      if (metadata.receiverImport !== undefined) {
+        out.ownerNotInPopulation++
+        continue
+      }
       if (opts.reconcile && row.target_symbol_id) consideredResolved.add(String(row.id))
       out.scanned++
 
@@ -950,7 +962,45 @@ export function resolveMemberTargetsByOwner(rawDb: any, projectId: string, opts:
       } else if (inherited.size === 0) {
         out.notDeclared++
       } else {
-        out.ambiguousInChain++
+        // ── SAME-KIND DUPLICATES ACROSS THE ANCESTOR CHAIN ARE ONE MEMBER (R5, PY-R5-01) ──────
+        //
+        // The DIRECT path above collapses same-kind candidates (a class can publish two symbols
+        // for one member: Python `@overload` stubs beside the implementation, or a body annotation
+        // beside the instance assignment). This inherited path did NOT mirror that rule, so a
+        // subclass calling an overloaded base method (or a base property declared twice) was
+        // `ambiguousInChain` — a decline caused only by the base carrying the same member twice.
+        //
+        // The rule stays a fact about the CANDIDATES, not a language switch: every inherited
+        // candidate must share the SAME kind and the SAME target name (membersOf already filtered
+        // by the target name and the call/use kind filter), and the answer is the smallest id
+        // as text so it is stable across runs. `uses` read narrowing mirrors the direct path: a
+        // read (`isBareRead`/`isFieldAccess`) narrows on a method-vs-property mix, while a `calls`
+        // row still declines on a mix. Measured on requests: `self._encode_params` (five overloads
+        // on RequestEncodingMixin, inherited by PreparedRequest) and `self.username`/`self.password`
+        // (two properties on HTTPBasicAuth, inherited by HTTPProxyAuth) are 4 rows that were
+        // declined with `withdrawn-owner-without-provable-member` while the direct path's rule
+        // binds the identical shape.
+        let inheritedNarrowed = [...inherited.values()]
+        if (
+          row.relationship_type === "uses" &&
+          (metadata.isBareRead === true || metadata.isFieldAccess === true) &&
+          new Set(inheritedNarrowed.map((m) => m.kind)).size > 1
+        ) {
+          const READ_KINDS: ReadonlySet<string> = new Set(["property", "constant", "enum_member", "variable"])
+          const readCands = inheritedNarrowed.filter((m) => READ_KINDS.has(m.kind))
+          if (readCands.length > 0) inheritedNarrowed = readCands
+        }
+        const inheritedKinds = new Set(inheritedNarrowed.map((m) => m.kind))
+        if (inheritedKinds.size === 1) {
+          let pick = inheritedNarrowed[0]!
+          for (const m of inheritedNarrowed) if (m.id < pick.id) pick = m
+          bind(row, pick.id)
+          out.inheritedResolved++
+          out.sameKindDuplicateResolved++
+          out.resolved++
+        } else {
+          out.ambiguousInChain++
+        }
       }
     }
     // ---- THE `this.` RECEIVER CHANNEL (ledger L-1) --------------------------------------------

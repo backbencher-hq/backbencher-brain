@@ -104,15 +104,17 @@ export interface BridgeDerivationResult {
   /**
    * RECONCILIATION (XL-CONTRACT-REVIEW #8): how many legacy synthetic rows this run
    * SUPPRESSED because the new two-plane model (`brain_bridge_link`) already links that
-   * exact mechanism + file pair. Non-zero only when the retirement gate is on
-   * (`BB_XL_RETIRE_SYNTHETIC=1` or the caller passes `retireSynthetic: true`).
+   * exact mechanism + file pair. Non-zero only when the retirement gate is on (the
+   * default; `BB_XL_RETIRE_SYNTHETIC=0` or the caller passing `retireSynthetic: false`
+   * opts out).
    */
   retiredDuplicates?: Record<DerivedBridgeMechanism, number>
   /**
-   * The new-plane links the gate CONSULTED, per mechanism (read from `brain_bridge_link`
-   * joined to its two `brain_bridge_fact` rows). Empty when the store has no new-plane
-   * tables — the minimal-schema gates call this function with only brain_file/symbol/
-   * relationship, and the gate must fail-safe to the legacy path there.
+   * The new-plane FACTS the gate CONSULTED, per mechanism (read from `brain_bridge_fact`
+   * — the gate runs before `pairStoredBridgeFacts` writes links on a fresh index, so it
+   * reads facts and applies the pairing rule itself). Empty when the store has no
+   * new-plane tables — the minimal-schema gates call this function with only brain_file/
+   * symbol/relationship, and the gate must fail-safe to the legacy path there.
    */
   newPlaneLinks?: Record<string, number>
 }
@@ -633,7 +635,17 @@ export function deriveBridgeEdges(
     // measurement, a zero without one is the defect this module exists to end.
     for (const mechanism of DERIVED_BRIDGE_MECHANISMS) {
       if (counts[mechanism] > 0 || unavailableReasons[mechanism]) continue
-      unavailableReasons[mechanism] = describeEmptyPopulation(mechanism, files, examined[mechanism])
+      let reason = describeEmptyPopulation(mechanism, files, examined[mechanism])
+      // TS-C4-008: when the zero is caused by the retirement gate, SAY SO. Without this
+      // the reason pointed at the extractor ("no counterpart in a different family") while
+      // the actual cause was that the two-plane model already links N pair(s) and the legacy
+      // row was suppressed — the same "could not compute" vs "none exist" confusion the
+      // reason field exists to prevent.
+      const retired = retiredDuplicates[mechanism]
+      if (retireSynthetic && retired > 0) {
+        reason += `; ${retired} legacy row(s) suppressed because the two-plane model already links the same mechanism + file pair (BB_XL_RETIRE_SYNTHETIC=0 opts out)`
+      }
+      unavailableReasons[mechanism] = reason
     }
   } catch (err: any) {
     result.unavailable = `bridge derivation failed: ${err?.message ?? String(err)}`
@@ -1043,7 +1055,7 @@ function representativeOf(fileId: string, rawDb: RawDb): string | null {
  *  not just the first one, because `spawn("python3", ["script.py"])` names the
  *  interpreter first and the script second, and reading only the first literal finds
  *  the interpreter on every real call site. */
-const SPAWN_CALL = /(?:spawn|spawnSync|execFile|execFileSync|execSync|exec|fork|subprocess\s*\.\s*(?:run|Popen|call|check_output|check_call)|os\s*\.\s*system|child_process|(?:std::process::)?Command\s*::\s*new)\s*\(/g
+const SPAWN_CALL = /(?:spawn|spawnSync|execFile|execFileSync|execSync|exec|fork|subprocess\s*\.\s*(?:run|Popen|call|check_output|check_call)|os\s*\.\s*system|child_process|(?:std::process::)?Command\s*::\s*new|ProcessBuilder)\s*\(/g
 
 /** A quoted literal inside an argument list. */
 const QUOTED_LITERAL = /["'`]([^"'`\n]{1,200})["'`]/g
@@ -1074,7 +1086,11 @@ function deriveSubprocess(
         WHERE s.project_id = ?
           AND (s.source_text LIKE '%spawn%' OR s.source_text LIKE '%exec%'
                OR s.source_text LIKE '%subprocess%' OR s.source_text LIKE '%os.system%'
-               OR s.source_text LIKE '%child_process%' OR s.source_text LIKE '%Command::new%')`,
+               OR s.source_text LIKE '%child_process%' OR s.source_text LIKE '%Command::new%'
+               -- JAVA-W4-X-07b (2026-12-29): Java ProcessBuilder has none of the tokens above,
+               -- so a new ProcessBuilder(python3, scripts/tool.py).start() never reached
+               -- the spawn scan; the new plane already emits its subprocess fact.
+               OR s.source_text LIKE '%ProcessBuilder%')`,
     )
     .all(projectId) as Array<{ id: string; file_id: string; body: string; line_start: number }>
 

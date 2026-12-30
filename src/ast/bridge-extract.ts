@@ -13,6 +13,7 @@ import {
   normalizeBridgeRoutePath,
   normalizeBridgeMethod,
   routeContractKey,
+  inferLanguageFromFile,
   type BridgeFact,
   type BridgeEndpoint,
 } from "./bridge-contract"
@@ -452,23 +453,33 @@ function extractJsRoutesAndRequests(root: TSNode, filePath: string, out: BridgeF
     }
   })
 
-  // Next.js route file convention: app/<segments>/route.ts exporting GET/POST...
-  if (filePath.includes("/route.") && (filePath.startsWith("app/") || filePath.includes("/app/"))) {
+  // Framework FILE-CONVENTION routes. Both Next.js app-router (`app/**/route.ts`) and
+  // SvelteKit (`src/routes/**/+server.ts`) export per-verb handlers; a `<script>`-embedded
+  // SvelteKit page is not a server route. The path comes from the file's directory, with
+  // dynamic segments normalized exactly like every other route ([id] -> {}, [...rest] -> {*}).
+  const isNextRoute = filePath.includes("/route.") && (filePath.startsWith("app/") || filePath.includes("/app/"))
+  const isSvelteKitServer = filePath.includes("/+server.") || filePath.startsWith("+server.")
+  if (isNextRoute || isSvelteKitServer) {
     let rel = filePath
-    const appIdx = rel.indexOf("app/")
-    if (appIdx >= 0) rel = rel.slice(appIdx + 4)
-    const noFile = rel.replace(/\/?route\.[a-z]+$/i, "")
+    if (isNextRoute) {
+      const appIdx = rel.indexOf("app/")
+      if (appIdx >= 0) rel = rel.slice(appIdx + 4)
+    } else {
+      const routesIdx = rel.indexOf("routes/")
+      rel = routesIdx >= 0 ? rel.slice(routesIdx + 7) : rel
+    }
+    const noFile = isNextRoute
+      ? rel.replace(/\/?route\.[a-z]+$/i, "")
+      : rel.replace(/\/?\+server\.[a-z]+$/i, "")
     const segments = noFile.split("/").filter((s) => s.length > 0 && !(s.startsWith("(") && s.endsWith(")")))
     const normalized = "/" + segments.map((s) => {
       if (s.startsWith("[") && s.endsWith("]")) return s.startsWith("[...") ? "{*}" : "{}"
       return s
     }).join("/")
     const path = normalizeBridgeRoutePath(normalized)
+    const routeFileKind = isNextRoute ? "Next.js" : "SvelteKit"
     if (path) {
-      walk(root, (n) => {
-        if (n.type !== "function_declaration" && n.type !== "function") return
-        const nameNode = childNodes(n).find((c) => c.type === "identifier")
-        const name = String(nameNode?.text ?? "")
+      const emit = (nameNode: TSNode, name: string, decl: TSNode): void => {
         const method = name.toUpperCase()
         if (!routeMethods.has(name.toLowerCase())) return
         out.push({
@@ -476,12 +487,46 @@ function extractJsRoutesAndRequests(root: TSNode, filePath: string, out: BridgeF
           role: "defines",
           evidenceKind: "ast",
           certainty: "declared",
-          from: { kind: "route", name: path, method, file: filePath, line: n.startPosition?.row + 1 },
-          to: { kind: "symbol", name, file: filePath, line: n.startPosition?.row + 1 },
+          from: { kind: "route", name: path, method, file: filePath, line: decl.startPosition?.row + 1 },
+          to: { kind: "symbol", name, file: filePath, line: decl.startPosition?.row + 1 },
           contractKey: routeContractKey(method, path) ?? undefined,
-          witness: `Next.js route handler export ${name} in ${filePath}`,
-          line: n.startPosition?.row + 1,
+          witness: `${routeFileKind} route handler export ${name} in ${filePath}`,
+          line: decl.startPosition?.row + 1,
         })
+      }
+      // Exported handlers only: `export async function GET` (function declaration) and
+      // `export const POST = ...` (a variable bound to a function/arrow). An internal
+      // unexported helper named GET is not an HTTP handler.
+      const visit = (n: TSNode, exported: boolean): void => {
+        if (!n) return
+        if (n.type === "export_statement") {
+          for (const c of childNodes(n)) visit(c, true)
+          return
+        }
+        if (n.type === "function_declaration" || n.type === "function") {
+          const nameNode = childNodes(n).find((c) => c.type === "identifier")
+          const name = String(nameNode?.text ?? "")
+          if (name && routeMethods.has(name.toLowerCase()) && exported) emit(nameNode, name, n)
+          return
+        }
+        if (n.type === "variable_declarator") {
+          const nameNode = childNodes(n).find((c) => c.type === "identifier")
+          const name = String(nameNode?.text ?? "")
+          const value = childNodes(n)[childNodes(n).length - 1]
+          const isFn = !!value && (value.type === "arrow_function" || value.type === "function_expression" || value.type === "function")
+          if (name && isFn && routeMethods.has(name.toLowerCase()) && exported) emit(nameNode, name, n)
+          return
+        }
+        if (n.type === "lexical_declaration" || n.type === "variable_declaration") {
+          for (const c of childNodes(n)) if (c.type === "variable_declarator") visit(c, exported)
+          return
+        }
+        for (const c of childNodes(n)) visit(c, exported)
+      }
+      walk(root, (n) => {
+        if (n.type === "export_statement") {
+          visit(n, true)
+        }
       })
     }
   }
@@ -554,6 +599,22 @@ function extractJsPlatformChannels(root: TSNode, filePath: string, out: BridgeFa
   void out
 }
 
+/** The script-like token of a spawned command string: `"python3 tools/x.py"` ->
+ *  `tools/x.py`; `sh -c "python3 x.py"` -> `x.py` (the shell's command literal is the
+ *  nested string, and the script token is read from it). A token with no script extension
+ *  and no path separator is not accepted (a bare program name is not a file). */
+function spawnScriptToken(lit: string): string {
+  if (!lit) return ""
+  if (!/\s/.test(lit)) return lit
+  const tokens = lit.trim().split(/\s+/)
+  // `sh -c "python3 x.py"` arrives as one literal in some call shapes; when the command
+  // carries a nested expression the last script-like token is still the script path.
+  for (const token of tokens) {
+    if (token.includes(".") || token.includes("/")) return token
+  }
+  return ""
+}
+
 function extractJsSubprocess(root: TSNode, filePath: string, out: BridgeFact[]): void {
   const spawnNames = new Set(["spawn", "spawnSync", "execFile", "execFileSync", "execSync", "exec", "fork"])
   walk(root, (node) => {
@@ -569,8 +630,24 @@ function extractJsSubprocess(root: TSNode, filePath: string, out: BridgeFact[]):
     if (!spawnNames.has(name)) return
     const argNode = kids[kids.length - 1]
     const lits = argNode ? stringLiterals(argNode) : []
+    // PY-R4-XL04: a shell command string (`exec("python3 tools/x.py")`,
+    // `spawn("sh", ["-c", "python3 tools/x.py"])`) carries the script path inside ONE
+    // literal with the interpreter as the first token; the old code stored the whole
+    // command line as the target file and never gave it a targetLanguage. The script token
+    // is the one with a path separator or script extension, and its language comes from the
+    // extension so the self-pair can cross families.
     for (const lit of lits) {
-      if (!lit.includes(".") && !lit.includes("/")) continue
+      const script = spawnScriptToken(lit)
+      if (!script || (!script.includes(".") && !script.includes("/"))) continue
+      const dot = script.lastIndexOf(".")
+      const ext = dot >= 0 ? script.slice(dot + 1).toLowerCase() : ""
+      const langMap: Record<string, string> = {
+        py: "python", sh: "bash", bash: "bash", zsh: "bash", rb: "ruby", pl: "perl",
+        js: "javascript", mjs: "javascript", cjs: "javascript", ts: "typescript", tsx: "typescript",
+        go: "go", rs: "rust", lua: "lua", php: "php", ps1: "powershell", bat: "batch", cmd: "batch",
+        jar: "java", groovy: "groovy", scala: "scala", jl: "julia", nim: "nim", zig: "zig",
+      }
+      const targetLanguage = langMap[ext]
       const caller = enclosingFunctionName(node) ?? "(module)"
       out.push({
         mechanism: "subprocess",
@@ -578,10 +655,10 @@ function extractJsSubprocess(root: TSNode, filePath: string, out: BridgeFact[]):
         evidenceKind: "ast",
         certainty: "declared",
         from: { kind: "symbol", name: caller, file: filePath, line: node.startPosition?.row + 1 },
-        to: { kind: "file", name: lit, file: lit },
+        to: { kind: "file", name: script, file: script },
         witness: `${name}(${JSON.stringify(lit)})`,
         line: node.startPosition?.row + 1,
-        targetLanguage: undefined,
+        targetLanguage,
       })
       break
     }
@@ -780,6 +857,38 @@ function composePythonRoutePrefix(prefix: string, rawPath: string): string {
   return `${a.replace(/\/+$/, "")}/${b.replace(/^\/+/, "")}`
 }
 
+/** The FIRST positional argument of a Python call as a STATIC literal path, or null.
+ *  `PY-R4-XL02`: `requests.get(httpbin("/status/204"))` (a nested call producing the URL) and
+ *  `requests.get(f"https://localhost:{port}/")` (an f-string — its literal text is
+ *  `f"https://..."`, so normalizing it kept a quote and produced key `GET /"`) were both
+ *  stored as HTTP requests. Only an un-prefixed string literal (or adjacent static literals)
+ *  proves a static route path; a call / variable / f-string / bytes literal is refused. */
+function pythonStaticPathArg(argList: TSNode): string | null {
+  const first = childNodes(argList)[0]
+  if (!first) return null
+  if (first.type === "keyword_argument") return null
+  const staticLiteral = (node: TSNode): string | null => {
+    if (node.type !== "string") return null
+    const raw = String(node.text ?? "")
+    let i = 0
+    while (i < raw.length && raw[i] !== "'" && raw[i] !== '"') i++
+    const prefix = raw.slice(0, i).toLowerCase()
+    if (prefix.includes("f") || prefix.includes("b") || prefix.includes("r")) return null
+    return unquote(raw)
+  }
+  if (first.type === "string") return staticLiteral(first)
+  if (first.type === "concatenated_string") {
+    let s = ""
+    for (const p of childNodes(first)) {
+      const part = staticLiteral(p)
+      if (part === null) return null
+      s += part
+    }
+    return s
+  }
+  return null
+}
+
 function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: BridgeFact[]): void {
   const routeNames = new Set(["route", "get", "post", "put", "patch", "delete"])
   const clientMethods = new Set(["get", "post", "put", "patch", "delete", "head", "options"])
@@ -803,6 +912,74 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
       prefixByVar.set(String(left.text ?? ""), pref.strings[0]!)
     }
   })
+  // PY-R5-XL02: mounted routers declared in the SAME FILE.
+  //   FastAPI: `app.include_router(router, prefix="/api/v1")` — the prefix COMPOSES with the
+  //   router's own `APIRouter(prefix="/items")`, so a route on `router` is served at
+  //   `/api/v1/items/...`.
+  //   Flask: `app.register_blueprint(bp, url_prefix="/api")` — an explicit registration
+  //   `url_prefix` OVERRIDES the blueprint's own `Blueprint(..., url_prefix="/orders")`
+  //   (Flask BlueprintSetupState: options.get("url_prefix") or blueprint.url_prefix); without
+  //   one the blueprint's own prefix applies. Nested registrations compose with the parent's.
+  //   Cross-file mounting (`from .routes import router` then `app.include_router(router, ...)`)
+  //   is NOT derivable from this file alone and is a documented limit (no guess).
+  type PyMount = { parent: string; child: string; explicit: string; kind: "fastapi" | "flask" }
+  const mounts: PyMount[] = []
+  walk(root, (node) => {
+    if (node.type !== "call") return
+    const kids = childNodes(node)
+    const callee = kids[0]
+    if (!callee || callee.type !== "attribute") return
+    const parts = childNodes(callee)
+    const prop = String(parts[parts.length - 1]?.text ?? "")
+    if (prop !== "include_router" && prop !== "register_blueprint") return
+    const parentVar = String(parts[0]?.text ?? "")
+    if (!parentVar) return
+    const argList = kids[1]
+    if (!argList) return
+    const first = childNodes(argList)[0]
+    if (!first || first.type !== "identifier") return
+    const childVar = String(first.text ?? "")
+    const kw = pythonKeywordArgs(argList)
+    const explicit = (kw.get("prefix") ?? kw.get("url_prefix"))?.strings[0] ?? ""
+    if (explicit !== "" && !explicit.startsWith("/")) return
+    mounts.push({ parent: parentVar, child: childVar, explicit, kind: prop === "include_router" ? "fastapi" : "flask" })
+  })
+  /** Effective prefixes for a router var. A recursive walk over the mount graph: a router
+   *  can be mounted more than once (release prefixes / nested blueprints), so the result is
+   *  a set; a cycle is cut (a router cannot mount itself, and if source says so we refuse). */
+  const effectivePrefixes = (variable: string, visiting: Set<string> = new Set()): string[] => {
+    if (visiting.has(variable)) return []
+    const own = prefixByVar.get(variable) ?? ""
+    const incoming = mounts.filter((m) => m.child === variable)
+    if (incoming.length === 0) return [own]
+    const next = new Set(visiting)
+    next.add(variable)
+    const result = new Set<string>()
+    for (const m of incoming) {
+      const parentEffective = effectivePrefixes(m.parent, next)
+      // `composePythonRoutePrefix("", "")` = "" (no prefix) — pass through the empty side.
+      const compose = (a: string, b: string): string => {
+        if (a === "") return b
+        if (b === "") return a
+        return composePythonRoutePrefix(a, b)
+      }
+      if (m.kind === "fastapi") {
+        for (const pe of parentEffective) result.add(compose(compose(pe, m.explicit), own))
+      } else if (m.explicit !== "") {
+        // Flask: registration url_prefix overrides the blueprint's own prefix.
+        for (const pe of parentEffective) result.add(compose(pe, m.explicit))
+      } else {
+        // Flask: no registration prefix -> the blueprint's own prefix, under the parent's.
+        for (const pe of parentEffective) result.add(compose(pe, own))
+      }
+    }
+    return [...result]
+  }
+  // PY-R5-XL03: file-scoped set of HTTP-client variables, computed ONCE per file. It used
+  // to be recomputed inside the per-call walk callback, which made one full-tree pass per
+  // call node (O(N^2) on a large file: mapper.py 169 KB -> 87 s for the whole extractor,
+  // almost all of it here). One pass now.
+  const pythonClientVars = pythonHttpClientVars(root)
   // Decorators: @app.route('/x', methods=['POST'])
   // PY-R3-06: EVERY decorator on a decorated_definition is read, not only the first. A
   // route decorator that is not first (`@auth_required` then `@bp.route("/secret")`) was
@@ -828,25 +1005,28 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
         const argList = kids[1]
         const lits = argList ? stringLiterals(argList) : []
         if (lits.length === 0) continue
-        const composed = composePythonRoutePrefix(prefixByVar.get(recv) ?? "", lits[0]!)
-        const path = normalizeBridgeRoutePath(composed)
-        if (!path) continue
-        let methods: string[] = []
-        if (prop !== "route") methods = [prop.toUpperCase()]
-        else methods = httpMethodsFromArgs(argList)
-        if (methods.length === 0) methods = ["GET"]
-        for (const method of methods) {
-          out.push({
-            mechanism: "http-contract",
-            role: "defines",
-            evidenceKind: "ast",
-            certainty: "declared",
-            from: { kind: "route", name: path, method, file: filePath, line: dec.startPosition?.row + 1 },
-            to: { kind: "symbol", name: handler, file: filePath, line: fn.startPosition?.row + 1 },
-            contractKey: routeContractKey(method, path) ?? undefined,
-            witness: `@${recv ? recv + "." : ""}${prop}(${JSON.stringify(lits[0])})${prefixByVar.get(recv) ? ` under ${JSON.stringify(prefixByVar.get(recv))}` : ""} on ${handler}`,
-            line: dec.startPosition?.row + 1,
-          })
+        const prefixes = effectivePrefixes(recv)
+        for (const prefix of prefixes) {
+          const composed = composePythonRoutePrefix(prefix, lits[0]!)
+          const path = normalizeBridgeRoutePath(composed)
+          if (!path) continue
+          let methods: string[] = []
+          if (prop !== "route") methods = [prop.toUpperCase()]
+          else methods = httpMethodsFromArgs(argList)
+          if (methods.length === 0) methods = ["GET"]
+          for (const method of methods) {
+            out.push({
+              mechanism: "http-contract",
+              role: "defines",
+              evidenceKind: "ast",
+              certainty: "declared",
+              from: { kind: "route", name: path, method, file: filePath, line: dec.startPosition?.row + 1 },
+              to: { kind: "symbol", name: handler, file: filePath, line: fn.startPosition?.row + 1 },
+              contractKey: routeContractKey(method, path) ?? undefined,
+              witness: `@${recv ? recv + "." : ""}${prop}(${JSON.stringify(lits[0])})${prefix ? ` under ${JSON.stringify(prefix)}` : ""} on ${handler}`,
+              line: dec.startPosition?.row + 1,
+            })
+          }
         }
       }
       return
@@ -864,11 +1044,21 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
       } else if (callee.type === "identifier") {
         recv = String(callee.text ?? "")
       }
-      if (!clientMethods.has(prop) || !/^(requests|httpx|session|client|http)$/i.test(recv)) return
+      // PY-R5-XL03: a Python HTTP client is not only `requests.get`: a session/client object
+      // created from a client constructor (`s = requests.Session()`,
+      // `with requests.Session() as s:`, `c = httpx.Client()`, `aiohttp.ClientSession()`) is
+      // the receiver in real code, and `self.session.get(...)` is the common attribute spelling.
+      // A variable is accepted when the SAME file assigned it from a client constructor (same
+      // AST evidence rule as the router prefix), or when its final attribute segment names a
+      // client. The path still has to be a static literal beginning with `/`.
+      const recvLeaf = recv.includes(".") ? recv.slice(recv.lastIndexOf(".") + 1) : recv
+      const recvKnown = /^(requests|httpx|session|client|http)$/i.test(recv) || pythonClientVars.has(recv) || pythonClientVars.has(recv.split(".")[0] ?? "") || /^(session|client|http|https)$/i.test(recvLeaf)
+      if (!clientMethods.has(prop) || !recvKnown) return
       const argList = kids[1]
-      const lits = argList ? stringLiterals(argList) : []
-      if (lits.length === 0) return
-      const path = normalizeBridgeRoutePath(lits[0]!)
+      // PY-R4-XL02: a STATIC literal path only — see pythonStaticPathArg.
+      const lit = argList ? pythonStaticPathArg(argList) : null
+      if (lit === null) return
+      const path = normalizeBridgeRoutePath(lit)
       if (!path) return
       const caller = enclosingFunctionName(node) ?? "(module)"
       out.push({
@@ -879,11 +1069,48 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
         from: { kind: "symbol", name: caller, file: filePath, line: node.startPosition?.row + 1 },
         to: { kind: "route", name: path, method: prop.toUpperCase(), file: filePath },
         contractKey: routeContractKey(prop.toUpperCase(), path) ?? undefined,
-        witness: `${recv}.${prop}(${JSON.stringify(lits[0])})`,
+        witness: `${recv}.${prop}(${JSON.stringify(lit)})`,
         line: node.startPosition?.row + 1,
       })
     }
   })
+}
+
+/** Variables in this file bound to a Python HTTP client constructor:
+ *  `s = requests.Session()`, `with requests.Session() as s:`, `c = httpx.Client()`,
+ *  `c = httpx.AsyncClient()`, `s = aiohttp.ClientSession()`, and the bare-imported
+ *  `Session()` / `Client()` spellings. AST only: the RHS call's callee is inspected. */
+const PY_HTTP_CLIENT_CTOR = /^(?:requests\.(?:Session|session)|httpx\.(?:Client|AsyncClient)|aiohttp\.ClientSession|Session|Client|AsyncClient)$/
+function pythonHttpClientVars(root: TSNode): Set<string> {
+  const out = new Set<string>()
+  const isClientCtorCall = (call: TSNode | null): boolean => {
+    if (!call || call.type !== "call") return false
+    const callee = childNodes(call)[0]
+    return PY_HTTP_CLIENT_CTOR.test(String(callee?.text ?? ""))
+  }
+  walk(root, (node) => {
+    if (node.type === "assignment") {
+      const kids = childNodes(node)
+      const left = kids[0]
+      const right = kids[1]
+      if (left && left.type === "identifier" && isClientCtorCall(right)) out.add(String(left.text ?? ""))
+      return
+    }
+    if (node.type === "with_item") {
+      // `with requests.Session() as s:` — the `as_pattern` carries the call and the target.
+      const asPat = childNodes(node).find((c) => c.type === "as_pattern")
+      if (!asPat) return
+      const ak = childNodes(asPat)
+      const call = ak.find((c) => c.type === "call")
+      const target = ak.find((c) => c.type === "as_pattern_target")
+      if (!call || !target) return
+      if (!isClientCtorCall(call)) return
+      const id = childNodes(target).find((c) => c.type === "identifier") ?? target
+      const nm = String(id.text ?? "").trim()
+      if (nm) out.add(nm)
+    }
+  })
+  return out
 }
 
 /** `methods=[...]` from the AST: the keyword argument's VALUE is a list whose
@@ -946,9 +1173,12 @@ function extractPythonSubprocess(root: TSNode, filePath: string, out: BridgeFact
     walk(argList, (n) => {
       if (n.type === "string") lits.push(unquote(String(n.text ?? "")))
     })
-    // A direct script literal with a known extension.
-    for (const lit of lits) {
-      if (!PY_SCRIPT_EXT.test(lit)) continue
+    // A direct script literal with a known extension — or a shell command string
+    // (`subprocess.run(["sh", "-c", "python3 tools/x.py"])`, `os.system("python3 x.py")`),
+    // where the script token is the path inside the command literal (PY-R4-XL04).
+    for (const raw of lits) {
+      const lit = /\s/.test(raw) ? spawnScriptToken(raw) : raw
+      if (!lit || !PY_SCRIPT_EXT.test(lit)) continue
       const targetLanguage = inferLanguageOfScript(lit)
       out.push({
         mechanism: "subprocess",
@@ -957,7 +1187,7 @@ function extractPythonSubprocess(root: TSNode, filePath: string, out: BridgeFact
         certainty: "declared",
         from: { kind: "symbol", name: caller, file: filePath, line },
         to: { kind: "file", name: lit, file: lit },
-        witness: `${callee}(${JSON.stringify(lit)})`,
+        witness: `${callee}(${JSON.stringify(raw)})`,
         line,
         sourceLanguage: "python",
         ...(targetLanguage ? { targetLanguage } : {}),
@@ -1094,26 +1324,13 @@ const GENERATED_ARTIFACT_PATTERNS: ReadonlyArray<{ suffix: string; sourceExt: st
 ]
 
 function extractGeneratedCodeFacts(filePath: string, lang: string, out: BridgeFact[]): void {
-  const base = filePath.includes("/") ? filePath.slice(filePath.lastIndexOf("/") + 1) : filePath
-  const dir = filePath.includes("/") ? filePath.slice(0, filePath.lastIndexOf("/") + 1) : ""
-  for (const pat of GENERATED_ARTIFACT_PATTERNS) {
-    if (!base.toLowerCase().endsWith(pat.suffix.toLowerCase())) continue
-    const stem = base.slice(0, base.length - pat.suffix.length)
-    const source = pat.sourceExt ? `${dir}${stem}.${pat.sourceExt}` : ""
-    out.push({
-      mechanism: "generated-code",
-      role: "generates",
-      evidenceKind: "ast",
-      certainty: "declared",
-      from: { kind: "file", name: filePath, file: filePath },
-      to: { kind: "file", name: source || stem, file: source || undefined },
-      contractKey: source ? stem : undefined,
-      witness: `generated artifact convention ${JSON.stringify(base)} from ${JSON.stringify(source || "(unknown)")}`,
-      sourceLanguage: lang,
-      ...(pat.sourceExt ? { targetLanguage: pat.sourceExt === "proto" ? "protobuf" : pat.sourceExt === "resx" ? "" : "" } : {}),
-    })
-    return
-  }
+  // PY-R4-XL05: the generated-code convention is owned by bridge-extract-schema (it carries
+  // the single contract key `gen:<schema>` and the language inference). Reading it here
+  // too stored a SECOND fact per artifact with a bare-stem key (`service`), so one
+  // `service_pb2.py` produced three generated-code links against "a proto". This file keeps
+  // only the TS generator BANNER (extractTsGeneratedFacts); the filename conventions live
+  // in exactly one place.
+  void filePath; void lang; void out
 }
 
 function extractDartChannels(root: TSNode, filePath: string, out: BridgeFact[]): void {
@@ -1263,6 +1480,23 @@ function extractSwiftChannels(root: TSNode, filePath: string, out: BridgeFact[])
 }
 
 function extractCFunctions(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
+  // A plain C file does NOT declare an FFI boundary (TS-C4-005). Before this guard
+  // every `function_definition` in a .c/.cpp file — including `static` helpers and
+  // `main` — emitted an `ffi`/`binds` fact, so a C# DllImport or a TS `.node`
+  // require could pair with an unrelated C function of the same name. A C/C++
+  // function is a boundary only when it is EXPORTED: an `extern "C"` linkage
+  // specification (C++, handled below), a default-visibility attribute
+  // (`__attribute__((visibility("default")))`), `__declspec(dllexport)`, or a
+  // non-static declaration (a public symbol a foreign linker can actually reach).
+  // `static` and `main` are internal and never exported.
+  const isExported = (node: TSNode): boolean => {
+    const head = String(node.text ?? "").split("{")[0] ?? ""
+    if (/\bstatic\b/.test(head)) return false
+    if (/\bmain\s*\(/.test(head)) return false
+    if (head.includes("dllexport") || head.includes("visibility")) return true
+    // non-static: an external symbol in the object file
+    return true
+  }
   walk(root, (node) => {
     if (node.type !== "function_definition") return
     const fnDecl = childNodes(node).find((c) => c.type === "function_declarator")
@@ -1270,17 +1504,62 @@ function extractCFunctions(root: TSNode, filePath: string, lang: string, out: Br
     const nameNode = childNodes(fnDecl).find((c) => c.type === "identifier")
     const name = String(nameNode?.text ?? "")
     if (!name) return
+    // `PYBIND11_MODULE(native, m)` parses as a function_definition whose declarator is the
+    // MACRO call, not a C function. It is handled below as the abi-link PyInit_native entry;
+    // the macro name itself is not an ABI symbol and is not emitted as a generic `ffi` fact.
+    if (name === "PYBIND11_MODULE") return
+    // main (TS-C4-005): a plain C function is a boundary only when EXPORTED (non-static,
+    // not main, or with default visibility). PyInit_<module> entries are non-static, so
+    // they pass this guard and keep the CPython extension ABI handling below.
+    if (!isExported(node)) return
+    // PY-R4-XL07: a CPython extension entry point `PyInit_<module>` is the C symbol the
+    // interpreter resolves when importing the built extension; it is an ABI export like any
+    // other. Emitted as an abi-link binds fact keyed on the entry symbol, with the module
+    // name kept in the witness — so it is visible, and never guessed as a Python symbol.
+    const isPyInit = name.startsWith("PyInit_")
     out.push({
-      mechanism: "ffi",
+      mechanism: isPyInit ? "abi-link" : "ffi",
       role: "binds",
       evidenceKind: "ast",
       certainty: "declared",
       from: { kind: "symbol", name, file: filePath, line: node.startPosition?.row + 1 },
       to: { kind: "external", name, file: filePath },
       contractKey: name,
-      witness: `${lang} function definition ${name}`,
+      witness: isPyInit
+        ? `${lang} CPython extension entry ${name} (module ${name.slice("PyInit_".length)})`
+        : `${lang} exported function definition ${name}`,
       line: node.startPosition?.row + 1,
       sourceLanguage: lang,
+    })
+  })
+  // pybind11: `PYBIND11_MODULE(native, m) { ... }` expands at build time to the CPython
+  // entry point `PyInit_native` (the macro's first argument is the module name and the
+  // generated symbol is `PyInit_<module>`). That is a real shared-library export, so it is
+  // emitted as an abi-link binds fact keyed on `PyInit_<module>`; a pybind11 module and a
+  // hand-written CPython extension therefore declare the same ABI entry. `m.def("add", ...)`
+  // method names are Python-visible module attributes, NOT ABI symbols — they are NOT
+  // emitted here (a ctypes binder `lib.add` cannot bind them; documented limit).
+  walk(root, (node) => {
+    if (node.type !== "function_definition") return
+    const fnDecl = childNodes(node).find((c) => c.type === "function_declarator")
+    const headName = String(childNodes(fnDecl ?? node).find((c) => c.type === "identifier")?.text ?? "")
+    if (headName !== "PYBIND11_MODULE") return
+    const params = childNodes(fnDecl!).find((c) => c.type === "parameter_list")
+    const paramsText = String(params?.text ?? "")
+    const modName = paramsText.replace(/^\(/, "").split(",")[0]?.trim() ?? ""
+    if (!modName || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(modName)) return
+    const entry = `PyInit_${modName}`
+    out.push({
+      mechanism: "abi-link",
+      role: "binds",
+      evidenceKind: "ast",
+      certainty: "declared",
+      from: { kind: "symbol", name: entry, file: filePath, line: node.startPosition?.row + 1 },
+      to: { kind: "external", name: entry, file: filePath },
+      contractKey: entry,
+      witness: `pybind11 PYBIND11_MODULE(${modName}, ...) entry ${entry}`,
+      line: node.startPosition?.row + 1,
+      sourceLanguage: "cpp",
     })
   })
 }
@@ -1484,22 +1763,66 @@ function extractKotlinComposedRoutes(root: TSNode, filePath: string, lang: strin
 
 // ── JAVA: Spring/JAX-RS composed routes, JNI ABI, HTTP clients ───────────────
 
-/** Java annotations on a declaration's `modifiers` child, as {name, literals}. */
-function javaAnnotations(decl: TSNode): Array<{ name: string; literals: string[] }> {
-  const out: Array<{ name: string; literals: string[] }> = []
+/** Java annotations on a declaration's `modifiers` child, as {name, literals, args}.
+ *
+ *  `args` is the annotation's named-argument map (`name = "orders"`, `topics = {...}`),
+ *  read from the AST `element_value_pair` nodes of its `annotation_argument_list` — the
+ *  bare `literals` array loses WHICH argument a literal belonged to, so
+ *  `@KafkaListener(groupId = "g", topics = "orders")` read `g` as the topic (JAVA-W4-X-03),
+ *  and `@FeignClient(name = "orders", path = "/api")` lost the class-level path prefix.
+ *  AST-only: named arguments are identifier + string/array nodes; no source-text scan. */
+interface JavaAnnotation {
+  name: string
+  literals: string[]
+  /** Named arguments by key: string-literal values when present, else the raw value text
+   *  (an enum constant like `RequestMethod.POST`, an identifier, an array initializer's
+   *  first non-literal value). */
+  args: Record<string, string[]>
+}
+
+function javaAnnotations(decl: TSNode): JavaAnnotation[] {
+  const out: JavaAnnotation[] = []
   for (const m of childNodes(decl)) {
     if (m.type !== "modifiers") continue
     for (const a of childNodes(m)) {
       if (a.type !== "annotation" && a.type !== "marker_annotation") continue
       const txt = String(a.text ?? "").replace(/^@/, "")
       let i = 0
-      while (i < txt.length) {
-        const c = txt.charCodeAt(i)
-        const ok = (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c === 95 || c === 36
+      // A fully-qualified annotation `@javax.annotation.Generated(...)` / `@org.x.Y`
+      // names its SIMPLE name in the last dotted segment; the old scan stopped at the
+      // first `.` and produced `javax` (JAVA-W4-X-01b: the generated-code marker check
+      // on `@javax.annotation.Generated` never matched).
+      const parenAt = txt.indexOf("(")
+      const head = parenAt >= 0 ? txt.slice(0, parenAt) : txt
+      while (i < head.length) {
+        const c = head.charCodeAt(i)
+        const ok = (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c === 95 || c === 36 || c === 46
         if (!ok) break
         i++
       }
-      out.push({ name: txt.slice(0, i), literals: stringLiterals(a) })
+      const simpleName = head.slice(0, i).split(".").pop() ?? ""
+      const args: Record<string, string[]> = {}
+      // Named arguments: `identifier = value` pairs inside the annotation's argument list.
+      // The value is the pair's LAST named child: tree-sitter node wrappers are not
+      // reference-stable, so `c !== keyNode` cannot identify the value node.
+      for (const list of childNodes(a)) {
+        if (list.type !== "annotation_argument_list") continue
+        for (const pair of childNodes(list)) {
+          if (pair.type !== "element_value_pair") continue
+          const pk = childNodes(pair)
+          const keyNode = pk[0]
+          if (!keyNode) continue
+          const key = String(keyNode.text ?? "").split(".").pop() ?? ""
+          if (!key) continue
+          const valueNode = pk.length > 1 ? pk[pk.length - 1] : null
+          // String values first (`value = "/api"`), else the raw value text — an enum
+          // constant is not a string literal and `stringLiterals` returns [] for it.
+          const vals = valueNode ? stringLiterals(valueNode) : stringLiterals(pair)
+          if (vals.length > 0) { args[key] = vals; continue }
+          if (valueNode) args[key] = [String(valueNode.text ?? "").trim()]
+        }
+      }
+      out.push({ name: simpleName, literals: stringLiterals(a), args })
     }
   }
   return out
@@ -1510,14 +1833,38 @@ function javaAnnotations(decl: TSNode): Array<{ name: string; literals: string[]
  *  the contract key, which is what `pairBridgeFacts` joins on for `message-contract`. */
 function extractMessageContracts(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
   const MESSAGE_DEF_ANN = new Set(["KafkaListener", "RabbitListener", "JmsListener", "StreamListener", "RocketMQMessageListener"])
+  // The annotation ARGUMENT that names the topic/queue/destination, in priority order.
+  // The old code read `literals[0]` regardless of which argument it belonged to, so
+  // `@KafkaListener(groupId = "g", topics = "orders")` emitted the GROUP ID as a topic and
+  // `@KafkaListener(id = "x", groupId = "g")` emitted `x` — false message contracts
+  // (JAVA-W4-X-03).
+  const TOPIC_ARGS: Record<string, readonly string[]> = {
+    KafkaListener: ["topics", "topicPattern", "topicPartitions"],
+    RabbitListener: ["queues", "queuesToDeclare", "value"],
+    JmsListener: ["destination", "value"],
+    StreamListener: ["value", "destination"],
+    RocketMQMessageListener: ["topic", "value"],
+  }
   walk(root, (node) => {
     const t = String(node.type ?? "")
     if (t !== "method_declaration" && t !== "function_declaration") return
     const anns = javaAnnotations(node)
     for (const a of anns) {
-      if (!MESSAGE_DEF_ANN.has(a.name) || a.literals.length === 0) continue
-      const topic = a.literals[0]!
-      if (!topic) continue
+      if (!MESSAGE_DEF_ANN.has(a.name)) continue
+      const namedKeys = Object.keys(a.args)
+      let topics: string[] = []
+      if (namedKeys.length > 0) {
+        // Named-argument form: only the topic-bearing argument names a topic. An
+        // annotation with no topic-bearing argument (`@KafkaListener(groupId = "g")`)
+        // names no topic and emits nothing.
+        for (const key of TOPIC_ARGS[a.name] ?? []) {
+          if (a.args[key] && a.args[key]!.length > 0) { topics = a.args[key]!.slice(); break }
+        }
+      } else if (a.literals.length > 0) {
+        // Positional form: `@KafkaListener("orders")` / `@JmsListener(destination = …)`.
+        topics = a.literals.slice()
+      }
+      if (topics.length === 0) continue
       // handler name: the declaration's identifier child (Java) or after `fun` (Kotlin)
       let handler = "(anonymous)"
       const idNode = childNodes(node).find((c) => c.type === "identifier")
@@ -1527,18 +1874,22 @@ function extractMessageContracts(root: TSNode, filePath: string, lang: string, o
         const m = /\bfun\s+([A-Za-z_]\w*)/.exec(txt)
         if (m) handler = m[1]!
       }
-      out.push({
-        mechanism: "message-contract",
-        role: "defines",
-        evidenceKind: "ast",
-        certainty: "declared",
-        from: { kind: "symbol", name: handler, file: filePath, line: (node.startPosition?.row ?? 0) + 1 },
-        to: { kind: "external", name: topic, file: filePath },
-        contractKey: topic,
-        witness: `${lang} @${a.name} topic ${JSON.stringify(topic)} on ${handler}`,
-        line: (node.startPosition?.row ?? 0) + 1,
-        sourceLanguage: lang,
-      })
+      for (const topic of topics) {
+        // A placeholder (`${topic.name}` / `#{...}`) is not a literal topic: no fact.
+        if (!topic || topic.startsWith("$") || topic.startsWith("#") || topic.startsWith("{")) continue
+        out.push({
+          mechanism: "message-contract",
+          role: "defines",
+          evidenceKind: "ast",
+          certainty: "declared",
+          from: { kind: "symbol", name: handler, file: filePath, line: (node.startPosition?.row ?? 0) + 1 },
+          to: { kind: "external", name: topic, file: filePath },
+          contractKey: topic,
+          witness: `${lang} @${a.name} topic ${JSON.stringify(topic)} on ${handler}`,
+          line: (node.startPosition?.row ?? 0) + 1,
+          sourceLanguage: lang,
+        })
+      }
     }
   })
   walk(root, (node) => {
@@ -1567,7 +1918,12 @@ function extractMessageContracts(root: TSNode, filePath: string, lang: string, o
     const lits = stringLiterals(args)
     if (lits.length === 0) return
     const topic = lits[0]!
-    if (!topic || topic.startsWith("/")) return
+    // JAVA-W4-X-06b (2026-12-29): a URL literal is an HTTP request, not a message topic —
+    // `java.net.http.HttpClient.send(URI.create("http://…/api/orders/5"))` and
+    // `HttpUrl.parse("http://…")` reached this `.send(literal)` arm and emitted a
+    // message-contract fact for the URL beside the correct http-contract fact. The scheme
+    // is a property of the literal, not a guess: skip it here (the HTTP-client arm owns it).
+    if (!topic || topic.startsWith("/") || topic.startsWith("http://") || topic.startsWith("https://") || topic.startsWith("ws://") || topic.startsWith("wss://")) return
     out.push({
       mechanism: "message-contract",
       role: "requests",
@@ -1637,6 +1993,10 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
   const PREFIX_MAPPING: Record<string, string> = {
     GetMapping: "GET", PostMapping: "POST", PutMapping: "PUT", PatchMapping: "PATCH", DeleteMapping: "DELETE",
   }
+  // Spring 6 `@GetExchange` / `@PostExchange` — the HTTP-interface declaration forms.
+  const HTTP_EXCHANGE_METHODS: Record<string, string> = {
+    GetExchange: "GET", PostExchange: "POST", PutExchange: "PUT", PatchExchange: "PATCH", DeleteExchange: "DELETE",
+  }
   // JAX-RS verb annotations; @Path alone is a subresource locator, not a route.
   const JAXRS_VERBS: Record<string, string> = {
     GET: "GET", POST: "POST", PUT: "PUT", DELETE: "DELETE", PATCH: "PATCH", HEAD: "HEAD", OPTIONS: "OPTIONS",
@@ -1647,9 +2007,26 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
       const classAnns = javaAnnotations(node)
       let springPrefix = ""
       let jaxrsPrefix = ""
+      let feignPrefix = ""
       for (const a of classAnns) {
-        if (a.name === "RequestMapping" && a.literals.length > 0) springPrefix = a.literals[0]!
+        // `@RequestMapping(value = "/api")` / `@RequestMapping("/api")` — the value is the
+        // route prefix; the alternative `path = "/api"` spelling is read too.
+        if (a.name === "RequestMapping") {
+          const v = a.args["value"]?.[0] ?? a.args["path"]?.[0] ?? a.literals[0]
+          if (v) springPrefix = v
+        }
         if (a.name === "Path" && a.literals.length > 0) jaxrsPrefix = a.literals[0]!
+        // JAVA-W4-X-04: a `@FeignClient(name = "orders", path = "/api")` declares the
+        // class-level URL prefix; the method annotation carries only the suffix. The
+        // old code read `literals[0]` as the prefix and LOST `path = "/api"`, so
+        // `@FeignClient(name = "orders", path = "/api")` + `@GetMapping("/orders/{id}")`
+        // emitted `GET /orders/{}` — a request for a route that does not exist on the
+        // server (`/api/orders/{}`). Read the `path` argument (Spring Cloud OpenFeign's
+        // documented prefix) for the client classes.
+        if (a.name === "FeignClient" || a.name === "HttpExchange") {
+          const p = a.args["path"]?.[0] ?? a.args["url"]?.[0] ?? a.args["value"]?.[0]
+          if (p) feignPrefix = p
+        }
       }
       // method declarations directly under this type's body (walk again for nested methods)
       const body = childNodes(node).find((c) => c.type === "class_body" || c.type === "interface_body" || c.type === "enum_body" || c.type === "record_body" || c.type === "annotation_type_body")
@@ -1664,15 +2041,37 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
         let path: string | null = null
         let isJaxRs = false
         for (const a of mAnns) {
+          // An interface method declaration may carry `@GetMapping("/x")` (Feign,
+          // Spring HTTP interfaces) or `@GetExchange("/x")`; `@RequestMapping(value=…,
+          // method=RequestMethod.POST)` must read the VERB it declares, not default to
+          // GET (JAVA-W4-X-05: a POST mapping was emitted as `GET /b`, pairing with a
+          // GET client that the server does not answer and never pairing with the POST
+          // one it does). `method` may be an array `{GET, POST}` — the first verb wins.
+          if (a.name === "RequestMapping") {
+            const mp = a.args["value"]?.[0] ?? a.args["path"]?.[0] ?? a.literals[0]
+            if (mp) {
+              path = joinRoute(springPrefix, mp)
+              const vm = a.args["method"]?.[0] ?? ""
+              if (vm) {
+                const verb = vm.slice(vm.lastIndexOf(".") + 1).toUpperCase()
+                method = ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"].includes(verb) ? verb : "GET"
+              } else method = "GET"
+              break
+            }
+          }
           if (a.name in PREFIX_MAPPING && a.literals.length > 0) {
             method = PREFIX_MAPPING[a.name]!
             path = joinRoute(springPrefix, a.literals[0]!)
             break
           }
-          if (a.name === "RequestMapping" && a.literals.length > 0) {
-            method = "GET" // generic mapping: no verb literal to read statically
+          if (a.name in HTTP_EXCHANGE_METHODS && a.literals.length > 0) {
+            method = HTTP_EXCHANGE_METHODS[a.name]!
             path = joinRoute(springPrefix, a.literals[0]!)
             break
+          }
+          if (a.name === "HttpExchange") {
+            const ep = a.args["url"]?.[0] ?? a.args["value"]?.[0] ?? a.literals[0]
+            if (ep) { path = joinRoute(springPrefix, ep); method = "GET" }
           }
         }
         if (!path) {
@@ -1689,6 +2088,13 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
           }
         }
         if (method && path) {
+          // JAVA-W4-X-04: a Feign/HttpExchange client composes its own `path` prefix with
+          // the method's path. Java client interfaces never reach the legacy composer's
+          // Spring prefix; the new plane has the prefix in `this` class's annotation. The
+          // prefix applies only to the client classes (a Spring controller has no
+          // `path` arg).
+          const isClient = classAnns.some((a) => a.name === "FeignClient" || a.name === "HttpExchange")
+          if (isClient && feignPrefix) path = joinRoute(feignPrefix, path)
           const norm = normalizeBridgeRoutePath(path)
           if (norm) {
             // JAVA-W3-X-005: a `@FeignClient` (or `@HttpExchange`) interface is an HTTP
@@ -1697,7 +2103,6 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
             // route — a client↔client link with the wrong direction. The contract says
             // the ISSUING side is `requests` (caller → method + path): a Feign method
             // issues the request.
-            const isClient = classAnns.some((a) => a.name === "FeignClient" || a.name === "HttpExchange")
             if (isClient) {
               out.push({
                 mechanism: "http-contract",
@@ -1759,6 +2164,75 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
       sourceLanguage: "java",
     })
   })
+  // JNA: a `com.sun.jna` interface (`interface LibC extends Library`) binds each declared
+  // Java method to the C symbol of the SAME NAME — JNA's default FunctionMapper maps a
+  // method name to the function name (the `Native.load("c", LibC.class)` call only names
+  // the library). The ABI contract IS the bare method name here, unlike JNI's mangled
+  // `Java_…` export, so the contract key is the method name and the C definition of that
+  // name pairs through the `ffi` group (JAVA-W4-X-02: the new plane had NO JNA arm at
+  // all; the legacy FFI table also only matched a `native`/`loadLibrary` marker, so a
+  // JNA interface was invisible in both planes).
+  {
+    let isJnaFile = false
+    walk(root, (n) => {
+      if (isJnaFile) return
+      if (n.type === "import_declaration" && String(n.text ?? "").includes("com.sun.jna")) isJnaFile = true
+      if (n.type === "class_declaration" || n.type === "interface_declaration") {
+        if (String(n.text ?? "").includes("com.sun.jna")) isJnaFile = true
+      }
+    })
+    if (isJnaFile) {
+      walk(root, (n) => {
+        if (n.type !== "interface_declaration") return
+        const extendsNode = childNodes(n).find((c) => c.type === "extends_interfaces")
+        const extendsText = String(extendsNode?.text ?? "")
+        // A JNA interface extends Library / NativeLibrary / StdCallLibrary (the base
+        // interface of every mapped native library). A plain interface (e.g. a Feign
+        // client) is not one — the OLD file-wide `hasLoad` check let any interface in a
+        // file containing one Native.load emit JNA facts (measured: a FeignClient
+        // interface's `fetchOrder` became `ffi/binds fetchOrder`).
+        const extendsJna = /(?:^|\s|\b)(?:Library|NativeLibrary|StdCallLibrary|StdCallLibrary\.|FunctionMapper)\b/.test(extendsText)
+        const body = childNodes(n).find((c) => c.type === "interface_body")
+        if (!body) return
+        const ifaceName = String(childNodes(n).find((c) => c.type === "identifier")?.text ?? "")
+        if (!extendsJna) {
+          // Alternative: the interface BODY itself binds a JNA library via
+          // `INSTANCE = Native.load("c", ThisInterface.class)` (a typed constant with
+          // no `extends Library`). Require the class literal to name THIS interface.
+          let selfLoad = false
+          walk(body, (x) => {
+            if (selfLoad || x.type !== "method_invocation") return
+            const t = String(x.text ?? "")
+            if (!t.includes("Native.load") && !t.includes("NativeLibrary.getInstance") && !t.includes("Native.loadLibrary")) return
+            if (ifaceName && t.includes(ifaceName + ".class")) selfLoad = true
+          })
+          if (!selfLoad) return
+        }
+        for (const m of childNodes(body)) {
+          if (m.type !== "method_declaration") continue
+          // A `Native.load(...)` declaration is the binder, not a C symbol.
+          const mtext = String(m.text ?? "")
+          if (mtext.includes("Native.load") || mtext.includes("NativeLibrary")) continue
+          const mname = String(childNodes(m).find((c) => c.type === "identifier")?.text ?? "")
+          if (!mname) continue
+          const owner = javaEnclosingTypeFqn(m)
+          const iface = owner?.fqn ?? ifaceName
+          out.push({
+            mechanism: "ffi",
+            role: "binds",
+            evidenceKind: "ast",
+            certainty: "declared",
+            from: { kind: "symbol", name: mname, file: filePath, line: (m.startPosition?.row ?? 0) + 1 },
+            to: { kind: "external", name: mname, file: filePath },
+            contractKey: mname,
+            witness: `java JNA interface ${iface} method ${mname} binds C symbol ${mname}`,
+            line: (m.startPosition?.row ?? 0) + 1,
+            sourceLanguage: "java",
+          })
+        }
+      })
+    }
+  }
   // Java HTTP clients: RestTemplate / WebClient / OkHttpClient / HttpClient calls with a path literal.
   const HTTP_METHODS: Record<string, string> = {
     getForObject: "GET", getForEntity: "GET", postForObject: "POST", postForEntity: "POST",
@@ -1860,7 +2334,11 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
     if (!args) return
     const lits = stringLiterals(args)
     for (const lit of lits) {
-      if (!lit.startsWith("/")) continue
+      // JAVA-W4-X-06: a client URL may be absolute (`http://host:8080/api/x`) — the
+      // path is the contract, the host is not (normalizeBridgeRoutePath strips it).
+      // The old guard `lit.startsWith("/")` dropped every absolute-URL client call, so
+      // RestTemplate.getForObject("http://localhost:8080/api/x") was invisible while
+      // the relative spelling linked.
       const path = normalizeBridgeRoutePath(lit)
       if (!path) continue
       const method = HTTP_METHODS[mname]!
@@ -1879,6 +2357,191 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
       break
     }
   })
+  // JAVA-W4-X-07: Java HTTP clients whose URL is not an argument of the method call:
+  //   · `Request.Builder().url("http://…/api/x")`, `HttpUrl.parse("http://…/api/x")`,
+  //     `URI.create("http://…/api/x")`, `new URL("http://…/api/x")`, JAX-RS
+  //     `client.target("http://…/api/x")` — the literal is a URL argument of a call
+  //     whose callee names the client/URL type.
+  //   · `java.net.http.HttpRequest`/`URI.create(...)` inside a `send(…)`.
+  // The literal must be a URL/path; the witness names the callee.
+  walk(root, (node) => {
+    if (node.type !== "method_invocation") return
+    const nameNode = node.childForFieldName("name") ?? childNodes(node).find((c) => c.type === "identifier")
+    const mname = nameNode ? String(nameNode.text ?? "") : ""
+    const idRelevant = mname === "url" || mname === "parse" || mname === "create" || mname === "target" || mname === "newBuilder" || mname === "uri"
+    if (!idRelevant) return
+    const args = node.childForFieldName("arguments") ?? childNodes(node).find((c) => c.type === "argument_list")
+    if (!args) return
+    for (const lit of stringLiterals(args)) {
+      if (!lit.startsWith("http://") && !lit.startsWith("https://")) continue
+      const path = normalizeBridgeRoutePath(lit)
+      if (!path) continue
+      const objText = String(node.childForFieldName("object")?.text ?? "")
+      const isClient = /Request|HttpUrl|URI|URL|target|request|webClient|client/i.test(`${objText} ${String(node.text ?? "").slice(0, 40)}`)
+      if (!isClient) continue
+      const method = mname === "target" ? "GET" : "GET"
+      out.push({
+        mechanism: "http-contract",
+        role: "requests",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "symbol", name: enclosingFunctionName(node) ?? "(module)", file: filePath, line: (node.startPosition?.row ?? 0) + 1 },
+        to: { kind: "route", name: path, method, file: filePath },
+        contractKey: routeContractKey(method, path) ?? undefined,
+        witness: `java url ${mname}(${JSON.stringify(lit)})`,
+        line: (node.startPosition?.row ?? 0) + 1,
+        sourceLanguage: "java",
+      })
+      break
+    }
+  })
+  // JAVA-W4-X-08: Java subprocess. `new ProcessBuilder("python3", "scripts/tool.py").start()`
+  // and `Runtime.getRuntime().exec("python3 scripts/tool.py")` are the Java process
+  // spawns; the legacy relationship plane only saw `exec` (not `start`) so
+  // ProcessBuilder was invisible and Runtime.exec was attributed to the wrong symbol.
+  // The script literal is the argument that looks like a script path; the caller is the
+  // enclosing method.
+  walk(root, (node) => {
+    if (node.type !== "method_invocation") return
+    const nameNode = node.childForFieldName("name") ?? childNodes(node).find((c) => c.type === "identifier")
+    const mname = nameNode ? String(nameNode.text ?? "") : ""
+    if (mname !== "start" && mname !== "exec") return
+    const objText = String(node.childForFieldName("object")?.text ?? "")
+    const spawnText = `${objText} ${String(node.text ?? "").slice(0, 120)}`
+    const isProcess = mname === "start"
+      ? /ProcessBuilder|Process/.test(spawnText)
+      : /Runtime|ProcessBuilder|exec/.test(spawnText)
+    if (!isProcess) return
+    // The command literal lives in the receiver (ProcessBuilder constructor / Runtime.exec
+    // argument), not the `start()` call's own (empty) argument list.
+    const lits = stringLiterals(node)
+    for (const lit of lits) {
+      const path = normalizeBridgeRoutePath(lit)
+      void path
+      // A script token: contains a path separator or a known script extension. Read from
+      // the literal itself; a bare program name ("python3") is not a target.
+      const tokens = lit.trim().split(/\s+/)
+      const target = tokens.find((t) => t.includes("/") || /\.(py|sh|bash|js|mjs|cjs|ts|rb|pl|go|rs|lua|php|ps1|bat|cmd|jar|groovy|scala)$/i.test(t)) ?? ""
+      if (!target) continue
+      const targetLang = /\.(py)$/i.test(target) ? "python" : /\.(sh|bash)$/i.test(target) ? "bash" : /\.(js|mjs|cjs)$/i.test(target) ? "javascript" : /\.ts$/i.test(target) ? "typescript" : /\.rb$/i.test(target) ? "ruby" : undefined
+      out.push({
+        mechanism: "subprocess",
+        role: "spawns",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "symbol", name: enclosingFunctionName(node) ?? "(module)", file: filePath, line: (node.startPosition?.row ?? 0) + 1 },
+        to: { kind: "file", name: target, file: target },
+        witness: `java ${mname} process ${JSON.stringify(target)}`,
+        line: (node.startPosition?.row ?? 0) + 1,
+        sourceLanguage: "java",
+        ...(targetLang ? { targetLanguage: targetLang } : {}),
+      })
+      break
+    }
+  })
+  // JAVA-W4-X-01b: generated Java from the `@javax.annotation.Generated` / `@Generated`
+  // annotation, which is how protoc-gen-grpc-java (and many generators) mark the artifact:
+  //   @javax.annotation.Generated(value = "by gRPC proto compiler (version 1.57.2)",
+  //                               comments = "Source: processMediator.proto")
+  // The `.proto` path is an AST string literal in `comments` — the same evidence a
+  // leading `// source:` banner gives, and the generated-code plane's marker. Without
+  // this, a `*Grpc.java` file has NO generated-code edge to its `.proto` (measured on
+  // IntelliJ's generated ProcessManagerGrpc.java: generated-code facts = 0).
+  {
+    walk(root, (n) => {
+      if (n.type !== "class_declaration" && n.type !== "interface_declaration" && n.type !== "enum_declaration" && n.type !== "record_declaration") return
+      for (const a of javaAnnotations(n)) {
+        if (a.name !== "Generated" && a.name !== "GeneratedValue") continue
+        const comments = a.args["comments"]?.[0] ?? a.args["value"]?.[0] ?? ""
+        // The source marker: `Source: <path>.proto` (also accept `generated from <path>`).
+        let marker = ""
+        for (const prefix of ["Source: ", "source: ", "generated from ", "Generated from "]) {
+          const at = comments.indexOf(prefix)
+          if (at >= 0) { marker = comments.slice(at + prefix.length).trim(); break }
+        }
+        if (!marker) continue
+        const token = marker.split(/\s+/)[0] ?? ""
+        if (!token.includes(".")) continue
+        const targetLang = inferLanguageFromFile(token)
+        out.push({
+          mechanism: "generated-code",
+          role: "generates",
+          evidenceKind: "ast",
+          certainty: "declared",
+          from: { kind: "file", name: filePath, file: filePath, line: (n.startPosition?.row ?? 0) + 1 },
+          to: { kind: "file", name: token, file: token },
+          contractKey: `gen:${token}`,
+          witness: `java @Generated annotation names source ${JSON.stringify(token)}`,
+          line: (n.startPosition?.row ?? 0) + 1,
+          sourceLanguage: "java",
+          ...(targetLang ? { targetLanguage: targetLang } : {}),
+        })
+        break
+      }
+    })
+  }
+  // JAVA-W4-X-01: Java gRPC from the GENERATED stub's own literals. The wave-3 conclusion
+  // ("joining a stub call to `Greeter.SayHello` is a name convention") was right for a
+  // BARE hand-written stub call, but protoc-gen-grpc-java writes the wire route as TWO
+  // EXPLICIT LITERALS in every generated `XxxGrpc.java`:
+  //     public static final String SERVICE_NAME = "hello.v1.Greeter";
+  //     .setFullMethodName(generateFullMethodName(SERVICE_NAME, "SayHello"));
+  // The rpc name `"SayHello"` is a string literal in the AST and SERVICE_NAME is a field
+  // declaration whose literal is in the same file — so the route
+  // `/hello.v1.Greeter/SayHello` is an AST FACT, the same shape the protobuf extractor
+  // emits (`http-contract` defines `POST /hello.v1.Greeter/SayHello`). The parse is
+  // purely literal: no suffix-stripping, no lowerCamel→Pascal re-capitalisation.
+  {
+    // The generated `*Grpc.java` guard: the class is named `…Grpc` and declares
+    // SERVICE_NAME (the generator's marker) — a hand-written class is not this shape.
+    const base = filePath.slice(filePath.lastIndexOf("/") + 1)
+    const isGrpcStub = base.endsWith("Grpc.java")
+    if (isGrpcStub) {
+      // SERVICE_NAME's string literal (generated gRPC stubs declare it as a field).
+      let serviceName = ""
+      walk(root, (n) => {
+        if (serviceName || n.type !== "field_declaration") return
+        const decl = childNodes(n).find((c) => c.type === "variable_declarator")
+        if (!decl) return
+        const nameNode = childNodes(decl).find((c) => c.type === "identifier")
+        if (String(nameNode?.text ?? "") !== "SERVICE_NAME") return
+        const lits = stringLiterals(decl)
+        if (lits.length > 0) serviceName = lits[0]!
+      })
+      if (serviceName) {
+        walk(root, (n) => {
+          if (n.type !== "method_invocation") return
+          const nm = n.childForFieldName("name") ?? childNodes(n).find((c) => c.type === "identifier")
+          // The generator's helper that carries BOTH the service and rpc arguments:
+          // `generateFullMethodName(SERVICE_NAME, "SayHello")`. The outer
+          // `setFullMethodName(generateFullMethodName(...))` repeats the same text one
+          // level up — matching only the inner helper keeps one fact per rpc.
+          if (String(nm?.text ?? "") !== "generateFullMethodName") return
+          // The rpc literal is a string argument of the call (not SERVICE_NAME).
+          const lits = stringLiterals(n).filter((l) => l !== "" && l !== serviceName)
+          // `generateFullMethodName(SERVICE_NAME, "SayHello")` — the non-service literal
+          // is the rpc name. Require exactly one such literal in the call.
+          const rpcLits = [...new Set(lits)]
+          if (rpcLits.length !== 1) return
+          const rpc = rpcLits[0]!
+          if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(rpc)) return
+          const route = "/" + serviceName + "/" + rpc
+          out.push({
+            mechanism: "http-contract",
+            role: "defines",
+            evidenceKind: "ast",
+            certainty: "declared",
+            from: { kind: "file", name: filePath, file: filePath, line: (n.startPosition?.row ?? 0) + 1 },
+            to: { kind: "route", name: route, method: "POST", file: filePath, line: (n.startPosition?.row ?? 0) + 1 },
+            contractKey: routeContractKey("POST", route) ?? undefined,
+            witness: `java generated gRPC ${JSON.stringify(serviceName)}.${JSON.stringify(rpc)} -> ${route}`,
+            line: (n.startPosition?.row ?? 0) + 1,
+            sourceLanguage: "java",
+          })
+        })
+      }
+    }
+  }
 }
 
 /** Go `mux.HandleFunc("/x", handler)` / `http.HandleFunc`. */
@@ -2809,29 +3472,88 @@ function extractImportFacts(root: TSNode, filePath: string, lang: string, out: B
     // `from pkg import y`) were not emitted at all and are now included as `pkg/util.py`
     // (the extension is spelled here because the fact is file-level and the resolver keys on
     // the path; whether the project actually ships that file is the pairing/read layer's job).
-    const relImportTarget = (node: TSNode): string | null => {
+    //
+    // PY-R5-XL01 (wave 5): three Python from-import shapes were still wrong/unemitted, all
+    // measured on the corpora (657 `from . import` / `from .. import` statements across
+    // requests/sqlalchemy/cython/ansible, 52 star imports):
+    //   (a) `from . import core` (no module after the dots, the NAME is the submodule) fell to
+    //       the ABSOLUTE branch and emitted `core.py` — the repository root — instead of
+    //       `./core.py`, and `from .. import util` emitted `util.py` instead of `../util.py`.
+    //       The relative_import node carries only the dots; the name is a sibling dotted_name
+    //       (or aliased_import) and names a module relative to the importer's package.
+    //   (b) `from . import *` emitted nothing: the target is the package the importer lives in
+    //       (`./__init__.py` for one dot, `../__init__.py` for two, ...).
+    //   (c) `from pkg import a, b` / `from . import a, b` emitted at most ONE fact: it read the
+    //       first dotted_name only. Each imported name is its own module candidate
+    //       (`pkg/a.py`, `pkg/b.py`; `./a.py`, `./b.py`), and the package module itself
+    //       (`pkg.py`) is kept for the `pkg`-as-a-module shape.
+    //   (d) `importlib.import_module("pkg.sub.mod")` (and the `from importlib import
+    //       import_module [as im]` spelling) is the dynamic import Python uses when the
+    //       module name is a literal; a literal is static evidence and emits `pkg/sub/mod.py`.
+    //       A non-literal name is refused (no guess), and a relative name without a literal
+    //       `package=` base is refused too.
+    const relDirs = (dots: string): string => {
+      const n = Math.max(0, dots.length - 1)
+      return n === 0 ? "./" : "../".repeat(n)
+    }
+    const relImportBase = (node: TSNode): { dir: string; mod: string } | null => {
       const rel = childNodes(node).find((c) => c.type === "relative_import")
       if (!rel) return null
       const prefix = childNodes(rel).find((c) => c.type === "import_prefix")
       const modNode = childNodes(rel).find((c) => c.type === "dotted_name")
       const dots = String(prefix?.text ?? ".").length
-      const mod = String(modNode?.text ?? "").replace(/\./g, "/")
-      if (!mod) return null
-      const up = Math.max(0, dots - 1)
-      const dir = up === 0 ? "./" : "../".repeat(up)
-      return `${dir}${mod}.py`
+      return { dir: relDirs(".".repeat(dots)), mod: String(modNode?.text ?? "").replace(/\./g, "/") }
     }
-    const dottedImportTarget = (node: TSNode): string | null => {
-      const modNode = childNodes(node).find((c) => c.type === "dotted_name")
-      const mod = String(modNode?.text ?? "").replace(/\./g, "/")
-      return mod ? `${mod}.py` : null
+    /** Names imported by a from-statement (siblings after the module): dotted_name or
+     *  aliased_import, never the module's own leading dotted_name (absolute form) or the
+     *  relative_import node. The grammar puts the module first in both forms, so index 0
+     *  is always the module/base and the imported names start at index 1. */
+    const importedNames = (node: TSNode): string[] => {
+      const out: string[] = []
+      const kids = childNodes(node)
+      for (let i = 1; i < kids.length; i++) {
+        const c = kids[i]!
+        if (c.type === "dotted_name") out.push(String(c.text ?? ""))
+        else if (c.type === "aliased_import") {
+          const nm = childNodes(c).find((x) => x.type === "dotted_name")
+          if (nm) out.push(String(nm.text ?? ""))
+        }
+      }
+      return out
+    }
+    const emitAbs = (absMod: string, names: string[]): void => {
+      // `from pkg import a, b`: the import names a MEMBER of `pkg`; the file that can satisfy
+      // it is `pkg.py` (the module) — a member name is not provably a submodule (it may be a
+      // class/function defined in `pkg`), so `pkg/a.py` is NOT guessed (measured: guessing it
+      // produced `typing/Any.py`, `typing/TYPE_CHECKING.py`, ...). One canonical candidate per
+      // import keeps the fact plane from carrying a twin path that cannot exist.
+      const base = absMod.replace(/\./g, "/")
+      if (!base) return
+      specs.push(`${base}.py`)
+    }
+    const emitRel = (dir: string, mod: string, names: string[]): void => {
+      if (mod !== "") {
+        // `from .core import Widget`: `Widget` is a member; the target is the module `core`.
+        specs.push(`${dir}${mod}.py`)
+        return
+      }
+      if (names.length === 0) {
+        // `from . import *` / `from .. import *`: the package the importer sits in.
+        specs.push(`${dir}__init__.py`)
+        return
+      }
+      // `from . import core`: the package is `.`, so each imported name IS a submodule of the
+      // importer's own package (`./core.py`).
+      for (const nm of names) specs.push(`${dir}${nm.replace(/\./g, "/")}.py`)
     }
     walk(root, (n) => {
       if (n.type === "import_from_statement") {
-        const rel = relImportTarget(n)
-        if (rel) { specs.push(rel); return }
-        const abs = dottedImportTarget(n)
-        if (abs) specs.push(abs)
+        const names = importedNames(n)
+        const base = relImportBase(n)
+        if (base) { emitRel(base.dir, base.mod, names); return }
+        const modNode = childNodes(n).find((c) => c.type === "dotted_name")
+        const mod = String(modNode?.text ?? "")
+        if (mod) emitAbs(mod, names)
         return
       }
       if (n.type === "import_statement") {
@@ -2844,6 +3566,50 @@ function extractImportFacts(root: TSNode, filePath: string, lang: string, out: B
           if (mod) specs.push(`${mod.replace(/\./g, "/")}.py`)
         }
       }
+    })
+    // Dynamic imports with a STATIC literal module name: `importlib.import_module("pkg.m")`,
+    // `from importlib import import_module; import_module("pkg.m")`, alias `im = import_module`.
+    let importModuleAlias = ""
+    walk(root, (n) => {
+      if (n.type !== "import_from_statement") return
+      const modNode = childNodes(n).find((c) => c.type === "dotted_name")
+      if (String(modNode?.text ?? "") !== "importlib") return
+      for (const c of childNodes(n)) {
+        if (c.type === "dotted_name" && String(c.text ?? "") === "import_module") {
+          importModuleAlias = "import_module"
+        } else if (c.type === "aliased_import") {
+          const nm = childNodes(c).find((x) => x.type === "dotted_name")
+          const alias = childNodes(c).filter((x) => x.type === "identifier").pop()
+          if (String(nm?.text ?? "") === "import_module" && alias) importModuleAlias = String(alias.text ?? "")
+        }
+      }
+    })
+    walk(root, (n) => {
+      if (n.type !== "call") return
+      const kids = childNodes(n)
+      const callee = kids[0]
+      const calleeText = String(callee?.text ?? "")
+      const isImportModule =
+        calleeText === "importlib.import_module" ||
+        (importModuleAlias !== "" && calleeText === importModuleAlias) ||
+        (callee?.type === "identifier" && calleeText === "import_module")
+      if (!isImportModule) return
+      const argList = kids[1]
+      if (!argList) return
+      const nameLit = pythonStaticPathArg(argList)
+      if (nameLit === null || nameLit === "") return
+      const kw = pythonKeywordArgs(argList)
+      const pkg = kw.get("package")?.strings[0] ?? ""
+      if (nameLit.startsWith(".")) {
+        // `import_module(".sub", package="pkg")` — relative to the literal package; without a
+        // literal package the base is unknown and no fact is emitted.
+        if (!pkg) return
+        const dots = nameLit.length - nameLit.replace(/^\.+/, "").length
+        const tail = nameLit.slice(dots).replace(/\./g, "/")
+        specs.push(`${pkg.replace(/\./g, "/")}/${tail}.py`)
+        return
+      }
+      specs.push(`${nameLit.replace(/\./g, "/")}.py`)
     })
   } else if (lang === "dart") {
     walk(root, (n) => {

@@ -1,3 +1,5 @@
+import { typescriptLibVocabulary } from "./typescript-lib-external-declaration"
+
 /**
  * TYPESCRIPT — AN UNBOUND CALL ON AN EXTERNALLY-TYPED RECEIVER, OR THROUGH A BARREL THAT
  * RE-EXPORTS FROM AN EXTERNAL PACKAGE, IS A DECLARED EXTERNAL, NOT AN UNMARKED GAP.
@@ -41,11 +43,16 @@ export interface TypeScriptExternalReceiverResult {
   ownerExternal: number
   barrelExternal: number
   notDecidable: number
+  /** Withdrawn-unproven-receiver rows re-disposed as a lib-global receiver member (TS-R-054/058). */
+  libReceiver: number
+  /** Withdrawn-unproven-receiver rows scanned for the lib-global arm. */
+  libReceiverScanned: number
 }
 
 export const TS_EXTERNAL_RECEIVER_POLICY = "declared-external"
 export const TS_EXTERNAL_RECEIVER_REASON = "externally-typed-receiver"
 export const TS_EXTERNAL_BARREL_REASON = "barrel-reexports-external"
+export const TS_LIB_GLOBAL_RECEIVER_REASON = "lib-global-receiver"
 
 type ImportFact = { declared: string; local: string; spec: string; external: boolean }
 
@@ -59,6 +66,8 @@ export function applyTypeScriptExternalReceiverDisposition(
     ownerExternal: 0,
     barrelExternal: 0,
     notDecidable: 0,
+    libReceiver: 0,
+    libReceiverScanned: 0,
   }
 
   // The unmarked-gap candidates: TS-family rows, still unbound, with NOTHING that says why.
@@ -237,6 +246,94 @@ export function applyTypeScriptExternalReceiverDisposition(
       if (reason === TS_EXTERNAL_RECEIVER_REASON) out.ownerExternal++
       else out.barrelExternal++
     }
+  }
+
+  // ── LIB-GLOBAL RECEIVER MEMBERS (TS-R-054 / TS-R-058) ─────────────────────────────────────
+  //
+  // The largest class in `withdrawn-unproven-receiver` is a MEMBER CALL ON A LANGUAGE GLOBAL:
+  // `Math.max`, `Object.keys`, `Array.from`, `Number.parseInt`, `document.createElement`,
+  // `window.addEventListener`, `JSON.parse`, `Promise.all`. The receiver carries no declared
+  // type, so the shared owner channel withdrew the row as "unproven receiver" — but the
+  // receiver's NAME is a global that the TypeScript standard library declares
+  // (`lib.dom.d.ts`, `lib.es5.d.ts`, ...), so the member's declaration is in the language's own
+  // library and no project symbol can ever be its target. Measured on the fresh element-plus
+  // store: 587 of 2,770 withdrawn-unproven-receiver rows have a lib-vocabulary receiver head,
+  // 581 of them unshadowed by a same-file declaration or import.
+  //
+  // THE RULE IS DECIDABLE, NOT A GUESS:
+  //   1. the row is currently `withdrawn-unproven-receiver` (the bare member spelling, e.g.
+  //      `max`, not the qualified `Math.max` — a dotted target belongs to another arm);
+  //   2. `metadata.calleeExpression` is `Head.member` and `Head` is a name the TypeScript lib
+  //      vocabulary declares (the same derived vocabulary the lib external declaration uses —
+  //      never a hand list);
+  //   3. the file does NOT declare `Head` (a local `const Math = ...`, a param, a class) and
+  //      does NOT import it (`import { Math } from ...`) — a shadow makes the receiver the
+  //      file's own, not the language global. Those rows stay withdrawn.
+  // It writes the external claim and CLEARS the withdrawal policy (the withdrawal is superseded
+  // by the more specific decision): `bindingPolicy: declared-external`, `isExternalTarget: 1`,
+  // `externalReason: lib-global-receiver`, and a proof citing the lib file that declares `Head`.
+  try {
+    const vocab = typescriptLibVocabulary()
+    if (vocab) {
+      const libRows = rawDb
+        .prepare(
+          `SELECT r.id AS id, r.target_external AS leaf, r.metadata AS metadata, sf.relative_path AS srcPath
+             FROM brain_relationship r
+             JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+             JOIN brain_file   sf ON sf.id = ss.file_id
+            WHERE r.project_id = ?
+              AND lower(COALESCE(sf.language, '')) IN ('typescript','tsx','mts','cts')
+              AND r.target_symbol_id IS NULL
+              AND r.relationship_type IN ('calls','uses','instantiates','references')
+              AND json_extract(r.metadata, '$.bindingPolicy') = 'withdrawn-unproven-receiver'`,
+        )
+        .all(projectId) as Array<{ id: string; leaf: string; metadata: string; srcPath: string }>
+      out.libReceiverScanned = libRows.length
+      const declareLib = rawDb.prepare(
+        `UPDATE brain_relationship
+            SET metadata = json_set(
+                  json_remove(COALESCE(metadata, '{}'), '$.reasonCode'),
+                  '$.isExternalTarget', 1,
+                  '$.externalReason', ?,
+                  '$.externalProof', ?,
+                  '$.bindingPolicy', ?,
+                  '$.externalDisposition', 'typescript-external-receiver-disposition')
+          WHERE id = ? AND project_id = ? AND target_symbol_id IS NULL
+            AND json_extract(COALESCE(metadata, '{}'), '$.bindingPolicy') = 'withdrawn-unproven-receiver'`,
+      )
+      for (const r of libRows) {
+        let md: Record<string, any> = {}
+        try { md = JSON.parse(String(r.metadata ?? "{}")) ?? {} } catch { md = {} }
+        const callee = String(md.calleeExpression ?? "")
+        const dot = callee.indexOf(".")
+        if (dot <= 0) continue
+        const head = callee.slice(0, dot)
+        // A plain identifier only (no regex literal in this lane): a root like `a.b` or a
+        // template/optional-chain spelling is not a global name.
+        let plain = head.length > 0
+        for (let i = 0; i < head.length; i++) {
+          const ch = head.charCodeAt(i)
+          const ok =
+            (ch >= 97 && ch <= 122) || (ch >= 65 && ch <= 90) || (ch >= 48 && ch <= 57) || ch === 95 || ch === 36
+          if (!ok || (i === 0 && ch >= 48 && ch <= 57)) { plain = false; break }
+        }
+        if (!plain) continue
+        const declaredIn = vocab.names.get(head)
+        if (!declaredIn) continue
+        // The head must carry no receiver of its own (`a.b.c()` has head `a` — still fine: the
+        // root is what names the global; `a.b` root `a` is not in the vocabulary so it skips).
+        const srcDecls = declsByFile.get(String(r.srcPath)) ?? new Set<string>()
+        if (srcDecls.has(head)) continue
+        const srcImports = importsByFile.get(String(r.srcPath)) ?? []
+        if (srcImports.some((f) => f.local === head || f.declared === head)) continue
+        const proof = `the call's receiver '${head}' is a global declared by the TypeScript standard library (${declaredIn}); the member's declaration is in the language library and no project symbol can be its target`
+        const res = declareLib.run(TS_LIB_GLOBAL_RECEIVER_REASON, proof, TS_EXTERNAL_RECEIVER_POLICY, String(r.id), projectId)
+        if (Number((res as any)?.changes ?? 0) > 0) out.libReceiver++
+      }
+    }
+  } catch {
+    // A store without the lib files or the metadata column declines cleanly; the rows stay
+    // withdrawn, which is the historical state.
   }
   return out
 }

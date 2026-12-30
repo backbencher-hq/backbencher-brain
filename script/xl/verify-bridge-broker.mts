@@ -210,6 +210,31 @@ async function main(): Promise<void> {
   )
   check("TS comment/string only yields NO fact", negTs.length === 0, JSON.stringify(negTs))
 
+  // TS-C4-004: `send` is a message-contract request only from a producer/kafka
+  // receiver (or the KafkaJS `{topic}` object). Express `res.send('<html>')` and a
+  // WebSocket `socket.send('ping')` are NOT message topics.
+  const nonProducer = await factsFor(
+    "handler.ts",
+    [
+      `app.post('/api/msg', (req, res) => { res.send('<html>hello</html>') })`,
+      `const socket = new WebSocket(url)`,
+      `socket.send('ping')`,
+      `const res = await client.send('GET /x')`,
+    ].join("\n"),
+  )
+  const tsMsgNonProducer = nonProducer.filter((f) => f.mechanism === "message-contract")
+  check("TS res.send / socket.send / client.send are NOT message-contract topics", tsMsgNonProducer.length === 0, JSON.stringify(tsMsgNonProducer))
+  const producerVar = await factsFor("producer.ts", `producer.send('orders', payload)\nkafkaProducer.send('payments', payload)\n`)
+  check("TS producer.send('orders') still requests the topic", hasMsg(producerVar, "requests", "orders") && hasMsg(producerVar, "requests", "payments"), JSON.stringify(producerVar))
+
+  // TS-C4-003: KafkaJS consumer.subscribe({ topic }) carries the topic in an object.
+  const kafkaSub = await factsFor(
+    "subscribe.ts",
+    [`consumer.subscribe({ topic: 'orders' })`, `consumer.subscribe({ topics: ['orders', 'payments'] })`].join("\n"),
+  )
+  check("TS kafkajs consumer.subscribe({topic}) -> defines", hasMsg(kafkaSub, "defines", "orders"), JSON.stringify(kafkaSub))
+  check("TS kafkajs consumer.subscribe({topics:[...]}) -> defines each", hasMsg(kafkaSub, "defines", "payments"), JSON.stringify(kafkaSub))
+
   const negPy = await factsFor(
     "neg.py",
     [
@@ -220,6 +245,41 @@ async function main(): Promise<void> {
     ].join("\n"),
   )
   check("Python comment/string only yields NO fact", negPy.length === 0, JSON.stringify(negPy))
+
+  // ── Python false-positive negatives (PY-R4-XL01, measured on the requests corpus) ──
+  // `send`/`publish`/`subscribe`/`consume` are ordinary method names on sockets, HTTP
+  // responses and local emitters; a bytes literal is not a topic. requests' own test suite
+  // (`sock.send(b'HTTP/1.1 200 OK\r\n\r\n')`) was stored as two Kafka topics before the fix.
+  const negPy2 = await factsFor(
+    "neg_socket.py",
+    [
+      `sock.send(b'HTTP/1.1 200 OK\\r\\n\\r\\n')`,
+      `self.connection.send('chunk')`,
+      `r.connection.send('x')`,
+      `self.publish('events')`,
+      `def send(self, data): pass`,
+      `emitter.subscribe('events')`,
+      `producer.send(f'orders-{n}')`,
+      `producer.send(b'orders')`,
+    ].join("\n"),
+  )
+  check("Python socket/HTTP send, non-broker receiver, f-string and bytes literal yield NO message-contract fact",
+    negPy2.length === 0, JSON.stringify(negPy2))
+
+  // A broker-named receiver (or one assigned from a broker constructor) still emits.
+  const pyBroker = await factsFor(
+    "broker_ok.py",
+    [
+      `from kafka import KafkaProducer, KafkaConsumer`,
+      `p = KafkaProducer()`,
+      `p.send('orders.created', b'x')`,
+      `consumer = KafkaConsumer('orders.created')`,
+      `bus.publish('events')`,
+    ].join("\n"),
+  )
+  check("Python broker constructor receiver still produces topic facts",
+    hasMsg(pyBroker, "requests", "orders.created") && hasMsg(pyBroker, "defines", "orders.created") && hasMsg(pyBroker, "requests", "events"),
+    JSON.stringify(pyBroker))
 
   const negC = await factsFor(
     "neg.c",

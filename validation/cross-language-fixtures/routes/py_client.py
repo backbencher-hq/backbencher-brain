@@ -6,3 +6,12 @@ import requests
 # definition).
 def go_items():
     return requests.get('/api/items')
+
+# Framework route files (Next.js app-router route.ts, SvelteKit +server.ts): a Python client
+# reaching them is the cross-language contract; a TS client to a TS route is same-family and
+# is the ordinary resolver's business, not a bridge link.
+def go_next_users():
+    return requests.get('/api/next/users')
+
+def go_svelte_user():
+    return requests.get('/api/svelte/users/7')

@@ -124,43 +124,22 @@ export function pairStoredBridgeFacts(rawDb: RawDb, projectId: string): BridgePa
     out.staleFactsRemoved = sweptStale
     for (const r of rows) byMechanism[r.mechanism] = (byMechanism[r.mechanism] ?? 0) + 1
 
-    // ── TARGET-FILE EXISTENCE FOR SELF-PAIRS (RUST-W4-X-05/07) ─────────────────────────────
-    // A `subprocess`/`generated-code`/`schema-contract` fact names a file on its `to` side
-    // (`scripts/tool.py`, `proto/x.proto`). If that file is not a row in `brain_file`, the link is
-    // a claim about a path the project does not hold — e.g. a `Command::new` argument that merely
-    // ends in `.py`, or a `build.rs compile_protos("proto/ghost.proto")` for a missing proto. Keep
-    // the FACT (it records what the source says) but do not materialise a link for a self-pair
-    // whose target is absent. Only applies when the store has a `brain_file` table; a bare unit
-    // store is left untouched.
-    const existingFiles = new Set<string>()
-    let hasFileTable = false
-    try {
-      const fr = rawDb
-        .prepare(`SELECT relative_path AS rp, path AS p FROM brain_file WHERE project_id = ?`)
-        .all(projectId) as Array<{ rp: string | null; p: string | null }>
-      hasFileTable = fr.length > 0
-      for (const f of fr) {
-        if (typeof f.rp === "string" && f.rp) existingFiles.add(f.rp)
-        if (typeof f.p === "string" && f.p) existingFiles.add(f.p)
-      }
-    } catch {
-      hasFileTable = false
-    }
-    const selfPairTargetExists = (fact: BridgeFact): boolean => {
-      if (!hasFileTable) return true
-      if (fact.mechanism !== "subprocess" && fact.mechanism !== "generated-code" && fact.mechanism !== "schema-contract") return true
-      const target = fact.to?.file ?? fact.to?.name ?? ""
-      if (!target || fact.to?.kind !== "file") return true
-      return existingFiles.has(target)
-    }
     const mapped = rows.map(rowToFact)
-    const pairings = pairBridgeFacts(mapped).filter((p) => {
-      const df = mapped.find((m) => m.id === p.defineFactId)
-      const rf = mapped.find((m) => m.id === p.requestFactId)
-      if (!df || !rf) return true
-      if (p.defineFactId !== p.requestFactId) return true
-      return selfPairTargetExists(df.fact)
-    })
+    // The project's file census, so a self-pair (import/spawn/generated-code) never
+    // links to a target the project does not contain. External package specifiers
+    // (`dayjs/plugin/localeData.js`) and unresolved glob strings in configs were
+    // producing cross-language links to absent files (TS-C4-006). (This is the same
+    // check the Rust lane added for its self-pairs — merged into the shared helper.)
+    let knownFiles: Set<string> | undefined
+    try {
+      const census = rawDb
+        .prepare(`SELECT relative_path AS p FROM brain_file WHERE project_id = ?`)
+        .all(projectId) as Array<{ p: string | null }>
+      knownFiles = new Set(census.map((r) => String(r.p ?? "").replace(/\\/g, "/")).filter((p) => p !== ""))
+    } catch {
+      knownFiles = undefined
+    }
+    const pairings = pairBridgeFacts(mapped, { knownFiles })
 
     rawDb.prepare(`DELETE FROM brain_bridge_link WHERE project_id = ?`).run(projectId)
     const ins = rawDb.prepare(

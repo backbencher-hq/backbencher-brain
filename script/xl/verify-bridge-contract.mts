@@ -160,6 +160,130 @@ async function main(): Promise<void> {
   const selfFacts = extractBridgeFacts({ language: "typescript", filePath: "self.ts", content: "", tree: (await ASTEngine.parseTree("app.ts", `export const s = "ROUTE_REQUESTS";`)).tree.rootNode })
   check("a plain constant string yields NO fact", selfFacts.length === 0, JSON.stringify(selfFacts))
 
+  // Negative (PY-R4-XL02, measured on the requests corpus): a Python HTTP client call with a
+  // DYNAMIC first argument (nested call, f-string, variable) is not a static route request;
+  // the literal text of an f-string used to be normalized into a key like `GET /"`.
+  const pyDynTree: any = await ASTEngine.parseTree("dyn_client.py",
+    `r = requests.get(httpbin("/status/204"))\n` +
+    `requests.get(f"https://localhost:{port}/", verify=x)\n` +
+    `url = "/status/200"\nrequests.get(url)\n` +
+    `requests.get("/static/ok")\n`)
+  const pyDynFacts: any[] = extractBridgeFacts({ language: "python", filePath: "dyn_client.py", content: "", tree: pyDynTree.tree.rootNode })
+  const pyHttpReqs = pyDynFacts.filter((f: any) => f.mechanism === "http-contract" && f.role === "requests")
+  check("a Python request with a dynamic/f-string argument yields NO http-contract fact (static literal only)",
+    pyHttpReqs.length === 1 && pyHttpReqs[0].contractKey === "GET /static/ok" && !pyHttpReqs.some((f: any) => (f.contractKey ?? "").includes('"') || (f.contractKey ?? "").includes("/status/204")),
+    JSON.stringify(pyHttpReqs))
+
+  // PY-R4-XL04: a shell-command spawn (`spawn("sh", ["-c", "python3 tools/x.py"])` and
+  // Python `os.system("python3 tools/x.py")`) must resolve the script TOKEN to the file
+  // and infer its language, not store the whole command line as the target path.
+  const shTree: any = await ASTEngine.parseTree("run.ts",
+    `import { spawn } from "node:child_process"\nspawn("sh", ["-c", "python3 tools/x.py"])\n`)
+  const shFacts: any[] = extractBridgeFacts({ language: "typescript", filePath: "run.ts", content: "", tree: shTree.tree.rootNode })
+  const shSpawn = shFacts.find((f: any) => f.mechanism === "subprocess")
+  check("sh -c spawn resolves the script token and infers its language",
+    shSpawn?.to?.name === "tools/x.py" && shSpawn?.targetLanguage === "python", JSON.stringify(shSpawn))
+  const pyShTree: any = await ASTEngine.parseTree("run.py", `import os\nos.system("python3 tools/x.py")\n`)
+  const pyShFacts: any[] = extractBridgeFacts({ language: "python", filePath: "run.py", content: "", tree: pyShTree.tree.rootNode })
+  const pyShSpawn = pyShFacts.find((f: any) => f.mechanism === "subprocess")
+  check("Python os.system shell command resolves the script token to the file",
+    pyShSpawn?.to?.name === "tools/x.py" && pyShSpawn?.targetLanguage === "python", JSON.stringify(pyShSpawn))
+
+  // PY-R4-XL07: CPython extension entry points (PyInit_<module>) and pybind11 modules
+  // (PYBIND11_MODULE(<module>, ...) -> PyInit_<module>) are abi-link exports keyed on the
+  // generated entry symbol; the macro name itself is not a symbol. Cython .pyx/.pxd stay
+  // unrouted (no grammar) — documented limit, not a silent parse.
+  const pyExtC: any = await ASTEngine.parseTree("ext.c",
+    `#include <Python.h>\nPyMODINIT_FUNC PyInit_native(void) { return PyModule_Create(&m); }\n`)
+  const pyExtCFacts: any[] = extractBridgeFacts({ language: "c", filePath: "ext.c", content: "", tree: pyExtC.tree.rootNode })
+  check("C PyInit_native is an abi-link export",
+    pyExtCFacts.some((f: any) => f.mechanism === "abi-link" && f.role === "binds" && f.contractKey === "PyInit_native"),
+    JSON.stringify(pyExtCFacts))
+  const pyExtCpp: any = await ASTEngine.parseTree("ext.cpp",
+    `int add(int a, int b) { return a + b; }\nPYBIND11_MODULE(native, m) {\n  m.def("add", &add);\n}\n`)
+  const pyExtCppFacts: any[] = extractBridgeFacts({ language: "cpp", filePath: "ext.cpp", content: "", tree: pyExtCpp.tree.rootNode })
+  check("pybind11 PYBIND11_MODULE(native) is abi-link PyInit_native and not a fake macro symbol",
+    pyExtCppFacts.some((f: any) => f.mechanism === "abi-link" && f.contractKey === "PyInit_native") &&
+      !pyExtCppFacts.some((f: any) => f.contractKey === "PYBIND11_MODULE"),
+    JSON.stringify(pyExtCppFacts))
+  let pyxUnsupported = false
+  try { await ASTEngine.parseTree("mod.pyx", "cdef int x = 1\n") } catch { pyxUnsupported = true }
+  check("Cython .pyx is not routed (documented unsupported language)", pyxUnsupported)
+
+  // PY-R5-XL01: Python from-import shapes. `from . import core` (bare dots, the name is the
+  // submodule) must be RELATIVE `./core.py`, not the absolute `core.py`; `from .. import util`
+  // is `../util.py`; `from . import *` names the importer's own package (`./__init__.py`);
+  // multi-name imports (`from pkg import a, b`, `from . import a, b`) name the package/module
+  // rather than every member as a submodule; and `importlib.import_module("pkg.sub.mod")` /
+  // `from importlib import import_module as im; im("pkg.sub.mod")` emits the literal module.
+  const pyImportFacts = async (src: string): Promise<any[]> => {
+    const t: any = await ASTEngine.parseTree("pkg/mod.py", src)
+    return extractBridgeFacts({ language: "python", filePath: "pkg/mod.py", content: src, tree: t.tree.rootNode })
+      .filter((f: any) => f.mechanism === "import-path").map((f: any) => f.to?.name)
+  }
+  check("from . import core emits ./core.py (relative, not root core.py)",
+    (await pyImportFacts("from . import core\n")).includes("./core.py") && !(await pyImportFacts("from . import core\n")).includes("core.py"),
+    JSON.stringify(await pyImportFacts("from . import core\n")))
+  check("from .. import util emits ../util.py",
+    (await pyImportFacts("from .. import util\n")).includes("../util.py"),
+    JSON.stringify(await pyImportFacts("from .. import util\n")))
+  check("from . import * names the importer's package (./__init__.py)",
+    (await pyImportFacts("from . import *\n")).includes("./__init__.py"),
+    JSON.stringify(await pyImportFacts("from . import *\n")))
+  check("from . import a, b emits both submodules and does not guess members off an absolute package",
+    (await pyImportFacts("from . import a, b\n")).includes("./a.py") && (await pyImportFacts("from . import a, b\n")).includes("./b.py"),
+    JSON.stringify(await pyImportFacts("from . import a, b\n")))
+  const absMulti = await pyImportFacts("from pkg import a, b\n")
+  check("from pkg import a, b emits the module pkg.py and NOT pkg/a.py (members are not provably submodules)",
+    absMulti.length === 1 && absMulti[0] === "pkg.py",
+    JSON.stringify(absMulti))
+  const dynAbs = await pyImportFacts("import importlib\nm = importlib.import_module(\"pkg.sub.mod\")\n")
+  check("importlib.import_module('pkg.sub.mod') emits pkg/sub/mod.py",
+    dynAbs.includes("pkg/sub/mod.py"), JSON.stringify(dynAbs))
+  const dynAlias = await pyImportFacts("from importlib import import_module as im\nm = im(\"pkg.sub.mod\")\n")
+  check("from importlib import import_module as im; im('pkg.sub.mod') emits pkg/sub/mod.py",
+    dynAlias.includes("pkg/sub/mod.py"), JSON.stringify(dynAlias))
+  const dynName = await pyImportFacts("import importlib\nm = importlib.import_module(name)\n")
+  check("import_module with a NON-literal name emits no target fact",
+    !dynName.some((t: string) => t !== "importlib.py"), JSON.stringify(dynName))
+
+  // PY-R5-XL02: same-file router mounting composes route prefixes.
+  //   FastAPI: app.include_router(router, prefix="/api/v1") + APIRouter(prefix="/users")
+  //            -> GET /api/v1/users/{}.
+  //   Flask:   app.register_blueprint(bp, url_prefix="/api") OVERRIDES the blueprint's own
+  //            url_prefix="/orders" (Flask registration semantics) -> GET /api/list.
+  //   Flask:   a blueprint registered with no url_prefix keeps its own -> GET /orders/list.
+  const routeKeys = async (src: string): Promise<string[]> => {
+    const t: any = await ASTEngine.parseTree("web.py", src)
+    return extractBridgeFacts({ language: "python", filePath: "web.py", content: src, tree: t.tree.rootNode })
+      .filter((f: any) => f.mechanism === "http-contract" && f.role === "defines").map((f: any) => f.contractKey)
+  }
+  const faKeys = await routeKeys(`from fastapi import FastAPI, APIRouter\nrouter = APIRouter(prefix="/users")\n@router.get("/{id}")\ndef get_user(id): ...\napp = FastAPI()\napp.include_router(router, prefix="/api/v1")\n`)
+  check("FastAPI include_router(prefix=) composes with APIRouter(prefix=)",
+    faKeys.includes("GET /api/v1/users/{}"), JSON.stringify(faKeys))
+  const flOverride = await routeKeys(`from flask import Flask, Blueprint\nbp = Blueprint("bp", __name__, url_prefix="/orders")\n@bp.route("/list", methods=["GET"])\ndef list_orders(): ...\napp = Flask(__name__)\napp.register_blueprint(bp, url_prefix="/api")\n`)
+  check("Flask register_blueprint(url_prefix=) overrides the blueprint's own url_prefix",
+    flOverride.includes("GET /api/list") && !flOverride.includes("GET /orders/list"), JSON.stringify(flOverride))
+  const flOwn = await routeKeys(`from flask import Flask, Blueprint\nbp = Blueprint("bp", __name__, url_prefix="/orders")\n@bp.route("/list", methods=["GET"])\ndef list_orders(): ...\napp = Flask(__name__)\napp.register_blueprint(bp)\n`)
+  check("Flask register_blueprint without url_prefix keeps the blueprint's own prefix",
+    flOwn.includes("GET /orders/list"), JSON.stringify(flOwn))
+
+  // PY-R5-XL03: Python HTTP client receivers beyond `requests.get`: a session object bound
+  // from a client constructor (`s = requests.Session()`, `with requests.Session() as s:`,
+  // `c = httpx.Client()`) still issues an http-contract request with a static path.
+  const pySessionFacts = async (src: string): Promise<any[]> => {
+    const t: any = await ASTEngine.parseTree("s.py", src)
+    return extractBridgeFacts({ language: "python", filePath: "s.py", content: src, tree: t.tree.rootNode })
+      .filter((f: any) => f.mechanism === "http-contract" && f.role === "requests")
+  }
+  const sessReq = await pySessionFacts(`import requests\ns = requests.Session()\ns.get("/api/items")\nwith requests.Session() as w:\n    w.post("/api/orders")\n`)
+  check("requests.Session() receivers (assignment and with-block) issue static requests",
+    sessReq.some((f: any) => f.contractKey === "GET /api/items") && sessReq.some((f: any) => f.contractKey === "POST /api/orders"),
+    JSON.stringify(sessReq.map((f: any) => f.contractKey)))
+  const notClient = await pySessionFacts(`obj.get("/api/not-http")\ndef helper(x): pass\nhelper.get("/api/x")\n`)
+  check("an arbitrary receiver's .get('/...') is NOT a Python HTTP request",
+    notClient.length === 0, JSON.stringify(notClient.map((f: any) => f.contractKey)))
+
   // Negative (TypeScript lane, TS-B3-001 class): a CLIENT call `api.get('/x')` is a request,
   // never a route DEFINITION — a definition needs a handler argument (`app.get('/x', h)`).
   // A definition fact here would register the client function as the server side and make a
@@ -195,6 +319,21 @@ async function main(): Promise<void> {
   check("an export { x } from './util' re-export yields an import-path fact",
     reexpFacts.some((f: any) => f.mechanism === "import-path" && f.to?.name === "./util"), JSON.stringify(reexpFacts))
 
+  // Framework route-file conventions (TS-C4-002): SvelteKit `+server.ts` exports per-verb
+  // handlers like Next.js app-router `route.ts`; only EXPORTED handlers are routes (an
+  // unexported helper named GET inside the same file is not an HTTP handler).
+  const svelteTree: any = await ASTEngine.parseTree("src/routes/api/users/[id]/+server.ts",
+    `export async function GET({ params }) { return json({}) }\n` +
+      `export const POST = async (event) => new Response("ok")\n` +
+      `function DELETE() { return new Response(null) }\n`)
+  const svelteFacts: any[] = extractBridgeFacts({ language: "typescript", filePath: "src/routes/api/users/[id]/+server.ts", content: "", tree: svelteTree.tree.rootNode })
+  check("a SvelteKit +server.ts exported GET/POST defines the composed route",
+    svelteFacts.some((f: any) => f.mechanism === "http-contract" && f.role === "defines" && f.contractKey === "GET /api/users/{}" && f.to?.name === "GET") &&
+      svelteFacts.some((f: any) => f.contractKey === "POST /api/users/{}"),
+    JSON.stringify(svelteFacts))
+  check("a SvelteKit unexported helper named DELETE is NOT a route",
+    !svelteFacts.some((f: any) => f.contractKey === "DELETE /api/users/{}"), JSON.stringify(svelteFacts))
+
   // A wildcard route method (Express app.all / NestJS @All) answers every verb and must pair
   // with a specific-method request — the key must normalize to the `*` wildcard, not `ALL`.
   const { routeContractKey, routeKeyMatches, normalizeBridgeMethod } = await import(join(ROOT, "src/ast/bridge-contract.ts"))
@@ -218,6 +357,23 @@ async function main(): Promise<void> {
     { id: "c3", language: "typescript", fact: { mechanism: "subprocess", role: "spawns", evidenceKind: "ast", certainty: "candidate", from: { kind: "symbol", name: "run", file: "a.ts" }, to: { kind: "file", name: "tool.py", file: "tool.py" }, targetLanguage: "python" } },
   ] as any)
   check("a candidate-certainty fact never self-pairs (subprocess)", candidateSelf.length === 0, JSON.stringify(candidateSelf))
+
+  // TS-C4-006: a self-pair names a target FILE, and when the project file census is
+  // supplied the target must exist in it. An import specifier for an external package
+  // (`dayjs/plugin/localeData.js`) or an unresolved glob in a config must not become a
+  // cross-language `import-path` link to a file the project does not contain.
+  const importToExternal = pairBridgeFacts([
+    { id: "i1", language: "typescript", fact: { mechanism: "import-path", role: "imports", evidenceKind: "import-row", certainty: "declared", from: { kind: "file", name: "src/a.ts", file: "src/a.ts" }, to: { kind: "file", name: "dayjs/plugin/localeData.js", file: "dayjs/plugin/localeData.js" } } },
+  ] as any, { knownFiles: new Set(["src/a.ts", "src/b.js"]) })
+  check("an import-path fact to a file absent from the census does not link", importToExternal.length === 0, JSON.stringify(importToExternal))
+  const importToPresent = pairBridgeFacts([
+    { id: "i2", language: "typescript", fact: { mechanism: "import-path", role: "imports", evidenceKind: "import-row", certainty: "declared", from: { kind: "file", name: "src/a.ts", file: "src/a.ts" }, to: { kind: "file", name: "src/b.py", file: "src/b.py" } } },
+  ] as any, { knownFiles: new Set(["src/a.ts", "src/b.py"]) })
+  check("an import-path fact to a file present in the census still links (cross-family)", importToPresent.length === 1 && importToPresent[0]?.mechanism === "import-path", JSON.stringify(importToPresent))
+  const importRelativePresent = pairBridgeFacts([
+    { id: "i3", language: "typescript", fact: { mechanism: "import-path", role: "imports", evidenceKind: "import-row", certainty: "declared", from: { kind: "file", name: "src/a.ts", file: "src/a.ts" }, to: { kind: "file", name: "./b.py", file: "./b.py" } } },
+  ] as any, { knownFiles: new Set(["src/a.ts", "src/b.py"]) })
+  check("a relative import-path target resolves against the importer's directory for the census", importRelativePresent.length === 1, JSON.stringify(importRelativePresent))
 
   db.close()
   report()

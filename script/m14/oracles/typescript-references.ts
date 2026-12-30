@@ -272,6 +272,18 @@ export function typePositionNodes(root: any): Set<string> {
       mark(n)
       return
     }
+    // `x instanceof Qux` — the RIGHT operand of an instanceof binary expression is a TYPE
+    // position even when it lexes as a plain `identifier`: the analyzer emits the reference
+    // (`instanceof_check`) for declared AND undeclared names (`el instanceof HTMLElement`;
+    // type-usage-graph pins `param instanceof Qux`).
+    if (n.type === "binary_expression") {
+      const op = n.childForFieldName?.("operator")?.text
+      if (op === "instanceof") {
+        const right = n.childForFieldName?.("right")
+        if (right) mark(right)
+        return
+      }
+    }
     for (const c of named(n)) visit(c)
   }
   visit(root)
@@ -316,6 +328,55 @@ function insideNamedDeclaration(n: any): boolean {
  * BOTH labels (`KEEPS_BOTH` in `dropDuplicateTypeMentionLabels`), so the references truth keeps
  * its row there even when the target is a file-declared name.
  */
+/**
+ * True when a type mention sits on the DECLARATION-OWNED surface the fixtures pin
+ * (`type-reference-uses-surfaces`, `type-alias-mentions-own-alias`): an interface member's type,
+ * a type alias's right-hand side, or a variable annotation. The analyzer publishes BOTH rows
+ * there — the `references` mention (from `extractDeclaredTypeRefs`) and the declaration-owned
+ * `uses` (with `declaredTypeRole`) — and the fixtures pin the pair, so `oneLabelPublishedAsUses`
+ * must NOT suppress the `references` row for these owners. A mention inside a function/method/
+ * class body is the function-scoped surface (`uses` only), which is what the one-label ruling is
+ * about.
+ */
+/**
+ * True when the mention sits inside the `type_arguments` of an unannotated variable declarator's
+ * INITIALIZER and is therefore owned by that declarator (`const w = wrap<Baz>()` -> `w -> Baz`,
+ * fixture `instantiation-refs`). The enclosing declaration must not collect it again.
+ */
+function insideDeclaratorTypeArgs(n: any): string | null {
+  let cur = n?.parent
+  let sawTypeArgs = false
+  while (cur) {
+    if (cur.type === "type_arguments") sawTypeArgs = true
+    if (cur.type === "variable_declarator") {
+      if (!sawTypeArgs) return null
+      if (cur.childForFieldName?.("type") != null) return null
+      const nm = cur.childForFieldName?.("name")
+      if (nm && nm.type === "variable_declarator") return null
+      const txt = String(nm?.text ?? "")
+      return isIdentifierText(txt) ? txt : null
+    }
+    if (cur.type === "function_declaration" || cur.type === "method_definition" || cur.type === "statement_block" || cur.type === "program") return null
+    cur = cur.parent
+  }
+  return null
+}
+
+export function declarationOwnedTypeSurface(n: any): boolean {
+  let cur = n?.parent
+  while (cur) {
+    const t = String(cur.type ?? "")
+    if (t === "interface_declaration" || t === "type_alias_declaration" || t === "variable_declarator") return true
+    if (
+      t === "function_declaration" || t === "generator_function_declaration" ||
+      t === "function_expression" || t === "arrow_function" || t === "method_definition" ||
+      t === "class_declaration" || t === "class" || t === "abstract_class_declaration"
+    ) return false
+    cur = cur.parent
+  }
+  return false
+}
+
 function insideConstraintOrPredicate(n: any): boolean {
   let cur = n?.parent
   while (cur) {
@@ -380,6 +441,40 @@ export function patternNames(n: any): string[] {
  * analyzer's symbol table holds members and a bare read of a member's name
  * resolves against it.
  */
+/**
+ * Names of ENUM MEMBERS declared in the file (`enum A { SETUP = 1 }` -> SETUP).
+ *
+ * `declaredNames` collects only the enum's OWN name, so the `uses` member-read surface (which
+ * requires the read name to be declared) derived nothing for `A.SETUP` while the analyzer emits
+ * `uses get -> SETUP` with the enum-static owner proof. Kept as its own set so an enum member
+ * name does not also admit a same-named TYPE mention through surface 1.
+ */
+export function enumMemberNames(root: any): Set<string> {
+  const out = new Set<string>()
+  const visit = (n: any): void => {
+    if (!n) return
+    if (n.type === "enum_assignment" || n.type === "property_identifier") {
+      const inEnum = (() => {
+        let p = n.parent
+        while (p) {
+          if (p.type === "enum_body") return true
+          if (p.type === "enum_declaration") return false
+          p = p.parent
+        }
+        return false
+      })()
+      if (inEnum) {
+        const nm = n.type === "enum_assignment" ? (n.childForFieldName?.("name") ?? n.namedChild(0)) : n
+        const txt = String(nm?.text ?? "")
+        if (isIdentifierText(txt)) out.add(txt)
+      }
+    }
+    for (const c of named(n)) visit(c)
+  }
+  visit(root)
+  return out
+}
+
 export function declaredNames(root: any): Set<string> {
   const out = new Set<string>()
   const visit = (n: any): void => {
@@ -509,13 +604,22 @@ export function deriveTypeScriptReferencesTruth(root: any): TruthEdge[] {
     // `root` the type happens to share a name with. Omitting the signature forms
     // was what made the first draft claim `R->root` — a signature's parameter
     // names are bindings the type spells, not mentions of anything.
+    // A NESTED NAMED DECLARATION OWNS ITS OWN BODY. `class A { m(x){ ... } }`: the analyzer
+    // attributes a method body's mentions to the METHOD (`m->D`), never to the class as well.
+    // The oracle's class-source walk descended into every method/nested function/class body and
+    // derived a truth-only `A->D` beside `m->D` (probe r4_cls_attr.ts). `source()` already
+    // walks each nested declaration with its own name, so the enclosing walk must not.
+    if (
+      t === "method_definition" || t === "function_declaration" ||
+      t === "generator_function_declaration" || t === "class_declaration" ||
+      t === "abstract_class_declaration" || t === "class"
+    ) {
+      return
+    }
     const pushes =
-      t === "function_declaration" ||
       t === "function_expression" ||
       t === "arrow_function" ||
       t === "generator_function" ||
-      t === "generator_function_declaration" ||
-      t === "method_definition" ||
       t === "function_type" ||
       t === "method_signature" ||
       t === "abstract_method_signature" ||
@@ -602,9 +706,13 @@ export function deriveTypeScriptReferencesTruth(root: any): TruthEdge[] {
         (t === "type_identifier" || t === "nested_type_identifier") &&
         declared.has(name) &&
         !keepsBothSurfaces &&
-        insideNamedDeclaration(n)
+        insideNamedDeclaration(n) &&
+        !declarationOwnedTypeSurface(n)
+      const declaratorTypeArgOwner = insideDeclaratorTypeArgs(n)
+      const ownedByAnotherDeclarator = declaratorTypeArgOwner !== null && declaratorTypeArgOwner !== sourceName
       const mentionable =
         surfaceOk &&
+        !ownedByAnotherDeclarator &&
         name !== sourceName &&
         !childBound.has(name) &&
         (typeSurface ? !PRIMITIVES.has(name) : declared.has(name)) &&
@@ -702,6 +810,43 @@ export function deriveTypeScriptReferencesTruth(root: any): TruthEdge[] {
       const fp = paramNodeOf(n)
       if (fp) for (const b of paramNames(fp)) bound.add(b)
       for (const c of named(n)) collect(c, name!, new Set(bound))
+    } else if (
+      n.type === "variable_declarator" &&
+      name !== null &&
+      isIdentifierText(name) &&
+      n.childForFieldName?.("type") == null && // an annotated declarator is handled above
+      (() => {
+        // GENERIC CALL TYPE ARGUMENTS IN AN INITIALIZER belong to the DECLARATOR, not to the
+        // enclosing declaration: `const w = wrap<Baz>(qux)` is `w -> Baz`, pinned by
+        // `instantiation-refs` ("wrap<Baz>(qux) ... The type argument Baz is a type reference
+        // from w"), and the analyzer publishes `references w -> Baz` (plus the uses row). The
+        // oracle only made a function-valued declarator a source, so every
+        // `const props = defineProps<{...}>()`-style generic type argument was missing from the
+        // truth and the analyzer's reads counted unexplained (element-plus configProviderProps
+        // Language / ButtonConfigContext / ... 7 rows in one file).
+        const v = n.childForFieldName?.("value")
+        let found = false
+        const scan = (x: any): void => {
+          if (!x || found) return
+          if (x.type === "type_arguments") { found = true; return }
+          for (const c of named(x)) scan(c)
+        }
+        scan(v)
+        return found
+      })()
+    ) {
+      becameSource = name
+      const bound = new Set<string>()
+      // ONLY the type-argument mentions of the initializer: the value reads in the initializer
+      // stay with the enclosing declaration (`f -> qux`, not `w -> qux` — measured; collecting
+      // the whole declarator also invented `w -> qux` and a duplicate `f -> Baz`).
+      const collectTypeArgs = (x: any): void => {
+        if (!x) return
+        if (x.type === "type_arguments") { collect(x, name!, new Set(bound)); return }
+        if (x.type === "arrow_function" || x.type === "function_expression" || x.type === "function_declaration") return
+        for (const c of named(x)) collectTypeArgs(c)
+      }
+      collectTypeArgs(n.childForFieldName?.("value"))
     } else if (owner && OWNED_BY_OWNER.has(n.type)) {
       // A field or property signature is owned by its class/interface, so its
       // mentions are made by the owner. Nothing ELSE is re-walked here: an

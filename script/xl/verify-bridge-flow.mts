@@ -115,6 +115,7 @@ async function main(): Promise<void> {
     check("python ↔ typescript HTTP link", has("http-contract", "python", "typescript"), JSON.stringify(links))
     check("csharp ↔ c FFI link", has("ffi", "c", "csharp") || has("ffi", "csharp", "c"), JSON.stringify(links))
     check("typescript → python subprocess link", has("subprocess", "typescript", "python"), JSON.stringify(links))
+    check("graphql ↔ typescript schema-contract link (gql query → SDL Query.user)", has("schema-contract", "graphql", "typescript"), JSON.stringify(links))
 
     // ── 3. bb_cross_language THROUGH THE REAL TOOL CLI ──────────────────────
     const toolCall = (symbol: string): any => {

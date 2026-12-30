@@ -1,0 +1,13 @@
+{
+  "fixtureId": "python/assert-type-narrowing-owner",
+  "language": "python",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "R5-A07: `typing.assert_type(x, Foo)` is a written type assertion — a runtime no-op that states the type — so the rest of the body after it has x: Foo (the same proof shape as `assert isinstance`). The callee must be typing's own name from the file's import binding (a project `assert_type` proves nothing), the type argument one in-file class-like name, and the asserted name bound and not rebound in the body.",
+  "expectRelationships": [
+    { "type": "calls", "from": "f", "target": "render", "line_number": 16, "meta.owner": "Widget", "meta.ownerEvidence": "annotation", "note": "after assert_type(raw, Widget): raw.render()" }
+  ],
+  "forbidRelationships": [
+    { "type": "calls", "from": "rebound", "target": "render", "meta.owner": "Widget", "note": "rebound after the assert_type is a maybe" },
+    { "type": "calls", "from": "not_typing", "target": "render", "meta.owner": "Widget", "note": "not_assert_type is a PROJECT function, not typing.assert_type" }
+  ]
+}

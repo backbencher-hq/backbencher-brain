@@ -136,6 +136,23 @@ function isPyIdentifier(text: string): boolean {
   return true
 }
 
+/** A dotted chain of python identifiers: `name`, `pkg.name`, `self.create`. Char scan, regex-free
+ *  (the fleet's no-regex gate counts literals in the analyzer). Each segment must be a valid
+ *  identifier (`isPyIdentifier`); the separator is a single `.`. */
+function isPyDottedChain(text: string): boolean {
+  if (text.length === 0) return false
+  // Split on dots without a regex: a segment is between separators.
+  let start = 0
+  for (let i = 0; i <= text.length; i++) {
+    if (i === text.length || text[i] === ".") {
+      if (i === start) return false
+      if (!isPyIdentifier(text.slice(start, i))) return false
+      start = i + 1
+    }
+  }
+  return true
+}
+
 function pyStringLiteralContent(text: string): string | null {
   let i = 0
   while (i < text.length) {
@@ -486,6 +503,14 @@ interface PythonContext {
    */
   functionScopes: Array<{ startLine: number; endLine: number; bound: Set<string> }>
   /**
+   * THE RETURN-ANNOTATION OWNER MAP, keyed `${function}` / `${Class.method}` (PY-R4-03).
+   * Read by the call emitter for a CHAINED receiver: `Svc.create().send()` names the
+   * member `send` on the value `create()` returns. The map is filled by
+   * `collectReceiverTypeHints` (the same reader that types `w = Svc.create()`), so the
+   * two render one fact one way. Absent in files with no annotated returns.
+   */
+  returnAnnotationOwner?: Map<string, string>
+  /**
    * THE RECEIVER-TYPED OWNER LOOKUP — "what class-like type does this receiver name have AT
    * THIS LINE", from static evidence only, or nothing.
    *
@@ -498,6 +523,18 @@ interface PythonContext {
    * the name binding and then declines (see the ruling).
    */
   receiverTypeOwner?: (receiverName: string, line: number) => { owner: string; evidence: "annotation" | "assignment" | "annotation-element" | "return-annotation" } | undefined
+  /**
+   * PY-R5-01 — THE OWNER OF AN INDEXED RECEIVER: `d["k"].render()` where `d: dict[str, Widget]`,
+   * `xs[0].render()` where `xs: list[Widget]`, and `self.cache["a"].render()` where
+   * `self.cache: dict[str, Widget]`. The receiver expression is a SUBSCRIPT, and python's typing
+   * rule says indexing a mapping yields its VALUE type and indexing a sequence its ELEMENT type.
+   * Only a one-level subscript over an annotated container is answered; a nested/compound
+   * expression (`rows[0][1]`, `d[k].x`) is refused, as is an unannotated or union container.
+   * Evidence kind is the existing `annotation-element` (the receiver is an element of an
+   * annotated container); the store's owner channel already treats `metadata.owner` as
+   * authoritative whatever the evidence string.
+   */
+  indexedReceiverOwner?: (receiverText: string, line: number, enclosingClass: string | undefined) => { owner: string; evidence: "annotation-element" } | undefined
   /**
    * DATACLASS FIELD TYPES — the next static evidence class of the owner channel.
    *
@@ -517,6 +554,14 @@ interface PythonContext {
    * binding for owner-carrying rows.
    */
   classFieldOwner?: (className: string | undefined, field: string) => { owner: string; evidence: "field" } | undefined
+  /**
+   * PY-R5-A02 — A `NamedTuple` / `TypedDict` FIELD, with the STRUCT KIND. The member form
+   * (`nt.w.render()`) types like a dataclass field; the TypedDict subscript form
+   * (`td["w"].render()`) takes the field's declared type through this lookup. A dataclass
+   * field is NOT in this map (its kind is not a struct), so the two evidence reads stay
+   * separable.
+   */
+  typedStructFieldOwner?: (className: string | undefined, field: string) => { owner: string; evidence: "field"; kind: "namedtuple" | "typeddict" } | undefined
   /**
    * `super().member` -> the class DECLARATION in this file whose MRO position the name resolves
    * to, or undefined.
@@ -3398,6 +3443,40 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       // every lambda in the file, and a single missed decrement would silently re-open this
       // defect for the rest of the walk.
       if (this.insideNonClassScope(node)) return
+      // `__slots__ = ("a", "b")` DECLARES THE SLOT NAMES AS CLASS ATTRIBUTES (PY-R4-A05).
+      // CPython's own citation: `vars(C)` for a class whose body is only `__slots__ = ("a", "b")`
+      // contains `a` and `b` (and `__slots__`) — the slot descriptor is a class attribute, and a
+      // later `self.a` read resolves through it. The analyzer published only `__slots__` (the
+      // assignment target) and missed the declared names, so `contains`/member lookups could not
+      // reach the slot. Read the literal string elements of the RHS tuple/list/single string; a
+      // non-literal RHS (a computed name) proves nothing and is skipped, as is a class with a
+      // non-literal element. Each slot is a `property` member at the slot string's own line.
+      if (left?.type === "identifier" && left.text === "__slots__") {
+        const rhs = node.childForFieldName("right")
+        const slotStrings: Node[] = []
+        const collectSlotStrings = (m: Node | null | undefined): void => {
+          if (!m) return
+          if (m.type === "string") { slotStrings.push(m); return }
+          if (m.type === "tuple" || m.type === "list" || m.type === "set") {
+            for (let i = 0; i < m.namedChildCount; i++) collectSlotStrings(m.namedChild(i))
+          }
+        }
+        collectSlotStrings(rhs)
+        for (const sn of slotStrings) {
+          const raw = pyStringLiteralContent(sn.text)
+          if (raw === null || !isPyIdentifier(raw)) continue
+          if (ctx.symbols.some((sym) => sym.ownerName === ctx.currentClass && sym.name === raw)) continue
+          ctx.symbols.push({
+            name: raw,
+            kind: ASTEngine.SymbolKind.Property,
+            range: this.nodeToRange(sn),
+            ownerName: ctx.currentClass,
+            ownerKind: ASTEngine.SymbolKind.Class,
+            visibility: this.pythonVisibility(raw),
+            metadata: { pythonSpecific: true, isClassVariable: true, isSlot: true },
+          })
+        }
+      }
       for (const t of targetNodes) {
         ctx.symbols.push({
           name: t.text,
@@ -3751,6 +3830,33 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     const fieldInfo = ownerInfo === undefined || ownerInfo === null
       ? this.dottedFieldOwner(fullCallee, ctx)
       : undefined
+    // CHAINED CALL RECEIVER (`Svc.create().send()`, `make_widget().render()`, PY-R4-03): the
+    // receiver is a CALL whose callee's written return annotation names the type. `fullCallee`
+    // is `Svc.create().send`; the receiver text is `Svc.create()` (a balanced call expression
+    // up to the last dot), and the same `returnAnnotationOwner` map that types
+    // `w = Svc.create()` answers it. Only when every cheaper proof abstained.
+    const chainInfo = ownerInfo === undefined && fieldInfo === undefined
+      ? this.chainedCallReceiverOwner(fullCallee, ctx, ctx.currentClass, this.nodeLine(calleeLeaf) ?? 0)
+      : undefined
+    // INDEXED RECEIVER (`d["k"].render()`, `xs[0].render()`, `self.cache["a"].render()`, PY-R5-01):
+    // the receiver is a SUBSCRIPT of an annotated container, and python's typing rule gives the
+    // subscript the VALUE/ELEMENT type. Only when every cheaper proof abstained.
+    const recvExpr = this.receiverExpression(fullCallee)
+    const indexedInfo = ownerInfo === undefined && fieldInfo === undefined && chainInfo === undefined && recvExpr !== undefined
+      ? this.indexedReceiverOwnerFor(recvExpr, ctx, ctx.currentClass, this.nodeLine(calleeLeaf) ?? 0)
+      : undefined
+    // NAMEDTUPLE / TYPEDDICT FIELD RECEIVER (`nt.w.render()`, `td["w"].render()`, PY-R5-A02): the
+    // receiver is a struct field whose declared type the class body writes down. Only when every
+    // cheaper proof abstained, and only for the two typing struct forms (a plain class's
+    // class-body annotation stays refused — the pinned negative).
+    const structInfo = ownerInfo === undefined && fieldInfo === undefined && chainInfo === undefined && indexedInfo === undefined && recvExpr !== undefined
+      ? this.typedStructReceiverOwner(recvExpr, ctx, this.nodeLine(calleeLeaf) ?? 0)
+      : undefined
+    // `typing.cast(Widget, raw).render()` (PY-R5-A05): the chain receiver is a CAST whose first
+    // argument names the type. Only when every cheaper proof abstained.
+    const castInfo = ownerInfo === undefined && fieldInfo === undefined && chainInfo === undefined && indexedInfo === undefined && structInfo === undefined
+      ? this.castChainReceiverOwner(fullCallee, ctx)
+      : undefined
     // `super().member` — the MRO successor that DECLARES the member, proven inside this file by
     // `collectSuperMemberOwners`. Only when neither cheaper proof applied, and only for a receiver
     // that IS a `super(...)` call: `super` is an instruction about the hierarchy, so the class it
@@ -3797,6 +3903,10 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       ...(localBindingTarget ? { localBinding: true } : {}),
       ...(ownerInfo ? { owner: ownerInfo.owner, ownerEvidence: ownerInfo.evidence }
         : fieldInfo ? { owner: fieldInfo.owner, ownerEvidence: fieldInfo.evidence }
+        : chainInfo ? { owner: chainInfo.owner, ownerEvidence: chainInfo.evidence }
+        : indexedInfo ? { owner: indexedInfo.owner, ownerEvidence: indexedInfo.evidence }
+        : structInfo ? { owner: structInfo.owner, ownerEvidence: structInfo.evidence }
+        : castInfo ? { owner: castInfo.owner, ownerEvidence: castInfo.evidence }
         : superInfo ? { owner: superInfo.owner, ownerEvidence: superInfo.evidence } : {}),
     }, this.nodeLine(calleeLeaf), localBindingTarget ? targetName : undefined)
   }
@@ -3957,6 +4067,42 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
             const ownField = ownerInfo === undefined || ownerInfo === null
               ? this.dottedFieldOwnerKey(n.text, ctx, nextClsKey)
               : undefined
+            // INDEXED RECEIVER READ (`x = d["k"].label`, `row = self.cache["a"].title`, PY-R5-01):
+            // the receiver is a subscript of an annotated container; the read's owner is the
+            // value/element type, the same proof a call site uses. Only when both cheaper proofs
+            // abstained (ownField and the enclosing-class owner).
+            const ownIndexed = ownerInfo === undefined || ownerInfo === null
+              ? (() => {
+                  if (ownField !== undefined) return undefined
+                  const re = this.receiverExpression(n.text)
+                  if (re === undefined) return undefined
+                  return this.indexedReceiverOwnerFor(re, ctx, nextCls, this.nodeLine(leaf) ?? 0)
+                })()
+              : undefined
+            // THE SAME TWO-SITES RULE FOR THE R5 READER CLASSES (PY-R5-A02/A04/A05): a member READ
+            // through a NamedTuple/TypedDict field, a typed-root chained return, or a cast chain
+            // must answer exactly what the CALL site answers for the same expression. Each is
+            // tried only after the cheaper proofs above abstained, in the same order as `calls`.
+            const ownStruct = ownerInfo === undefined || ownerInfo === null
+              ? (() => {
+                  if (ownField !== undefined || ownIndexed !== undefined) return undefined
+                  const re = this.receiverExpression(n.text)
+                  if (re === undefined) return undefined
+                  return this.typedStructReceiverOwner(re, ctx, this.nodeLine(leaf) ?? 0)
+                })()
+              : undefined
+            const ownChain = ownerInfo === undefined || ownerInfo === null
+              ? (() => {
+                  if (ownField !== undefined || ownIndexed !== undefined || ownStruct !== undefined) return undefined
+                  return this.chainedCallReceiverOwner(n.text, ctx, nextCls, this.nodeLine(leaf) ?? 0)
+                })()
+              : undefined
+            const ownCast = ownerInfo === undefined || ownerInfo === null
+              ? (() => {
+                  if (ownField !== undefined || ownIndexed !== undefined || ownStruct !== undefined || ownChain !== undefined) return undefined
+                  return this.castChainReceiverOwner(n.text, ctx)
+                })()
+              : undefined
             // `super().member` READ — the same MRO proof the call site uses, so a `uses` row and
             // a `calls` row on one expression can never answer differently about whose member it
             // is. `extractMemberUses` is its own walk with its OWN class chain, which is why the
@@ -3990,6 +4136,10 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
               ...(qualified !== leaf.text ? { qualifiedTarget: true, receiver: recvName } : {}),
               ...(ownerInfo ? { owner: ownerInfo.owner, ownerEvidence: ownerInfo.evidence }
                 : ownField ? { owner: ownField.owner, ownerEvidence: ownField.evidence }
+                : ownIndexed ? { owner: ownIndexed.owner, ownerEvidence: ownIndexed.evidence }
+                : ownStruct ? { owner: ownStruct.owner, ownerEvidence: ownStruct.evidence }
+                : ownChain ? { owner: ownChain.owner, ownerEvidence: ownChain.evidence }
+                : ownCast ? { owner: ownCast.owner, ownerEvidence: ownCast.evidence }
                 : superRead ? { owner: superRead.owner, ownerEvidence: superRead.evidence } : {}),
             }, this.nodeLine(leaf))
           }
@@ -4664,6 +4814,262 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
    * a fixture's `meta.owner: null` ("this edge must NOT carry an owner") is a real assertion about
    * the absent case rather than a vacuous one — the same contract php's `withMemberOwner` states.
    */
+  /**
+   * PY-R4-03 — THE CHAINED-CALL RECEIVER: `Svc.create().send()` / `make_widget().render()`.
+   *
+   * `fullCallee` is the whole chain text (a call's function child); the member is after the
+   * LAST top-level dot, and the receiver is everything before it. When that receiver ends in
+   * `)` it is a CALL, whose callee's written return annotation names the member's owner —
+   * `def create(cls) -> Payload` makes `Svc.create()` a Payload, so `send` is Payload's
+   * member. Refused unless the receiver text is a single call followed by nothing (balanced
+   * parentheses, no expression operators at depth 0): a `foo(x).bar(baz).m()` chain's text
+   * does not parse as one simple callee and is left unowned, which is the safe direction.
+   */
+  private chainedCallReceiverOwner(
+    fullCallee: string,
+    ctx: PythonContext,
+    enclosingClass: string | undefined,
+    line: number,
+  ): { owner: string; evidence: "return-annotation" } | undefined {
+    const owners = ctx.returnAnnotationOwner
+    if (!owners || owners.size === 0) return undefined
+    // Last top-level dot (outside call parens/subscripts) separates the member from the receiver.
+    let depth = 0
+    let lastDot = -1
+    for (let i = 0; i < fullCallee.length; i++) {
+      const ch = fullCallee[i]
+      if (ch === "(" || ch === "[" || ch === "{") depth++
+      else if (ch === ")" || ch === "]" || ch === "}") depth--
+      else if (ch === "." && depth === 0) lastDot = i
+    }
+    if (lastDot <= 0) return undefined
+    const recv = fullCallee.slice(0, lastDot).trim()
+    if (!recv.endsWith(")")) return undefined
+    const open = recv.indexOf("(")
+    if (open <= 0) return undefined
+    const callee = recv.slice(0, open).trim()
+    // The receiver must be ONE call: `callee(...)` with nothing after the matching `)`.
+    let d = 0
+    let closeAt = -1
+    for (let i = open; i < recv.length; i++) {
+      if (recv[i] === "(") d++
+      else if (recv[i] === ")") { d--; if (d === 0) { closeAt = i; break } }
+    }
+    if (closeAt !== recv.length - 1) return undefined
+    // `callee` must be a plain dotted chain of identifiers (`create`, `Svc.create`,
+    // `self.create`, `cls.create`) — a nested call or operator is left unowned.
+    // Char scan (the analyzer is regex-free): a plain dotted chain of identifiers only.
+    if (!isPyDottedChain(callee)) return undefined
+    const dot = callee.lastIndexOf(".")
+    let key: string | undefined
+    if (dot >= 0) {
+      const root = callee.slice(0, dot)
+      const leaf = callee.slice(dot + 1)
+      if ((root === "self" || root === "cls") && enclosingClass) key = `${enclosingClass}.${leaf}`
+      else if (!root.includes(".") && ctx.declaredTypes.has(root)) key = `${root}.${leaf}`
+      else if (!root.includes(".") && ctx.receiverTypeOwner) {
+        // PY-R5-A04: the receiver ROOT is a typed local/parameter (`ctor: Factory` ->
+        // `ctor.create().render()`). The root's proven type names the class whose `create`
+        // return annotation types the chain — the same `receiverTypeOwner` map that types
+        // `v = ctor.build()`. Only when the root has a proven class-like type.
+        const recvOwner = ctx.receiverTypeOwner(root, line)?.owner
+        if (recvOwner !== undefined) key = `${recvOwner}.${leaf}`
+      }
+    } else {
+      key = callee
+    }
+    if (key === undefined) return undefined
+    const owner = owners.get(key)
+    return owner ? { owner, evidence: "return-annotation" } : undefined
+  }
+
+  /**
+   * PY-R5-A05 — `typing.cast(Widget, raw).render()`: the receiver of the member is the VALUE
+   * `cast(...)` returns, and its type is the first argument of the cast. The callee must be
+   * PROVEN to be typing's `cast` from the file's own import binding (`ctx.moduleImportBindings`
+   * — the same proof `typingCalleeName` uses for the type-reference walk, mirrored here for the
+   * call-chain shape because this reader works on TEXT, not the node tree). The type argument
+   * must be ONE in-file class-like name — a forward-ref string is read too — and the cast must
+   * be the whole receiver (no nested call after it).
+   */
+  private castChainReceiverOwner(
+    fullCallee: string,
+    ctx: PythonContext,
+  ): { owner: string; evidence: "annotation" } | undefined {
+    let depth = 0
+    let lastDot = -1
+    for (let i = 0; i < fullCallee.length; i++) {
+      const ch = fullCallee[i]
+      if (ch === "(" || ch === "[" || ch === "{") depth++
+      else if (ch === ")" || ch === "]" || ch === "}") depth--
+      else if (ch === "." && depth === 0) lastDot = i
+    }
+    if (lastDot <= 0) return undefined
+    const recv = fullCallee.slice(0, lastDot).trim()
+    if (!recv.endsWith(")")) return undefined
+    const open = recv.indexOf("(")
+    if (open <= 0) return undefined
+    // The receiver must be exactly `callee(...)` with nothing after the matching `)`.
+    let d = 0
+    let closeAt = -1
+    for (let i = open; i < recv.length; i++) {
+      if (recv[i] === "(") d++
+      else if (recv[i] === ")") { d--; if (d === 0) { closeAt = i; break } }
+    }
+    if (closeAt !== recv.length - 1) return undefined
+    const callee = recv.slice(0, open).trim()
+    // The callee is `cast` or `typing.cast` — a plain dotted chain; the root binding must be
+    // `typing`/`typing_extensions` for the qualified form, or the name bound by a `from typing
+    // import cast` for the bare form.
+    let isCast = false
+    if (callee === "cast") {
+      const spec = ctx.moduleImportBindings.get("cast")
+      isCast = spec === "typing" || spec === "typing_extensions"
+    } else if (callee.endsWith(".cast")) {
+      const root = callee.slice(0, callee.length - ".cast".length)
+      if (!isPyIdentifier(root)) return undefined
+      const spec = ctx.moduleImportBindings.get(root)
+      isCast = spec === "typing" || spec === "typing_extensions"
+    }
+    if (!isCast) return undefined
+    const inner = recv.slice(open + 1, recv.length - 1).trim()
+    if (inner.length === 0) return undefined
+    // The first argument: up to the first top-level comma (a cast may pass a `type` and value).
+    let cdepth = 0
+    let comma = -1
+    for (let i = 0; i < inner.length; i++) {
+      const ch = inner[i]
+      if (ch === "(" || ch === "[" || ch === "{") cdepth++
+      else if (ch === ")" || ch === "]" || ch === "}") cdepth--
+      else if (ch === "," && cdepth === 0) { comma = i; break }
+    }
+    if (comma < 0) return undefined
+    let typeText = inner.slice(0, comma).trim()
+    // Forward-ref spelling: `cast("Widget", raw)` / `cast('Widget', raw)`.
+    const unquoted = pyStringLiteralContent(typeText)
+    if (unquoted !== null) typeText = unquoted.trim()
+    if (!isPyIdentifier(typeText)) return undefined
+    if (!ctx.declaredTypes.has(typeText)) return undefined
+    return { owner: typeText, evidence: "annotation" }
+  }
+
+  /**
+   * PY-R5-01 — THE RECEIVER EXPRESSION OF A MEMBER ATTRIBUTE TEXT (`self.cache["a"].render` ->
+   * `self.cache["a"]`). The member is after the LAST top-level dot (dots inside `()`/`[]`/`{}`
+   * do not split); a text with no dot, or an empty receiver, answers undefined. Regex-free char
+   * scan.
+   */
+  private receiverExpression(fullText: string): string | undefined {
+    let depth = 0
+    let lastDot = -1
+    for (let i = 0; i < fullText.length; i++) {
+      const ch = fullText[i]
+      if (ch === "(" || ch === "[" || ch === "{") depth++
+      else if (ch === ")" || ch === "]" || ch === "}") depth--
+      else if (ch === "." && depth === 0) lastDot = i
+    }
+    if (lastDot <= 0) return undefined
+    const recv = fullText.slice(0, lastDot).trim()
+    return recv.length > 0 ? recv : undefined
+  }
+
+  /**
+   * PY-R5-01 — THE BASE NAME OF A ONE-LEVEL SUBSCRIPT RECEIVER, or undefined.
+   *
+   * `d["k"]` -> `d`; `xs[0]` -> `xs`; `self.cache["a"]` -> `self.cache`; `cls.registry[k]` ->
+   * `cls.registry`. A nested subscript (`d["a"]["b"]`) or a compound base (`foo()[0]`,
+   * `a.b.c[0]`) answers undefined. The index expression is ignored, but the bracket must
+   * MATCH: the scan balances `[]`/`()` from the end, finds the opening `[` that returns the
+   * depth to 0, and takes everything before it. Regex-free.
+   */
+  private subscriptBaseText(receiverText: string): string | undefined {
+    const t = receiverText.trim()
+    if (!t.endsWith("]")) return undefined
+    let depth = 0
+    let open = -1
+    for (let i = t.length - 1; i >= 0; i--) {
+      const ch = t[i]
+      if (ch === "]" || ch === ")") depth++
+      else if (ch === "[" || ch === "(") {
+        depth--
+        if (depth === 0 && ch === "[") { open = i; break }
+      }
+    }
+    if (open <= 0) return undefined
+    const base = t.slice(0, open).trim()
+    if (base.length === 0 || base.endsWith("]")) return undefined
+    // `self.cache` / `cls.registry` are the two attribute bases read; a bare identifier is the
+    // local/parameter form. A longer dotted chain or a call base names no annotated local here.
+    if (base === "self" || base === "cls") return undefined
+    if (base.startsWith("self.") || base.startsWith("cls.")) {
+      const attr = base.slice(base.indexOf(".") + 1)
+      return isPyIdentifier(attr) ? base : undefined
+    }
+    return isPyIdentifier(base) ? base : undefined
+  }
+
+  /** PY-R5-01: the indexed-receiver owner via the ctx closure (kept as a helper so calls and
+   *  member-reads can never disagree about one expression — the same two-sites rule the rest of
+   *  the owner channel follows). */
+  private indexedReceiverOwnerFor(
+    receiverText: string,
+    ctx: PythonContext,
+    enclosingClass: string | undefined,
+    line: number,
+  ): { owner: string; evidence: "annotation-element" } | undefined {
+    if (!ctx.indexedReceiverOwner) return undefined
+    return ctx.indexedReceiverOwner(receiverText, line, enclosingClass)
+  }
+
+  /**
+   * PY-R5-A02 — THE FIELD TYPE OF A STRUCT RECEIVER: `nt.w.render()` where `nt: NT` and
+   * `class NT(NamedTuple): w: Widget`, and `td["w"].render()` where `td: TD` and
+   * `class TD(TypedDict): w: Widget`.
+   *
+   * The receiver expression is `name.field` (NamedTuple attribute form) or `name["key"]`
+   * (TypedDict subscript form). The NAME's own receiver type is the struct class (from the
+   * same `receiverTypeOwner` map that types any parameter/assignment), the struct kind is
+   * checked (`NamedTuple` for the attribute form, `TypedDict` for the subscript form — a
+   * plain class's class-body annotation is still refused, the pinned negative), and the
+   * field's declared type is the owner of the member call. Evidence kind is `field` (the
+   * declared-type class, exactly like the dataclass field owner).
+   */
+  private typedStructReceiverOwner(
+    receiverText: string,
+    ctx: PythonContext,
+    line: number,
+  ): { owner: string; evidence: "field" } | undefined {
+    if (!ctx.typedStructFieldOwner || !ctx.receiverTypeOwner) return undefined
+    const t = receiverText.trim()
+    if (t.length === 0) return undefined
+    // Form B: `name["key"]`
+    if (t.endsWith("]")) {
+      const base = this.subscriptBaseText(t)
+      if (base === undefined || base.startsWith("self.") || base.startsWith("cls.")) return undefined
+      const open = t.lastIndexOf("[")
+      if (open <= 0) return undefined
+      const idxText = t.slice(open + 1, t.length - 1).trim()
+      const key = pyStringLiteralContent(idxText)
+      if (key === null || key.length === 0) return undefined
+      const owner = ctx.receiverTypeOwner(base, line)?.owner
+      if (owner === undefined) return undefined
+      const fieldOwner = ctx.typedStructFieldOwner(owner, key)
+      if (fieldOwner === undefined || fieldOwner.kind !== "typeddict") return undefined
+      return { owner: fieldOwner.owner, evidence: "field" }
+    }
+    // Form A: `name.field`
+    const dot = t.lastIndexOf(".")
+    if (dot <= 0) return undefined
+    const root = t.slice(0, dot).trim()
+    const field = t.slice(dot + 1).trim()
+    if (!isPyIdentifier(root) || !isPyIdentifier(field)) return undefined
+    const owner = ctx.receiverTypeOwner(root, line)?.owner
+    if (owner === undefined) return undefined
+    const fieldOwner = ctx.typedStructFieldOwner(owner, field)
+    if (fieldOwner === undefined || fieldOwner.kind !== "namedtuple") return undefined
+    return { owner: fieldOwner.owner, evidence: "field" }
+  }
+
   private memberOwnerOf(receiverName: string | undefined, enclosingClass: string | undefined): string | undefined {
     if (!enclosingClass || !receiverName) return undefined
     return receiverName === "self" || receiverName === "cls" ? enclosingClass : undefined
@@ -5069,9 +5475,55 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       }
       return false
     }
+    // PY-R5-A02 — A `NamedTuple` / `TypedDict` SUBCLASS DECLARES ITS FIELDS IN THE CLASS BODY.
+    // Python's own typing rules make those annotations the runtime surface: a `NamedTuple`'s
+    // fields ARE its attributes (`nt.w`), and a `TypedDict`'s fields ARE its keys (`td["w"]`).
+    // Both are checked against the file's own import of the typing name (a project class named
+    // `NamedTuple` is not typing's), the same proof the dataclass check uses. Their fields join
+    // the SAME classFieldOwner map, so a member call through the field (`nt.w.render()`,
+    // `td["w"].render()`) carries the field's type as owner — `evidence: "field"`.
+    const isTypedStruct = (def: Node): { kind: "namedtuple" | "typeddict"; key: string } | undefined => {
+      const nameNode = this.findChildByType(def, "identifier")
+      if (!nameNode?.text) return undefined
+      const argsNode = this.findChildByType(def, "argument_list")
+      if (!argsNode) return undefined
+      for (let i = 0; i < argsNode.namedChildCount; i++) {
+        const arg = argsNode.namedChild(i)
+        if (!arg || arg.type === "keyword_argument") continue
+        const leaf = this.baseClassLeaf(arg)
+        if (!leaf) continue
+        const isTypingBase = (n: string): boolean => {
+          if (n === "NamedTuple" || n === "TypedDict") return true
+          if (arg.type === "attribute") {
+            const obj = arg.childForFieldName("object")
+            const attr = arg.childForFieldName("attribute")
+            if (obj?.type === "identifier" && attr?.text === n) {
+              const binding = dataclasses.get(obj.text)
+              return binding?.kind === "module" && binding.endIndex <= def.startIndex
+            }
+          }
+          return false
+        }
+        if (!isTypingBase(leaf)) continue
+        // The typing name must be bound by an EARLIER import of this file.
+        const bound = dataclasses.get(leaf)
+        if (bound === undefined && !isTypingBase(leaf)) continue
+        if (bound !== undefined && bound.endIndex > def.startIndex) continue
+        if (bound === undefined) {
+          // The import map also carries `from typing import NamedTuple` as an item, not a
+          // module — `dataclasses` only records `dataclasses` module/`dataclass` item. Check
+          // the file's typing import bindings for the leaf name.
+          const spec = ctx.moduleImportBindings.get(leaf)
+          if (spec !== "typing" && spec !== "typing_extensions") continue
+        }
+        return { kind: leaf === "NamedTuple" ? "namedtuple" : "typeddict", key: `${nameNode.text}@${def.startPosition.row + 1}` }
+      }
+      return undefined
+    }
     type FieldMap = Map<string, string>
     const byClass = new Map<string, FieldMap>()
     const duplicated = new Map<string, Set<string>>()
+    const structKind = new Map<string, "namedtuple" | "typeddict">()
     const stack: Node[] = [rootNode]
     while (stack.length > 0) {
       const n = stack.pop()!
@@ -5079,7 +5531,9 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (n.type === "class_definition") {
         const nameNode = this.findChildByType(n, "identifier")
         const body = n.childForFieldName("body")
-        if (nameNode?.text && body && isDataclass(n)) {
+        const ds = isDataclass(n)
+        const ts = ds ? undefined : isTypedStruct(n)
+        if (nameNode?.text && body && (ds || ts !== undefined)) {
           const classKey = `${nameNode.text}@${n.startPosition.row + 1}`
           const fields: FieldMap = byClass.get(classKey) ?? new Map<string, string>()
           const dups: Set<string> = duplicated.get(classKey) ?? new Set<string>()
@@ -5097,6 +5551,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
             else fields.set(left.text, owner)
           }
           byClass.set(classKey, fields)
+          if (ts) structKind.set(classKey, ts.kind)
           if (dups.size > 0) duplicated.set(classKey, dups)
         }
       }
@@ -5111,6 +5566,29 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (duplicated.get(classKey)?.has(field)) return undefined
       const owner = byClass.get(classKey)?.get(field)
       return owner ? { owner, evidence: "field" } : undefined
+    }
+    // The struct kind is ALSO published so the TypedDict INDEXED form (`td["w"].render()`)
+    // can find which classes are TypedDicts (a mapping subscript is the value type, not an
+    // element) and the NamedTuple ATTRIBUTE form gets the same field owner a dataclass has.
+    // Keyed by CLASS NAME (the receiver hint carries the name): a name declared MORE THAN ONCE
+    // in this file is a maybe and refuses — the same ambiguity rule every other owner read uses.
+    const structKeysByName = new Map<string, string[]>()
+    for (const [key, kind] of structKind) {
+      const cls = key.slice(0, key.lastIndexOf("@"))
+      const list = structKeysByName.get(cls) ?? []
+      list.push(key)
+      structKeysByName.set(cls, list)
+    }
+    ctx.typedStructFieldOwner = (className: string | undefined, field: string): { owner: string; evidence: "field"; kind: "namedtuple" | "typeddict" } | undefined => {
+      if (!className) return undefined
+      const keys = structKeysByName.get(className)
+      if (!keys || keys.length !== 1) return undefined
+      const classKey = keys[0]!
+      const kind = structKind.get(classKey)
+      if (!kind) return undefined
+      if (duplicated.get(classKey)?.has(field)) return undefined
+      const owner = byClass.get(classKey)?.get(field)
+      return owner ? { owner, evidence: "field", kind } : undefined
     }
   }
 
@@ -5220,6 +5698,27 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       "list", "List", "set", "Set", "frozenset", "FrozenSet", "Sequence", "MutableSequence",
       "Iterable", "Iterator", "Collection", "Deque", "deque", "AbstractSet",
     ])
+    // PY-R4-01: a TYPE ALIAS's value is `list[Widget]` parsed as a `subscript` (not a
+    // `generic_type`, which is the annotation-position wrapper). Read the same
+    // container-of-one-named-type rule from the subscript's children directly:
+    // `subscript -> (head identifier, type argument...)`.
+    if (typeNode.type === "subscript") {
+      const head = typeNode.namedChild(0)
+      const headName = head?.type === "identifier" ? head.text : undefined
+      if (!headName) return undefined
+      const args: Node[] = []
+      for (let i = 1; i < typeNode.namedChildCount; i++) {
+        const c = typeNode.namedChild(i)
+        if (c) args.push(c)
+      }
+      if (headName === "tuple" || headName === "Tuple") {
+        if (args.length === 1) return this.annotationOwnerName(args[0]!)
+        if (args.length === 2 && String(args[1]!.text).trim() === "...") return this.annotationOwnerName(args[0]!)
+        return undefined
+      }
+      if (!CONTAINER_HEADS.has(headName) || args.length !== 1) return undefined
+      return this.annotationOwnerName(args[0]!)
+    }
     if (typeNode.type === "generic_type") {
       const head = typeNode.namedChild(0)
       const headName = head?.type === "identifier" ? head.text : undefined
@@ -5234,6 +5733,86 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       return this.annotationOwnerName(args[0]!)
     }
     return undefined
+  }
+
+  /**
+   * PY-R5-01 — THE VALUE TYPE OF A MAPPING ANNOTATION: `dict[str, Widget]` -> `Widget`,
+   * `Mapping[str, Widget]` / `MutableMapping[K, V]` -> `V`. The receiver of `d["k"].render()`
+   * is the VALUE the mapping holds, and python's own typing rule says `d[k]` has that type.
+   *
+   * REFUSED: a mismatched arity (`dict[Widget]`), a non-class-like value, a union value, and
+   * any mapping-ish head outside the declared set (a bare `dict` carries no key/value types).
+   * The KEY type is required to be present (arity 2) but is NOT consulted: `d[0]` on
+   * `dict[str, Widget]` is a runtime error, not a type fact, so refusing only on shape is
+   * the static reading — the source writes the VALUE type down and the receiver is a value.
+   */
+  private annotationMappingValueOwnerFn(typeNode: Node | null): string | undefined {
+    if (!typeNode) return undefined
+    if (typeNode.type === "type") {
+      const inner = typeNode.namedChild(0)
+      return inner ? this.annotationMappingValueOwnerFn(inner) : undefined
+    }
+    const MAPPING_HEADS = new Set([
+      "dict", "Dict", "Mapping", "MutableMapping", "DefaultDict", "OrderedDict", "ChainMap",
+      "MappingProxyType", "Counter",
+    ])
+    const argsOf = (m: Node): Node[] => {
+      const args: Node[] = []
+      for (let i = 1; i < m.namedChildCount; i++) {
+        const p = m.namedChild(i)
+        if (!p) continue
+        if (p.type === "type_parameter") {
+          for (let j = 0; j < p.namedChildCount; j++) {
+            const c = p.namedChild(j)
+            if (c) args.push(c)
+          }
+        } else args.push(p)
+      }
+      return args
+    }
+    const read = (headName: string | undefined, args: Node[]): string | undefined => {
+      if (!headName || !MAPPING_HEADS.has(headName)) return undefined
+      if (args.length !== 2) return undefined
+      const value = this.annotationOwnerName(args[1]!)
+      return value !== undefined ? value : undefined
+    }
+    if (typeNode.type === "subscript") {
+      const head = typeNode.namedChild(0)
+      const headName = head?.type === "identifier" ? head.text : undefined
+      const args: Node[] = []
+      for (let i = 1; i < typeNode.namedChildCount; i++) {
+        const c = typeNode.namedChild(i)
+        if (c) args.push(c)
+      }
+      // The last type argument is the VALUE type; the subscript spelling puts a single
+      // `type_parameter`/`type` wrapper around the args in some grammars.
+      if (args.length === 1 && args[0]!.type === "tuple") {
+        const inner: Node[] = []
+        for (let i = 0; i < args[0]!.namedChildCount; i++) {
+          const c = args[0]!.namedChild(i)
+          if (c) inner.push(c)
+        }
+        return read(headName, inner)
+      }
+      return read(headName, args)
+    }
+    if (typeNode.type === "generic_type") {
+      const head = typeNode.namedChild(0)
+      const headName = head?.type === "identifier" ? head.text : undefined
+      return read(headName, argsOf(typeNode))
+    }
+    return undefined
+  }
+
+  /**
+   * PY-R5-01 — THE ELEMENT TYPE OF AN INDEXED RECEIVER: `xs[0]` where `xs: list[Widget]`.
+   * The receiver of `xs[0].render()` is the element, and python's typing rule says indexing a
+   * sequence has the element type. The head reader is the container one; this returns the
+   * class-like element of a sequence annotation, refusing mappings (a subscript of a dict is
+   * the mapping VALUE, read by `annotationMappingValueOwnerFn`, not an element).
+   */
+  private annotationIndexElementOwnerFn(typeNode: Node | null): string | undefined {
+    return this.annotationElementOwnerFn(typeNode)
   }
 
   private memberOwnerInfo(
@@ -6077,9 +6656,202 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (ctx.declaredTypes.has(name)) return true
       return index?.complete === true && index.typeKinds?.get(name) === "class"
     }
+    /**
+     * MODULE-LEVEL TYPE ALIASES (PY-R4-01): `OrderList = list[Order]` (and PEP 695
+     * `type OrderList = list[Order]`) names a type expression under a short name. The
+     * annotation `items: OrderList` is then the same static statement as
+     * `items: list[Order]` — the alias is resolved to its written VALUE so the existing
+     * readers answer correctly. Only a module-level `NAME = <type expression>` whose RHS
+     * is itself a pure type expression (identifier / dotted / generic / union / `|`)
+     * qualifies; a runtime assignment (`X = make_thing()`) is NOT an alias. A name
+     * assigned more than once at module level is a maybe and is dropped.
+     */
+    const typeAliases = new Map<string, Node>()
+    {
+      const aliasCount = new Map<string, number>()
+      const isTypeExpr = (n: Node | null | undefined): boolean => {
+        if (!n) return false
+        let v: Node = n
+        if (v.type === "type") {
+          const inner = v.namedChild(0)
+          if (!inner) return false
+          v = inner
+        }
+        if (v.type === "identifier" || v.type === "string" || v.type === "none") return true
+        if (v.type === "dotted_name") return true
+        if (v.type === "attribute") return true
+        if (v.type === "subscript") return v.namedChildCount >= 1 && isTypeExpr(v.namedChild(0))
+        if (v.type === "generic_type") return isTypeExpr(v.namedChild(0))
+        if (v.type === "union_type" || v.type === "binary_operator") {
+          for (let i = 0; i < v.namedChildCount; i++) if (!isTypeExpr(v.namedChild(i))) return false
+          return true
+        }
+        if (v.type === "parenthesized_expression") return isTypeExpr(v.namedChild(0))
+        return false
+      }
+      for (let si = 0; si < rootNode.namedChildCount; si++) {
+        const stmt = rootNode.namedChild(si)
+        if (!stmt) continue
+        const a = stmt.type === "expression_statement" ? stmt.namedChild(0) : stmt
+        if (a?.type === "assignment") {
+          const left = a.childForFieldName("left")
+          const right = a.childForFieldName("right")
+          if (left?.type === "identifier" && left.text && isTypeExpr(right)) {
+            aliasCount.set(left.text, (aliasCount.get(left.text) ?? 0) + 1)
+            if (!typeAliases.has(left.text)) typeAliases.set(left.text, right!)
+          }
+          continue
+        }
+        // PEP 695 `type OrderList = list[Order]` (a `type_alias_statement`).
+        if (a?.type === "type_alias_statement") {
+          const left = a.namedChild(0)
+          let value: Node | null = null
+          for (let i = a.namedChildCount - 1; i >= 0; i--) {
+            const c = a.namedChild(i)
+            if (c && c.type === "type") { value = c; break }
+          }
+          if (left?.type === "identifier" && left.text && value && isTypeExpr(value)) {
+            aliasCount.set(left.text, (aliasCount.get(left.text) ?? 0) + 1)
+            if (!typeAliases.has(left.text)) typeAliases.set(left.text, value)
+          }
+        }
+      }
+      for (const [nm, count] of aliasCount) if (count > 1) typeAliases.delete(nm)
+    }
+    const resolveAliasNode = (typeNode: Node | null): Node | undefined => {
+      if (!typeNode) return undefined
+      const inner = typeNode.type === "type" ? typeNode.namedChild(0) : typeNode
+      if (!inner) return undefined
+      if (inner.type === "identifier" && typeAliases.has(inner.text)) return typeAliases.get(inner.text)
+      return undefined
+    }
+    // AN ALIAS NAME IS NOT A CLASS: `Alias = list[Order]` read by `annotationOwnerName`
+    // returns the STRING `Alias`, which is not class-like. So the alias is resolved FIRST
+    // (when the type node IS an alias name); a non-alias read falls straight through.
+    const ownerOfType = (typeNode: Node | null): string | undefined => {
+      const viaAlias = resolveAliasNode(typeNode)
+      if (viaAlias !== undefined) {
+        const resolved = this.annotationOwnerName(viaAlias)
+        if (resolved !== undefined) return resolved
+      }
+      return this.annotationOwnerName(typeNode)
+    }
+    const elementOfType = (typeNode: Node | null): string | undefined => {
+      const viaAlias = resolveAliasNode(typeNode)
+      if (viaAlias !== undefined) {
+        const resolved = this.annotationElementOwnerFn(viaAlias)
+        if (resolved !== undefined) return resolved
+      }
+      return this.annotationElementOwnerFn(typeNode)
+    }
+    /**
+     * `w = cast(Widget, raw)` / `w = typing.cast("Widget", raw)` (PY-R4-01): the first
+     * argument of a `typing.cast` call states the receiver's type, exactly as an
+     * annotation does. The callee must be PROVEN to be typing's `cast` — the file's own
+     * import binding, the same proof `typingCalleeName` uses for the reference type walk —
+     * so a project function named `cast` proves nothing.
+     */
+    const castOwner = (value: Node | null): string | undefined => {
+      if (!value) return undefined
+      let v: Node = value
+      if (v.type === "await") {
+        const inner = v.namedChild(0)
+        if (!inner) return undefined
+        v = inner
+      }
+      if (v.type !== "call") return undefined
+      const fn = v.childForFieldName("function") ?? v.namedChild(0)
+      if (!fn) return undefined
+      if (this.typingCalleeName(fn, ctx) !== "cast") return undefined
+      const args = v.childForFieldName("arguments") ?? v.namedChild(1)
+      if (!args) return undefined
+      const first = args.namedChild(0)
+      if (!first || first.type === "keyword_argument") return undefined
+      return ownerOfType(first)
+    }
     type Hint = { owner: string; evidence: "annotation" | "assignment" | "annotation-element" | "return-annotation" }
-    type Scope = { startLine: number; endLine: number; hints: Map<string, Hint> }
+    type Scope = { startLine: number; endLine: number; hints: Map<string, Hint>; indexed: Map<string, string>; narrowed: Array<{ name: string; owner: string; startLine: number; endLine: number }> }
     const scopes: Scope[] = []
+    /**
+     * PY-R4-02: the element type of an ANNOTATED SELF ATTRIBUTE (`self.orders: list[Order]`),
+     * keyed `${enclosingClass}.${field}`. This types the loop ELEMENT of `for o in self.orders`
+     * only — the attribute's own member access (`self.orders.append`) keeps no owner, which is
+     * the pinned negative of the owner channel.
+     */
+    const selfAttrElement = new Map<string, string>()
+    /**
+     * PY-R5-01: the element/value owner of an annotated SELF container attribute, keyed
+     * `${Class}.${field}` (`self.cache: dict[str, Widget]` -> Widget, `self.items: list[Widget]`
+     * -> Widget). Read for an INDEXED receiver `self.cache["a"]`; the attribute's own member
+     * access (`self.cache.get`) stays unowned, the pinned negative.
+     */
+    const selfAttrIndexed = new Map<string, string>()
+    // Scan EVERY `self.<field>: <container>` annotation in the file first (any method), keyed
+    // `Class.field` by the enclosing class — an attribute annotated in `__init__` is read in
+    // every method of the same class.
+    {
+      const scanSelf = (n: Node, cls: string | undefined): void => {
+        if (n.type === "function_definition") {
+          const nm = n.childForFieldName("name")?.text ?? ""
+          if (nm) {
+            const body = n.childForFieldName("body") ?? this.findChildByType(n, "block")
+            const visitBody = (m: Node): void => {
+              if (m.type === "function_definition" || m.type === "lambda" || m.type === "class_definition") return
+              if (m.type === "assignment") {
+                const lhs = m.childForFieldName("left")
+                const annType = m.childForFieldName("type")
+                if (lhs?.type === "attribute" && annType && cls) {
+                  const obj = lhs.childForFieldName("object") ?? lhs.namedChild(0)
+                  const attr = lhs.childForFieldName("attribute") ?? lhs.namedChild(lhs.namedChildCount - 1)
+                  if (obj?.type === "identifier" && (obj.text === "self" || obj.text === "cls") && attr?.text) {
+                    const el = this.annotationElementOwnerFn(annType)
+                    if (el !== undefined && classLike(el)) selfAttrElement.set(`${cls}.${attr.text}`, el)
+                    // An INDEXED receiver `self.cache["a"]` / `self.items[0]` takes the mapping
+                    // VALUE or the sequence ELEMENT — both are the one "indexable" fact.
+                    const mapped = this.annotationMappingValueOwnerFn(annType)
+                    const indexedOwner = el ?? mapped
+                    if (indexedOwner !== undefined && classLike(indexedOwner)) selfAttrIndexed.set(`${cls}.${attr.text}`, indexedOwner)
+                  }
+                }
+              }
+              for (let i = 0; i < m.namedChildCount; i++) {
+                const c = m.namedChild(i)
+                if (c) visitBody(c)
+              }
+            }
+            if (body) visitBody(body)
+          }
+        }
+        let nextCls = cls
+        if (n.type === "class_definition") {
+          nextCls = n.childForFieldName("name")?.text ?? cls
+          // CLASS-BODY ANNOTATED ATTRIBUTE: `class Service: items: list[Order]` names the same
+          // container element for every `for o in self.items:` in the class.
+          const cbody = n.childForFieldName("body")
+          if (cbody && nextCls) {
+            for (let i = 0; i < cbody.namedChildCount; i++) {
+              const st = cbody.namedChild(i)
+              if (!st) continue
+              const a = st.type === "expression_statement" ? st.namedChild(0) : st
+              if (a?.type !== "assignment") continue
+              const left = a.childForFieldName("left")
+              const annType = a.childForFieldName("type")
+              if (left?.type !== "identifier" || !left.text || !annType) continue
+              const el = this.annotationElementOwnerFn(annType)
+              if (el !== undefined && classLike(el)) selfAttrElement.set(`${nextCls}.${left.text}`, el)
+              const mapped = this.annotationMappingValueOwnerFn(annType)
+              const indexedOwner = el ?? mapped
+              if (indexedOwner !== undefined && classLike(indexedOwner)) selfAttrIndexed.set(`${nextCls}.${left.text}`, indexedOwner)
+            }
+          }
+        }
+        for (let i = 0; i < n.namedChildCount; i++) {
+          const c = n.namedChild(i)
+          if (c) scanSelf(c, nextCls)
+        }
+      }
+      scanSelf(rootNode, undefined)
+    }
 
     /**
      * THE CLASS AN ANNOTATION NAMES, when it names exactly ONE — or undefined.
@@ -6148,14 +6920,14 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         if (!headName) return undefined
         const args = genericArgs(typeNode)
         if (headName === "tuple" || headName === "Tuple") {
-          if (args.length === 1) return this.annotationOwnerName(args[0]!)
+          if (args.length === 1) return ownerOfType(args[0]!)
           // the variadic spelling: the trailing `...` arrives as a `type` node whose text IS
           // "...", not an `ellipsis` node (probed on the pinned wasm)
-          if (args.length === 2 && String(args[1]!.text).trim() === "...") return this.annotationOwnerName(args[0]!)
+          if (args.length === 2 && String(args[1]!.text).trim() === "...") return ownerOfType(args[0]!)
           return undefined
         }
         if (!CONTAINER_HEADS.has(headName) || args.length !== 1) return undefined
-        return this.annotationOwnerName(args[0]!)
+        return ownerOfType(args[0]!)
       }
       return undefined
     }
@@ -6211,8 +6983,13 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
      * scope — the module is unread, so its return is not known here.
      */
     const returnOwnerByKey = new Map<string, string>()
+    const returnElementByKey = new Map<string, string>()
     {
-      const ambiguous = new Set<string>()
+      // ONE pass fills both return-annotation maps (PY-R4-06 perf): the owner map and the
+      // container-ELEMENT map read the same `function_definition` return annotations, so the
+      // two walks this code used to run over the whole tree are one.
+      const ambiguousOwner = new Set<string>()
+      const ambiguousElement = new Set<string>()
       const defCount = new Map<string, number>()
       const visit = (n: Node, enclosing: string | undefined): void => {
         if (n.type === "function_definition") {
@@ -6221,56 +6998,19 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
           if (nm?.text) {
             const key = enclosing ? `${enclosing}.${nm.text}` : nm.text
             defCount.set(key, (defCount.get(key) ?? 0) + 1)
-            const owner = this.annotationOwnerName(rt)
+            const owner = ownerOfType(rt)
             if (!rt || !owner || !classLike(owner)) {
-              ambiguous.add(key)
+              ambiguousOwner.add(key)
             } else if (returnOwnerByKey.has(key) && returnOwnerByKey.get(key) !== owner) {
-              ambiguous.add(key)
+              ambiguousOwner.add(key)
             } else {
               returnOwnerByKey.set(key, owner)
             }
-          }
-        }
-        let nextEnclosing = enclosing
-        if (n.type === "class_definition") {
-          const cn = n.childForFieldName("name")
-          nextEnclosing = cn?.text ?? enclosing
-        }
-        for (let i = 0; i < n.namedChildCount; i++) {
-          const c = n.namedChild(i)
-          if (c) visit(c, nextEnclosing)
-        }
-      }
-      visit(rootNode, undefined)
-      // ANY key declared more than once is a maybe even when every def agrees: a decorator or
-      // condition could pick either body, and the annotation is a claim about one of them.
-      for (const [key, count] of defCount) if (count > 1) ambiguous.add(key)
-      for (const key of ambiguous) returnOwnerByKey.delete(key)
-    }
-
-    /**
-     * THE ELEMENT TYPE OF AN ANNOTATED CONTAINER RETURN — `def widgets() -> list[Widget]:` says a
-     * `for w in widgets():` binds `w` to Widget, the same static fact `xs: list[Widget]` gives the
-     * loop over a parameter. Keyed like `returnOwnerByKey` (bare function name / `Class.method`),
-     * and only a container whose element is ONE class-like type (`list[Widget]`,
-     * `tuple[Widget, ...]`) qualifies — a dict, an unparameterised list or a union proves nothing.
-     */
-    const returnElementByKey = new Map<string, string>()
-    {
-      const ambiguous = new Set<string>()
-      const defCount = new Map<string, number>()
-      const visit = (n: Node, enclosing: string | undefined): void => {
-        if (n.type === "function_definition") {
-          const nm = n.childForFieldName("name")
-          const rt = n.childForFieldName("return_type")
-          if (nm?.text) {
-            const key = enclosing ? `${enclosing}.${nm.text}` : nm.text
-            defCount.set(key, (defCount.get(key) ?? 0) + 1)
-            const el = this.annotationElementOwnerFn(rt)
+            const el = elementOfType(rt)
             if (!rt || !el || !classLike(el)) {
-              ambiguous.add(key)
+              ambiguousElement.add(key)
             } else if (returnElementByKey.has(key) && returnElementByKey.get(key) !== el) {
-              ambiguous.add(key)
+              ambiguousElement.add(key)
             } else {
               returnElementByKey.set(key, el)
             }
@@ -6287,9 +7027,15 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         }
       }
       visit(rootNode, undefined)
-      for (const [key, count] of defCount) if (count > 1) ambiguous.add(key)
-      for (const key of ambiguous) returnElementByKey.delete(key)
+      // ANY key declared more than once is a maybe even when every def agrees: a decorator or
+      // condition could pick either body, and the annotation is a claim about one of them.
+      for (const [key, count] of defCount) {
+        if (count > 1) { ambiguousOwner.add(key); ambiguousElement.add(key) }
+      }
+      for (const key of ambiguousOwner) returnOwnerByKey.delete(key)
+      for (const key of ambiguousElement) returnElementByKey.delete(key)
     }
+    ctx.returnAnnotationOwner = returnOwnerByKey
 
     /**
      * THE FUNCTION-OR-METHOD KEY of a receiver CALL — the one key both return-annotation maps are
@@ -6334,7 +7080,25 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
 
     /** Bindings of one lexical body, with the single-binding guard applied at the end. */
-    const collectBody = (body: Node | null, parameters: Node | null, enclosingClass?: string): Map<string, Hint> => {
+    /**
+     * The INDEXED-RECEIVER map for one body: `d: dict[str, Widget]` -> `d` -> Widget, and
+     * `xs: list[Widget]` -> `xs` -> Widget (PY-R5-01). Separate from the `hints` map because a
+     * container name is NOT a class-like receiver (`d.render()` must stay unowned) — only a
+     * SUBSCRIPT of it yields the value/element type. Refused: an unparameterised container, a
+     * union, a nested container (`list[list[W]]` -> no single class), a mapping value that is a
+     * union. `elementOrValue` covers both a sequence element and a mapping value.
+     */
+    const containerIndexedOwner = (typeNode: Node | null): string | undefined => {
+      const el = elementOfType(typeNode)
+      if (el !== undefined) return el
+      const viaAlias = resolveAliasNode(typeNode)
+      if (viaAlias !== undefined) {
+        const mapped = this.annotationMappingValueOwnerFn(viaAlias)
+        if (mapped !== undefined) return mapped
+      }
+      return this.annotationMappingValueOwnerFn(typeNode)
+    }
+    const collectBody = (body: Node | null, parameters: Node | null, enclosingClass?: string): { hints: Map<string, Hint>; indexed: Map<string, string>; narrowed: Array<{ name: string; owner: string; startLine: number; endLine: number }> } => {
       const seen = new Map<string, { count: number; owner?: string; evidence?: "annotation" | "assignment" | "return-annotation" }>()
       const bump = (name: string, owner?: string, evidence?: "annotation" | "assignment" | "return-annotation") => {
         if (name === "") return
@@ -6354,7 +7118,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
           if (p.type === "typed_parameter" || p.type === "typed_default_parameter") {
             const nameNode = p.childForFieldName("name") ?? this.findChildByType(p, "identifier")
             const typeNode = p.childForFieldName("type") ?? this.findChildByType(p, "type")
-            const owner = this.annotationOwnerName(typeNode)
+            const owner = ownerOfType(typeNode)
             if (nameNode) bump(nameNode.text, owner && classLike(owner) ? owner : undefined, "annotation")
             continue
           }
@@ -6374,18 +7138,28 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         // name entirely.
         if (n.type === "function_definition" || n.type === "lambda" || n.type === "class_definition") return
         if (n.type === "assignment") {
+          // AN ANNOTATED ASSIGNMENT TO A SELF ATTRIBUTE (`self.orders: list[Order] = []`)
+          // states a container element type for a later `for o in self.orders:` loop
+          // (PY-R4-02). This only types the loop ELEMENT, never the attribute's own member
+          // access — `self.orders.append` keeps NO owner (pinned). Recorded separately from
+          // the identifier-binding map because `self.x` is not a local name.
           // AN ANNOTATED ASSIGNMENT STATES THE TYPE IN THE SOURCE: `z: Foo = make()` proves the
           // receiver as squarely as a parameter annotation does, so it is ANNOTATION evidence and
           // it outranks the constructor reading of the right-hand side (which may be a factory
           // call whose return type is written nowhere). Only when there is no usable annotation
           // does the `x = Foo(...)` constructor path decide.
-          const annotated = this.annotationOwnerName(n.childForFieldName("type"))
+          const annotated = ownerOfType(n.childForFieldName("type"))
           if (annotated !== undefined && classLike(annotated)) {
             for (const t of this.patternTargetNodes(n.childForFieldName("left"))) bump(t.text, annotated, "annotation")
           } else {
             const ctorOwner = constructorOwner(n.childForFieldName("right"))
-            const owner = ctorOwner ?? callReturnOwner(n.childForFieldName("right"), enclosingClass)
-            const evidence: "assignment" | "return-annotation" = ctorOwner !== undefined ? "assignment" : "return-annotation"
+            const cast = ctorOwner === undefined ? castOwner(n.childForFieldName("right")) : undefined
+            const owner = ctorOwner ?? cast ?? callReturnOwner(n.childForFieldName("right"), enclosingClass)
+            // `cast(Widget, x)` states a type the way an annotation does — the existing
+            // `annotation` evidence kind, not `return-annotation` (which is about a callee's
+            // return type).
+            const evidence: "assignment" | "annotation" | "return-annotation" =
+              ctorOwner !== undefined ? "assignment" : cast !== undefined ? "annotation" : "return-annotation"
             for (const t of this.patternTargetNodes(n.childForFieldName("left"))) bump(t.text, owner, evidence)
           }
         } else if (n.type === "augmented_assignment") {
@@ -6397,7 +7171,8 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
           // `(w := get_widget())` with `-> Widget` makes `w` a Widget receiver.
           if (nameNode?.type === "identifier") {
             const ctor = constructorOwner(value)
-            const owner = ctor ?? callReturnOwner(value, enclosingClass)
+            const cast = ctor === undefined ? castOwner(value) : undefined
+            const owner = ctor ?? cast ?? callReturnOwner(value, enclosingClass)
             if (owner !== undefined) bump(nameNode.text, owner, ctor !== undefined ? "assignment" : "return-annotation")
             else bump(nameNode.text)
           }
@@ -6449,6 +7224,45 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         if (e.count === 1 && e.owner !== undefined && e.evidence !== undefined) hints.set(name, { owner: e.owner, evidence: e.evidence })
       }
 
+      // ── INDEXED-RECEIVER TYPING (`d["k"].render()` / `xs[0].render()`) ───────────────────────
+      // The subscript receiver's base name is annotated as a mapping or sequence; python's typing
+      // rule gives the index expression the VALUE/ELEMENT type. Only a name that is bound once
+      // and carries a single-class container qualifies (a rebinding name is a maybe).
+      const indexed = new Map<string, string>()
+      {
+        const noteIndexed = (name: string, typeNode: Node | null): void => {
+          if (name === "") return
+          const el = containerIndexedOwner(typeNode)
+          if (el !== undefined && classLike(el)) indexed.set(name, el)
+        }
+        if (parameters) {
+          for (let i = 0; i < parameters.namedChildCount; i++) {
+            const p = parameters.namedChild(i)
+            if (!p || (p.type !== "typed_parameter" && p.type !== "typed_default_parameter")) continue
+            const nameNode = p.childForFieldName("name") ?? this.findChildByType(p, "identifier")
+            const typeNode = p.childForFieldName("type") ?? this.findChildByType(p, "type")
+            if (nameNode?.type === "identifier") noteIndexed(nameNode.text, typeNode)
+          }
+        }
+        const noteIndexedFromBody = (n: Node): void => {
+          if (n.type === "function_definition" || n.type === "lambda" || n.type === "class_definition") return
+          if (n.type === "assignment") {
+            const typeNode = n.childForFieldName("type")
+            if (typeNode) {
+              for (const t of this.patternTargetNodes(n.childForFieldName("left"))) noteIndexed(t.text, typeNode)
+            }
+          }
+          for (let i = 0; i < n.namedChildCount; i++) {
+            const c = n.namedChild(i)
+            if (c) noteIndexedFromBody(c)
+          }
+        }
+        if (body) noteIndexedFromBody(body)
+        // A name bound more than once is a maybe: drop it, the same rule the hints map uses.
+        for (const [name, e] of seen) {
+          if (e.count > 1) indexed.delete(name)
+        }
+      }
       // ── CONTAINER-ELEMENT TYPING (`for x in xs:` where `xs: list[Widget]`) ──────────────────
       // The static proof is the annotation ON THE ITERABLE, and the language's rule for a `for`
       // target is that it binds the element. Collected as a SEPARATE map first (iterables can be
@@ -6458,7 +7272,9 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       // two events and stays untyped, exactly like every other maybe.
       const elementOf = new Map<string, string>()
       const noteElement = (name: string, typeNode: Node | null): void => {
-        const el = annotationElementOwner(typeNode)
+        // Alias-aware: `xs: OrderList` with `OrderList = list[Order]` is the same statement
+        // as `xs: list[Order]` (PY-R4-01).
+        const el = elementOfType(typeNode) ?? annotationElementOwner(typeNode)
         if (name !== "" && el !== undefined && classLike(el)) elementOf.set(name, el)
       }
       if (parameters) {
@@ -6486,7 +7302,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (body) noteElementsFromBody(body)
       // The loop-element pass runs whenever the body exists: a `for w in widgets()` loop needs
       // the call-return element map even when NO container-annotated name lives in this scope.
-      if ((elementOf.size > 0 || returnElementByKey.size > 0) && body) {
+      if ((elementOf.size > 0 || returnElementByKey.size > 0 || selfAttrElement.size > 0) && body) {
         const addLoopElements = (n: Node): void => {
           if (n.type === "function_definition" || n.type === "lambda" || n.type === "class_definition") return
           if (n.type === "for_statement") {
@@ -6500,6 +7316,16 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
               let el: string | undefined
               if (right?.type === "identifier") el = elementOf.get(right.text)
               else if (right?.type === "call") el = callReturnElementOwner(right, enclosingClass)
+              else if (right?.type === "attribute") {
+                // `for o in self.orders:` where `self.orders: list[Order]` was annotated in this
+                // method (PY-R4-02). Only the `self.<field>` spelling, and only when the field's
+                // annotated container was seen in THIS body's own class.
+                const obj = right.namedChild(0)
+                const attr = right.namedChild(right.namedChildCount - 1)
+                if (obj?.type === "identifier" && (obj.text === "self" || obj.text === "cls") && attr?.text) {
+                  el = selfAttrElement.get(`${enclosingClass ?? ""}.${attr.text}`)
+                }
+              }
               if (el !== undefined) {
                 // ONE target identifier, ONE binding event: `for a, b in xs` has two targets whose
                 // elements the annotation does not distinguish, so it is refused rather than shared.
@@ -6514,6 +7340,34 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
               }
             }
           }
+          // COMPREHENSION ELEMENT TYPING (PY-R4-02): `[w.render() for w in xs]` binds `w` to
+          // the element type of `xs` exactly as a `for` statement does, and the comprehension
+          // target is a local of the comprehension scope (never a member). The target is read
+          // from the `for_in_clause`'s `left`; the owner is the same annotation-derived element.
+          if (n.type === "for_in_clause" && n.parent && (n.parent.type === "list_comprehension" || n.parent.type === "set_comprehension" ||
+              n.parent.type === "dictionary_comprehension" || n.parent.type === "generator_expression")) {
+            const right = n.childForFieldName("right") ?? n.namedChild(n.namedChildCount - 1)
+            const left = n.childForFieldName("left") ?? n.namedChild(0)
+            let el: string | undefined
+            if (right?.type === "identifier") el = elementOf.get(right.text)
+            else if (right?.type === "call") el = callReturnElementOwner(right, enclosingClass)
+            else if (right?.type === "attribute") {
+              const obj = right.namedChild(0)
+              const attr = right.namedChild(right.namedChildCount - 1)
+              if (obj?.type === "identifier" && (obj.text === "self" || obj.text === "cls") && attr?.text) {
+                el = selfAttrElement.get(`${enclosingClass ?? ""}.${attr.text}`)
+              }
+            }
+            if (el !== undefined && left) {
+              const targets = this.patternTargetNodes(left)
+              if (targets.length === 1) {
+                const t0 = targets[0]!
+                if (t0.type === "identifier" && !hints.has(t0.text)) {
+                  hints.set(t0.text, { owner: el, evidence: "annotation-element" })
+                }
+              }
+            }
+          }
           for (let i = 0; i < n.namedChildCount; i++) {
             const c = n.namedChild(i)
             if (c) addLoopElements(c)
@@ -6521,7 +7375,149 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         }
         addLoopElements(body)
       }
-      return hints
+      // ── `isinstance` NARROWING WITHIN THIS BODY (PY-R5-A03) ─────────────────────────────────
+      // A runtime type guard PROVES the type for the region it governs, statically:
+      //   - NEGATIVE guard: `if not isinstance(x, Foo): return/raise/continue/break` — the
+      //     statement after the `if` therefore has x: Foo for the REST OF THE BODY;
+      //   - `assert isinstance(x, Foo)` — the rest of the body (after the assert) has x: Foo;
+      //   - POSITIVE branch: `if isinstance(x, Foo): <block>` — INSIDE that block only, x: Foo.
+      // The guard's second argument must be ONE in-file class-like name (a tuple of classes or a
+      // non-class proves no single owner); the guarded name must be a parameter or local already
+      // bound in this body (a global would be a different proof); a name REBOUND anywhere in the
+      // body is a maybe and the narrowing is dropped for it. The narrowed region is a line range,
+      // checked in `receiverTypeOwner` before the ordinary hints (a guard is fresh evidence for
+      // the region it governs; it does not apply outside it).
+      const narrowed: Array<{ name: string; owner: string; startLine: number; endLine: number }> = []
+      {
+        const bodyEndLine = body ? body.endPosition.row + 1 : 0
+        const bodyStartLine = body ? body.startPosition.row + 1 : 0
+        // `isinstance(name, Foo)` -> { name, owner } with ONE class-like owner, or undefined.
+        const isinstanceOf = (n: Node): { name: string; owner: string } | undefined => {
+          if (n.type !== "call") return undefined
+          const fn = n.childForFieldName("function") ?? n.namedChild(0)
+          if (!fn || fn.type !== "identifier" || fn.text !== "isinstance") return undefined
+          const args = n.childForFieldName("arguments") ?? n.namedChild(1)
+          if (!args || args.namedChildCount !== 2) return undefined
+          const first = args.namedChild(0)
+          const second = args.namedChild(1)
+          if (!first || first.type !== "identifier" || !second) return undefined
+          // The class expression must be ONE identifier naming an in-file class-like type.
+          let clsNode: Node | null = second
+          if (clsNode.type === "type") clsNode = clsNode.namedChild(0)
+          if (!clsNode || clsNode.type !== "identifier") return undefined
+          const owner = clsNode.text
+          if (!classLike(owner)) return undefined
+          return { name: first.text, owner }
+        }
+        const stmtsOf = (b: Node): Node[] => {
+          const out: Node[] = []
+          for (let i = 0; i < b.namedChildCount; i++) {
+            const c = b.namedChild(i)
+            if (c) out.push(c)
+          }
+          return out
+        }
+        const collectNarrowed = (n: Node): void => {
+          if (n.type === "function_definition" || n.type === "lambda" || n.type === "class_definition") return
+          if (n.type === "if_statement") {
+            const cond = n.childForFieldName("condition")
+            const cons = n.childForFieldName("consequence")
+            const alt = n.childForFieldName("alternative")
+            // POSITIVE: `if isinstance(x, Foo): <cons>` — narrowed inside cons.
+            const pos = cond ? isinstanceOf(cond) : undefined
+            if (pos && cons) {
+              narrowed.push({ name: pos.name, owner: pos.owner, startLine: cons.startPosition.row + 1, endLine: cons.endPosition.row + 1 })
+            }
+            // NEGATIVE: `if not isinstance(x, Foo): return` — narrowed for the rest of the body.
+            if (cond && cond.type === "not_operator" && cons) {
+              const inner = cond.namedChild(0)
+              const neg = inner ? isinstanceOf(inner) : undefined
+              const exits = ((): boolean => {
+                for (const st of stmtsOf(cons)) {
+                  if (st.type === "return_statement" || st.type === "raise_statement" || st.type === "break_statement" || st.type === "continue_statement") return true
+                }
+                return false
+              })()
+              if (neg && exits) {
+                narrowed.push({ name: neg.name, owner: neg.owner, startLine: n.endPosition.row + 2, endLine: bodyEndLine })
+              }
+            }
+            // The negative guard's ALTERNATIVE (`else`) also has the narrowed name.
+            if (cond && cond.type === "not_operator" && alt) {
+              const inner = cond.namedChild(0)
+              const neg = inner ? isinstanceOf(inner) : undefined
+              if (neg) narrowed.push({ name: neg.name, owner: neg.owner, startLine: alt.startPosition.row + 1, endLine: alt.endPosition.row + 1 })
+            }
+          }
+          // `assert isinstance(x, Foo)` — the rest of the body after this statement.
+          if (n.type === "assert_statement") {
+            const first = n.namedChild(0)
+            const asrt = first ? isinstanceOf(first) : undefined
+            if (asrt) narrowed.push({ name: asrt.name, owner: asrt.owner, startLine: n.endPosition.row + 2, endLine: bodyEndLine })
+          }
+          // `assert_type(x, Foo)` (typing, PY-R5-A07) — a written type ASSERTION: the call is a
+          // runtime no-op that exists to state the type, so the rest of the body after it has
+          // x: Foo. The callee must be PROVEN to be typing's `assert_type` from the file's own
+          // import binding (a project function named `assert_type` proves nothing), and the
+          // second argument must be ONE in-file class-like name (a tuple/union proves no single
+          // owner). The argument's name must be bound in this body (a module global is a
+          // different proof) and not rebound.
+          if (n.type === "expression_statement") {
+            const call = n.namedChild(0)
+            if (call?.type === "call") {
+              const fn = call.childForFieldName("function") ?? call.namedChild(0)
+              const args = call.childForFieldName("arguments") ?? call.namedChild(1)
+              let isAssertType = false
+              if (fn && args && args.namedChildCount === 2) {
+                if (fn.type === "identifier") {
+                  const spec = ctx.moduleImportBindings.get(fn.text)
+                  isAssertType = fn.text === "assert_type" && (spec === "typing" || spec === "typing_extensions")
+                } else if (fn.type === "attribute") {
+                  const obj = fn.childForFieldName("object") ?? fn.namedChild(0)
+                  const attr = fn.childForFieldName("attribute") ?? fn.namedChild(fn.namedChildCount - 1)
+                  if (obj?.type === "identifier" && attr?.text === "assert_type") {
+                    const spec = ctx.moduleImportBindings.get(obj.text)
+                    isAssertType = spec === "typing" || spec === "typing_extensions"
+                  }
+                }
+              }
+              if (isAssertType) {
+                const first = args!.namedChild(0)
+                const second = args!.namedChild(1)
+                if (first?.type === "identifier" && second) {
+                  let clsNode: Node | null = second
+                  if (clsNode.type === "type") clsNode = clsNode.namedChild(0)
+                  if (clsNode?.type === "identifier" && classLike(clsNode.text)) {
+                    narrowed.push({ name: first.text, owner: clsNode.text, startLine: n.endPosition.row + 2, endLine: bodyEndLine })
+                  }
+                }
+              }
+            }
+          }
+          for (let i = 0; i < n.namedChildCount; i++) {
+            const c = n.namedChild(i)
+            if (c) collectNarrowed(c)
+          }
+        }
+        if (body) collectNarrowed(body)
+        // A name REBOUND (more than one binding event) is a maybe; drop its narrowings. Also a
+        // narrowing referring to a name NOT bound in this body (module global) is not this proof.
+        for (const [name, e] of seen) {
+          if (e.count > 1) {
+            for (let i = narrowed.length - 1; i >= 0; i--) if (narrowed[i]!.name === name) narrowed.splice(i, 1)
+          }
+        }
+        for (let i = narrowed.length - 1; i >= 0; i--) {
+          if (!seen.has(narrowed[i]!.name)) narrowed.splice(i, 1)
+        }
+        // A narrowed name with an ANNOTATION already typed differently in this body is refused:
+        // the guard must not override a written annotation (e.g. `x: Other` then isinstance(x, Foo)).
+        for (let i = narrowed.length - 1; i >= 0; i--) {
+          const h = hints.get(narrowed[i]!.name)
+          if (h !== undefined && h.owner !== narrowed[i]!.owner) narrowed.splice(i, 1)
+        }
+      }
+      return { hints, indexed, narrowed }
     }
 
     // Every function body is a scope; the module is the fallback scope.
@@ -6535,9 +7531,9 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
           if (p.type === "class_definition") { enclose = p.childForFieldName("name")?.text ?? undefined; break }
           if (p.type === "module") break
         }
-        const hints = collectBody(n.childForFieldName("body") ?? this.findChildByType(n, "block"), this.findChildByType(n, "parameters"), enclose)
-        if (hints.size > 0) {
-          scopes.push({ startLine: n.startPosition.row + 1, endLine: n.endPosition.row + 1, hints })
+        const collected = collectBody(n.childForFieldName("body") ?? this.findChildByType(n, "block"), this.findChildByType(n, "parameters"), enclose)
+        if (collected.hints.size > 0 || collected.indexed.size > 0 || collected.narrowed.length > 0) {
+          scopes.push({ startLine: n.startPosition.row + 1, endLine: n.endPosition.row + 1, hints: collected.hints, indexed: collected.indexed, narrowed: collected.narrowed })
         }
       }
       for (let i = 0; i < n.namedChildCount; i++) {
@@ -6545,7 +7541,10 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         if (c) stack.push(c)
       }
     }
-    const moduleHints = collectBody(rootNode, null, undefined)
+    const moduleCollected = collectBody(rootNode, null, undefined)
+    const moduleHints = moduleCollected.hints
+    const moduleIndexed = moduleCollected.indexed
+    const moduleNarrowed = moduleCollected.narrowed
 
     // PERF (round 2): the lookup is asked once per member-position edge, and the first version
     // FILTERED and SORTED the whole `scopes` array on every call (plus a linear `.some()` over
@@ -6569,13 +7568,53 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       // simply has no hint when it is not provable, which is the honest absence).
       for (const s of scopesBySpan) {
         if (line < s.startLine || line > s.endLine) continue
+        // R5-A03: an `isinstance`/`assert` narrowing governs ONLY its own line range and is
+        // fresh evidence for the region it guards — checked before the ordinary hints.
+        for (const nr of s.narrowed) {
+          if (nr.name === receiverName && line >= nr.startLine && line <= nr.endLine) {
+            return { owner: nr.owner, evidence: "annotation" }
+          }
+        }
         const hit = s.hints.get(receiverName)
         if (hit) return hit
         // A name this scope BINDS but cannot type shadows the outer hint: the receiver here is
         // that binding, whose type is unknown, so no owner — not the outer type.
         if (shadowBySpan.get(`${s.startLine}:${s.endLine}`)?.has(receiverName)) return undefined
       }
+      for (const nr of moduleNarrowed) {
+        if (nr.name === receiverName && line >= nr.startLine && line <= nr.endLine) {
+          return { owner: nr.owner, evidence: "annotation" }
+        }
+      }
       return moduleHints.get(receiverName)
+    }
+    ctx.indexedReceiverOwner = (receiverText: string, line: number, enclosingClass: string | undefined): { owner: string; evidence: "annotation-element" } | undefined => {
+      if (receiverText === "" || line <= 0) return undefined
+      const base = this.subscriptBaseText(receiverText)
+      if (base === undefined) return undefined
+      let owner: string | undefined
+      if (base.startsWith("self.") || base.startsWith("cls.")) {
+        const attr = base.slice(base.indexOf(".") + 1)
+        if (enclosingClass) owner = selfAttrIndexed.get(`${enclosingClass}.${attr}`)
+        if (owner === undefined) {
+          // The class key of the CURRENT class is by name; a same-name class elsewhere in the
+          // file is a maybe — the map is keyed by name here (the collector keys by enclosing
+          // class name), so require the name to be unique among in-file classes.
+          const candidates: string[] = []
+          for (const [k, v] of selfAttrIndexed) if (k.endsWith(`.${attr}`)) candidates.push(v)
+          if (enclosingClass && candidates.length === 1) owner = candidates[0]
+        }
+        return owner !== undefined ? { owner, evidence: "annotation-element" } : undefined
+      }
+      // Local/parameter form: innermost containing scope outward, shadowed names refused.
+      for (const s of scopesBySpan) {
+        if (line < s.startLine || line > s.endLine) continue
+        const hit = s.indexed.get(base)
+        if (hit) return { owner: hit, evidence: "annotation-element" }
+        if (shadowBySpan.get(`${s.startLine}:${s.endLine}`)?.has(base)) return undefined
+      }
+      const m = moduleIndexed.get(base)
+      return m !== undefined ? { owner: m, evidence: "annotation-element" } : undefined
     }
   }
 
@@ -7241,6 +8280,20 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
               if (c?.type === "identifier") rebinds.add(c.text)
             }
             break
+          case "case_clause": {
+            // A `match`/`case` CAPTURE binds in the enclosing function scope — the same rule a
+            // `for` target follows. Without this, `case x:` then `x(1)` was reported
+            // `bare-name-callee` (PY-R4-04), claiming the name belongs to no local scope; the
+            // pattern reader is the shared `collectCasePatternBinderNames` so the local and
+            // the module/class publication cannot disagree about what a pattern binds.
+            const captures: Array<{ name: string; node: Node; boundBy: string; className: string | null }> = []
+            for (let i = 0; i < n.namedChildCount; i++) {
+              const c = n.namedChild(i)
+              if (c && c.type === "case_pattern") this.collectCasePatternBinderNames(c, null, captures)
+            }
+            for (const nm of captures) names.add(nm.name)
+            break
+          }
           default:
             break
         }

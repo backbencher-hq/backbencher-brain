@@ -1,5 +1,71 @@
 # Changelog
 
+## 0.3.1 — the bridge completion and waves 3-4 of the analyzer review
+
+163 commits since 0.3.0 (140 non-merge) across five merged lanes: the cross-language bridge
+model reaches completion (12+ languages of extraction, report/cluster coverage, schema contracts,
+and the opt-in graph/impact traversal), and the Java, JavaScript, Python, TypeScript and Rust
+review waves 3-4 land their fixes. The five lane branches still carrying round-5/4 work are not
+part of this release and remain open.
+
+### Cross-language bridge model — completion
+
+- **Bridge extraction reaches 12+ languages** — schema/message/ABI/generated contracts, SFC and
+  HTML embedded extraction, and a bridge feature completion pass over `bb bridges report` and
+  `bb bridges cluster` (`src/cli/bridges.ts`, `bridge-extract-langs.ts`, `bridge-extract-broker.ts`,
+  `bridge-extract-schema.ts`).
+- **Bridge facts are opt-in in traversal** — `bb_graph` and `bb_impact` accept
+  `includeBridges`; the default call graph is untouched and `bridgesIncluded` reports whether the
+  plane was searched. The default retirement flag was flipped so stored bridge facts are served
+  rather than only derived.
+- **Web associations** — HTML `<link>/<script>/<img>` resources and CSS/SCSS `@import`/`@use`/`@forward`
+  emit `import-path` facts; the web extensions infer their language so html→css and html→js links
+  form (web-assoc gate 28/28). `Router()` alias variants (require/call/imported/chained) emit the
+  route definition.
+- Contract documentation: `docs/CROSS-LANGUAGE-BRIDGE-CONTRACT.md` updated (~300 lines) and
+  `docs/BB_CROSS_LANGUAGE.md` rewritten to the two-plane model.
+
+### Analyzer review — waves 3-4
+
+- **Java (wave 3)** — static-import precedence guard re-binds to the imported class; the
+  `importedFrom` seam is consumed by the store; `ProjectIndex.qualifyTypeWithFile` reads the
+  `package` declaration; cross-language broker facts keyed consistently; wave-3 ledger closed
+  with the X-006 design decision.
+- **JavaScript (wave 3)** — host-global external claims are site-scoped (a lexical shadow in one
+  function no longer withdraws the rest); the JS cross-language docs now describe the two-plane
+  model; `verify-js-binding-resolution` 47/47; the web-association audit closed.
+- **Python (round 4)** — PEP 328 relative imports are project-local for the external-claim gates;
+  `__slots__` string names publish as class-attribute members; decorates rows join the
+  import-bound resolution; chained receiver callee check is a regex-free char scan; whole-population
+  re-measure summary committed; one generated-code fact per artifact (banner path anchored to the
+  artifact directory — `PY-R4-05`); message-contract/http-contract/shell-command fact guards.
+- **TypeScript (round 4)** — dedupe the declaration-owned uses row against the main type pass; a
+  module-level annotated declarator's type mention publishes; type arguments in a declarator
+  initializer belong to the declarator; a `typeof` type query names the value symbol; an enum
+  member read is a uses; heritage bases are type mentions; callback-bound object literal keeps its
+  containment row; the TS external-receiver disposition is wired on full and bounded paths.
+- **Rust (wave 3)** — rule RUST-W3-R-08 and RUST-W3-X-06 with reasons; generic/module-qualified
+  field types no longer re-spell onto same-named locals; duplicate struct names skipped; lifetime
+  identifiers no longer publish `uses`; non-root inline-module mount arithmetic; `isFile` memoized
+  for the claim probes; `build.rs` `compile_protos` facts link the build script to its `.proto`
+  inputs; `.pb.rs` and prost-banner generated-code conventions.
+
+### Repository hygiene
+
+- `.ts-store/` (a 328 MB measurement database accidentally tracked) removed from the unpushed
+  history and ignored; the pre-rewrite backup bundle is kept outside the tree.
+- 82 unreferenced `_tmp` scratch files removed (140 MB); root scratch directories pruned.
+- Full Backbencher Trace brand kit committed at `assets/brand/` and the README logo switched to
+  the 88 px trace badge (`assets/brand/trace-badge.png`).
+- `script/xl/verify-web-assoc.mts` wired into `test:xl` (a merged wave left it an undeclared
+  orphan); the Rust prost-banner gate expectation aligned to the path-anchoring rule.
+
+### Verification
+
+`tsc --noEmit` and `npm test` green; the `pr` tier green; CI, OS matrix and lane-protection
+green on the release commit; the bridge-schema gate 104/104; web-assoc 28/28; routes fixture
+27/27.
+
 ## 0.3.0 — the cross-language bridge contract, and the six-lane review
 
 The biggest analyzer-review round so far: six language lanes (Java, JavaScript, Python,

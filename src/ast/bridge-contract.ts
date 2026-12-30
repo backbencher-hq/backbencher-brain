@@ -468,14 +468,46 @@ export interface BridgePairing {
  *     definition share the ABI name; cross-family only; ambiguity is left
  *     unpaired rather than guessed.
  *   - `message-contract`: define/requests share the topic key.
+ *   - `schema-contract`: a schema `defines` fact and a consumer `requests` fact
+ *     share the contract key (`Query.user`, `GET /api/users/{}`); a schema route
+ *     define also joins an `http-contract` `requests` fact via the route predicate.
  *   - `generated-code`: the fact itself pairs generated file → schema; each
  *     fact is its own pairing (1:1 per artifact, 1:N per schema across artifacts).
  *   - `subprocess` / `import-path` / `include-chain`: the fact itself IS the
- *     pairing (from → to).
+ *     pairing (from → to); with `knownFiles` supplied the target must be one of
+ *     the project's files.
  */
 export function pairBridgeFacts(
   facts: ReadonlyArray<{ id: string; fact: BridgeFact; language: string | null }>,
+  opts: { knownFiles?: ReadonlySet<string> } = {},
 ): BridgePairing[] {
+  const knownFiles = opts.knownFiles
+  /** A self-pair names a target FILE; if the project's file census is supplied, the
+   *  target must be one of those files. Without this an external package specifier
+   *  like `dayjs/plugin/localeData.js` or an unresolved glob string in a config
+   *  produced a cross-language link to a file the project does not contain (TS-C4-006). */
+  const targetExists = (f: { fact: BridgeFact; language: string | null }): boolean => {
+    if (!knownFiles) return true
+    const raw = String(f.fact.to.file ?? f.fact.to.name ?? "").trim().replace(/\\/g, "/")
+    if (raw === "") return false
+    const candidates = new Set<string>()
+    const clean = raw.replace(/^\.\//, "")
+    candidates.add(clean)
+    if (raw.startsWith("./") || raw.startsWith("../")) {
+      const src = String(f.fact.from.file ?? "").replace(/\\/g, "/")
+      const dir = src.includes("/") ? src.slice(0, src.lastIndexOf("/")) : ""
+      const parts = (dir ? `${dir}/${raw}` : raw).split("/")
+      const out: string[] = []
+      for (const seg of parts) {
+        if (seg === "" || seg === ".") continue
+        if (seg === "..") { out.pop(); continue }
+        out.push(seg)
+      }
+      candidates.add(out.join("/"))
+    }
+    for (const c of candidates) if (knownFiles.has(c)) return true
+    return false
+  }
   const out: BridgePairing[] = []
   const differentFamily = (a: string | null, b: string | null): boolean => {
     const fa = bridgeLanguageFamily(a)
@@ -494,6 +526,7 @@ export function pairBridgeFacts(
     // artifact → schema) are only cross-language when the target side is known
     // to be a DIFFERENT language family. Same-family edges are not this layer's
     // business — the ordinary resolver already records them.
+    if (!targetExists(f)) return
     const targetLanguage = f.fact.targetLanguage ?? inferLanguageFromFile(f.fact.to.file)
     if (!differentFamily(f.language, targetLanguage)) return
     out.push({
@@ -508,13 +541,28 @@ export function pairBridgeFacts(
   }
   type FactRow = { id: string; fact: BridgeFact; language: string | null }
   const grouped = new Map<string, { defs: FactRow[]; reqs: FactRow[] }>()
+  // TS-C4-007: an OpenAPI schema defines a route (schema-contract `defines` keyed
+  // `GET /api/users/{}`), while a consumer (TS fetch, Python requests, ...) emits
+  // an http-contract `requests` fact keyed the same way. The two are different
+  // mechanisms, so the mechanism-grouped loop below never compared them. Collect
+  // schema-contract route defines and http-contract requests and join them with the
+  // same route predicate. `schema-contract` stays its own mechanism in the output link.
+  const schemaRouteDefs: FactRow[] = []
+  const httpRequests: FactRow[] = []
   for (const f of facts) {
     if (isCandidate(f)) continue
     const mechanism = f.fact.mechanism
-    if (mechanism === "subprocess" || mechanism === "import-path" || mechanism === "include-chain" || mechanism === "generated-code" || mechanism === "schema-contract") {
+    if (mechanism === "subprocess" || mechanism === "import-path" || mechanism === "include-chain" || mechanism === "generated-code") {
       selfPair(f)
       continue
     }
+    if (mechanism === "schema-contract" && f.fact.role === "defines" && f.fact.contractKey) schemaRouteDefs.push(f)
+    if (mechanism === "http-contract" && f.fact.role === "requests") httpRequests.push(f)
+    // `schema-contract` is a JOIN: a schema `defines` fact and a consumer `requests`
+    // fact share the contract key (`Query.user`, `GET /api/users`, ...). It used to
+    // self-pair, which meant a GraphQL consumer request could never link the schema
+    // that defines its field (TS-C4-001). Its `binds`/`generates` facts have no
+    // counterpart and simply produce no pair.
     // JAVA-R2-X-020 (round-2, 2026-12-27): `http-contract` and `platform-channel` pair by a
     // MATCH PREDICATE (`routeKeyMatches` / channel `*` wildcard), not by key equality — a
     // pattern definition `GET /api/users/{}` and a concrete request `GET /api/users/5` have
@@ -585,6 +633,8 @@ export function pairBridgeFacts(
           matches = (d.fact.contractKey ?? "") === (r.fact.contractKey ?? "")
         } else if (mech === "message-contract") {
           matches = (d.fact.contractKey ?? "") === (r.fact.contractKey ?? "")
+        } else if (mech === "schema-contract") {
+          matches = (d.fact.contractKey ?? "") !== "" && (d.fact.contractKey ?? "") === (r.fact.contractKey ?? "")
         }
         if (matches) {
           pairCount++
@@ -603,6 +653,30 @@ export function pairBridgeFacts(
           })
         }
       }
+    }
+  }
+  // schema-contract route defines × http-contract requests, joined by the route
+  // predicate (path patterns included). A schema file and its consumer are different
+  // language families by construction (json/yaml vs code).
+  for (const d of schemaRouteDefs) {
+    const dk = routeContractKey(d.fact.to.method ?? d.fact.from.method, d.fact.to.kind === "route" ? d.fact.to.name : d.fact.from.name)
+    if (dk === null) continue
+    let pairCount = 0
+    for (const r of httpRequests) {
+      if (r.id === d.id) continue
+      if (!differentFamily(d.language, r.language)) continue
+      const rk = routeContractKey(r.fact.to.method ?? r.fact.from.method, r.fact.to.kind === "route" ? r.fact.to.name : r.fact.from.name)
+      if (rk === null || !routeKeyMatches(dk, rk)) continue
+      pairCount++
+      out.push({
+        mechanism: "schema-contract",
+        contractKey: d.fact.contractKey ?? dk,
+        defineFactId: d.id,
+        requestFactId: r.id,
+        defineLanguage: d.language,
+        requestLanguage: r.language,
+        cardinality: pairCount <= 1 ? "1:1" : "M:N",
+      })
     }
   }
   return out

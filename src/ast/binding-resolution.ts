@@ -50,7 +50,7 @@ const PROBE_SUFFIXES = ["", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts"
 const INDEX_BASENAMES = ["index.js", "index.mjs", "index.cjs", "index.ts", "index.tsx", "index.jsx", "index.vue", "index.svelte"]
 
 /** Labels this pass may touch. `contains`/`overrides`/`imports`/`exports` are excluded. */
-export const BINDING_LABELS = new Set(["calls", "uses", "instantiates", "references", "extends", "exports", "renders", "imports"])
+export const BINDING_LABELS = new Set(["calls", "uses", "instantiates", "references", "extends", "exports", "renders", "imports", "decorates"])
 
 export interface BindingImport {
   /** The module as the import statement spelled it. */
@@ -79,6 +79,9 @@ export interface BindingRow {
   localName?: string | null
   /** `metadata.module` on an `imports` row: the module specifier the named item comes from. */
   module?: string | null
+  /** `metadata.qualified` — the full receiver chain the analyzer wrote (Python `cookie.name`,
+   *  `self.headers`). Present on member reads, absent on bare references. */
+  qualified?: string | null
 }
 
 /**
@@ -101,6 +104,17 @@ export interface BindingIndex {
   importsByFile: Map<string, BindingImport[]>
   /** fileId -> the names its recorded export surface contains, or undefined when none. */
   exportsByFile: Map<string, Set<string>>
+  /**
+   * fileId -> language label, when the caller supplies it.
+   *
+   * PYTHON has NO EXPORT LIST: there is no `__all__` edge in the store (measured: 0 exports
+   * edges on the requests store), so `exportSurfaceAllows` can never pass for a Python target
+   * file. The surface gate is a JavaScript/TypeScript rule ("a name may only be joined when the
+   * module's EXPORT SURFACE is recorded and contains it"); for Python the surface is "the file's
+   * top-level declarations", which `symbolsByFile` already holds. Optional, like the other
+   * Python additions: absent keeps the historical surface-required behaviour.
+   */
+  languageByFile?: Map<string, string>
   /** fileId -> exported name -> the re-export clauses that provide it. */
   /**
    * SYMBOL IDS THAT ARE CLASS/OBJECT MEMBERS (a property, method or field with an owner), as
@@ -147,6 +161,18 @@ export interface BindingIndex {
    * guess would be wrong about.
    */
   starsByFile: Map<string, string[]>
+  /**
+   * The project's OWN workspace package names -> project-relative directory, read from the
+   * project's own declaration (`package.json#workspaces` / `pnpm-workspace.yaml`) by
+   * `buildBindingIndex` from the store's root path. A bare specifier naming a workspace
+   * member is PROJECT code: `@element-plus/utils` is the sibling `packages/utils` of the
+   * monorepo, not an npm dependency. Without this map `bindingCandidateFiles` refuses every
+   * bare specifier as "a package is not a file of the project", so a workspace import's
+   * binding (`import { isString } from '@element-plus/utils'`) leaves its call rows as
+   * declared-external-import / unbound. Optional and absent = no declaration = historical
+   * behaviour (nothing claimed internal).
+   */
+  workspacePackages?: ReadonlyMap<string, string>
 }
 
 export interface BindingResolution {
@@ -183,6 +209,35 @@ export interface BindingResolution {
     | "import-require-member"
 }
 
+/**
+ * The project-relative BASE path a Python specifier names, from the importing file's path.
+ *
+ * PEP 328: ONE leading dot is the importer's own package, each further dot climbs one package;
+ * dots in the module part are path separators. A dotted absolute module path is resolved from
+ * the project root AND from each ancestor directory of the importer, because a `src/`-layout
+ * project (`src/requests/structures.py` imported as `requests.structures`) keeps its packages
+ * under a layout root. `null` when nothing can be placed.
+ */
+function pythonSpecifierBase(importerPath: string, spec: string): string | null {
+  const text = spec.trim()
+  if (text.length === 0) return null
+  const importerDir = importerPath.includes("/") ? importerPath.slice(0, importerPath.lastIndexOf("/")) : ""
+  if (text.startsWith(".")) {
+    const dots = text.length - text.replace(/^\.+/, "").length
+    if (dots <= 0) return null
+    const rest = text.slice(dots)
+    const parts = importerDir ? importerDir.split("/").filter(Boolean) : []
+    for (let i = 1; i < dots; i++) {
+      if (parts.length === 0) return null
+      parts.pop()
+    }
+    const segs = rest ? rest.split(".").filter((x) => x.length > 0) : []
+    return [...parts, ...segs].join("/")
+  }
+  if (!/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$/.test(text)) return null
+  return text.replace(/\./g, "/")
+}
+
 /** The trailing file component of a specifier, for the last-resort tail match. */
 function tailStem(modulePath: string): string {
   const tail = modulePath.split("/").pop() ?? modulePath
@@ -201,6 +256,47 @@ export function bindingCandidateFiles(
 ): string[] | null {
   const importerPath = index.filePath.get(importerFileId)
   if (!importerPath) return null
+  // ── PYTHON SPECIFIERS (PEP 328 / dotted module paths) ────────────────────────────────────
+  //
+  // A Python relative import counts leading DOTS, not `./`: `.compat` is a sibling module,
+  // `..Tempita` climbs one package, `...x` climbs two. A Python absolute import is a DOTTED
+  // module path (`requests.structures`). Neither shape is a filesystem path, so the JS arms
+  // below refused both. `pythonSpecifierToPath` (import-resolution.ts) documents the same
+  // N-1 rule; this is the binding-resolution side of it, probing `.py` and `__init__.py`.
+  // Only when the index carries a language map (i.e. a caller that classified files); a
+  // hand-built JS fixture that omits it keeps the historical behaviour.
+  const importerLang = index.languageByFile?.get(importerFileId)
+  if (importerLang === "python") {
+    const text = modulePath.trim()
+    const base = pythonSpecifierBase(importerPath, text)
+    if (!base) return null
+    const ids: string[] = []
+    const addId = (rel: string): void => {
+      const hit = index.fileIdByPath.get(rel)
+      if (hit && !ids.includes(hit)) ids.push(hit)
+    }
+    if (text.startsWith(".")) {
+      // A RELATIVE import is placed exactly from the importer's package (PEP 328).
+      addId(`${base}.py`)
+      addId(`${base}/__init__.py`)
+      return ids
+    }
+    // A dotted ABSOLUTE module resolves from the project root AND from a layout root (`src/`),
+    // so a project file whose path is `<base>.py` / `<base>/__init__.py` or ends in
+    // `/<base>.py` / `/<base>/__init__.py` is a candidate. Ambiguity (more than one) is
+    // refused by the caller (it requires exactly one).
+    for (const rel of index.fileIdByPath.keys()) {
+      if (
+        rel === `${base}.py` ||
+        rel === `${base}/__init__.py` ||
+        rel.endsWith(`/${base}.py`) ||
+        rel.endsWith(`/${base}/__init__.py`)
+      ) {
+        addId(rel)
+      }
+    }
+    return ids
+  }
   if (modulePath.startsWith("./") || modulePath.startsWith("../") || modulePath === "." || modulePath === "..") {
     const base = resolveSpecifierPath(importerPath, modulePath)
     if (!base) return null
@@ -214,8 +310,40 @@ export function bindingCandidateFiles(
     }
     return []
   }
-  // A non-relative specifier cannot be placed by this pass: without a resolver it is a
-  // package, and a package is not a file of the project.
+  // ── WORKSPACE PACKAGE MEMBERS (TS-R-055) ────────────────────────────────────────────────
+  //
+  // A PROJECT MONOREPO imports its own packages BY NAME: `import { isString } from
+  // '@element-plus/utils'` names the sibling `packages/utils` member the root manifest
+  // declares in `workspaces` / `pnpm-workspace.yaml`. Those are project code, exactly like a
+  // relative specifier — but a bare specifier cannot be placed by path algebra, so the old
+  // rule refused every one of them ("a package is not a file of the project"). The member
+  // set is the project's OWN declaration (`buildBindingIndex` reads it), never a package
+  // list, so a project that merely DEPENDS on a package claims nothing internal.
+  const ws = index.workspacePackages
+  if (ws && ws.size > 0 && !modulePath.startsWith(".") && !modulePath.startsWith("/")) {
+    const spec = modulePath.replace(/^node:/, "")
+    // Longest member name wins, so `@scope/ui` is not shadowed by a member literally named `ui`.
+    let bestName = ""
+    for (const name of ws.keys()) {
+      if ((spec === name || spec.startsWith(name + "/")) && name.length > bestName.length) bestName = name
+    }
+    if (bestName) {
+      const dir = String(ws.get(bestName) ?? "").replace(/\\/g, "/").replace(/^\/+|\/+$/g, "")
+      const subpath = spec.slice(bestName.length).replace(/^\//, "")
+      const base = subpath ? `${dir}/${subpath}` : dir
+      for (const suffix of PROBE_SUFFIXES) {
+        const hit = index.fileIdByPath.get(base + suffix)
+        if (hit) return [hit]
+      }
+      for (const name of INDEX_BASENAMES) {
+        const hit = index.fileIdByPath.get(`${base}/${name}`)
+        if (hit) return [hit]
+      }
+      return []
+    }
+  }
+  // A non-relative specifier that names no workspace member cannot be placed by this pass:
+  // without a resolver it is a package, and a package is not a file of the project.
   return null
 }
 
@@ -356,6 +484,47 @@ export function resolveThroughStarSources(
  */
 function publishedByNamedClause(index: BindingIndex, fileId: string, name: string): boolean {
   return (index.reexportsByFile.get(fileId)?.get(name)?.length ?? 0) > 0
+}
+
+/**
+ * Follow a Python re-export chain through package `__init__.py` file(s).
+ *
+ * `from pkg import thing` with `pkg/__init__.py: from .impl import thing` and
+ * `pkg/impl.py: def thing(): ...`. Python has no `export` syntax — the re-export IS an import
+ * binding on the package file, which is why this walks `importsByFile`, not `reexportsByFile`.
+ *
+ * Returns the unique declaring symbol, or [] when any hop is ambiguous (two declarations of
+ * the name in one file, or more than one module), the name is not declared at the end, or the
+ * depth bound is reached. Never picks one of several.
+ */
+function pythonReexportChain(
+  index: BindingIndex,
+  fileId: string,
+  name: string,
+  visited: Set<string>,
+  depth = 0,
+): ChainHit[] {
+  if (depth > MAX_REEXPORT_DEPTH) return []
+  const key = `${fileId}\u0000${name}`
+  if (visited.has(key)) return []
+  visited.add(key)
+  const local = index.symbolsByFile.get(fileId)?.get(name)
+  if (local) {
+    const scope = local.filter((id) => !index.memberSymbols?.has(id))
+    return scope.length === 1 ? [{ symbolId: scope[0]!, fileId }] : []
+  }
+  // The name is not declared here: it must be an import binding on this (package) file.
+  const bindings = (index.importsByFile.get(fileId) ?? []).filter(
+    (b) => b.local === name && b.kind !== "namespace" && b.kind !== "require",
+  )
+  if (bindings.length === 0) return []
+  const modules = new Set(bindings.map((b) => b.module))
+  if (modules.size !== 1) return []
+  const files = bindingCandidateFiles(index, fileId, [...modules][0])
+  if (!files || files.length !== 1) return []
+  const nextFile = files[0]!
+  const nextName = bindings.find((b) => b.declared && b.declared !== "*")?.declared ?? name
+  return pythonReexportChain(index, nextFile, nextName, visited, depth + 1)
 }
 
 /**
@@ -534,7 +703,16 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
     // unresolved edge is honest; two of the seven landed in a file that does not even
     // contain the name's owner. This is the SAME rule the gate above applies to decide
     // what NOT to do, applied to the state the store is already in.
-    if (row.sourceParams) {
+    // Only a BARE reference can be shadowed by a parameter. A member read — Python
+    // `cookie.name` / `self.headers` (`metadata.qualified` has a dot; JS `o.get` records a
+    // receiver on `calleeExpression`) — names a member of the receiver, not the parameter,
+    // even when the leaf matches its name. Detaching on the leaf alone (measured on the
+    // requests store: 19 `uses` member-read rows detached via `cookie.name` vs the `name`
+    // parameter) removed correct member rows while changing nothing about the member.
+    const memberReference =
+      !!row.calleeExpression && String(row.calleeExpression).includes(".")
+      || (!!row.qualified && String(row.qualified).includes("."))
+    if (row.sourceParams && !memberReference) {
       try {
         const params = JSON.parse(row.sourceParams)
         if (Array.isArray(params)) {
@@ -795,6 +973,77 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
     // this guard `o.get('x')` binds to an imported `import { get }` function — a wrong edge
     // measured on a two-file fixture (JA-B02, 2026-12-26).
     if (receiver) continue
+    // ── PYTHON IMPORT-BOUND BARE NAME (R4) ──────────────────────────────────────────────────
+    //
+    // A Python `from .compat import urlparse` binds `urlparse` in the file, and a bare
+    // `urlparse(...)` is that imported symbol. The JS routes below cannot answer it: they require
+    // `exportSurfaceAllows(index, targetFile, wanted)`, and PYTHON EMITS NO EXPORT SURFACE (no
+    // `export` statement exists in the language; measured 0 `exports` edges on the requests store).
+    // For Python the surface IS the target file's top-level declarations in `symbolsByFile`.
+    //
+    // The decision is EVIDENCE, not a guess:
+    //   - the import must be one of the file's OWN internal imports (filed by build-binding-index
+    //     only for internal specifiers) and must name the SAME module when a name is imported twice;
+    //   - the module specifier must resolve to EXACTLY ONE project file (a Python module path is
+    //     ambiguous when two roots hold the same package, and that declines);
+    //   - the target file must declare the DECLARED name exactly ONCE, and that declaration must
+    //     not be a class/object MEMBER (a member is not in lexical scope; `self.method` was already
+    //     handled by the receiver guard above);
+    //   - an own-file declaration already answered by GATE 1 (a local `def` shadows the import) and
+    //     a parameter/shadowed binding already answered by GATE 2 stay answered as they are.
+    if (index.languageByFile?.get(row.sourceFileId) === "python") {
+      const pyDirect = bindings.filter((b) => b.local === leaf && b.kind !== "namespace" && b.kind !== "require")
+      if (pyDirect.length > 0) {
+        const pyModules = new Set(pyDirect.map((b) => b.module))
+        if (pyModules.size === 1) {
+          const pyFiles = bindingCandidateFiles(index, row.sourceFileId, [...pyModules][0])
+          if (pyFiles && pyFiles.length === 1) {
+            const pyTarget = pyFiles[0]!
+            const pyWanted =
+              pyDirect.find((b) => b.declared && b.declared !== "*")?.declared ?? leaf
+            const pyHits = index.symbolsByFile.get(pyTarget)?.get(pyWanted) ?? []
+            const pyScopeHits = pyHits.filter((id) => !index.memberSymbols?.has(id))
+            if (pyScopeHits.length === 1) {
+              out.push({
+                id: row.id,
+                symbolId: pyScopeHits[0]!,
+                fileId: pyTarget,
+                via: pyWanted === leaf ? "import-binding" : "import-alias",
+              })
+              seen.add(row.id)
+              continue
+            }
+            // ── RE-EXPORT THROUGH A PYTHON PACKAGE `__init__.py` (R5, PY-R5-02) ──────────────
+            //
+            // `from pkg import thing` where `pkg/__init__.py` writes `from .impl import thing`
+            // and `pkg/impl.py` declares it. The package file itself declares NOTHING (the symbol
+            // lives in the submodule), so the declaration lookup above misses and the row stayed
+            // unresolved while the importer's own binding named the exact module and item.
+            //
+            // The chain is followed through the `__init__` file's OWN import bindings — the SAME
+            // evidence as the JS re-export clause route (`resolveThroughReexports` follows
+            // `export { x } from './m'`), applied to Python's `from .m import x` which is written
+            // in `brain_import`/`importsByFile`, not as an `exports` edge (Python has none).
+            // Bounded by MAX_REEXPORT_DEPTH and cycle-guarded; a name declared MORE THAN ONCE in
+            // a target file declines; a name not declared in any hop declines. The importer file
+            // itself must be a package `__init__.py` (only a package re-exports a name this way).
+            {
+              const chain = pythonReexportChain(index, pyTarget, pyWanted, new Set())
+              if (chain.length === 1) {
+                out.push({
+                  id: row.id,
+                  symbolId: chain[0]!.symbolId,
+                  fileId: chain[0]!.fileId,
+                  via: "import-reexport",
+                })
+                seen.add(row.id)
+                continue
+              }
+            }
+          }
+        }
+      }
+    }
     const direct = bindings.filter((b) => b.local === leaf && b.kind !== "namespace")
     if (direct.length === 0) continue
     const modules = new Set(direct.map((b) => b.module))
@@ -1094,7 +1343,7 @@ export function resolveImportBoundTargets(
           AND r.target_external IS NOT NULL
           AND instr(r.target_external, ':') = 0
           AND instr(r.target_external, '.') = 0
-          AND r.relationship_type IN ('calls','uses','instantiates','references','extends','exports','renders','imports')`,
+          AND r.relationship_type IN ('calls','uses','instantiates','references','extends','exports','renders','imports','decorates')`,
     ).all(projectId) as any[]
     // The SCOPE, applied to the rows this call may write. Everything the decision
     // reads (the file table, the symbol table, the import records, the edges that
@@ -1279,6 +1528,9 @@ export function resolveImportBoundTargets(
       })(),
       module: (() => {
         try { return String(JSON.parse(r.md ?? "{}")?.module ?? "") || null } catch { return null }
+      })(),
+      qualified: (() => {
+        try { return String(JSON.parse(r.md ?? "{}")?.qualified ?? "") || null } catch { return null }
       })(),
     })), index)
 
