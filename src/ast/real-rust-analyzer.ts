@@ -139,30 +139,34 @@ function isCallableTypeSpelling(tyText: string): boolean {
   return false
 }
 
-/** True when the clause text binds generic parameter `name` with an `Fn`-family bound
- *  (`<F: FnMut(..)>` or `where F: FnMut(..)`), pure code points (RUST-W4-D-01). */
-function isFnBoundedGeneric(clauseText: string, name: string): boolean {
-  const t = stripWhitespace(clauseText)
-  let i = t.indexOf(name)
-  while (i >= 0) {
-    const before = i > 0 ? t.charCodeAt(i - 1) : 0
-    const after = i + name.length < t.length ? t.charCodeAt(i + name.length) : 0
-    const word = (c: number): boolean =>
-      (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95
-    if (!word(before) && !word(after)) {
-      // Find the `:` bound after the name, up to `,`/`;`/`>`/`{`, and test for an Fn trait.
-      const colon = t.indexOf(":", i + name.length)
-      if (colon >= 0) {
-        let end = colon + 1
-        while (end < t.length) {
-          const ch = t[end]!
-          if (ch === "," || ch === ";" || ch === ">" || ch === "{") break
-          end++
+/** True when `node`'s generic list or where-clause binds the generic parameter `name` with an
+ *  `Fn`-family bound (`fn f<F: FnMut(..)>(matched: F)`, `where F: FnMut(..)`). AST-based
+ *  (`type_parameter` / `where_predicate` -> `trait_bounds`), so a comma inside a generic return
+ *  type (`Result<(), Self::Error>`) can never truncate the bound. Pure code points (zero regex). */
+function genericParamIsFnBounded(node: Node, name: string): boolean {
+  const stack: Node[] = [node]
+  while (stack.length > 0) {
+    const n = stack.pop()!
+    if (n.type === "type_parameter" || n.type === "constrained_type_parameter" || n.type === "where_predicate") {
+      const left: Node | null = n.namedChild(0)
+      let isLeft = false
+      if (left && (left.type === "type_identifier" || left.type === "identifier")) isLeft = left.text === name
+      else if (left && left.type !== "lifetime_parameter") {
+        const w: Node[] = [left]
+        while (w.length > 0 && !isLeft) {
+          const q = w.pop()!
+          if ((q.type === "type_identifier" || q.type === "identifier") && q.text === name) { isLeft = true; break }
+          for (let i = 0; i < q.namedChildCount; i++) { const c = q.namedChild(i); if (c) w.push(c) }
         }
-        if (isCallableTypeSpelling(t.slice(colon + 1, end))) return true
+      }
+      if (isLeft) {
+        for (let i = 0; i < n.namedChildCount; i++) {
+          const c = n.namedChild(i)
+          if (c && c.type === "trait_bounds" && isCallableTypeSpelling(String(c.text ?? ""))) return true
+        }
       }
     }
-    i = t.indexOf(name, i + 1)
+    for (let i = 0; i < n.namedChildCount; i++) { const c = n.namedChild(i); if (c) stack.push(c) }
   }
   return false
 }
@@ -6522,8 +6526,28 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         }
         let callableParam = false
         if (!initOfOwnBinding) {
+          // A CLOSURE parameter that holds a callable value (`|cb: &dyn Fn(..)| cb(x)`) is in
+          // `fnBindings` too; its written type says it is callable, so the call is through the
+          // binding. Search the closure parameters of the enclosing function for this name.
+          if (ownerFn) {
+            const cstack: Node[] = [ownerFn]
+            while (cstack.length > 0 && !callableParam) {
+              const m = cstack.pop()!
+              if (m.type === "closure_parameters") {
+                for (let i = 0; i < m.namedChildCount; i++) {
+                  const cp = m.namedChild(i)
+                  if (!cp) continue
+                  const cpat = cp.childForFieldName("pattern") ?? (cp.type === "identifier" ? cp : cp.namedChild(0))
+                  const cty = cp.childForFieldName("type")
+                  const ct = cty ? String(cty.text) : String(cp.text ?? "")
+                  if (cpat && cpat.type === "identifier" && cpat.text === name && isCallableTypeSpelling(ct)) callableParam = true
+                }
+              }
+              for (let i = m.namedChildCount - 1; i >= 0; i--) { const c = m.namedChild(i); if (c) cstack.push(c) }
+            }
+          }
           const params = ownerFn?.childForFieldName("parameters")
-          if (params) {
+          if (!callableParam && params) {
             for (let i = 0; i < params.namedChildCount; i++) {
               const p = params.namedChild(i)
               if (!p || p.type !== "parameter") continue
@@ -6536,11 +6560,11 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
               const tyText = ty ? String(ty.text) : String(p.text)
               if (isCallableTypeSpelling(tyText)) callableParam = true
               // A generic type parameter bounded by Fn/FnMut (`fn f<F: FnMut(..)>(matched: F)`,
-              // `where F: FnMut(..)`) is a callable value too.
-              if (!callableParam && isIdentifierAscii(tyText.trim())) {
-                const head = String(ownerFn?.text ?? "")
-                const brace = head.indexOf("{")
-                if (isFnBoundedGeneric(brace >= 0 ? head.slice(0, brace) : head, tyText.trim())) callableParam = true
+              // `where F: FnMut(..)`) is a callable value too. Read the bound from the AST
+              // (type_parameters / where_predicate) — a text scan over the signature mis-reads the
+              // `,` inside a generic return type (`Result<(), Self::Error>`) as the end of the bound.
+              if (!callableParam && ownerFn && isIdentifierAscii(tyText.trim())) {
+                if (genericParamIsFnBounded(ownerFn, tyText.trim())) callableParam = true
               }
             }
           }
