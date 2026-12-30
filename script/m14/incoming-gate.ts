@@ -2995,6 +2995,14 @@ function selfTest(): { ok: boolean; failures: string[] } {
     if (same.outcome !== "bindingRefuted") failures.push(`control: receiver claim whose target IS the binding read ${same.outcome}, expected bindingRefuted`)
     const badName = classifyEdge(declCount, kinds, "a b", { kind: "importedBinding", specifier: "pkg-x", binding: "api", position: "receiver" }, recvFacts, undefined, undefined, undefined, "src/a.js")
     if (badName.outcome !== "bindingRefuted") failures.push(`control: receiver claim with a non-name member spelling read ${badName.outcome}, expected bindingRefuted`)
+    // JAVA-W4-C-006 (2026-12-29): JLS 7.3 makes `java.lang.*` implicitly imported, so the
+    // synthesized specifier `java.lang.<Binding>` verifies WITHOUT an import edge/evidence map.
+    const langOk = classifyEdge(declCount, kinds, "append", { kind: "importedBinding", specifier: "java.lang.StringBuilder", binding: "StringBuilder", position: "receiver" }, recvFacts, undefined, undefined, undefined, "src/a.java")
+    if (langOk.outcome !== "bindingVerified") failures.push(`control: java.lang implicit-import receiver claim read ${langOk.outcome}, expected bindingVerified`)
+    const langMismatch = classifyEdge(declCount, kinds, "append", { kind: "importedBinding", specifier: "java.lang.StringBuilder", binding: "String", position: "receiver" }, recvFacts, undefined, undefined, undefined, "src/a.java")
+    if (langMismatch.outcome !== "bindingRefuted") failures.push(`control: implicit-import claim whose binding differs from its specifier leaf read ${langMismatch.outcome}, expected bindingRefuted (not an implicit import of the other name)`)
+    const otherImplicit = classifyEdge(declCount, kinds, "append", { kind: "importedBinding", specifier: "java.util.List", binding: "List", position: "receiver" }, recvFacts, undefined, undefined, undefined, "src/a.java")
+    if (otherImplicit.outcome !== "bindingRefuted") failures.push(`control: a non-implicit JVM specifier (java.util.List) without import evidence read ${otherImplicit.outcome}, expected bindingRefuted`)
   }
   // IMPORTED-NAME CLAIM (2026-10-19): same import evidence map, name-level. Controls: verified name,
   // name-not-imported refutes, wrong specifier refutes, no evidence = unverified.

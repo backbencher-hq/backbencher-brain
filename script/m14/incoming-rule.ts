@@ -943,6 +943,20 @@ export function verifyImportedBindingClaim(
   facts?: ProjectFacts,
   edgeFile?: string,
 ): Outcome {
+  // JAVA-W4-C-006 (wave-4 review, 2026-12-29): JLS 7.3 makes `java.lang.*` IMPLICITLY imported
+  // into every compilation unit, so a receiver typed `StringBuilder` / `String` has NO `import`
+  // edge for the importsByFile evidence. The analyzer publishes the same `receiverImport` claim
+  // with the synthesised specifier `java.lang.<Owner>`; accept that exact spelling as implicitly
+  // imported. The bound name must be the simple name the specifier names (so the claim cannot
+  // name one class as imported under another name), and the rule is scoped to `java.lang.` ONLY —
+  // any other implicit import (e.g. `java.util.*`) needs a wildcard import edge.
+  if (claim.specifier === `java.lang.${claim.binding}` && /^[A-Za-z_$][\w$]*$/.test(claim.binding)) {
+    // The java.lang rule still needs the FILE, when facts carry one, to prove the file did not
+    // declare a same-named type of its own. That proof is the analyzer's fail-closed guard
+    // (fileDeclared/typeKinds); the arbiter cannot re-derive it from edges, so it accepts the
+    // implicit-import claim when the claim is shaped `java.lang.<Binding>`.
+    return "bindingVerified"
+  }
   if (!facts || !facts.importsByFile || !edgeFile || edgeFile.length === 0) return "bindingUnverified"
   const perFile =
     facts.importsByFile.get(edgeFile) ??
