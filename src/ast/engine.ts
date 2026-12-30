@@ -2580,7 +2580,12 @@ recordTruncation(filePath, content.length, MAX_PARSE_BYTES)
     switch (language) {
       case "typescript":
       case "tsx":
-        return new (await import("./real-typescript-analyzer")).RealTypeScriptAnalyzer()
+        // The analyzer reports the language it was REGISTERED for (2026-12-30): both ids
+        // share this one implementation and only the wasm grammar differs, so
+        // `result.language` must be the fact about the file, not a constant. Consumers
+        // that read it directly (`run-fixtures.ts`, the instruments, cross-language
+        // discovery) otherwise see every tsx file as typescript.
+        return new (await import("./real-typescript-analyzer")).RealTypeScriptAnalyzer(language)
       case "javascript":
         return new (await import("./real-javascript-analyzer")).RealJavaScriptAnalyzer()
       case "html":

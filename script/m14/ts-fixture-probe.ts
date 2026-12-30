@@ -44,6 +44,11 @@ const FIXTURES_TO_PROBE: { base: string; grammar: "typescript" | "tsx" }[] = [
   { base: "decorator-emission", grammar: "typescript" },
   { base: "tsx-renders", grammar: "tsx" },
   { base: "renders-imported-binding", grammar: "tsx" },
+  // 2026-12-30: the one-component-rule pin. Its three defects (a `_`/`$` leaf published as a
+  // component, module-level JSX losing its `instantiates` row, and a leaf-keyed dedupe collapsing
+  // `<Holder.Bar/>` with `<Bar/>`) are all INVISIBLE to a `>=1` assertion, which is why the
+  // `expectExactly` rows exist and why this fixture needs a probe rather than the shared runner.
+  { base: "tsx-jsx-component", grammar: "tsx" },
 ]
 
 type Row = Record<string, any>
