@@ -8612,6 +8612,32 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
    * consumer can tell "this name is written on the `@` line" from "this name is the
    * declaration".
    */
+  /**
+   * PY-R6-A01 — the receiver classification for a DOTTED decorator target (`@app.route`,
+   * `@register.simple_tag`, `@MyClass.deco`), read from the written chain's root:
+   *   `self`/`cls`                                  -> dispatch-on-parameter
+   *   root bound by this file's import (importRoots) -> undefined (the route explains it:
+   *                                                    external-member-call / qualified-external)
+   *   anything else                                  -> dispatch-on-receiver (a module-level
+   *                                                    value; its type is not statically known)
+   * Bare decorators carry no reasoning (their target is the name itself and the import
+   * evidence claims them directly).
+   */
+  private decoratorReceiverReason(chain: string, ctx: PythonContext): "dispatch-on-parameter" | "dispatch-on-receiver" | undefined {
+    const root = dottedChainRoot(chain)
+    if (root === "" || root === chain) return undefined
+    if (root === "self" || root === "cls") return "dispatch-on-parameter"
+    // An IMPORTED module root is classified by the import-evidence claim (external-member-call
+    // / qualified-external) from the written route — leave it uncoded.
+    if (ctx.importRoots.has(root)) return undefined
+    // An IN-FILE class root (`@Cls.deco`) is statically named: the store's qualified/symbol
+    // route can bind it, so it is NOT a dynamic receiver and gets no code.
+    if (ctx.declaredTypes.has(root)) return undefined
+    // Everything else — a module-level VALUE (`register = template.Library()`, `app = Flask()`)
+    // whose type no static evidence in this file names — is the honest dispatch-on-receiver.
+    return "dispatch-on-receiver"
+  }
+
   private extractDecoratorReferences(rootNode: Node, ctx: PythonContext, phantoms: Set<string>): void {
     const walk = (n: Node): void => {
       if (n.type === "decorated_definition") {
@@ -8644,6 +8670,21 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
               // root `functools` bound by this file's import). For a bare name the target IS
               // the route and the claim's target-bound shape reads it directly.
               ...(target.chain ? { qualified: target.chain } : {}),
+              // PY-R6-A01 — THE RECEIVER'S PROVENANCE, as a reason code. A dotted decorator is a
+              // member of its root: `@app.route` / `@register.simple_tag` / `@MyClass.deco`.
+              // The SAME classification the call emitter gives a member call:
+              //   - `self.`/`cls.` root           -> dispatch-on-parameter (implicit receiver)
+              //   - root is an IMPORTED MODULE     -> NO code here (the import-evidence claim
+              //                                      classifies it `external-member-call` /
+              //                                      qualified-external from the written route)
+              //   - any other root (a module-level VALUE: `register = template.Library()`,
+              //     `app = Flask(...)`, a class attribute) -> dispatch-on-receiver: the member's
+              //     owner is a value whose type no static evidence names in this file.
+              // Without this code the instrument's verdict axis had no bucket for those rows and
+              // counted them UNEXPLAINED (65 rows of `@register.simple_tag`/`@inclusion_tag`,
+              // measured 2026-12-30); with it they land on the declared-dynamic axis, which is
+              // the honest one — the receiver is a runtime value, not a dangling name.
+              ...(target.chain ? { reasonCode: this.decoratorReceiverReason(target.chain, ctx) } : {}),
             }, this.nodeLine(target.node))
           }
         }
