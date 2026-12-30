@@ -1,0 +1,18 @@
+{
+  "fixtureId": "python/slots-per-site-with-annotation",
+  "language": "python",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "R6-A02: an annotated class-body attribute and a `__slots__` string naming the same field are TWO declaration sites; the lane's class-member contract is per-site (name AND line) and the oracle derives both `contains` rows. The name-dedupe on the slot publication suppressed the slot site and left the sqlalchemy `contains` rows MISSING. Both sites publish now (one at the annotation line, one at the slot line).",
+  "expectSymbols": [
+    { "name": "key", "kind": "property", "ownerName": "AttrImpl" },
+    { "name": "callable_", "kind": "property", "ownerName": "AttrImpl" },
+    { "name": "dispatch", "kind": "property", "ownerName": "AttrImpl" }
+  ],
+  "expectRelationships": [
+    { "type": "contains", "from": "AttrImpl", "target": "key" },
+    { "type": "contains", "from": "AttrImpl", "target": "callable_" }
+  ],
+  "expectSymbolCount": [
+    { "name": "key", "kind": "property", "ownerName": "AttrImpl", "equals": 2 }
+  ]
+}

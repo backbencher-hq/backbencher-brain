@@ -3465,7 +3465,14 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         for (const sn of slotStrings) {
           const raw = pyStringLiteralContent(sn.text)
           if (raw === null || !isPyIdentifier(raw)) continue
-          if (ctx.symbols.some((sym) => sym.ownerName === ctx.currentClass && sym.name === raw)) continue
+          // PER SITE, NOT PER NAME (PY-R6-A02): a class that annotates `_mapped_by_synonym` in
+          // its body AND lists the same name in `__slots__` declares the member at TWO sites —
+          // the lane's class-member contract publishes per-site (by name AND line), and the
+          // oracle derives `contains` for the slot string too. The earlier name-dedupe
+          // suppressed the slot row and left 20 `contains` rows MISSING on sqlalchemy (measured
+          // 2026-12-30: `ColumnProperty -> _mapped_by_synonym @L141`, `_AttributeImpl -> class_
+          // @L935`, …). A slot name the class already has at the annotation line gets its own
+          // slot-site symbol as well, the same way a duplicated `x = 1` site would.
           ctx.symbols.push({
             name: raw,
             kind: ASTEngine.SymbolKind.Property,
