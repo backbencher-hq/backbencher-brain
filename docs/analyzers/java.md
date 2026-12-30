@@ -1538,6 +1538,11 @@ ownerAmbiguous): a 600-file sample put **3,366 of 7,335** owner-bearing unresolv
 claimable shape. Fail-closed guards: complete project index, the import path is not project code (a
 nested project type's outer prefix refuses it), the file does not declare the name, and the target
 is a plain member leaf distinct from the owner. Fixture `java/recvimportproject/ReceiverImportClaim`.
+A receiver typed with a `java.lang` class (JLS 7.3 implicit import — `StringBuilder`, `String`) is
+claimed with the synthesised specifier `java.lang.<Owner>`: there is no import edge, so the arbiter
+accepts that exact spelling as implicitly imported, and the analyzer claims it only when the closed
+`java.lang` vocabulary contains the name and the file/project declares no type of that name (a
+file-local `class StringBuilder` shadows the implicit import and is refused).
 
 **Shadowing, both sides (`JAVA-W4-L-004`, `-L-006`).** A single-type import shadows a same-named
 project class (JLS 6.4.1): the owner channel now declines rows carrying `receiverImport` instead of
