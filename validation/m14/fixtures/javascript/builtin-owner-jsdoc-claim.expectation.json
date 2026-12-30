@@ -1,0 +1,53 @@
+{
+  "fixtureId": "javascript/builtin-owner-jsdoc-claim",
+  "language": "javascript",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "PINS JA-068 (2026-12-29): the `uses` arm's builtin-owner claim is the twin of JA-046's call claim. A member READ whose receiver's TYPE is a cited ECMA-262 builtin (ownerEvidence `jsdoc` or `new`) and whose leaf is in that builtin's cited prototype table is claimed `builtin-owner-member`; the builtin name must NOT be a file declaration/binding. Before this 91 lodash `uses` rows stayed `owner-member` unclaimed.",
+  "expectSymbols": [
+    {
+      "name": "arrayLength",
+      "kind": "function"
+    },
+    {
+      "name": "setSize",
+      "kind": "function"
+    },
+    {
+      "name": "Map",
+      "kind": "class"
+    },
+    {
+      "name": "shadowedMapSize",
+      "kind": "function"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "uses",
+      "from": "arrayLength",
+      "target": "length",
+      "line_number": 11,
+      "meta.isExternalTarget": true,
+      "meta.externalReason": "builtin-owner-member",
+      "note": "`/** @param {Array} array */ array.length` — owner Array (jsdoc), member in Array's cited prototype"
+    },
+    {
+      "type": "uses",
+      "from": "setSize",
+      "target": "size",
+      "line_number": 16,
+      "meta.isExternalTarget": true,
+      "meta.externalReason": "builtin-owner-member",
+      "note": "`const s = new Set(); s.size` — owner Set (new), member in Set's cited prototype"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "uses",
+      "from": "shadowedMapSize",
+      "target": "size",
+      "meta.isExternalTarget": true,
+      "note": "GUARD: a same-file `class Map` shadows the builtin, so the Map owner claim is refused"
+    }
+  ]
+}
