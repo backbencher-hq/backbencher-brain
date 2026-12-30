@@ -7230,6 +7230,48 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         // pin down to a single declaration.
         if (e.count === 1 && e.owner !== undefined && e.evidence !== undefined) hints.set(name, { owner: e.owner, evidence: e.evidence })
       }
+      // ── LOCAL ALIAS PROPAGATION (PY-R6-A03) ─────────────────────────────────────────────────
+      // `y = x` where `x: Widget` (or any other proven hint in this body) makes `y` a Widget too:
+      // the RHS names the SAME object, so the receiver type is the source's. Only when the alias
+      // is bound ONCE in this body (a rebinding makes it a maybe), the RHS is a bare identifier
+      // PROVEN in this body (never a global/outer name — a different proof), and the target has no
+      // other evidence. A fixed point over the alias edges resolves chains (`b = a; a = x`).
+      {
+        const aliasEdges: Array<{ to: string; from: string }> = []
+        const walkAliases = (n: Node): void => {
+          if (n.type === "function_definition" || n.type === "lambda" || n.type === "class_definition") return
+          if (n.type === "assignment") {
+            const lhs = n.childForFieldName("left")
+            const rhs = n.childForFieldName("right")
+            if (lhs?.type === "identifier" && lhs.text && rhs?.type === "identifier" && rhs.text) {
+              aliasEdges.push({ to: lhs.text, from: rhs.text })
+            }
+          }
+          for (let i = 0; i < n.namedChildCount; i++) {
+            const c = n.namedChild(i)
+            if (c) walkAliases(c)
+          }
+        }
+        if (body) walkAliases(body)
+        const aliasCount = new Map<string, number>()
+        for (const e of aliasEdges) aliasCount.set(e.to, (aliasCount.get(e.to) ?? 0) + 1)
+        let changed = true
+        let guard = 0
+        while (changed && guard < 8) {
+          changed = false
+          guard++
+          for (const e of aliasEdges) {
+            if (aliasCount.get(e.to) !== 1) continue
+            if (hints.has(e.to)) continue
+            const src = seen.get(e.to)
+            if (!src || src.count !== 1) continue
+            const from = hints.get(e.from)
+            if (from === undefined) continue
+            hints.set(e.to, { owner: from.owner, evidence: from.evidence })
+            changed = true
+          }
+        }
+      }
 
       // ── INDEXED-RECEIVER TYPING (`d["k"].render()` / `xs[0].render()`) ───────────────────────
       // The subscript receiver's base name is annotated as a mapping or sequence; python's typing
