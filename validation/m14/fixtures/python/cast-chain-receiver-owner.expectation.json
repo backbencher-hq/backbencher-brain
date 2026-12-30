@@ -1,0 +1,53 @@
+{
+ "fixtureId": "python/cast-chain-receiver-owner",
+ "language": "python",
+ "authoredBeforeAnalyzerRun": false,
+ "rationale": "R5-A05: a member call on a `typing.cast` result (`cast(Widget, raw).render()`) names the member on the value the cast returns, whose type the cast's first argument states. Bare `cast` and `typing.cast` spellings resolve from the file's own typing import; the forward-ref string form is read too. A project function named `cast` (not typing's) proves nothing.",
+ "expectRelationships": [
+  {
+   "type": "calls",
+   "from": "f",
+   "target": "render",
+   "line_number": 21,
+   "meta.owner": "Widget",
+   "meta.ownerEvidence": "annotation",
+   "note": "cast(Widget, raw).render()"
+  },
+  {
+   "type": "calls",
+   "from": "f",
+   "target": "render",
+   "line_number": 22,
+   "meta.owner": "Widget",
+   "meta.ownerEvidence": "annotation",
+   "note": "cast(\"Widget\", raw).render() forward-ref string"
+  },
+  {
+   "type": "calls",
+   "from": "f",
+   "target": "render",
+   "line_number": 23,
+   "meta.owner": "Widget",
+   "meta.ownerEvidence": "annotation",
+   "note": "typing.cast(Widget, raw).render()"
+  },
+  {
+   "type": "calls",
+   "from": "f",
+   "target": "paint",
+   "line_number": 24,
+   "meta.owner": "Other",
+   "meta.ownerEvidence": "annotation",
+   "note": "cast(Other, raw).paint()"
+  }
+ ],
+ "forbidRelationships": [
+  {
+   "type": "calls",
+   "from": "g",
+   "target": "render",
+   "meta.owner": "Widget",
+   "note": "not_cast is a PROJECT function, not typing.cast"
+  }
+ ]
+}

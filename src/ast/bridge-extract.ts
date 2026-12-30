@@ -912,6 +912,74 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
       prefixByVar.set(String(left.text ?? ""), pref.strings[0]!)
     }
   })
+  // PY-R5-XL02: mounted routers declared in the SAME FILE.
+  //   FastAPI: `app.include_router(router, prefix="/api/v1")` — the prefix COMPOSES with the
+  //   router's own `APIRouter(prefix="/items")`, so a route on `router` is served at
+  //   `/api/v1/items/...`.
+  //   Flask: `app.register_blueprint(bp, url_prefix="/api")` — an explicit registration
+  //   `url_prefix` OVERRIDES the blueprint's own `Blueprint(..., url_prefix="/orders")`
+  //   (Flask BlueprintSetupState: options.get("url_prefix") or blueprint.url_prefix); without
+  //   one the blueprint's own prefix applies. Nested registrations compose with the parent's.
+  //   Cross-file mounting (`from .routes import router` then `app.include_router(router, ...)`)
+  //   is NOT derivable from this file alone and is a documented limit (no guess).
+  type PyMount = { parent: string; child: string; explicit: string; kind: "fastapi" | "flask" }
+  const mounts: PyMount[] = []
+  walk(root, (node) => {
+    if (node.type !== "call") return
+    const kids = childNodes(node)
+    const callee = kids[0]
+    if (!callee || callee.type !== "attribute") return
+    const parts = childNodes(callee)
+    const prop = String(parts[parts.length - 1]?.text ?? "")
+    if (prop !== "include_router" && prop !== "register_blueprint") return
+    const parentVar = String(parts[0]?.text ?? "")
+    if (!parentVar) return
+    const argList = kids[1]
+    if (!argList) return
+    const first = childNodes(argList)[0]
+    if (!first || first.type !== "identifier") return
+    const childVar = String(first.text ?? "")
+    const kw = pythonKeywordArgs(argList)
+    const explicit = (kw.get("prefix") ?? kw.get("url_prefix"))?.strings[0] ?? ""
+    if (explicit !== "" && !explicit.startsWith("/")) return
+    mounts.push({ parent: parentVar, child: childVar, explicit, kind: prop === "include_router" ? "fastapi" : "flask" })
+  })
+  /** Effective prefixes for a router var. A recursive walk over the mount graph: a router
+   *  can be mounted more than once (release prefixes / nested blueprints), so the result is
+   *  a set; a cycle is cut (a router cannot mount itself, and if source says so we refuse). */
+  const effectivePrefixes = (variable: string, visiting: Set<string> = new Set()): string[] => {
+    if (visiting.has(variable)) return []
+    const own = prefixByVar.get(variable) ?? ""
+    const incoming = mounts.filter((m) => m.child === variable)
+    if (incoming.length === 0) return [own]
+    const next = new Set(visiting)
+    next.add(variable)
+    const result = new Set<string>()
+    for (const m of incoming) {
+      const parentEffective = effectivePrefixes(m.parent, next)
+      // `composePythonRoutePrefix("", "")` = "" (no prefix) — pass through the empty side.
+      const compose = (a: string, b: string): string => {
+        if (a === "") return b
+        if (b === "") return a
+        return composePythonRoutePrefix(a, b)
+      }
+      if (m.kind === "fastapi") {
+        for (const pe of parentEffective) result.add(compose(compose(pe, m.explicit), own))
+      } else if (m.explicit !== "") {
+        // Flask: registration url_prefix overrides the blueprint's own prefix.
+        for (const pe of parentEffective) result.add(compose(pe, m.explicit))
+      } else {
+        // Flask: no registration prefix -> the blueprint's own prefix, under the parent's.
+        for (const pe of parentEffective) result.add(compose(pe, own))
+      }
+    }
+    return [...result]
+  }
+  // PY-R5-XL03: file-scoped set of HTTP-client variables, computed ONCE per file. It used
+  // to be recomputed inside the per-call walk callback, which made one full-tree pass per
+  // call node (O(N^2) on a large file: mapper.py 169 KB -> 87 s for the whole extractor,
+  // almost all of it here). One pass now.
+  const pythonClientVars = pythonHttpClientVars(root)
   // Decorators: @app.route('/x', methods=['POST'])
   // PY-R3-06: EVERY decorator on a decorated_definition is read, not only the first. A
   // route decorator that is not first (`@auth_required` then `@bp.route("/secret")`) was
@@ -937,25 +1005,28 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
         const argList = kids[1]
         const lits = argList ? stringLiterals(argList) : []
         if (lits.length === 0) continue
-        const composed = composePythonRoutePrefix(prefixByVar.get(recv) ?? "", lits[0]!)
-        const path = normalizeBridgeRoutePath(composed)
-        if (!path) continue
-        let methods: string[] = []
-        if (prop !== "route") methods = [prop.toUpperCase()]
-        else methods = httpMethodsFromArgs(argList)
-        if (methods.length === 0) methods = ["GET"]
-        for (const method of methods) {
-          out.push({
-            mechanism: "http-contract",
-            role: "defines",
-            evidenceKind: "ast",
-            certainty: "declared",
-            from: { kind: "route", name: path, method, file: filePath, line: dec.startPosition?.row + 1 },
-            to: { kind: "symbol", name: handler, file: filePath, line: fn.startPosition?.row + 1 },
-            contractKey: routeContractKey(method, path) ?? undefined,
-            witness: `@${recv ? recv + "." : ""}${prop}(${JSON.stringify(lits[0])})${prefixByVar.get(recv) ? ` under ${JSON.stringify(prefixByVar.get(recv))}` : ""} on ${handler}`,
-            line: dec.startPosition?.row + 1,
-          })
+        const prefixes = effectivePrefixes(recv)
+        for (const prefix of prefixes) {
+          const composed = composePythonRoutePrefix(prefix, lits[0]!)
+          const path = normalizeBridgeRoutePath(composed)
+          if (!path) continue
+          let methods: string[] = []
+          if (prop !== "route") methods = [prop.toUpperCase()]
+          else methods = httpMethodsFromArgs(argList)
+          if (methods.length === 0) methods = ["GET"]
+          for (const method of methods) {
+            out.push({
+              mechanism: "http-contract",
+              role: "defines",
+              evidenceKind: "ast",
+              certainty: "declared",
+              from: { kind: "route", name: path, method, file: filePath, line: dec.startPosition?.row + 1 },
+              to: { kind: "symbol", name: handler, file: filePath, line: fn.startPosition?.row + 1 },
+              contractKey: routeContractKey(method, path) ?? undefined,
+              witness: `@${recv ? recv + "." : ""}${prop}(${JSON.stringify(lits[0])})${prefix ? ` under ${JSON.stringify(prefix)}` : ""} on ${handler}`,
+              line: dec.startPosition?.row + 1,
+            })
+          }
         }
       }
       return
@@ -973,7 +1044,16 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
       } else if (callee.type === "identifier") {
         recv = String(callee.text ?? "")
       }
-      if (!clientMethods.has(prop) || !/^(requests|httpx|session|client|http)$/i.test(recv)) return
+      // PY-R5-XL03: a Python HTTP client is not only `requests.get`: a session/client object
+      // created from a client constructor (`s = requests.Session()`,
+      // `with requests.Session() as s:`, `c = httpx.Client()`, `aiohttp.ClientSession()`) is
+      // the receiver in real code, and `self.session.get(...)` is the common attribute spelling.
+      // A variable is accepted when the SAME file assigned it from a client constructor (same
+      // AST evidence rule as the router prefix), or when its final attribute segment names a
+      // client. The path still has to be a static literal beginning with `/`.
+      const recvLeaf = recv.includes(".") ? recv.slice(recv.lastIndexOf(".") + 1) : recv
+      const recvKnown = /^(requests|httpx|session|client|http)$/i.test(recv) || pythonClientVars.has(recv) || pythonClientVars.has(recv.split(".")[0] ?? "") || /^(session|client|http|https)$/i.test(recvLeaf)
+      if (!clientMethods.has(prop) || !recvKnown) return
       const argList = kids[1]
       // PY-R4-XL02: a STATIC literal path only — see pythonStaticPathArg.
       const lit = argList ? pythonStaticPathArg(argList) : null
@@ -994,6 +1074,43 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
       })
     }
   })
+}
+
+/** Variables in this file bound to a Python HTTP client constructor:
+ *  `s = requests.Session()`, `with requests.Session() as s:`, `c = httpx.Client()`,
+ *  `c = httpx.AsyncClient()`, `s = aiohttp.ClientSession()`, and the bare-imported
+ *  `Session()` / `Client()` spellings. AST only: the RHS call's callee is inspected. */
+const PY_HTTP_CLIENT_CTOR = /^(?:requests\.(?:Session|session)|httpx\.(?:Client|AsyncClient)|aiohttp\.ClientSession|Session|Client|AsyncClient)$/
+function pythonHttpClientVars(root: TSNode): Set<string> {
+  const out = new Set<string>()
+  const isClientCtorCall = (call: TSNode | null): boolean => {
+    if (!call || call.type !== "call") return false
+    const callee = childNodes(call)[0]
+    return PY_HTTP_CLIENT_CTOR.test(String(callee?.text ?? ""))
+  }
+  walk(root, (node) => {
+    if (node.type === "assignment") {
+      const kids = childNodes(node)
+      const left = kids[0]
+      const right = kids[1]
+      if (left && left.type === "identifier" && isClientCtorCall(right)) out.add(String(left.text ?? ""))
+      return
+    }
+    if (node.type === "with_item") {
+      // `with requests.Session() as s:` — the `as_pattern` carries the call and the target.
+      const asPat = childNodes(node).find((c) => c.type === "as_pattern")
+      if (!asPat) return
+      const ak = childNodes(asPat)
+      const call = ak.find((c) => c.type === "call")
+      const target = ak.find((c) => c.type === "as_pattern_target")
+      if (!call || !target) return
+      if (!isClientCtorCall(call)) return
+      const id = childNodes(target).find((c) => c.type === "identifier") ?? target
+      const nm = String(id.text ?? "").trim()
+      if (nm) out.add(nm)
+    }
+  })
+  return out
 }
 
 /** `methods=[...]` from the AST: the keyword argument's VALUE is a list whose
@@ -3294,29 +3411,88 @@ function extractImportFacts(root: TSNode, filePath: string, lang: string, out: B
     // `from pkg import y`) were not emitted at all and are now included as `pkg/util.py`
     // (the extension is spelled here because the fact is file-level and the resolver keys on
     // the path; whether the project actually ships that file is the pairing/read layer's job).
-    const relImportTarget = (node: TSNode): string | null => {
+    //
+    // PY-R5-XL01 (wave 5): three Python from-import shapes were still wrong/unemitted, all
+    // measured on the corpora (657 `from . import` / `from .. import` statements across
+    // requests/sqlalchemy/cython/ansible, 52 star imports):
+    //   (a) `from . import core` (no module after the dots, the NAME is the submodule) fell to
+    //       the ABSOLUTE branch and emitted `core.py` — the repository root — instead of
+    //       `./core.py`, and `from .. import util` emitted `util.py` instead of `../util.py`.
+    //       The relative_import node carries only the dots; the name is a sibling dotted_name
+    //       (or aliased_import) and names a module relative to the importer's package.
+    //   (b) `from . import *` emitted nothing: the target is the package the importer lives in
+    //       (`./__init__.py` for one dot, `../__init__.py` for two, ...).
+    //   (c) `from pkg import a, b` / `from . import a, b` emitted at most ONE fact: it read the
+    //       first dotted_name only. Each imported name is its own module candidate
+    //       (`pkg/a.py`, `pkg/b.py`; `./a.py`, `./b.py`), and the package module itself
+    //       (`pkg.py`) is kept for the `pkg`-as-a-module shape.
+    //   (d) `importlib.import_module("pkg.sub.mod")` (and the `from importlib import
+    //       import_module [as im]` spelling) is the dynamic import Python uses when the
+    //       module name is a literal; a literal is static evidence and emits `pkg/sub/mod.py`.
+    //       A non-literal name is refused (no guess), and a relative name without a literal
+    //       `package=` base is refused too.
+    const relDirs = (dots: string): string => {
+      const n = Math.max(0, dots.length - 1)
+      return n === 0 ? "./" : "../".repeat(n)
+    }
+    const relImportBase = (node: TSNode): { dir: string; mod: string } | null => {
       const rel = childNodes(node).find((c) => c.type === "relative_import")
       if (!rel) return null
       const prefix = childNodes(rel).find((c) => c.type === "import_prefix")
       const modNode = childNodes(rel).find((c) => c.type === "dotted_name")
       const dots = String(prefix?.text ?? ".").length
-      const mod = String(modNode?.text ?? "").replace(/\./g, "/")
-      if (!mod) return null
-      const up = Math.max(0, dots - 1)
-      const dir = up === 0 ? "./" : "../".repeat(up)
-      return `${dir}${mod}.py`
+      return { dir: relDirs(".".repeat(dots)), mod: String(modNode?.text ?? "").replace(/\./g, "/") }
     }
-    const dottedImportTarget = (node: TSNode): string | null => {
-      const modNode = childNodes(node).find((c) => c.type === "dotted_name")
-      const mod = String(modNode?.text ?? "").replace(/\./g, "/")
-      return mod ? `${mod}.py` : null
+    /** Names imported by a from-statement (siblings after the module): dotted_name or
+     *  aliased_import, never the module's own leading dotted_name (absolute form) or the
+     *  relative_import node. The grammar puts the module first in both forms, so index 0
+     *  is always the module/base and the imported names start at index 1. */
+    const importedNames = (node: TSNode): string[] => {
+      const out: string[] = []
+      const kids = childNodes(node)
+      for (let i = 1; i < kids.length; i++) {
+        const c = kids[i]!
+        if (c.type === "dotted_name") out.push(String(c.text ?? ""))
+        else if (c.type === "aliased_import") {
+          const nm = childNodes(c).find((x) => x.type === "dotted_name")
+          if (nm) out.push(String(nm.text ?? ""))
+        }
+      }
+      return out
+    }
+    const emitAbs = (absMod: string, names: string[]): void => {
+      // `from pkg import a, b`: the import names a MEMBER of `pkg`; the file that can satisfy
+      // it is `pkg.py` (the module) — a member name is not provably a submodule (it may be a
+      // class/function defined in `pkg`), so `pkg/a.py` is NOT guessed (measured: guessing it
+      // produced `typing/Any.py`, `typing/TYPE_CHECKING.py`, ...). One canonical candidate per
+      // import keeps the fact plane from carrying a twin path that cannot exist.
+      const base = absMod.replace(/\./g, "/")
+      if (!base) return
+      specs.push(`${base}.py`)
+    }
+    const emitRel = (dir: string, mod: string, names: string[]): void => {
+      if (mod !== "") {
+        // `from .core import Widget`: `Widget` is a member; the target is the module `core`.
+        specs.push(`${dir}${mod}.py`)
+        return
+      }
+      if (names.length === 0) {
+        // `from . import *` / `from .. import *`: the package the importer sits in.
+        specs.push(`${dir}__init__.py`)
+        return
+      }
+      // `from . import core`: the package is `.`, so each imported name IS a submodule of the
+      // importer's own package (`./core.py`).
+      for (const nm of names) specs.push(`${dir}${nm.replace(/\./g, "/")}.py`)
     }
     walk(root, (n) => {
       if (n.type === "import_from_statement") {
-        const rel = relImportTarget(n)
-        if (rel) { specs.push(rel); return }
-        const abs = dottedImportTarget(n)
-        if (abs) specs.push(abs)
+        const names = importedNames(n)
+        const base = relImportBase(n)
+        if (base) { emitRel(base.dir, base.mod, names); return }
+        const modNode = childNodes(n).find((c) => c.type === "dotted_name")
+        const mod = String(modNode?.text ?? "")
+        if (mod) emitAbs(mod, names)
         return
       }
       if (n.type === "import_statement") {
@@ -3329,6 +3505,50 @@ function extractImportFacts(root: TSNode, filePath: string, lang: string, out: B
           if (mod) specs.push(`${mod.replace(/\./g, "/")}.py`)
         }
       }
+    })
+    // Dynamic imports with a STATIC literal module name: `importlib.import_module("pkg.m")`,
+    // `from importlib import import_module; import_module("pkg.m")`, alias `im = import_module`.
+    let importModuleAlias = ""
+    walk(root, (n) => {
+      if (n.type !== "import_from_statement") return
+      const modNode = childNodes(n).find((c) => c.type === "dotted_name")
+      if (String(modNode?.text ?? "") !== "importlib") return
+      for (const c of childNodes(n)) {
+        if (c.type === "dotted_name" && String(c.text ?? "") === "import_module") {
+          importModuleAlias = "import_module"
+        } else if (c.type === "aliased_import") {
+          const nm = childNodes(c).find((x) => x.type === "dotted_name")
+          const alias = childNodes(c).filter((x) => x.type === "identifier").pop()
+          if (String(nm?.text ?? "") === "import_module" && alias) importModuleAlias = String(alias.text ?? "")
+        }
+      }
+    })
+    walk(root, (n) => {
+      if (n.type !== "call") return
+      const kids = childNodes(n)
+      const callee = kids[0]
+      const calleeText = String(callee?.text ?? "")
+      const isImportModule =
+        calleeText === "importlib.import_module" ||
+        (importModuleAlias !== "" && calleeText === importModuleAlias) ||
+        (callee?.type === "identifier" && calleeText === "import_module")
+      if (!isImportModule) return
+      const argList = kids[1]
+      if (!argList) return
+      const nameLit = pythonStaticPathArg(argList)
+      if (nameLit === null || nameLit === "") return
+      const kw = pythonKeywordArgs(argList)
+      const pkg = kw.get("package")?.strings[0] ?? ""
+      if (nameLit.startsWith(".")) {
+        // `import_module(".sub", package="pkg")` — relative to the literal package; without a
+        // literal package the base is unknown and no fact is emitted.
+        if (!pkg) return
+        const dots = nameLit.length - nameLit.replace(/^\.+/, "").length
+        const tail = nameLit.slice(dots).replace(/\./g, "/")
+        specs.push(`${pkg.replace(/\./g, "/")}/${tail}.py`)
+        return
+      }
+      specs.push(`${nameLit.replace(/\./g, "/")}.py`)
     })
   } else if (lang === "dart") {
     walk(root, (n) => {

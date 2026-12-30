@@ -1,0 +1,54 @@
+{
+ "fixtureId": "python/chained-attribute-return-owner",
+ "language": "python",
+ "authoredBeforeAnalyzerRun": false,
+ "rationale": "R5-A04: `ctor.create().render()` has a CALL receiver whose root `ctor` is typed `Factory`; the class's `create` return annotation names Widget, so the member `render` is typed. The previous chained rule only resolved `self.`/`cls.` or in-file class-name roots, so a typed parameter/assignment root left the chain unowned. Refused: an untyped root (`f2.create()`), and an unannotated method (none here).",
+ "expectRelationships": [
+  {
+   "type": "calls",
+   "from": "f",
+   "target": "render",
+   "line_number": 21,
+   "meta.owner": "Widget",
+   "meta.ownerEvidence": "return-annotation",
+   "note": "ctor.create().render() with ctor: Factory"
+  },
+  {
+   "type": "calls",
+   "from": "f",
+   "target": "render",
+   "line_number": 24,
+   "meta.owner": "Widget",
+   "meta.ownerEvidence": "return-annotation",
+   "note": "ctor.build().render()"
+  },
+  {
+   "type": "calls",
+   "from": "f",
+   "target": "render",
+   "line_number": 27,
+   "meta.owner": "Widget",
+   "meta.ownerEvidence": "return-annotation",
+   "note": "x = Factory(); x.create().render()"
+  },
+  {
+   "type": "calls",
+   "from": "f",
+   "target": "render",
+   "line_number": 28,
+   "meta.owner": "Widget",
+   "meta.ownerEvidence": "return-annotation",
+   "note": "x = Factory(); x.build().render()"
+  }
+ ],
+ "forbidRelationships": [
+  {
+   "type": "calls",
+   "from": "f",
+   "target": "render",
+   "line_number": 25,
+   "meta.owner": "Widget",
+   "note": "f2 is UNTYPED, so f2.create().render() stays unowned"
+  }
+ ]
+}

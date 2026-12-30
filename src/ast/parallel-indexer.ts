@@ -16774,7 +16774,10 @@ export async function runBoundedPostProcessing(
         const bBindingIndex = buildBindingIndex(rawDb as any, projectId)
         const bBound = resolveImportBoundTargets(rawDb as any, projectId, {
           index: bBindingIndex.index,
-          languages: ["javascript", "jsx", "typescript", "tsx"],
+          // PY-R5-02: the FULL path passes python here; the bounded path did not, so a
+          // `--changed` refresh of a Python file dropped the import-bound bindings the full
+          // pass makes and left them NULL until a full re-index. Same list at both sites.
+          languages: ["javascript", "jsx", "typescript", "tsx", "python"],
         })
         if (bBound.attached + bBound.corrected > 0) {
           _log.log(
