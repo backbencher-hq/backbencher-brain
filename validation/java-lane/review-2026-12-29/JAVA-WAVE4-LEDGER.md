@@ -230,3 +230,34 @@ outcome. The 11,514 are JVM-library receiver calls (`MethodHandle.invokeExact`, 
   fixes; the committed work: `3115454ea` receiver-import claim, `1f763b7e8` nested `Outer.Inner`).
 - **ROUND4-XLANG.md** — written (14 findings; 9 fixed in `4dd8a5255`; handoff X-06b/X-07b fixed by
   lead in `11bb07ddf`/`74792a67a`; X-11/X-13 open design).
+
+
+## Wave-4 close (2026-12-30)
+
+The wave-4 work is merged into `main` (merge commit `5781fcfda`; the java branch tip `aa5b5e65e`
+is an ancestor of `main`, and the 0.3.2 release `a7778ecc4` is in the history).
+
+Final wave-4 additions after the after-arm:
+- `089dd54c2` (core) — implicit `java.lang` receiver-import claim (JLS 7.3): a receiver whose owner
+  is in the closed `JAVA_LANG_TYPES` vocabulary gets `receiverImport { specifier: "java.lang.<Owner>",
+  binding: <Owner> }`, guarded by complete index / no file-declared shadow / no project-declared
+  type. Fixture `recvimportproject/ReceiverImportClaim` extended (positive `String label;
+  label.length()`, negative file-local `StringBuilder`).
+- `aa5b5e65e` (lead) — the arbiter accepts the JLS 7.3 implicit import: `verifyImportedBindingClaim`
+  verifies `java.lang.<Binding>` without an import edge; three self-test control arms added
+  (implicit ok · binding≠leaf refuted · non-implicit `java.util.List` refuted).
+- `b6edc1760` (core) — ROUND4-CORE.md findings C-005..C-010 + `core-wave4-probe.ts`.
+- merge resolution (lead): main's bounded-read (`touchedFileIds`) implementation kept (it landed the
+  same safe read set on main); the java-side `readScope` option was dropped and the lane probes
+  adapted (`r4-bounded-scope-probe.ts`, `r4-perf-probe.ts`).
+
+Verified on the merged tree: `npx tsc --noEmit` exit 0 · Java fixtures **128/128** ·
+bridge-contract 58/58 · bridge-langs 81/81 · bridge-broker 43/43 · graph-bridges 18/18 ·
+bridge-flow 46/46 · resolution-fixes 48/48 · xl-admission 10/10 · routes 24/24 · Java guards GREEN ·
+store e2e PASS · regex policy PASS.
+
+Remaining after wave 4 (documented, not defects): JAVA-W4-C-007 `super`/`this` keyword edges (by
+design, store classifies `refused-java-keyword-receiver`); C-008 nested `instantiates` leaf fallback
+(store handled, gate unmodelled); C-009 static-member import gate narrowing; C-010 genuine
+ambiguity; X-11 new-plane JVM dotted-import fact (design); X-13 schema↔http implementer join
+(design); 1,077/4,951 java.lang style owners were the C-006 population.
