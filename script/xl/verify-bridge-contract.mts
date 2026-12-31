@@ -127,6 +127,20 @@ async function main(): Promise<void> {
     JSON.stringify(links.filter((l) => l.mechanism === "http-contract")),
   )
 
+  // TS-C5-005: the two columns must agree — a row that claims NO cross-language
+  // hand-off (`is_cross_language = 0`) must not keep a `bridge_mechanism` (a
+  // refusal such as `refused-non-code-target-language` leaves neither). Measured
+  // before the fix on element-plus: 32 file-level `imports`/`exports` rows kept
+  // `bridge_mechanism = 'import-path'` with `is_cross_language = 0`.
+  const contradictory = db
+    .prepare(`SELECT COUNT(*) AS c FROM brain_relationship WHERE COALESCE(is_cross_language, 0) = 0 AND bridge_mechanism IS NOT NULL`)
+    .get() as { c: number }
+  check(
+    "no row carries a bridge mechanism while claiming NOT cross-language",
+    Number(contradictory.c) === 0,
+    `contradictory rows: ${contradictory.c}`,
+  )
+
   // No link may connect two endpoints in the SAME language family.
   const sameFamily = links.filter((l) => (l.define_language ?? "") === (l.request_language ?? ""))
   check("no same-language-family link", sameFamily.length === 0, JSON.stringify(sameFamily))
