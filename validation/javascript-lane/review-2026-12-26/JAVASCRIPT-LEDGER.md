@@ -489,3 +489,34 @@ unchanged (502 / 96 / 2193 bound).
 | JA-067 | P2 | store resolver (dotted targets) | a DOTTED target whose receiver is an import binding bound by the store's leaf strategy to an unrelated same-named declaration: `import * as ns from './lib/mod.js'; class X extends ns.Base {}` → `Base@decoy.js` (TS too), `<Ns.Chart/>` → `Chart@decoy.js`. Root cause: `planBindingResolutions` skipped dotted targets and the eventual `resolveDottedTargets` (import lane [8/10]) re-bound the detached row by leaf. FIXED: (a) the planner resolves a dotted target whose FIRST segment is a namespace/default/require import binding of the row's own file through THAT module — surface, re-export chain, star redistribution, unique evidence only — and DETACHES with `bindingPolicy: refused-dotted-receiver-not-exported` when the module does not publish the member; (b) the loader admits dotted rows for the member-reference types and keeps ONLY those whose receiver is an import binding (other lanes' qualified paths untouched); (c) `resolveDottedTargets` now skips `refused-dotted-receiver-not-exported` rows (by-design policy — same guard as refused-external-claim); (d) the policy is stamped even for a row the name passes never bound, so the later dotted pass cannot re-bind it. New fixture `javascript/dotted-import-receiver` pins the emission; binding gate B19–B21 pin namespace, star-barrel and the detach | probes `.tmp-wave4/j67probe{2,3,4}.mts`, `j67neg{,2}.mts`; JS 118/0, TS 150/0, vue 66/0, svelte 58/0; full 50-lane suite all pass; binding gate 50/50; tsc 0 | FIXED (this commit) |
 
 | JA-068 | P2 | external claims | the `builtin-owner-member` claim existed only on the `calls` arm and only for `new`/`factory-return`/`cast` — a member READ on a builtin-typed receiver (`/** @param {Array} array */ array.length`, `const s = new Set(); s.size`, `/** @type {Object} */ o.assign`) stayed `owner-member` unclaimed (measured 150 on lodash: `uses|jsdoc` 91, `calls|new` 48, `calls|jsdoc` 9, `calls|assignment` 2). Fixed: the `uses` arm gains the same builtin-owner claim, and the evidence set includes `jsdoc` and `assignment` (cited builtin owner + member in its cited prototype, and the builtin name not declared/bound here). New fixture `builtin-owner-jsdoc-claim` pins the positive (`array.length` jsdoc, `s.size` new) and the guard (a same-file `class Map` refuses the Map claim) | JS 117/0, vue 66/0, svelte 58/0, TS 150/0; binding gate 47/47; tsc 0 | FIXED (this commit) |
+
+## Round 17 — JS wave 4: dotted-target route + unresolved classification (2026-12-31)
+
+Work in worktree `js-wave4-2026-12-30` (branch `js-wave4-2026-12-30`, merged to main).
+
+**Closed this wave**
+
+- **JA-067 (FIXED bc08d1dc1)** — a dotted target through an import-bound receiver now resolves
+  through its module. Planner: first segment must be a namespace/default/require binding of the
+  row's own file; member is looked up on the module surface, re-export chain, star redistribution
+  (unique evidence only); when the module does not publish the member the row is DETACHED with
+  `bindingPolicy: refused-dotted-receiver-not-exported`. Loader admits dotted rows only for the
+  member-reference types and the JS-side filter keeps only import-bound receivers (other lanes'
+  dotted paths untouched). `resolveDottedTargets` (import lane [8/10]) now skips rows carrying
+  that by-design policy — the missing guard that re-bound the detached row by leaf — and the
+  policy is stamped even when the name passes never bound the row.
+  Verified: `extends ns.Base` → `Base@lib/mod.js` (was `Base@decoy.js`), TS same, `<Ns.Chart/>`
+  → `Chart@ui/chart.js`, unexported member → NULL + policy. New fixture
+  `javascript/dotted-import-receiver`; binding gate B19–B21; gate **50/50**.
+
+**Verification at this round (worktree = main `210a37759`)**
+
+- Full 50-lane suite all pass — JavaScript **118/0**, TypeScript 150/0, vue 66/0, svelte 58/0,
+  java 128/0.
+- `verify-js-binding-resolution` 50/50; `tsc` 0.
+
+**Still open / designed decisions**
+
+- `receiverImport` claim (JA-B04) and `Object.create` prototype (JA-A12) remain design rulings.
+- The unresolved-class census (receiver-type-unknown, terminal-local-binding, vendor helpers) is
+  a measured classification, not a defect — recorded in the round 16 section.
