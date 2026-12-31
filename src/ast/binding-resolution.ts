@@ -1409,7 +1409,7 @@ export function resolveImportBoundTargets(
           -- ONLY dotted rows whose first segment is an import binding of the row's own file,
           -- so every other lane's qualified path is unchanged.
           AND (instr(r.target_external, '.') = 0
-               OR r.relationship_type IN ('extends','renders','calls','uses','instantiates','references'))
+               OR r.relationship_type IN ('extends','renders','calls','uses','instantiates','references','decorates'))
           AND r.relationship_type IN ('calls','uses','instantiates','references','extends','exports','renders','imports','decorates')`,
     ).all(projectId) as any[]
     // The SCOPE, applied to the rows this call may write. Everything the decision

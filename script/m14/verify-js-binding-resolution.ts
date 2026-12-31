@@ -401,6 +401,17 @@ fs.writeFileSync(path.join(projDir, "dotted.js"), [
   "",
 ].join("\n"))
 
+// JA-067 extension: a member DECORATOR (`@deco.name()`) publishes a dotted target too.
+fs.appendFileSync(path.join(projDir, "lib", "base.js"), "export function decoName() { return 1 }\n")
+fs.writeFileSync(path.join(projDir, "decorated.js"), [
+  "import * as deco from './lib/base.js'",
+  "export class Deco {",
+  "  @deco.decoName",
+  "  m() {}",
+  "}",
+  "",
+].join("\n"))
+
 const { getProjectId } = await import(path.join(process.cwd(), "src/cli/index.ts"))
 const { indexProjectParallel } = await import(path.join(process.cwd(), "src/ast/parallel-indexer.ts"))
 const { BrainDatabase } = await import(path.join(process.cwd(), "src/brain/database.ts"))
@@ -550,6 +561,11 @@ check("B20. `extends nb.Base` through a STAR barrel lands on the module that dec
   check("B21. a dotted target the module does NOT publish is DETACHED (policy refused-dotted-receiver-not-exported)",
     [miss?.tid ?? null, miss?.bp ?? null], [null, "refused-dotted-receiver-not-exported"])
 }
+
+// B22: a member decorator whose receiver is an import binding resolves through the module.
+const decRow = landed.find((r: any) => String(r.t) === "decorates" && String(r.tgt) === "deco.decoName")
+check("B22. `@deco.decoName` through a namespace import lands on the IMPORTED module's member",
+  where(decRow), ["lib/base.js", "decoName"])
 
 console.log(`\n${failed === 0 ? "PASS" : "FAIL"}  ${total - failed} of ${total} checks (${failed} failing)`)
 console.log(`temp project: ${projDir}`)
