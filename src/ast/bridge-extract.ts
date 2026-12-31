@@ -154,6 +154,7 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
       extractGoRoutes(root, input.filePath, facts)
     } else if (lang === "c" || lang === "cpp") {
       extractCFunctions(root, input.filePath, lang, facts)
+      extractCVariables(root, input.filePath, lang, facts)
     } else if (lang === "csharp") {
       extractCSharpDllImport(root, input.filePath, facts)
       extractDecoratorRoutes(root, input.filePath, "csharp", facts)
@@ -1561,6 +1562,58 @@ function extractCFunctions(root: TSNode, filePath: string, lang: string, out: Br
       line: node.startPosition?.row + 1,
       sourceLanguage: "cpp",
     })
+  })
+}
+
+/** C/C++ file-scope VARIABLE definitions with external linkage (RUST-W5-X-08): `int
+ *  GLOBAL_VAR = 1;` is an exported ABI symbol a Rust `#[no_mangle] pub static GLOBAL_VAR` /
+ *  `extern "C" { static C_KEY; }` can pair with. `static` (internal linkage) and `extern`
+ *  (declaration, not definition) are refused; function prototypes and locals are excluded. */
+function extractCVariables(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
+  walk(root, (node) => {
+    if (node.type !== "declaration") return
+    // File scope only (a local declaration's parent is a compound_statement); C++ `extern "C" {
+    // int X = 1; }` puts the declaration in a declaration_list under linkage_specification.
+    const parentType = String(node.parent?.type ?? "")
+    const inLinkage = parentType === "declaration_list" && String(node.parent?.parent?.type ?? "") === "linkage_specification"
+    if (parentType !== "translation_unit" && !inLinkage) return
+    const storage = childNodes(node).filter((c) => c.type === "storage_class_specifier").map((c) => String(c.text ?? "").trim())
+    if (storage.includes("static") || storage.includes("extern")) return
+    const nameOfDeclarator = (d: TSNode): string => {
+      let n: TSNode | null = d
+      for (let guard = 0; n && guard < 10; guard++) {
+        const t = String(n.type ?? "")
+        if (t === "identifier") return String(n.text ?? "")
+        if (t === "function_declarator") return ""
+        const next = n.childForFieldName?.("declarator") ?? null
+        if (next && next !== n) { n = next; continue }
+        const inner = childNodes(n).find((c) => c.type === "identifier" || c.type === "pointer_declarator" || c.type === "array_declarator" || c.type === "parenthesized_declarator")
+        if (inner && inner !== n) { n = inner; continue }
+        return ""
+      }
+      return ""
+    }
+    for (const c of childNodes(node)) {
+      if (c.type === "function_declarator") continue
+      let d: TSNode | null = null
+      if (c.type === "init_declarator") d = c.childForFieldName?.("declarator") ?? childNodes(c)[0] ?? null
+      else if (c.type === "identifier" || c.type === "pointer_declarator" || c.type === "array_declarator") d = c
+      if (!d) continue
+      const name = nameOfDeclarator(d)
+      if (!name || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) continue
+      out.push({
+        mechanism: "ffi",
+        role: "binds",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "symbol", name, file: filePath, line: node.startPosition?.row + 1 },
+        to: { kind: "external", name, file: filePath },
+        contractKey: name,
+        witness: `${lang} exported file-scope variable ${name}`,
+        line: node.startPosition?.row + 1,
+        sourceLanguage: lang,
+      })
+    }
   })
 }
 
