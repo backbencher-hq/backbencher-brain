@@ -126,6 +126,9 @@ async function main(): Promise<void> {
       mk("cli", "rust", "requests", "POST /Hello/SayHello", "client.rs"),
     ] as any)
     check("Rust tonic client ↔ proto gRPC link", grpcPairs.some((p: any) => p.defineLanguage === "protobuf" && p.requestLanguage === "rust" && p.contractKey === "POST /acme.v1.Hello/SayHello"), JSON.stringify(grpcPairs))
+    // Stored path: the fixture carries proto/hello.proto (package acme.hello.v1) and a Rust tonic
+    // server+client; the indexed store must hold the protobuf->rust link (RUST-W5-X-04).
+    check("Rust tonic client ↔ proto gRPC link (stored)", links.some((l: any) => l.mechanism === "http-contract" && l.define_language === "protobuf" && l.request_language === "rust" && l.contract_key === "POST /acme.hello.v1.Greeter/SayHello"), JSON.stringify(links))
     // A server define and the proto define are both `defines` — defines×defines does not pair
     // (the client request is the pairing side), so the only Rust↔proto pair is the client.
     check("Rust tonic server define does not pair a proto define", grpcPairs.every((p: any) => !(p.defineLanguage === "rust" && p.requestLanguage === "protobuf")), JSON.stringify(grpcPairs))
