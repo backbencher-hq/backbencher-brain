@@ -78,3 +78,41 @@ holds; the by-design keyword/primitive rows are not mis-reported as external). S
 Early estimate of movement on the whole-population arm: the ~47.5k unresolved import-path rows
 (the 41.6k mention references + 5.9k imports) become `extOK`. A fresh whole-population arm is
 running (the box is heavily loaded; the first attempt timed out at 4000/11152).
+
+
+## Wave-5 baseline arm (measured 2026-12-31, from `96f433c44`)
+
+`.tmp-java-w5/arm-before.txt` (11,152 files, 19 repos):
+
+| row | wave-4 after | wave-5 baseline |
+| --- | ---: | ---: |
+| edges | 1,539,312 | 1,539,312 |
+| resolved | 702,030 | 702,030 |
+| ambiguous (decl) | 130,616 | 130,616 (57,221 both · 73,395 decl-only) |
+| unresolved | 98,718 | **55,099** (−43,619) |
+| extOK | 553,589 | **580,910** (+27,321) |
+| bindOK | 54,359 | **70,657** (+16,298) |
+
+The movement since wave-4: the `importedFrom` channel + the **store-external channel**
+(`145,839 rows` declared external by the modelled `applyJavaExternalDeclaration`, disclosed) + the
+`java.lang` receiver claim (`bindOK`).
+
+Remaining unresolved 55,099 by label: calls 37,009 · references 12,571 · imports 3,191 · uses 1,379
+· instantiates 673 · decorates 121 · implements 77 · extends 73 · exports 5.
+
+Top remaining unresolved references: `org.jkiss.dbeaver.DBException` 1,959 · `org.jkiss.utils.CommonUtils`
+1,607 · `org.eclipse.swt.widgets.Composite` 555 · `Map.Entry` 239 · `org.jkiss.utils.ArrayUtils` 226.
+Top remaining unresolved imports: `org.jkiss.dbeaver.model` 332 · `org.jkiss.dbeaver.model.struct` 216
+· `org.eclipse.jface.viewers` 132 (dotted package targets in the dbeaver project — the project's
+own package prefix, not claimed as external because the project ships classes into it).
+
+## Fixes landed this wave so far
+
+- **W5-L-001** `58c8f70a4` — gate models the store's Java external-declaration pass (see above);
+  `96f433c44` adds the by-design refusal disclosure (keyword receivers, anonymous containers).
+- **W5-X-08/X-14** `55a0ebf4f` — every route literal/verb an annotation lists: annotation ARRAY
+  values (`@GetMapping({"/a","/b"})`, `@RequestMapping(value={…}, method={GET,POST})`) and the
+  `@HttpExchange(method = HttpMethod.POST)` verb; `ff3c7e533` adds the bridge-contract fixture and
+  two gate arms (bridge-contract 60/60).
+- **W5-C-002** (core, in flight) — analyzer-side array routes (`real-java-analyzer.ts`): endpoint per
+  route with the class-prefix cartesian product.
