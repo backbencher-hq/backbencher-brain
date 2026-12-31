@@ -282,6 +282,26 @@ async function main(): Promise<void> {
   check("protobuf: rpc route is an http-contract defines", protoFacts.some((f) => f.mechanism === "http-contract" && f.role === "defines" && f.contractKey === "POST /UserService/GetUser"))
   const protoPkgFacts = await factsFor("protobuf", "hello.proto", 'syntax = "proto3";\npackage hello.v1;\nservice Hello { rpc SayHello (Req) returns (Resp); }\nmessage Req { string a = 1; }\n')
   check("protobuf: package prefix in the rpc route", protoPkgFacts.some((f) => f.mechanism === "http-contract" && f.contractKey === "POST /hello.v1.Hello/SayHello"))
+  // RUST-W4-X-03 negative (wave 5): two different packages with the same service leaf must NOT
+  // match each other, and a bare request must not pair when both qualified definitions exist.
+  {
+    const { grpcKeyMatches, pairBridgeFacts } = await import(join(ROOT, "src/ast/bridge-contract.ts"))
+    check("gRPC: different packages with the same service leaf do not match", !grpcKeyMatches("POST /a.Hello/SayHello", "POST /b.Hello/SayHello"))
+    check("gRPC: qualified vs bare matches the service leaf", grpcKeyMatches("POST /a.Hello/SayHello", "POST /Hello/SayHello"))
+    const mk = (id: string, lang: string, role: string, key: string, file: string) => ({ id, language: lang, fact: {
+      mechanism: "http-contract", role, evidenceKind: "ast", certainty: "declared",
+      from: { kind: role === "defines" ? "file" : "symbol", name: id, file },
+      to: { kind: role === "defines" ? "route" : "route", name: key.split(" ")[1], method: key.split(" ")[0], file },
+      contractKey: key, sourceLanguage: lang } })
+    const pairs = pairBridgeFacts([
+      mk("p1", "protobuf", "defines", "POST /a.Hello/SayHello", "a.proto"),
+      mk("p2", "protobuf", "defines", "POST /b.Hello/SayHello", "b.proto"),
+      mk("r1", "rust", "requests", "POST /Hello/SayHello", "main.rs"),
+    ] as any)
+    // a bare request with two candidate qualified definitions is ambiguous: the contract refuses
+    // ambiguity rather than guessing one of them.
+    check("gRPC: bare request pairs at most one of two same-leaf qualified definitions", pairs.length <= 1, JSON.stringify(pairs))
+  }
 
   // ── protobuf `import` ───────────────────────────────────────────────────
   console.log("protobuf imports")

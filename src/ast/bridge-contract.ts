@@ -632,6 +632,38 @@ export function pairBridgeFacts(
           // fallback (`/<pkg>.<Service>/<Rpc>` from the .proto vs `/<Service>/<Rpc>` from
           // hand-written Rust tonic source, RUST-W3-X-04).
           matches = dk !== null && rk !== null && (routeKeyMatches(dk, rk) || grpcKeyMatches(dk, rk) || grpcKeyMatches(rk, dk))
+          // RUST-W4-X-03 follow-up (wave 5): a BARE gRPC key (`/Hello/SayHello`, no package) may
+          // pair with a qualified proto definition (`/a.Hello/SayHello`) only when that service
+          // leaf is unambiguous. Two qualified definitions with the same leaf (two packages) are
+          // both candidates for one bare request — the contract refuses ambiguity rather than
+          // guessing one, so the leaf fallback is withheld when >1 qualified def shares the leaf.
+          if (matches && grpcKeyMatches(dk!, rk!)) {
+            // The key is `<METHOD> <path>`; the SERVICE segment is the first path segment.
+            const pathOf = (k: string): string => k.slice(k.indexOf(" ") + 1)
+            const isQualified = (k: string): boolean => {
+              const p = pathOf(k)
+              const svc = p.slice(1).split("/")[0] ?? ""
+              return svc.includes(".")
+            }
+            const qualKey = isQualified(dk!) ? dk! : isQualified(rk!) ? rk! : null
+            const bareKey = isQualified(dk!) ? rk! : isQualified(rk!) ? dk! : null
+            if (qualKey !== null && bareKey !== null) {
+              // The LEAF is the service's last dotted component plus the rpc — the same pair
+              // `grpcKeyMatches` compares when one side is bare.
+              const leafOf = (k: string): string => {
+                const parts = pathOf(k).slice(1).split("/")
+                const svc = parts[0] ?? ""
+                const svcLeaf = svc.slice(svc.lastIndexOf(".") + 1)
+                return svcLeaf + "/" + (parts[1] ?? "")
+              }
+              const targetLeaf = leafOf(qualKey)
+              const candidates = defs.filter((df) => {
+                const xk = routeContractKey(df.fact.to.method ?? df.fact.from.method, df.fact.to.kind === "route" ? df.fact.to.name : df.fact.from.name)
+                return xk !== null && xk !== bareKey && grpcKeyMatches(xk, bareKey) && leafOf(xk) === targetLeaf
+              })
+              if (candidates.length > 1) matches = false
+            }
+          }
         } else if (mech === "platform-channel") {
           matches = (d.fact.contractKey ?? "") === (r.fact.contractKey ?? "")
         } else if (mech === "ffi" || mech === "abi-link") {
