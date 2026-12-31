@@ -3190,6 +3190,18 @@ function extractRustRequests(root: TSNode, filePath: string, out: BridgeFact[]):
       }
       return
     }
+    // RUST-W5-X-07 (wave 5): an assignment to a client variable invalidates (or re-establishes)
+    // its client-ness — `c = other();` must stop `c.get("…")` from reading as an HTTP request.
+    if (node.type === "assignment_expression") {
+      const left = node.childForFieldName?.("left") ?? childNodes(node)[0]
+      const right = node.childForFieldName?.("right") ?? childNodes(node)[childNodes(node).length - 1]
+      if (left && left.type === "identifier" && right) {
+        const set = clientVarsOf(node)
+        if (isClientInit(String(right.text ?? ""))) set.add(String(left.text))
+        else set.delete(String(left.text))
+      }
+      return
+    }
     if (node.type !== "call_expression") return
     const kids = childNodes(node)
     const fn = kids[0]
