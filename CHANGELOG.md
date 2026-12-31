@@ -1,5 +1,69 @@
 # Changelog
 
+## 0.3.2 — analyzer waves 4-5: Python, Java, Rust, JavaScript and TypeScript
+
+97 commits since 0.3.1 (89 non-merge) from four merged review waves: Python round 5 (30
+commits), Java wave 4 (26), Rust wave 4 (19), JavaScript rounds 16-17 (10) and TypeScript
+round 4-5 (3). The three lane branches still carrying work are untouched and stay open.
+
+### Python — round 5 (receiver typing and resolution)
+
+- **Receiver typing** — indexed container receivers typed by the container annotation
+  (`PY-R5-A01`); NamedTuple/TypedDict field types type the member chain (`PY-R5-A02`);
+  `isinstance` narrowing types a receiver inside its guarded region (`PY-R5-A03`); a
+  typing.cast chain receiver types the member call (`PY-R5-A05`); `typing.assert_type`
+  narrows the asserted name for the rest of the body (`PY-R5-A07`); chained call on a typed
+  receiver root resolves the root's class return (`PY-R5-A04`).
+- **Imports** — single-segment Python modules + `__init__` re-export chain bind imports;
+  single-segment packages handled; inherited same-kind collapse (`PY-R5-01/02`).
+- **Performance** — `pythonHttpClientVars` hoisted out of the per-call walk (an O(N^2)
+  extractor); whole-population re-measure (11,490 files; gate PASS, 65 unexplained within
+  ceiling); cross-language coverage report and shape decisions (`PY-R5-XL01..05`); import-path
+  fact delta on requests (279 → 284).
+
+### Java — wave 4 (receiver, bridges, bridge facts)
+
+- **Bridge facts** — JNA, generated gRPC stub + `@Generated` source, Kafka/Rabbit/JMS named
+  args; a URL literal is an HTTP request, not a message topic (`X-06b`); the legacy spawn
+  scan recognises `ProcessBuilder` (`X-07b`).
+- **Receiver typing** — receiver-import claim population estimated (45.9% of owner rows),
+  `receiverImport` covers `uses` field reads, `importedFrom` gate channel, bounded-scope
+  probe adapted to the shared `touchedFileIds` API, read syscalls measured.
+- After-arm measurements: resolved **+38,139**, bindOK **+51,579**. `ROUND4-CORE` and
+  `ROUND4-XLANG` reports committed. Ledger items X-06b/X-07b fixed.
+
+### Rust — wave 4 (receiver, exports, oracle)
+
+- `pub use m::*` expands an inline module's public names into re-exports (`RUST-W4-R-07`);
+  typed const/static item receivers resolve the member (`RUST-W4-R-06`); callable-type
+  spelling reads word boundaries on the original text and `mut Fn` patterns; oracle mirrors
+  + callable-param fixes (`RUST-W4-R-01/02/12`, `S-01`); `#[cfg(test)]` ruling stands
+  (WONTFIX), R-08 blanket-impl override ruling stands.
+- Whole-population declaration refresh from the wave-4 arm: calls 180,337, exports 6,242
+  after the glob re-export, TOTAL 325,596 edges.
+
+### JavaScript — rounds 16-17
+
+- **JA-065/066** — a member-expression constructor (`new ns.Thing()`) and an `instanceof`
+  type (`v instanceof ns.Thing`) are receiver references, not bare names: stamped
+  unresolved-receiver, withdrawn from the name pass, re-attached only when the receiver's
+  import clause proves it (`new Backbone.Model()` no longer binds to an unrelated local Model).
+- **JA-067** — dotted heritage base through an import binding binds by leaf; **JA-068** —
+  the builtin-owner-member claim covers the `uses` arm and jsdoc/assignment evidence;
+  **JA-B04 / JA-A12** design rulings recorded with re-verified evidence.
+
+### TypeScript — round 4-5
+
+- One JSX component rule behind both row kinds; the two stale "not emitted" claims retired.
+- A nested named declaration owns its body (class/method attribution); the right operand of
+  `instanceof` is a type position; round-4 final oracle evidence and the script-setup SFC
+  default-export row.
+
+### Verification
+
+`tsc --noEmit` clean; the `pr` tier green; CI, OS matrix and lane-protection green on the
+release commit.
+
 ## 0.3.1 — the bridge completion and waves 3-4 of the analyzer review
 
 163 commits since 0.3.0 (140 non-merge) across five merged lanes: the cross-language bridge

@@ -228,3 +228,41 @@ Measured on real corpora with the real CLI (see `validation/cross-language/PYTHO
 - **Retirement default**: `validation/cross-language-fixtures/python-handoffs/verify.mts`
   proves the default run keeps Python hand-offs on `brain_bridge_link` with no legacy
   synthetic `http-contract` row; routes 24/24 and bridges 12/12 still pass.
+
+## Round-5 verification (2026-12-29) — Python import/route shapes, O(N²) perf, read surfaces
+
+Measured on the four real corpora on a quiet host (see `validation/cross-language/PYTHON-R5-MEASUREMENTS.md`):
+
+- **Parked items 1 and 2 are closed on main and re-confirmed** at `f8712fa20`: routes fixture
+  **27/27** (mounted routers, `router.route().get()` chains, middleware last-handler, Fastify,
+  Node client vocabulary, Vue SFC), bridges **12/12**, rvb1-3 **11/11** (link-based citation
+  arm present). The retirement default (legacy synthetic writer suppressed per mechanism+pair)
+  holds without the legacy writer.
+- **PY-R5-XL01** (`07f576c60`, `376f0cfb1`): Python import-path shapes fixed — bare-dot
+  from-imports (`from . import core` → `./core.py`, `from .. import util` → `../util.py`),
+  star imports (`from . import *` → `./__init__.py`), multi-name `from . import a, b`, literal
+  `importlib.import_module("pkg.m")`; absolute members are not guessed as submodules; one
+  canonical target per import.
+- **PY-R5-XL02/03** (`9c5f5677f`): same-file FastAPI `include_router(router, prefix=)` and
+  Flask `register_blueprint(bp, url_prefix=)` (override semantics) compose prefixes; Python
+  HTTP clients from `requests.Session()`/`httpx.Client()`/`aiohttp` (assignment and
+  with-block) issue static requests; arbitrary receivers refused.
+- **PY-R5-XL04** (`5076bb2c8`): `pythonHttpClientVars` was called inside the per-call walk
+  (O(N²)) — hoisted once per file; `mapper.py` (169 KB) `extractBridgeFacts` 152,411 ms →
+  1,619 ms.
+- **Read surfaces**: `src/brain/bridge-links.ts` is wired (graph-engine `includeBridges`
+  declaration via `getBridgeLinkCounts`, `bb bridges` report, and the project-scoped
+  `getBridgeLinks` query in the python-handoffs gate). **Decision: no fold** with
+  `src/lsp/bridge_facts.ts` (symbol-scoped vs project-scoped; verified on the Python fixture:
+  default graph 0 bridge edges / `notSearched:true`; opt-in emits labelled `http-contract`
+  edges with witness; impact default empty with `included:false`; opt-in returns
+  `bridgeDependents` separately).
+- **Broker precision**: 3,044 candidate Python files scanned across the four corpora → **0**
+  message-contract facts (round-4 receiver/bytes guards hold).
+- **Remaining shape decisions** (documented in the measurements report): Cython `.pyx`/`.pxd`
+  unrouted (no grammar); pybind11 `m.def` is not an ABI symbol (only `PyInit_<module>` is);
+  pydantic/dataclass is not a cross-language schema; Python GraphQL `gql()` consumer is not
+  extracted (TS/JS only); `__all__` is not a file fact.
+- **Perf profile (clean host)**: parse + `[1/10]` cross-file resolution dominate; bridge
+  phases are small (`cross-language evidence` 0.18–18 s; pairing 0.15–3.7 s). The round-4
+  30-min sqlalchemy / 25-min cython numbers were host contention, not a fixed cost.

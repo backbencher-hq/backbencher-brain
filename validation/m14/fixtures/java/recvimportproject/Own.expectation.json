@@ -1,0 +1,11 @@
+{
+  "fixtureId": "java/recvimportproject/Own",
+  "language": "java",
+  "authoredBeforeAnalyzerRun": true,
+  "rationale": "PROJECT DECLARATION fixture sibling for JAVA-W4-C-001: `recvimportproject.Own` is a project type imported by ReceiverImportClaim.java; the receiver-import claim must not attach to calls on it. This file only declares the type."
+  ,"expectSymbols": [
+    { "name": "Own", "kind": "class" }
+  ],
+  "expectRelationships": [],
+  "forbidRelationships": []
+}

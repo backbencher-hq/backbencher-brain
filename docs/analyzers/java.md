@@ -1516,3 +1516,61 @@ predicate as `pairBridgeFacts` (a pattern `defines` suppresses its legacy row fo
 
 Wave-3 ledger: `validation/java-lane/review-2026-12-28/JAVA-WAVE3-LEDGER.md` with reports
 `ROUND3-CORE.md` and `ROUND3-XLANG.md`.
+
+---
+
+## 2026-12-29 — WAVE 4 (receiver-import claim, importedFrom gate channel, bridge coverage)
+
+Whole-population indexed arm (11,152 files, 19 repos): edges 1,539,312 · resolved **702,030**
+(+38,139) · ambiguous 130,616 · unresolved **98,718** (−41,424) · extOK 553,589 · bindOK **54,359**
+(+51,579). Outcome diff over the same row keys: `unresolved → bindingVerified` 39,295 and
+`externalVerified → bindingVerified` 11,514; no row moved to a worse outcome.
+
+**The receiver-position import claim (`JAVA-W4-C-001`).** The largest unresolved class was the
+library-typed receiver: `Text f; f.getText()` with `import org.eclipse.swt.widgets.Text` published
+`owner: "Text"` and the import but no claim, so the owner channel could not resolve it. Java now
+emits `metadata.receiverImport = { specifier, binding }` (the live claim kind JS and Python use) on
+`calls` (dotted expression) and `uses` (field-access read) rows whose owner is a single-type-imported
+EXTERNAL type, and publishes `importedBindings` + `module` on the matching `imports` edge — the
+evidence the arbiter verifies the claim against (`bindingVerified`, bindOK, never `resolved`). It
+covers all four owner-channel decline reasons (ownerAbsent, noMember, chainAmbiguous,
+ownerAmbiguous): a 600-file sample put **3,366 of 7,335** owner-bearing unresolved rows (45.9%) in
+claimable shape. Fail-closed guards: complete project index, the import path is not project code (a
+nested project type's outer prefix refuses it), the file does not declare the name, and the target
+is a plain member leaf distinct from the owner. Fixture `java/recvimportproject/ReceiverImportClaim`.
+A receiver typed with a `java.lang` class (JLS 7.3 implicit import — `StringBuilder`, `String`) is
+claimed with the synthesised specifier `java.lang.<Owner>`: there is no import edge, so the arbiter
+accepts that exact spelling as implicitly imported, and the analyzer claims it only when the closed
+`java.lang` vocabulary contains the name and the file/project declares no type of that name (a
+file-local `class StringBuilder` shadows the implicit import and is refused).
+
+**Shadowing, both sides (`JAVA-W4-L-004`, `-L-006`).** A single-type import shadows a same-named
+project class (JLS 6.4.1): the owner channel now declines rows carrying `receiverImport` instead of
+binding `import org.eclipse.swt.widgets.Text; Text f; f.getText()` to a project `Text`, and the
+store treats `receiverImport` like `importedBinding` — the name binding is refused and, after the
+decline, the row is declared external (`target_basis='external'`).
+
+**Gate models `r1-imported-from` (`JAVA-W4-L-003`).** The store binds a row by exact qualified name
+when the analyzer's `metadata.importedFrom` names a project declaration; the gate had no model of
+it, so 2,447 of 28,098 sampled non-resolved rows read ambiguous/unresolved while production bound
+them. `classifyEdge` gains an `importedFromChannel` (after the owner channel, before the claims),
+computed from the gate's own qualified-name key space, with three self-test control arms and a
+disclosure count.
+
+**Receiver typing.** In-file nested `Outer.Inner` receivers resolve to their simple owner leaf when
+the written qualifier chain matches the enclosing scopes and the leaf is unique in-file.
+
+**Cross-language (wave-4 XLANG).** Generated gRPC `*Grpc.java` routes come from real literals
+(`SERVICE_NAME` + `generateFullMethodName` → `http-contract` defines `POST /<pkg>.<Svc>/<Rpc>`);
+`@javax.annotation.Generated(comments="Source: …")` is a generated-code source; a JNA interface
+extending `Library` (or self-loading `Native.load`) emits `ffi/binds` on the bare C symbol;
+Kafka/Rabbit/JMS listeners read their NAMED topic argument (`topics=`, `queues=`, `destination=`)
+instead of the first literal; `@FeignClient(path=…)` and `@RequestMapping(method=REQUEST_METHOD)`
+compose correctly; absolute-URL Java HTTP clients and OkHttp `url(...)`/JAX-RS `target(...)` are
+requests; `ProcessBuilder.start()` / `Runtime.exec` are subprocess facts in both planes;
+Groovy/Scala Kafka producers use the bare topic key as `requests`; and the bounded path now reads
+touched files ∪ withdrawn-row partner files (the naive "touched only" read provably loses rows).
+Java also gained a `@RequestMapping` verb fix and `@HttpExchange`/`@GetExchange` requests.
+
+Wave-4 ledger: `validation/java-lane/review-2026-12-29/JAVA-WAVE4-LEDGER.md` with reports
+`ROUND4-CORE.md` and `ROUND4-XLANG.md`.

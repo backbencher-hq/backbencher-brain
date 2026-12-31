@@ -1,0 +1,50 @@
+{
+ "fixtureId": "python/typed-struct-field-owner",
+ "language": "python",
+ "authoredBeforeAnalyzerRun": false,
+ "rationale": "R5-A02: a `NamedTuple`/`TypedDict` subclass DECLARES its fields in the class body and those annotations are the runtime surface (python's own typing rules: a NamedTuple field is an attribute, a TypedDict field is a key). Both now type a member chain through the field: `nt.w.render()` and `td[\"w\"].render()` carry `owner: Widget`, `ownerEvidence: field`. The typing base is checked against the file's own import of the typing name; a PLAIN class's class-body annotation is still refused (PY-R2-10 pinned negative: `plain.w.render()` carries no owner).",
+ "expectRelationships": [
+  {
+   "type": "calls",
+   "from": "use",
+   "target": "render",
+   "line_number": 31,
+   "meta.owner": "Widget",
+   "meta.ownerEvidence": "field",
+   "note": "nt.w where class NT(NamedTuple): w: Widget"
+  },
+  {
+   "type": "calls",
+   "from": "use",
+   "target": "render",
+   "line_number": 32,
+   "meta.owner": "Widget",
+   "meta.ownerEvidence": "field",
+   "note": "td[\"w\"] where class TD(TypedDict): w: Widget"
+  },
+  {
+   "type": "calls",
+   "from": "go",
+   "target": "render",
+   "note": "plain self.w.render(): the plain class-body annotation is refused"
+  }
+ ],
+ "forbidRelationships": [
+  {
+   "type": "calls",
+   "from": "use",
+   "target": "render",
+   "line_number": 33,
+   "meta.owner": "Widget",
+   "note": "NO FIELD OWNER OUTSIDE A DATACLASS/STRUCT: plain: Plain with class-body w: Widget is the pinned negative"
+  },
+  {
+   "type": "calls",
+   "from": "go",
+   "target": "render",
+   "meta.owner": "Widget",
+   "note": "the plain class's own self.w.render() stays unowned",
+   "line_number": 33
+  }
+ ]
+}

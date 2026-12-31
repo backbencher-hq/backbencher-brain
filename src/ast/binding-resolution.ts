@@ -496,6 +496,47 @@ function publishedByNamedClause(index: BindingIndex, fileId: string, name: strin
 }
 
 /**
+ * Follow a Python re-export chain through package `__init__.py` file(s).
+ *
+ * `from pkg import thing` with `pkg/__init__.py: from .impl import thing` and
+ * `pkg/impl.py: def thing(): ...`. Python has no `export` syntax — the re-export IS an import
+ * binding on the package file, which is why this walks `importsByFile`, not `reexportsByFile`.
+ *
+ * Returns the unique declaring symbol, or [] when any hop is ambiguous (two declarations of
+ * the name in one file, or more than one module), the name is not declared at the end, or the
+ * depth bound is reached. Never picks one of several.
+ */
+function pythonReexportChain(
+  index: BindingIndex,
+  fileId: string,
+  name: string,
+  visited: Set<string>,
+  depth = 0,
+): ChainHit[] {
+  if (depth > MAX_REEXPORT_DEPTH) return []
+  const key = `${fileId}\u0000${name}`
+  if (visited.has(key)) return []
+  visited.add(key)
+  const local = index.symbolsByFile.get(fileId)?.get(name)
+  if (local) {
+    const scope = local.filter((id) => !index.memberSymbols?.has(id))
+    return scope.length === 1 ? [{ symbolId: scope[0]!, fileId }] : []
+  }
+  // The name is not declared here: it must be an import binding on this (package) file.
+  const bindings = (index.importsByFile.get(fileId) ?? []).filter(
+    (b) => b.local === name && b.kind !== "namespace" && b.kind !== "require",
+  )
+  if (bindings.length === 0) return []
+  const modules = new Set(bindings.map((b) => b.module))
+  if (modules.size !== 1) return []
+  const files = bindingCandidateFiles(index, fileId, [...modules][0])
+  if (!files || files.length !== 1) return []
+  const nextFile = files[0]!
+  const nextName = bindings.find((b) => b.declared && b.declared !== "*")?.declared ?? name
+  return pythonReexportChain(index, nextFile, nextName, visited, depth + 1)
+}
+
+/**
  * Plan the attachments and corrections. Pure: every decision is a function of the index
  * and the rows, so each refusal above can be asserted directly.
  */
@@ -980,6 +1021,33 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
               })
               seen.add(row.id)
               continue
+            }
+            // ── RE-EXPORT THROUGH A PYTHON PACKAGE `__init__.py` (R5, PY-R5-02) ──────────────
+            //
+            // `from pkg import thing` where `pkg/__init__.py` writes `from .impl import thing`
+            // and `pkg/impl.py` declares it. The package file itself declares NOTHING (the symbol
+            // lives in the submodule), so the declaration lookup above misses and the row stayed
+            // unresolved while the importer's own binding named the exact module and item.
+            //
+            // The chain is followed through the `__init__` file's OWN import bindings — the SAME
+            // evidence as the JS re-export clause route (`resolveThroughReexports` follows
+            // `export { x } from './m'`), applied to Python's `from .m import x` which is written
+            // in `brain_import`/`importsByFile`, not as an `exports` edge (Python has none).
+            // Bounded by MAX_REEXPORT_DEPTH and cycle-guarded; a name declared MORE THAN ONCE in
+            // a target file declines; a name not declared in any hop declines. The importer file
+            // itself must be a package `__init__.py` (only a package re-exports a name this way).
+            {
+              const chain = pythonReexportChain(index, pyTarget, pyWanted, new Set())
+              if (chain.length === 1) {
+                out.push({
+                  id: row.id,
+                  symbolId: chain[0]!.symbolId,
+                  fileId: chain[0]!.fileId,
+                  via: "import-reexport",
+                })
+                seen.add(row.id)
+                continue
+              }
             }
           }
         }

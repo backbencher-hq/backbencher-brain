@@ -385,11 +385,22 @@ export function buildBindingIndex(rawDb: any, projectId: string): {
     // (`externalSpecifiers`), and `bindingCandidateFiles` resolves the module to a project file.
     if (languageByFile.get(srcFile) === "python") {
       const isPythonRelative = spec.startsWith(".")
-      const isPythonDotted = isPythonRelative || /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+$/.test(spec)
-      if (isPythonDotted) {
+      // ── ONE OR MORE SEGMENTS (R5, PY-R5-02) ───────────────────────────────────────────────
+      //
+      // The first version required a DOT in the module name, so a single-segment project
+      // module/package — `from pkg import thing`, `import pkg` where `pkg/__init__.py` or
+      // `pkg.py` exists — was classified as an EXTERNAL package and never filed. Measured on
+      // the re-export fixture: `consumer.py` imported `thing` from `pkg`, `pkg/__init__.py`
+      // re-exported it from `.impl`, and the resolver was given ZERO import bindings for the
+      // consumer (`importBindings` undercounted by the whole file). The predicate is now the
+      // Python module grammar (one or more identifier segments); INTERNAL vs external is
+      // decided by `resolvePythonModuleFile` against the project's own file table — a package
+      // that names no project file is still counted external.
+      const isPythonModule = isPythonRelative || /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*$/.test(spec)
+      if (isPythonModule) {
         // Resolve the module path to the project file it names, using the oracle the indexer
-        // already trusts: the file table. A dotted module is internal only when it names a real
-        // project file (or a package directory with `__init__.py`); otherwise it is a package.
+        // already trusts: the file table. A module is internal only when it names a real
+        // project file (or a package directory with `__init__.py`); otherwise it is external.
         const resolvedId = resolvePythonModuleFile(spec, srcFile, filePath, fileIdByPath)
         if (!resolvedId) {
           stats.externalSpecifiers++

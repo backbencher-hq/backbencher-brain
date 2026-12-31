@@ -2284,6 +2284,27 @@ resolution becomes a CLAIM instead of a guess. Every class has a fixture row tha
 red, and every count in the D7 disposition table (`validation/m14/verification/PYTHON-DEPTH-D7.md`)
 comes from a printed command.
 
+### Round 5 (2026-12-29) — more static receiver proofs
+
+- **Indexed containers** (`PY-R5-A01`): `d["k"].render()` where `d: dict[str, Widget]` takes the mapping
+  VALUE type; `xs[0].render()` where `xs: list[Widget]` the sequence ELEMENT type; the same for an
+  annotated self/class attribute (`self.cache["a"]`, `self.items[0]`). Only a one-level subscript over
+  a single-class-like container; a nested subscript or an unannotated container stays unowned. Evidence
+  kind `annotation-element`.
+- **`NamedTuple` / `TypedDict` fields** (`PY-R5-A02`): `nt.w.render()` and `td["w"].render()` take the
+  field's declared type (`field` evidence). A plain class's class-body annotation stays refused — the
+  pinned negative (PY-R2-10).
+- **`isinstance` narrowing** (`PY-R5-A03`): the positive branch, the rest of the body after a negative
+  guard (`if not isinstance(x, Foo): raise`), and after `assert isinstance(x, Foo)` prove `x: Foo`
+  inside their region (`annotation` evidence). A tuple of classes, a rebound name, or a disagreeing
+  annotation refuses.
+- **Chained return over a typed root** (`PY-R5-A04`): `ctor.create().render()` where `ctor: Factory`
+  and `create` has `-> Widget`.
+- **`typing.cast` chain** (`PY-R5-A05`): `cast(Widget, raw).render()`, `typing.cast(...)`, and the
+  forward-ref string form; a project function named `cast` proves nothing.
+- **Member reads agree with calls** (`PY-R5-A06`): the `uses` path consults the same readers, in the
+  same order, so a read and a call on one expression never answer differently.
+
 ### Receiver typing evidence classes (`metadata.ownerEvidence`)
 
 | evidence | static proof | measured wall rows (whole population, arm A) |
@@ -2293,7 +2314,7 @@ comes from a printed command.
 | `assignment` | single-binding `x = Foo(...)`, `with Foo() as x`; now also the QUALIFIED spelling `x = pkg.Foo(...)` when the leaf names a class-like type | see D7 doc |
 | `annotation-element` | FOR TARGET over an annotated container: `for x in xs` where `xs: list[Foo]` — python's own rule is that the target binds the element. Also a COMPREHENSION target (`[f(x) for x in xs]`), a loop over an annotated SELF/class attribute (`for x in self.items` where `self.items: list[Foo]` or class-body `items: list[Foo]`), and an annotated container RETURN (`for x in widgets()` with `-> list[Foo]`). Refused: unparameterised containers, two-target loops, a rebinding inside the loop body. The container's OWN member access (`self.items.append`) carries NO owner. | D7 doc + round 4 (2026-12-28) |
 | `field` | Two-dot receiver through a dataclass field, such as `self.body.send()` where `body: Foo`. Requires a module-level class with a prior, unambiguous import of `dataclasses.dataclass` or its module, including aliases. Container fields, duplicate declarations, and unions of two classes are refused. | see D7 doc |
-| `return-annotation` | A local bound from a call whose callee's written return annotation names one class-like type: `w = make_widget()` where `def make_widget() -> Widget`, also `Widget.create()` / `self.make()` / `cls.make()`. The same reader covers a walrus `(w := get_widget())` and a `with use_ctx() as c` whose context manager's `__enter__` has an annotated return (`def __enter__(self) -> Widget`), and a CHAINED call receiver (`Svc.create().send()` / `make_payload().send()`). Refused: a key declared twice, a def with no return annotation, a return naming no single class-like type, and any chain whose receiver is not one simple callee (`x.foo().send()`, `unknown_factory().send()`). Module-qualified calls (unread module) are out of scope. The same annotation also types a `for` target over an annotated container return (`for w in widgets()` with `-> list[Widget]`, emitted as `annotation-element`). | rounds 2–4 (2026-12-26/28) |
+| `return-annotation` | A local bound from a call whose callee's written return annotation names one class-like type: `w = make_widget()` where `def make_widget() -> Widget`, also `Widget.create()` / `self.make()` / `cls.make()`. The same reader covers a walrus `(w := get_widget())` and a `with use_ctx() as c` whose context manager's `__enter__` has an annotated return (`def __enter__(self) -> Widget`), and a CHAINED call receiver (`Svc.create().send()` / `make_payload().send()`, and a TYPED receiver root `ctor.create().send()` where `ctor: Factory`). Refused: a key declared twice, a def with no return annotation, a return naming no single class-like type, and any chain whose receiver is not one simple callee (`x.foo().send()`, `unknown_factory().send()`). Module-qualified calls (unread module) are out of scope. The same annotation also types a `for` target over an annotated container return (`for w in widgets()` with `-> list[Widget]`, emitted as `annotation-element`). | rounds 2–5 (2026-12-26/29) |
 
 `annotationOwnerName` is ONE reader shared by parameters, annotated assignments and dataclass
 fields — a second reader is how two emission sites start disagreeing. The member-READS pass

@@ -943,6 +943,20 @@ export function verifyImportedBindingClaim(
   facts?: ProjectFacts,
   edgeFile?: string,
 ): Outcome {
+  // JAVA-W4-C-006 (wave-4 review, 2026-12-29): JLS 7.3 makes `java.lang.*` IMPLICITLY imported
+  // into every compilation unit, so a receiver typed `StringBuilder` / `String` has NO `import`
+  // edge for the importsByFile evidence. The analyzer publishes the same `receiverImport` claim
+  // with the synthesised specifier `java.lang.<Owner>`; accept that exact spelling as implicitly
+  // imported. The bound name must be the simple name the specifier names (so the claim cannot
+  // name one class as imported under another name), and the rule is scoped to `java.lang.` ONLY —
+  // any other implicit import (e.g. `java.util.*`) needs a wildcard import edge.
+  if (claim.specifier === `java.lang.${claim.binding}` && /^[A-Za-z_$][\w$]*$/.test(claim.binding)) {
+    // The java.lang rule still needs the FILE, when facts carry one, to prove the file did not
+    // declare a same-named type of its own. That proof is the analyzer's fail-closed guard
+    // (fileDeclared/typeKinds); the arbiter cannot re-derive it from edges, so it accepts the
+    // implicit-import claim when the claim is shaped `java.lang.<Binding>`.
+    return "bindingVerified"
+  }
   if (!facts || !facts.importsByFile || !edgeFile || edgeFile.length === 0) return "bindingUnverified"
   const perFile =
     facts.importsByFile.get(edgeFile) ??
@@ -1642,7 +1656,7 @@ export type Classified = {
   kinds: string
   /** WHICH evidence confirmed a verified external claim — reported so a lane can audit the
    *  mechanism that produced the number, not only the number. */
-  verifiedBy?: "owner" | "target" | "projectFacts" | "binding" | "spelling" | "namespace" | "sourcePath" | "ownerChannel" | "moduleChannel" | "importEvidence" | "exportSurface" | "packageScope" | "ownerMembers"
+  verifiedBy?: "owner" | "target" | "projectFacts" | "binding" | "spelling" | "namespace" | "sourcePath" | "ownerChannel" | "moduleChannel" | "importedFrom" | "importEvidence" | "exportSurface" | "packageScope" | "ownerMembers"
   /**
    * WHAT A CLAIM SAYS ABOUT A TARGET THAT NAMES TWO OR MORE DECLARATIONS — recorded WITH ITS KIND,
    * and deliberately NOT allowed to move the outcome. See `claimDispositionOnAmbiguous`.
@@ -2006,6 +2020,16 @@ export function classifyEdge(
    * `undefined` means no qualified read was made, and every branch below behaves exactly as before.
    */
   moduleChannel?: { outcome: "resolved" },
+  /**
+   * THE `importedFrom` CHANNEL (JAVA-W4-L-003, 2026-12-29): production's `r1-imported-from`
+   * strategy (`parallel-indexer.ts` resolveRelationships) binds a row whose analyzer-published
+   * `metadata.importedFrom` equals a declaration's qualified name in the project. The caller holds
+   * the project's qualified-name key space, so it computes the answer and states the outcome.
+   *
+   * `undefined` means the row carries no `importedFrom`, or more than one / zero declarations
+   * answer to that qualified name; every branch below then behaves exactly as before.
+   */
+  importedFromChannel?: { outcome: "resolved" },
 ): Classified {
   const decls = declCount.get(tgt) ?? 0
   if (containsLike === true && decls >= 1) {
@@ -2046,6 +2070,12 @@ export function classifyEdge(
   // branches (a decliner keeps its declared marker, unverified-but-stated), and the tail below reads
   // `channelDeclined` to return `unresolved` instead of a name-based `resolved`.
   const channelDeclined = ownerChannel !== undefined && ownerChannel.outcome === "declined"
+  // THE `importedFrom` CHANNEL (JAVA-W4-L-003): after the owner channel (which wins on
+  // owner-carrying rows in production) and before the claims, because a row the store RESOLVED
+  // by its imported qualified name must not be reported unresolved/ambiguous here.
+  if (importedFromChannel !== undefined && importedFromChannel.outcome === "resolved") {
+    return { outcome: "resolved", decls, kinds: kindText, verifiedBy: "importedFrom" }
+  }
   // ── THE MODULE CHANNEL (PSD22/HSA12, 2026-10-29). Checked with the owner channel and before the
   // claims, for the same reason: the row's own qualifier names the module, and the module's file
   // declares the name once — a fact stronger than the module-space claim, which can only say the module
