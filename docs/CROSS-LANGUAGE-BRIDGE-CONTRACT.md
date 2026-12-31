@@ -123,8 +123,12 @@ numbers shifted to the host file).
 
 - **Shared extractor** (`bridge-extract.ts`): TypeScript/JavaScript/TSX/JSX
   (routes, HTTP requests, platform channels, subprocess, FFI, decorator routes,
-  Node addons, generated-code banners, import-path), Python (routes, requests,
-  subprocess, FFI), Dart (platform channels), Java (Spring/JAX-RS routes, JNI,
+  Node addons, generated-code banners, import-path), Python (routes — Flask, FastAPI,
+  Starlette Route/WebSocketRoute, Django path()/urlpatterns, Flask add_url_rule, Django
+  Ninja add_router, aiohttp RouteTableDef; HTTP requests incl. requests/httpx/aiohttp sessions
+  and gRPC *Stub calls; subprocess incl. os.popen/exec*/spawn*; FFI incl. ctypes/cffi and
+  PyInit_*/pybind11 abi-link; import-path incl. bare-dot relatives, star, import_module and
+  `_pb2` generated artifacts), Dart (platform channels), Java (Spring/JAX-RS routes, JNI,
   HTTP clients, message contracts), Kotlin (platform channels, decorator routes,
   message contracts), Swift (platform channels), Go (routes), C/C++ (`extern "C"`
   functions), C# (DllImport, decorator routes), Rust (routes, requests,
@@ -217,3 +221,33 @@ comment/string text produces no fact and a same-family collision creates no link
 - `src/lsp/bridge_facts.ts`: the one read surface (`storedBridgeFactsForSymbol`,
   `bridgeClusterCoverage`) shared by `bb_cross_language` and the editor hover.
 - `src/brain/bridge-links.ts`: the `brain_bridge_link` read door.
+
+
+## Wave 6 — residual Python shapes (2026-12-31)
+
+Added to the shared extractor and gated in `script/xl/verify-bridge-contract.mts` (67 checks):
+
+- **Starlette** `Route(path, handler, methods=[...])` (GET default; `methods` list honoured) and
+  `WebSocketRoute(path, ws)` (`WS` method marker).
+- **Django** `path("route/", view)` / `re_path` inside `urlpatterns` (converters `<int:pk>` →
+  `{}`; `include(...)` skipped because it names another URLconf; a `re_path` regex with
+  metacharacters is refused rather than fabricated into a path).
+- **Flask** `app.add_url_rule(path, endpoint, view, methods=[...])` (handler from the third
+  positional argument or `view_func=`; the endpoint string is never the symbol).
+- **Django Ninja** `api.add_router("/api/", router)` composes the router's decorated routes
+  under the prefix (same mount graph as FastAPI `include_router`).
+- **aiohttp** `web.RouteTableDef` + `@routes.get(...)` (decorator arm already reads it; gated).
+- **subprocess**: `os.popen`, `os.exec*`, `os.spawn*` script literals resolve to the script
+  token and language; `shutil.which` is a path probe, not a spawn, and emits nothing.
+- **gRPC Python clients**: `stub = pkg_pb2_grpc.UserServiceStub(channel)` then
+  `stub.GetUser(...)` emits an `http-contract` request `POST /UserService/GetUser`; the proto
+  side emits `POST /<pkg>.UserService/GetUser` and `grpcKeyMatches` pairs the two.
+- **Ruled / documented**: Cython `.pyx`/`.pxd` stay unrouted (no grammar; no verifiable
+  `.pyx → .c` banner convention); `.pyi` is Python (same family, no generated-code convention);
+  `PyMethodDef` names and pybind11 `m.def` are Python-visible attributes, not ABI symbols (the
+  underlying exported C function is the `ffi` fact); pydantic/dataclass classes are not
+  cross-language schemas; Celery task names have no foreign counterpart; `ctypes.WinDLL`/`dll`
+  are already accepted by the FFI constructor rule and pair only when a native counterpart
+  exists.
+
+Measurements and sample truth verification: `validation/cross-language/PYTHON-R6-MEASUREMENTS.md`.
