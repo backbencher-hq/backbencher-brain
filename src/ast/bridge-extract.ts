@@ -3221,6 +3221,17 @@ function extractRustSubprocess(root: TSNode, filePath: string, out: BridgeFact[]
     // `.arg("…")` chained call, which is a call_expression over this one. Collect the
     // literals in the parent chain's argument list.
     if (!/(?:^|::)Command::new$/.test(fnText) && !/(?:^|::)Command::new$/.test(fnText.replace(/\s+/g, ""))) return
+    // RUST-W5-X-06 (wave 5): the program ALSO has to be able to RUN a script. `Command::new("echo")
+    // .arg("hello.py")` is an echo of a filename, not a spawn of that script. Accept an
+    // interpreter/shell/runner program (python*, node, sh/bash/zsh, ruby, perl, php, lua,
+    // deno, bun, go, java, dotnet, powershell, cmd) OR a direct executable path (`./tool.sh`).
+    const progKids = childNodes(node)
+    const progArg = progKids[progKids.length - 1]
+    const progLit = progArg ? (stringLiterals(progArg)[0] ?? "") : ""
+    const progText = progLit || String((progArg ? childNodes(progArg)[0]?.text : "") ?? "")
+    const RUNNER = /(?:^|\/)(?:python[0-9.]*|node|deno|bun|sh|bash|zsh|ruby|perl|php|lua[0-9.]*|go|java|dotnet|pwsh|powershell|cmd|raku|swift|Rscript)$/i
+    const directScript = /\.(?:sh|bash|zsh|py|rb|pl|js|mjs|cjs|ts|tsx|go|lua|php|ps1|bat|cmd)$/i.test(progText)
+    if (!RUNNER.test(progText) && !directScript) return
     let outer: TSNode | null = node
     let lits: string[] = []
     for (let guard = 0; outer && guard < 8; guard++) {
