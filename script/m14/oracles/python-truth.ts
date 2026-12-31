@@ -283,7 +283,7 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
     bases: string[]
     qualifiedBases: Set<string>
     /** The base list AS WRITTEN — leaf plus the dotted spelling, when there was one. */
-    baseRefs: Array<{ leaf: string; dotted: string | null }>
+    baseRefs: Array<{ leaf: string; dotted: string | null; line: number }>
     /** `metaclass=ABCMeta` / `metaclass=abc.ABCMeta` / a base leaf of `ABCMeta`. */
     namesAbcMeta: boolean
     methods: Map<string, number>
@@ -419,7 +419,7 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
                    (kv.type === "attribute" && kv.text === "abc.ABCMeta"))) namesAbcMeta = true
               continue
             }
-            if (b && b.type === "identifier") { bases.push(b.text); baseRefs.push({ leaf: b.text, dotted: null }) }
+            if (b && b.type === "identifier") { bases.push(b.text); baseRefs.push({ leaf: b.text, dotted: null, line: b.startPosition.row + 1 }) }
             else if (b && b.type === "attribute") {
               // A QUALIFIED base is external, full stop. `class
               // HTTPRedirectHandler(urllib.request.HTTPRedirectHandler)` does NOT
@@ -429,7 +429,7 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
               // that bare-name base resolution is hazardous. So the dotted spelling is
               // kept and the local-match step below compares the WHOLE spelling.
               const a = b.childForFieldName("attribute")
-              if (a) { bases.push(a.text); qualifiedBases.add(a.text); baseRefs.push({ leaf: a.text, dotted: b.text }) }
+              if (a) { bases.push(a.text); qualifiedBases.add(a.text); baseRefs.push({ leaf: a.text, dotted: b.text, line: b.startPosition.row + 1 }) }
             } else if (b && b.type === "subscript") {
               // `class C(Generic[T], X)` — the base is the subscript's VALUE. Python's
               // MRO runs through `Generic[T]` exactly as it does through `Generic`, so
@@ -438,10 +438,10 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
               // parameterised base is still the marker it parameterises.
               const v = b.childForFieldName("value")
               if (v) {
-                if (v.type === "identifier") { bases.push(v.text); baseRefs.push({ leaf: v.text, dotted: null }) }
+                if (v.type === "identifier") { bases.push(v.text); baseRefs.push({ leaf: v.text, dotted: null, line: b.startPosition.row + 1 }) }
                 else if (v.type === "attribute") {
                   const a = v.childForFieldName("attribute")
-                  if (a) { bases.push(a.text); qualifiedBases.add(a.text); baseRefs.push({ leaf: a.text, dotted: v.text }) }
+                  if (a) { bases.push(a.text); qualifiedBases.add(a.text); baseRefs.push({ leaf: a.text, dotted: v.text, line: b.startPosition.row + 1 }) }
                 }
               }
             }
@@ -665,7 +665,21 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
       if (ref.leaf === c.name && ref.dotted === null) continue
       const provenInterface = markerKindFor(ref, c.line) !== null ||
         classes.some((d) => d.name === ref.leaf && d.line < c.line && declaresInterface(ref.leaf, new Set()))
-      add(provenInterface ? "implements" : "extends", c.name, ref.leaf, c.line)
+      // TWO SAME-LEAF BASES ON ONE CLASS ARE TWO EDGES (R6-A05). `class Comparator(Indexable.Comparator,
+      // Concatenable.Comparator)` inherits BOTH — different declarations that share a leaf name. The
+      // analyzer emits one edge per base, with `metadata.qualified` carrying the dotted spelling; `add`
+      // keys on (type, from, to, line) and collapsed the pair into one, reporting a multiplicity
+      // disagreement on sqlalchemy hstore.py / sqltypes.py (truth 1 vs analyzer 2; truth 8 vs 10).
+      // The DOTTED spelling is the distinguishing fact the source writes, so it joins the key for a
+      // qualified base; a bare base keeps the plain key.
+      // THE BASE'S OWN LINE (R6-A05): the analyzer emits `extends`/`implements` at the base
+      // argument's line (`this.nodeLine(arg)`), not at the `class` line. Using the class line here
+      // collapsed two same-leaf qualified bases on different lines (hstore.py
+      // `class Comparator(Indexable.Comparator, Concatenable.Comparator)`) into one edge — truth 1
+      // vs analyzer 2 — and, with a dotted-key workaround, over-counted two same-leaf bases that sit
+      // on ONE line (sqltypes.py line 2782: truth 11 vs analyzer 10). The base's own line is the
+      // identity the analyzer and the differential already key on, so both cases agree.
+      add(provenInterface ? "implements" : "extends", c.name, ref.leaf, ref.line ?? c.line)
     }
   }
 
