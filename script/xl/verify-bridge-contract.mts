@@ -93,6 +93,13 @@ async function main(): Promise<void> {
   // JAVA lane (round-2): a Java Spring `@GetMapping("/api/orders/{id}")` ↔ TS fetch, and a Java
   // `native` method ↔ its mangled C JNI export. Both pair through the two-plane contract.
   check("Java Spring route ↔ TypeScript client link", has("http-contract", "java", "typescript"), JSON.stringify(links))
+  // JAVA-W5-X-08/X-14: an annotation ARRAY value lists every route, and `method = {...}` every verb.
+  {
+    const facts = db.prepare(`SELECT contract_key AS k FROM brain_bridge_fact WHERE mechanism='http-contract' AND source_language='java' AND role='defines'`).all() as Array<{ k: string }>
+    const keys = facts.map((f) => f.k)
+    check("array route value emits every literal (GET /api/a and GET /api/b)", keys.includes("GET /api/a") && keys.includes("GET /api/b"), JSON.stringify(keys))
+    check("array verb emits every verb (GET /api/c and POST /api/c)", keys.includes("GET /api/c") && keys.includes("POST /api/c"), JSON.stringify(keys))
+  }
   check("Java JNI native ↔ C mangled export link", has("ffi", "c", "java") || has("ffi", "java", "c"), JSON.stringify(links))
   // TypeScript native addon: a `require('./addon.node')` specifier contributes an `ffi` fact
   // keyed on the .node stem; the C side declares the same ABI name. The two-plane model pairs
