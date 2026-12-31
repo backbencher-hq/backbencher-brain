@@ -486,7 +486,7 @@ bare `Hash` (calleeExpression null), unchanged. `calls`/`uses`/`contains` unchan
 markdown; the 4 remaining are markdown same-file title rows, unchanged). `calls`/`uses`/`contains`
 unchanged (502 / 96 / 2193 bound).
 
-| JA-067 | P2 | store resolver (dotted targets) | a DOTTED target whose receiver is an import binding bound by the store's leaf strategy to an unrelated same-named declaration: `import * as ns from './lib/mod.js'; class X extends ns.Base {}` → `Base@decoy.js` (TS too), `<Ns.Chart/>` → `Chart@decoy.js`. Root cause: `planBindingResolutions` skipped dotted targets and the eventual `resolveDottedTargets` (import lane [8/10]) re-bound the detached row by leaf. FIXED: (a) the planner resolves a dotted target whose FIRST segment is a namespace/default/require import binding of the row's own file through THAT module — surface, re-export chain, star redistribution, unique evidence only — and DETACHES with `bindingPolicy: refused-dotted-receiver-not-exported` when the module does not publish the member; (b) the loader admits dotted rows for the member-reference types and keeps ONLY those whose receiver is an import binding (other lanes' qualified paths untouched); (c) `resolveDottedTargets` now skips `refused-dotted-receiver-not-exported` rows (by-design policy — same guard as refused-external-claim); (d) the policy is stamped even for a row the name passes never bound, so the later dotted pass cannot re-bind it. New fixture `javascript/dotted-import-receiver` pins the emission; binding gate B19–B21 pin namespace, star-barrel and the detach | probes `.tmp-wave4/j67probe{2,3,4}.mts`, `j67neg{,2}.mts`; JS 118/0, TS 150/0, vue 66/0, svelte 58/0; full 50-lane suite all pass; binding gate 50/50; tsc 0 | FIXED (this commit) |
+| JA-067 | P2 | store resolver (dotted targets) | a DOTTED target whose receiver is an import binding bound by the store's leaf strategy to an unrelated same-named declaration: `import * as ns from './lib/mod.js'; class X extends ns.Base {}` → `Base@decoy.js` (TS too), `<Ns.Chart/>` → `Chart@decoy.js`. Root cause: `planBindingResolutions` skipped dotted targets and the eventual `resolveDottedTargets` (import lane [8/10]) re-bound the detached row by leaf. FIXED: (a) the planner resolves a dotted target whose FIRST segment is a namespace/default/require import binding of the row's own file through THAT module — surface, re-export chain, star redistribution, unique evidence only — and DETACHES with `bindingPolicy: refused-dotted-receiver-not-exported` when the module does not publish the member; (b) the loader admits dotted rows for the member-reference types and keeps ONLY those whose receiver is an import binding (other lanes' qualified paths untouched); (c) `resolveDottedTargets` now skips `refused-dotted-receiver-not-exported` rows (by-design policy — same guard as refused-external-claim); (d) the policy is stamped even for a row the name passes never bound, so the later dotted pass cannot re-bind it. New fixture `javascript/dotted-import-receiver` pins the emission; binding gate B19–B21 pin namespace, star-barrel and the detach | probes `.tmp-wave4/j67probe{2,3,4}.mts`, `j67neg{,2}.mts`; JS 118/0, TS 150/0, vue 66/0, svelte 58/0; full 50-lane suite all pass; binding gate 50/50 → 51/51 (B22: a member decorator `@deco.decoName` through an import binding also resolves through the module); tsc 0 | FIXED (this commit) + 908f05976 |
 
 | JA-068 | P2 | external claims | the `builtin-owner-member` claim existed only on the `calls` arm and only for `new`/`factory-return`/`cast` — a member READ on a builtin-typed receiver (`/** @param {Array} array */ array.length`, `const s = new Set(); s.size`, `/** @type {Object} */ o.assign`) stayed `owner-member` unclaimed (measured 150 on lodash: `uses|jsdoc` 91, `calls|new` 48, `calls|jsdoc` 9, `calls|assignment` 2). Fixed: the `uses` arm gains the same builtin-owner claim, and the evidence set includes `jsdoc` and `assignment` (cited builtin owner + member in its cited prototype, and the builtin name not declared/bound here). New fixture `builtin-owner-jsdoc-claim` pins the positive (`array.length` jsdoc, `s.size` new) and the guard (a same-file `class Map` refuses the Map claim) | JS 117/0, vue 66/0, svelte 58/0, TS 150/0; binding gate 47/47; tsc 0 | FIXED (this commit) |
 
@@ -520,3 +520,23 @@ Work in worktree `js-wave4-2026-12-30` (branch `js-wave4-2026-12-30`, merged to 
 - `receiverImport` claim (JA-B04) and `Object.create` prototype (JA-A12) remain design rulings.
 - The unresolved-class census (receiver-type-unknown, terminal-local-binding, vendor helpers) is
   a measured classification, not a defect — recorded in the round 16 section.
+
+### Unresolved-class classification at wave 4 (measured, lodash 55-file census)
+
+- **NO-REASON 1,415** — sampled by file and target: `vendor/firebug-lite/src/firebug-lite-debug.js`
+  (`firebug-lite-debug` 972 + `vendor/firebug-lite/...` 40 = ~1,012) is vendor code whose helpers
+  (`DIV`, `SPAN`, `domplate`, `hasClass`, `bindFixed`, `$STR`, `createElement`, `removeEvent`,
+  `bind`, `cancelEvent`, …, 868 of the 947 calls) are **project-local vendor helpers**, not platform
+  globals — claiming them would violate the closed-list rule. The remainder is AMD `define` /
+  CommonJS `exports.x` rows (`imports` 44, `exports` 19), superproject-relative imports
+  (`../common/*`, `lodash:*` naming nothing in the project), and `test/index.html` /
+  `backbone.html` resource uses (html-specific, `isExternalResource: false`, pointing outside the
+  indexed tree). **No decidable platform claim found** — no vocabulary entry was added
+  (`ActiveXObject` is legacy-IE, not ECMA/WHATWG; `arguments` is a local binding).
+- **receiver-type-unknown 24,667** (calls) — QUnit/assert/lodashStable test-harness receivers
+  (`assert` 8,153, `_` 3,954, `QUnit` 2,932, `lodashStable` 1,481, `Firebug` 371, `Backbone` 292);
+  no in-file declaration states a type, so the withdrawal is correct.
+- **terminal-local-binding 22,177** — the store's proved-local bucket (not a gap).
+- **owner-member 1,517** — 150 were claimable builtins and are now claimed by JA-068; the rest are
+  project owners whose member is declared outside the index or vendor classes.
+- **receiver-not-typable 681**, **host-global-receiver 33**, **refused-* 76** — all reasoned.
