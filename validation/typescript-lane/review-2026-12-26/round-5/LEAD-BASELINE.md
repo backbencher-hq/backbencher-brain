@@ -136,3 +136,24 @@ round-4 baseline was 15m 9s, round-3 33m 22s).
 - Cross-language on the fresh store: facts 3,270 (import-path 2,951, message-contract 315,
   http-contract 4); links 458 (all import-path); xl rows import-path 2,285 + include-chain 34.
   Same as the pre-round-5 baseline (the round-5 TS code did not change bridge emission).
+
+## Receiver-class findings handed to the owners (2026-12-31)
+
+- **`useNamespace('x')` return value members (~200 rows in withdrawn-unproven-receiver)**: the
+  largest single receiver class after the lib arms. `const ns = useNamespace('button')` then
+  `ns.is(...)`, `ns.b()`, `ns.e('x')`, `ns.m`, `ns.be`, `ns.em`, `ns.cssVarBlockName`, ...
+  (measured calleeExpression histogram: `ns.is` 53, `ns.e` 53, `ns.b` 27, `ns.be` 12,
+  `ns.cssVarBlockName` 11, `ns.em` 8). `useNamespace` returns an OBJECT LITERAL
+  (`packages/hooks/use-namespace/index.ts:106` `return { namespace, b, e, m, be, em, bm, bem, is,
+  cssVar, ... }`), and the analyzer publishes NO member symbols for a returned object literal
+  (probe `r5-objlit-probe.ts`: symbols are only `useNamespace`, `useIt`; `n.is`/`n.b` carry
+  `typescriptUnresolvedReceiver`). This is the same class as `ts-review-a`'s TS-A3-004 one-hop
+  return-annotation typing, but for an object-literal return: to resolve `ns.b()` the analyzer
+  must know the returned literal's shape (infer from `return { … }` members, or from a declared
+  `ReturnType`/return annotation). Owner: ts-review-a (analyzer); the store side can only bind
+  once the analyzer publishes the member evidence or caller-side type.
+- `this.$refs.input.focus` (9): nested member on a ref — `$refs` is `Record<string, any>` so
+  the member chain has no typed owner; external DOM method anyway (the lib-member arm covers
+  only receivers typed as lib globals/param annotations).
+- `slots.default` (16): `slots` is a `Slots` object — the member is a render function, not a
+  project symbol; genuinely external/generic.
