@@ -53,6 +53,8 @@ export interface TypeScriptExternalReceiverResult {
   ownerLibInterface: number
   /** withdrawn-owner-without-provable-member rows declared external: owner imported externally. */
   ownerExternalImport: number
+  /** Rows declared external because the receiver is a local annotated with a lib type. */
+  libLocalReceiver: number
 }
 
 export const TS_EXTERNAL_RECEIVER_POLICY = "declared-external"
@@ -80,6 +82,7 @@ export function applyTypeScriptExternalReceiverDisposition(
     libMemberReceiver: 0,
     ownerLibInterface: 0,
     ownerExternalImport: 0,
+    libLocalReceiver: 0,
   }
 
   // The unmarked-gap candidates: TS-family rows, still unbound, with NOTHING that says why.
@@ -518,6 +521,131 @@ export function applyTypeScriptExternalReceiverDisposition(
     }
   } catch {
     // A store without the lib files or the metadata column declines cleanly.
+  }
+
+  // ── PROTOTYPE MEMBER OF A LOCALLY-ANNOTATED RECEIVER (TS-R-054) ──────────────────────────
+  //
+  // `const items: string[] = []` / `let excludes: HTMLElement[]` inside the enclosing symbol:
+  // the receiver's type is written right there in the body's own annotation (`const IDENT: T`),
+  // so a member call on it is a member of the lib type `T`. The parameter arm above handles a
+  // PARAMETER annotation; this arm handles a LOCAL annotation. The rule is kept strict so a
+  // shadowed or redeclared name cannot slip through:
+  //   1. currently `withdrawn-unproven-receiver`, TS-family; callee exactly `IDENT.member` on
+  //      one line; IDENT a plain identifier;
+  //   2. the enclosing symbol's `parameters` do NOT declare IDENT (a parameter wins by lexical
+  //      order and is the parameter arm's business, with its own type);
+  //   3. the body has EXACTLY ONE `const|let|var IDENT: T` annotation and NO other declarator
+  //      `const|let|var IDENT =` (a second, untyped redeclaration would make T stale);
+  //   4. no nested parameter spelling `(IDENT:` / `, IDENT:` / `...IDENT:` elsewhere in the body;
+  //   5. T is `string`/`String`, `X[]`/`Array<X>`/`ReadonlyArray<X>`/tuple, or a lib interface
+  //      name (`HTMLElement`, `Date`, ...), and `member` is a method of that lib interface.
+  // The file's own imports are irrelevant to the member's owner (the annotation types it).
+  try {
+    const sets = typescriptLibMemberSets()
+    if (sets) {
+      const localRows = rawDb
+        .prepare(
+          `SELECT r.id AS id, r.target_external AS leaf, r.metadata AS metadata,
+                  ss.parameters AS params, ss.source_text AS body, sf.relative_path AS srcPath
+             FROM brain_relationship r
+             JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+             JOIN brain_file   sf ON sf.id = ss.file_id
+            WHERE r.project_id = ?
+              AND lower(COALESCE(sf.language, '')) IN ('typescript','tsx','mts','cts')
+              AND r.target_symbol_id IS NULL
+              AND r.relationship_type IN ('calls','uses','instantiates','references')
+              AND json_extract(r.metadata, '$.bindingPolicy') = 'withdrawn-unproven-receiver'`,
+        )
+        .all(projectId) as Array<{ id: string; leaf: string; metadata: string; params: string | null; body: string | null; srcPath: string }>
+      const declareLocal = rawDb.prepare(
+        `UPDATE brain_relationship
+            SET metadata = json_set(
+                  json_remove(COALESCE(metadata, '{}'), '$.reasonCode'),
+                  '$.isExternalTarget', 1,
+                  '$.externalReason', ?,
+                  '$.externalProof', ?,
+                  '$.bindingPolicy', ?,
+                  '$.externalDisposition', 'typescript-external-receiver-disposition')
+          WHERE id = ? AND project_id = ? AND target_symbol_id IS NULL
+            AND json_extract(COALESCE(metadata, '{}'), '$.bindingPolicy') = 'withdrawn-unproven-receiver'`,
+      )
+      for (const r of localRows) {
+        let md: Record<string, any> = {}
+        try { md = JSON.parse(String(r.metadata ?? "{}")) ?? {} } catch { md = {} }
+        const rawCallee = String(md.calleeExpression ?? "").trim()
+        if (rawCallee !== rawCallee.split("\n")[0]!.trim()) continue
+        const dot = rawCallee.indexOf(".")
+        if (dot <= 0) continue
+        const recv = rawCallee.slice(0, dot)
+        const member = rawCallee.slice(dot + 1)
+        if (String(r.leaf ?? "") !== member) continue
+        let plain = recv.length > 0
+        for (let i = 0; i < recv.length; i++) {
+          const ch = recv.charCodeAt(i)
+          const ok = (ch >= 97 && ch <= 122) || (ch >= 65 && ch <= 90) || (ch >= 48 && ch <= 57) || ch === 95 || ch === 36
+          if (!ok || (i === 0 && ch >= 48 && ch <= 57)) { plain = false; break }
+        }
+        if (!plain) continue
+        let params: Array<{ name?: string }> = []
+        try { params = JSON.parse(String(r.params ?? "[]")) ?? [] } catch { params = [] }
+        if (params.some((p) => p?.name === recv)) continue
+        const body = String(r.body ?? "")
+        if (!body) continue
+        let annot: string | null = null
+        let declCount = 0
+        let otherDeclarator = false
+        for (const kw of ["const ", "let ", "var "]) {
+          let from = 0
+          while (true) {
+            const at = body.indexOf(kw + recv, from)
+            if (at < 0) break
+            const before = at === 0 ? " " : body[at - 1]!
+            const after = body[at + kw.length + recv.length] ?? ""
+            const boundary = before === " " || before === "\n" || before === "\t" || before === ";" || before === "{"
+            if (boundary) {
+              if (after === ":") {
+                declCount++
+                let i = at + kw.length + recv.length + 1
+                while (i < body.length && (body[i] === " " || body[i] === "\t")) i++
+                let ty = ""
+                while (i < body.length) {
+                  const c = body[i]!
+                  if (c === "\n" || c === ";" || c === "=") break
+                  ty += c
+                  i++
+                }
+                if (annot === null) annot = ty.trim()
+              } else {
+                let k = at + kw.length + recv.length
+                while (k < body.length && (body[k] === " " || body[k] === "\t")) k++
+                if (body[k] === "=" || body[k] === "," || body[k] === ";") otherDeclarator = true
+              }
+            }
+            from = at + kw.length
+          }
+        }
+        if (declCount !== 1 || otherDeclarator || annot === null) continue
+        if (body.includes(`(${recv}:`) || body.includes(`(${recv}?`) || body.includes(`, ${recv}:`) || body.includes(`, ${recv}?`) || body.includes(`...${recv}:`)) continue
+        const ty = annot
+        const isString = ty === "string" || ty === "String"
+        const isArray = (ty.endsWith("[]") && ty.length > 2 && !ty.slice(0, -2).includes(" ")) || ty.startsWith("Array<") || ty.startsWith("ReadonlyArray<") || (ty.startsWith("[") && ty.endsWith("]"))
+        const base = ty.replace(/<.*$/, "").replace(/\[\]$/, "").trim()
+        const libSet = !isString && !isArray ? typescriptLibInterfaceMembers(base) : null
+        const declaredBy = sets.byName.get(member)
+        if (!declaredBy) continue
+        const intf = isString
+          ? (declaredBy.has("String") ? "String" : null)
+          : isArray
+            ? (declaredBy.has("Array") ? "Array" : declaredBy.has("ReadonlyArray") ? "ReadonlyArray" : null)
+            : (libSet && libSet.has(member) ? base : null)
+        if (!intf) continue
+        const proof = `the call's receiver '${recv}' is a local annotated ${JSON.stringify(ty)} in the enclosing symbol; '${member}' is a ${intf} method declared by the TypeScript standard library, so no project declaration can be its target`
+        const res = declareLocal.run(TS_LIB_MEMBER_RECEIVER_REASON, proof, TS_EXTERNAL_RECEIVER_POLICY, String(r.id), projectId)
+        if (Number((res as any)?.changes ?? 0) > 0) out.libLocalReceiver++
+      }
+    }
+  } catch {
+    // A store without the lib files or the source text declines cleanly.
   }
   return out
 }
