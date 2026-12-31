@@ -220,7 +220,7 @@ import {
   type Outcome, type Classified, type Outcomes,
 } from "./incoming-rule"
 import {
-  javaStoreExternalVerdict, addJavaStoreExternalSymbol, emptyJavaStoreExternalPools,
+  javaStoreExternalVerdict, javaStoreByDesignRefusal, addJavaStoreExternalSymbol, emptyJavaStoreExternalPools,
   type JavaStoreExternalPools,
 } from "./java-store-external-channel"
 export {
@@ -2122,6 +2122,9 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
   let importedFromChannel = 0
   /** JAVA-W5-L-001: rows the STORE's Java external-declaration pass declares external. */
   let storeExternalChannel = 0
+  /** JAVA-W5-L-001: Java by-design refusals the store records (keyword receivers, anonymous
+   *  containers). They are NOT external claims (target_basis stays unresolved) — disclosed only. */
+  let storeByDesignRefusals = 0
   let moduleQualifiedAbsent = 0
   let moduleQualifiedMany = 0
   let joinAskedSlash = 0
@@ -2284,6 +2287,7 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
     }
     if (pc.verifiedBy === "importedFrom") importedFromChannel++
     if (pc.verifiedBy === "storeDeclaration") storeExternalChannel++
+    if (javaStoreByDesignRefusal({ label: e.label, mrt: e.relationshipType, target: e.tgt }) !== null) storeByDesignRefusals++
     if (pc.classLike) classLikeResolved++
     if (pc.joined) {
       joinResolved++
@@ -2490,6 +2494,7 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
     `\n  module channel refusals: ${moduleQualifiedAbsent} row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and ${moduleQualifiedMany} where it declares it more than once` +
     `\n  importedFrom channel: ${importedFromChannel} row(s) resolved by the analyzer's imported qualified name (production's r1-imported-from rule — the exact qualified name is declared in the project)` +
     `\n  store-external channel: ${storeExternalChannel} row(s) declared external by the STORE's applyJavaExternalDeclaration pass (an import path outside the project's package/type space, or a primitive type keyword) — production holds them target_basis='external'` +
+    `\n  store by-design refusals: ${storeByDesignRefusals} Java row(s) the store records as refused (reserved-keyword receivers super/this, anonymous-class containers) — NOT external claims: the store's target_basis reads unresolved for them, so the gate's unresolved agrees` +
     `\n`,
   )
   // ★★★ R109 — THE GRAMMAR REFUTER'S PRODUCER. `clause6Check` reads `rep.grammarVocabulary`, and

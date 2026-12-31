@@ -143,3 +143,19 @@ export function javaStoreExternalVerdict(
   }
   return null
 }
+
+
+/**
+ * IS THIS ROW A BY-DESIGN REFUSAL IN THE STORE? `applyJavaExternalDeclaration` writes a
+ * `refused-` policy (not an external claim) for the reserved-keyword receivers (`super` / `this` /
+ * `X.super`) and anonymous-class containers. The store's generated `target_basis` column reads
+ * `unresolved` for them (it is computed from `isExternalTarget` alone), so the gate's `unresolved`
+ * bucket is CONSISTENT with `target_basis` — a disclosure, not a bucket move.
+ */
+export function javaStoreByDesignRefusal(edge: JavaStoreExternalEdge): string | null {
+  const target = String(edge.target ?? "").trim()
+  if (target.length === 0) return null
+  if (edge.label === "contains" && target.startsWith("anonymous_")) return "java-anonymous-class-container"
+  if (JAVA_STORE_KEYWORDS.has(target) || (target.endsWith(".super") && !target.includes("/"))) return "java-reserved-keyword-receiver"
+  return null
+}
