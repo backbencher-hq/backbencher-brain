@@ -1250,6 +1250,9 @@ interface RustContext {
    * name is bound twice with different or unknown types inside one body), and a conflict refuses.
    */
   localReceiverTypes: Map<number, Map<string, string | null>>
+  /** File-visible VALUE owners, set so the call-shadow check can tell whether an identifier
+   *  initializer names a file function (callable) or a plain value (not callable) — RUST-W5-R-03. */
+  valueOwners?: Map<string, Set<string>>
   /** Review 2026-12-27 (RUST-E-12): the SAME-FILE field types — `Type -> fieldName -> written leaf type`
    *  for struct/union field_declarations. Every step is an annotation written in this file, which is
    *  what lets `self.field.m()` and `x.field.m()` resolve the receiver member. */
@@ -1402,6 +1405,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     // main walk so reads before declarations still resolve.
     const valueOwners = new Map<string, Set<string>>()
     this.collectValueOwners(rootNode, valueOwners)
+    ctx.valueOwners = valueOwners
 
     // R1: per-function bound-name sets (flow-insensitive, C-family
     // contract). Residuals (documented): use-before-decl and cross-arm
@@ -5697,6 +5701,17 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
 
   /** The written type of the local binding `ident` at `node`, or null (absent / conflicted / a
    *  generic parameter). The INNERMOST enclosing `function_item` owns the binding. */
+  /** True when a function-scope binding of `ident` exists at `node` (the map has the key, even
+   *  with a null type). Used to let a local binding shadow a module-scope static/const of the
+   *  same name (RUST-W5-R-04). */
+  private localBindingExists(ctx: RustContext, node: Node, ident: string): boolean {
+    let fn: Node | null = node.parent
+    while (fn && fn.type !== "function_item") fn = fn.parent
+    if (!fn) return false
+    const map = ctx.localReceiverTypes.get(fn.startIndex)
+    return !!map && map.has(ident)
+  }
+
   private localReceiverTypeOf(ctx: RustContext, node: Node, ident: string): string | null {
     let fn: Node | null = node.parent
     while (fn && fn.type !== "function_item") fn = fn.parent
@@ -6483,6 +6498,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
   ): void {
     const functionNode = node.childForFieldName("function")
     if (!functionNode) return
+    const valueOwnersAtCall = ctx.valueOwners
     // Set when the bare callee is a local callable VALUE (parameter/closure binding): the call
     // goes through the binding, so the item-name resolution claim must not be attached (R-02).
     let shadowedValueCall = false
@@ -6582,7 +6598,13 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
                   const pat = m.childForFieldName("pattern")
                   if (pat && pat.type === "identifier" && pat.text === name) {
                     const init = m.namedChild(m.namedChildCount - 1)
-                    if (init && (init.type === "closure_expression" || init.type === "identifier" || init.type === "field_expression")) callableParam = true
+                    // RUST-W5-R-03 (wave 5): an arbitrary `let foo = a` (a Vec/u32/…) is NOT a
+                    // callable; only a closure, or an identifier that names a FILE FUNCTION
+                    // (`fn g` → `let f = g`), makes the binding a callable value. A field read
+                    // (`let f = s.cb`) is callable only when its written field type says so — not
+                    // derivable here, so it is refused rather than guessed.
+                    if (init && init.type === "closure_expression") callableParam = true
+                    else if (init && init.type === "identifier" && valueOwnersAtCall?.get(String(init.text))?.has("")) callableParam = true
                   }
                 }
                 for (let i = m.namedChildCount - 1; i >= 0; i--) { const c = m.namedChild(i); if (c) st.push(c) }
@@ -6829,11 +6851,16 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (recvIdent !== null) {
         // RUST-W4-R-06: the local binding first, then the module-scope const/static item of the
         // same name (`static X: Foo;` ... `X.m()`), both written-type evidence (receiverExprType).
+        // RUST-W5-R-04 (wave 5): a LOCAL binding of the name (even an untyped `let X = Bar`, whose
+        // recorded type is null) SHADOWS the module-scope static/const `X` — do not fall through
+        // to the static's written type. Only when the function has no local binding of that name
+        // does the static map answer.
+        const localBound = this.localBindingExists(ctx, node, recvIdent)
         const writtenType = this.localReceiverTypeOf(ctx, node, recvIdent)
-          ?? ((): string | null => {
+          ?? (localBound ? null : ((): string | null => {
             const named = ctx.namedItemReceiverTypes.get(recvIdent)
             return named && !this.isGenericParamOfEnclosing(node, named) ? named : null
-          })()
+          })())
         if (writtenType) {
           const candidates = ctx.qualifiedCallCandidates ?? (ctx.qualifiedCallCandidates = new Map())
           candidates.set(callRel, `${writtenType}::${target}`)
