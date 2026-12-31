@@ -410,6 +410,16 @@ async function main(): Promise<void> {
   const extVueOnly = pairBridgeFacts([extFacts("e5", "src/index.ts", "./Comp", "typescript")] as any, { knownFiles: censusExt })
   check("an extensionless same-family target (ts -> Comp.vue is cross-family, ok; ts -> util is same-family) links only cross-family", extVueOnly.length === 1 && extVueOnly[0]?.requestLanguage === "vue", JSON.stringify(extVueOnly))
 
+  // TS-C5-006: a code file importing a JSON/YAML data file is a real import row naming a
+  // real project file; the target's language must infer so the self-pair forms.
+  const { inferLanguageFromFile } = await import(join(ROOT, "src/ast/bridge-contract.ts"))
+  check("inferLanguageFromFile maps json and yaml targets", inferLanguageFromFile("package.json") === "json" && inferLanguageFromFile("x.yml") === "yaml")
+  const jsonImport = pairBridgeFacts(
+    [extFacts("j1", "scripts/gen-version.ts", "../packages/element-plus/package.json", "typescript")] as any,
+    { knownFiles: new Set(["scripts/gen-version.ts", "packages/element-plus/package.json"]) },
+  )
+  check("a TS import of a JSON data file links (typescript -> json)", jsonImport.length === 1 && jsonImport[0]?.requestLanguage === "json", JSON.stringify(jsonImport))
+
   db.close()
   report()
   rmSync(work, { recursive: true, force: true })

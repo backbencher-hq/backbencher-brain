@@ -394,6 +394,12 @@ export function inferLanguageFromFile(file: string | null | undefined): string {
     // self-pairing import-path facts link across families (html -> css, html -> js, css -> scss).
     html: "html", htm: "html", css: "css", scss: "scss", sass: "scss",
     vue: "vue", svelte: "svelte",
+    // TS-C5-006: a code file importing a JSON/YAML data file (`import pkg from
+    // '../package.json'`, `import IconCategories from './icons-categories.json'`) is a
+    // real import row naming a real project file; without the mapping the target's
+    // language inferred as "" and the self-pair never formed (measured on element-plus:
+    // 2 such imports, `scripts/gen-version.ts` and `icons.vue`).
+    json: "json", yaml: "yaml", yml: "yaml",
   }
   return map[ext] ?? ""
 }
