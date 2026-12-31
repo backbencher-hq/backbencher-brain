@@ -609,7 +609,12 @@ export function pairBridgeFacts(
     const defs = g.defs
     const reqs = isBindPair ? g.defs : g.reqs
     if (defs.length === 0 || reqs.length === 0) continue
-    let pairCount = 0
+    // RUST-W4-X-09 (wave 5): cardinality is a property of the COMPLETE cross-family pair set
+    // for a CONTRACT KEY, never of the order facts arrived in. The old `pairCount` was
+    // local to the (mechanism) group, so two unrelated route keys (`GET /a` and `GET /b`) in
+    // the http-contract group gave the second key `M:N` although it has exactly one pair.
+    // Count every key first, then label all pairings of a key consistently.
+    const groupPairs: Omit<BridgePairing, "cardinality">[] = []
     for (let di = 0; di < defs.length; di++) {
       for (let ri = 0; ri < reqs.length; ri++) {
         const d = defs[di]!
@@ -637,22 +642,28 @@ export function pairBridgeFacts(
           matches = (d.fact.contractKey ?? "") !== "" && (d.fact.contractKey ?? "") === (r.fact.contractKey ?? "")
         }
         if (matches) {
-          pairCount++
-          // Cardinality is measured from the ACTUAL cross-family pairs this key
-          // produces, not from the raw define/request counts (a same-language
-          // define does not make a contract "many").
-          const card = pairCount <= 1 ? "1:1" : "M:N"
-          out.push({
+          // The bucket key is the DEFINE side's contract key (`GET /users/{}`), so a pattern
+          // route with two concrete requests (`GET /users/1`, `GET /users/2`) is ONE contract
+          // key with two pairs -> M:N; two unrelated keys (`GET /a`, `GET /b`) stay 1:1.
+          groupPairs.push({
             mechanism: mech,
             contractKey: d.fact.contractKey ?? "",
             defineFactId: d.id,
             requestFactId: r.id,
             defineLanguage: d.language,
             requestLanguage: r.language,
-            cardinality: card,
           })
         }
       }
+    }
+    const bucketCounts = new Map<string, number>()
+    for (const pair of groupPairs) {
+      const bucket = pair.mechanism + "|" + pair.contractKey
+      bucketCounts.set(bucket, (bucketCounts.get(bucket) ?? 0) + 1)
+    }
+    for (const pair of groupPairs) {
+      const count = bucketCounts.get(pair.mechanism + "|" + pair.contractKey) ?? 1
+      out.push({ ...pair, cardinality: count <= 1 ? "1:1" : "M:N" })
     }
   }
   // schema-contract route defines × http-contract requests, joined by the route
