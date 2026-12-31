@@ -114,3 +114,25 @@ Unresolved by policy:
 - Note: `metadata.calleeExpression` for chained calls is sometimes a multi-line slice of the
   call chain (`diffOutput\n .split('\n')\n .map(...)\n .filter`) — a consumer reading
   calleeExpression for the receiver must tolerate that; the leaf (`r.target_external`) is safe.
+
+## Fresh-store re-measure after round-5 code (2026-12-31)
+
+Rebuilt `.ts-store-r5` from scratch with the round-5 branch code (main @ c4512cb9c: 0.3.2 + the
+user's JSX component rule + TS-A5-001 member-receiver evidence + TS-R-054 lib-member/parameter
+prototype arm + TS-R-055 dist-entry probe). Index took **9m 35s** (parse 247s, derive 323s;
+round-4 baseline was 15m 9s, round-3 33m 22s).
+
+- TS-source rows: **18,105**; resolved **9,039 (49.9%)**. Row count grew by 365 vs the
+  pre-round-5 baseline (17,740) — the new analyzer arms emit more rows (member-expression
+  receivers, parameter-prototype calls).
+- Unresolved by policy: declared-external-import 3,259; withdrawn-unproven-receiver 2,128
+  (was 2,189); terminal-local-binding 1,403; declared-external 997 (was 896);
+  external-marked-no-policy 960; withdrawn-owner-without-provable-member 202; unmarked-gap 82;
+  refused-non-code-target-language 21; refused-external-claim 12.
+- **Workspace project-package false-external claims: 1,222 rows remain** (declared-external-import
+  whose externalSpecifier is @element-plus/utils, element-plus, @element-plus/hooks, …). Root
+  cause traced to `findProjectRoot` stopping at the nearest package.json; assigned to ts-review-a
+  (real-typescript-analyzer.ts), with the monorepo mini-fixture requested.
+- Cross-language on the fresh store: facts 3,270 (import-path 2,951, message-contract 315,
+  http-contract 4); links 458 (all import-path); xl rows import-path 2,285 + include-chain 34.
+  Same as the pre-round-5 baseline (the round-5 TS code did not change bridge emission).
