@@ -57,6 +57,16 @@ rerun acts 0. (The store itself is the lead's baseline; re-indexing applies both
   analyzer's `localBinding:true` rows are parameters/locals with no project symbol). The policy
   is registered as by-design in `binding-policy-taxonomy.ts`; no relabel possible from the
   store's evidence.
+- **Unmarked gaps (TS-R-057 / TS-B3-008 residual)**: 82 rows, all with no `metadata.owner`
+  and no external claim. They split into (a) no-owner project names whose declaration is a
+  TYPE or a generic parameter (`CascaderNode` 10 — a `type` alias that is only a default
+  import, `K` 9 / `P` 3 generic params, `JSX.IntrinsicAttributes` 4, `DatePickerPanel` 2) and
+  (b) member calls on receivers whose owner IS present but the member is not a project symbol
+  (`Store.commit` 3 — `Store` has no member symbol, `UseNamespaceReturn` members `bm`/`is` 5,
+  `FlushList` `nodeList.has`, `cb.call`). Both classes need analyzer-side evidence (type-alias
+  symbols, interface member symbols, returned object-literal members); no store-decidable class
+  remains. Note: the workspace `@element-plus/hooks` unresolved rows are now **0** — the
+  workspace map + the derived `useNamespace` import binds them.
 - **TS-R-060 unbound imports/exports** — on the earlier store: 506 rows (298 imports + 72
   exports + renders). Of 290 relative unresolved imports, **261 target files have NO `exports`
   row at all** (dominant: `packages/locale/lang/*.ts` default-export objects with no analyzer
