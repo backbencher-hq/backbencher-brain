@@ -110,6 +110,26 @@ async function main(): Promise<void> {
   check("Rust ↔ TypeScript HTTP link", has("http-contract", "rust", "typescript"), JSON.stringify(links))
   check("Rust ↔ C FFI link", has("ffi", "c", "rust") || has("ffi", "rust", "c"), JSON.stringify(links))
   check("Rust → Python subprocess link", has("subprocess", "rust", "python"), JSON.stringify(links))
+
+  // Wave 5 (RUST-W5-X-02): a proto gRPC route definition pairs a Rust tonic request through the
+  // bounded qualified-vs-bare grpcKeyMatches fallback.
+  {
+    const { pairBridgeFacts } = await import(join(ROOT, "src/ast/bridge-contract.ts"))
+    const mk = (id: string, lang: string, role: string, key: string, file: string) => ({ id, language: lang, fact: {
+      mechanism: "http-contract", role, evidenceKind: "ast", certainty: "declared",
+      from: { kind: role === "defines" ? "file" : "symbol", name: id, file },
+      to: { kind: "route", name: key.split(" ")[1], method: key.split(" ")[0], file },
+      contractKey: key, sourceLanguage: lang } })
+    const grpcPairs = pairBridgeFacts([
+      mk("proto", "protobuf", "defines", "POST /acme.v1.Hello/SayHello", "hello.proto"),
+      mk("srv", "rust", "defines", "POST /Hello/SayHello", "server.rs"),
+      mk("cli", "rust", "requests", "POST /Hello/SayHello", "client.rs"),
+    ] as any)
+    check("Rust tonic client ↔ proto gRPC link", grpcPairs.some((p: any) => p.defineLanguage === "protobuf" && p.requestLanguage === "rust" && p.contractKey === "POST /acme.v1.Hello/SayHello"), JSON.stringify(grpcPairs))
+    // A server define and the proto define are both `defines` — defines×defines does not pair
+    // (the client request is the pairing side), so the only Rust↔proto pair is the client.
+    check("Rust tonic server define does not pair a proto define", grpcPairs.every((p: any) => !(p.defineLanguage === "rust" && p.requestLanguage === "protobuf")), JSON.stringify(grpcPairs))
+  }
   // Java Kafka consumer ↔ Kotlin producer on the same topic key (message-contract).
   check("Java ↔ Kotlin message-contract link (Kafka topic)", has("message-contract", "java", "kotlin") || has("message-contract", "kotlin", "java"), JSON.stringify(links))
   // JAVA-W3-X-004: the Kotlin Spring controller composes its class-level @RequestMapping
