@@ -2769,9 +2769,31 @@ function extractRustRoutes(root: TSNode, filePath: string, out: BridgeFact[]): v
   // (wave-3 RUST-W3-X-03). Both are the same parse-time shape as axum: the path literal is the
   // resource/first `path()` argument and the handler is the `to(...)`/`and_then(...)` argument.
   const VERB_SET = new Set(["get", "post", "put", "delete", "patch", "head", "options"])
-  const findMethodInText = (text: string): string | null => {
-    const m = /\b(get|post|put|delete|patch|head|options)\b/i.exec(text)
-    return m ? m[1]!.toUpperCase() : null
+  /** The HTTP verb a route expression calls, read from the verb-BUILDER call node
+   *  (`web::post()` / `warp::post()` / `post(...)`), never from the path literal or any
+   *  argument text — the old text regex took the first word of `"/get"` and turned a POST route
+   *  into GET (RUST-W4-X-04). Returns null when no verb builder is present (no fabricated GET). */
+  const verbOf = (n: TSNode): string | null => {
+    let found: string | null = null
+    const w: TSNode[] = [n]
+    while (w.length > 0) {
+      const q = w.pop()!
+      if (q.type === "scoped_identifier" && q.parent && q.parent.type === "call_expression") {
+        const leaf = q.childForFieldName?.("name")?.text ?? String(q.text ?? "").split("::").pop() ?? ""
+        if (VERB_SET.has(String(leaf).toLowerCase())) { found = String(leaf).toUpperCase(); break }
+      } else if (q.type === "call_expression") {
+        const fn = childNodes(q)[0]
+        if (fn && fn.type === "identifier" && VERB_SET.has(String(fn.text ?? "").toLowerCase())) {
+          found = String(fn.text).toUpperCase(); break
+        }
+        if (fn && fn.type === "field_expression") {
+          const fld = String(fn.childForFieldName?.("field")?.text ?? "")
+          if (VERB_SET.has(fld.toLowerCase())) { found = fld.toUpperCase(); break }
+        }
+      }
+      for (let i = q.namedChildCount - 1; i >= 0; i--) { const c = q.namedChild(i); if (c) w.push(c) }
+    }
+    return found
   }
   const handlerOfArg = (text: string): string => {
     const m = /\b(?:to|and_then|and_then_async)\s*\(\s*([A-Za-z_][A-Za-z0-9_]*)/.exec(text)
@@ -2813,7 +2835,8 @@ function extractRustRoutes(root: TSNode, filePath: string, out: BridgeFact[]): v
         const path = normalizeBridgeRoutePath(firstLit)
         if (!path) return
         const argsText = String(node.text ?? "")
-        const method = findMethodInText(argsText) ?? "GET"
+        // No verb builder -> the resource answers every method; do NOT fabricate GET.
+        const method = verbOf(node) ?? "*"
         const handler = handlerOfArg(argsText) || "handler"
         out.push({
           mechanism: "http-contract",
@@ -2851,7 +2874,7 @@ function extractRustRoutes(root: TSNode, filePath: string, out: BridgeFact[]): v
         segs.reverse()
         const path = normalizeBridgeRoutePath("/" + segs.join("/"))
         if (!path) return
-        const method = findMethodInText(recvText) ?? "GET"
+        const method = verbOf(recv!) ?? "*"
         const handler = handlerOfArg(String(node.text ?? "")) || "handler"
         out.push({
           mechanism: "http-contract",
@@ -2925,9 +2948,12 @@ function extractRustGrpc(root: TSNode, filePath: string, out: BridgeFact[]): voi
   }
   // Client variables: `c: &mut HelloClient<Channel>` or `let mut c = HelloClient::connect(…)`.
   const clientService = new Map<string, string>()
+  // A tonic client is `<Service>Client<Channel>` or a `<X>Client` obtained from `::connect(`. A
+  // bare `*Client<T>` (`DbClient<Pool>`, `RedisClient<String>`) is NOT a gRPC service (RUST-W4-X-02),
+  // so the type must carry tonic evidence: the `Channel` generic argument (the tonic transport type)
+  // or a path spelling that includes `tonic::`.
   const serviceFromTypeText = (text: string): string | null => {
-    // `HelloClient<Channel>` / `&mut HelloClient<Channel>` — strip generics/refs, take the
-    // trailing identifier, require the `Client` suffix and a tonic-ish `<Channel>`/`::connect`.
+    if (!/tonic\s*::|\bChannel\b/.test(text)) return null
     const m = /([A-Z][A-Za-z0-9_]*)Client\s*</.exec(text)
     if (m) return m[1]!
     return null
@@ -2946,7 +2972,9 @@ function extractRustGrpc(root: TSNode, filePath: string, out: BridgeFact[]): voi
       if (pat?.type === "identifier") {
         const t = String(node.text ?? "")
         const m = /([A-Z][A-Za-z0-9_]*)Client\s*::\s*connect\b/.exec(t)
-        if (m) clientService.set(String(pat.text), m[1]!)
+        // `::connect` on a type in a tonic context only (the caller's `tonic` import or a
+        // `Channel`/`tonic::` spelling in the initializer); a bare `XClient::connect` is not.
+        if (m && /tonic\s*::|Channel|::connect\s*\(\s*"http/.test(t)) clientService.set(String(pat.text), m[1]!)
         else if (serviceFromTypeText(t)) clientService.set(String(pat.text), serviceFromTypeText(t)!)
       }
       return
@@ -2957,20 +2985,31 @@ function extractRustGrpc(root: TSNode, filePath: string, out: BridgeFact[]): voi
       if (!traitNode) return
       const traitText = String(traitNode.text ?? "").trim()
       if (!/^[A-Z][A-Za-z0-9_]*$/.test(traitText)) return
-      // Require the tonic marker on the impl (or a `tonic::async_trait` attribute above).
-      const implText = String(node.text ?? "")
-      let tonicMarked = /tonic/.test(implText)
-      if (!tonicMarked) {
+      // Require the `#[tonic::async_trait]` attribute SIBLING — a tonic call or comment inside
+      // the body (or an unrelated `#[tokio::test]` + tonic elsewhere) must not turn an arbitrary
+      // `impl Trait for T` into a gRPC service (RUST-W4-X-01). The trait must also be a plain
+      // service name (upper-case first letter, not a std trait), and a body-only marker is refused.
+      let tonicMarked = false
+      {
         let sib: TSNode | null = node.previousSibling
-        for (let g = 0; sib && g < 8; g++) {
+        for (let g = 0; sib && g < 12; g++) {
           const st = String(sib.type ?? "")
           if (st === "line_comment" || st === "block_comment") { sib = sib.previousSibling; continue }
           if (st !== "attribute_item") break
-          if (String(sib.text ?? "").includes("tonic")) tonicMarked = true
+          const at = String(sib.text ?? "")
+          // Only `#[tonic::...]` (an attribute whose path root is tonic) counts.
+          if (/^#\[\s*(?:tonic|tonic_build)::/.test(at)) tonicMarked = true
           sib = sib.previousSibling
         }
       }
       if (!tonicMarked) return
+      {
+        const STD_TRAITS = new Set(["Display", "Debug", "Clone", "Copy", "Default", "Drop", "From", "Into", "TryFrom", "TryInto",
+          "PartialEq", "Eq", "PartialOrd", "Ord", "Hash", "Iterator", "IntoIterator", "Send", "Sync", "Sized", "Unpin",
+          "Read", "Write", "Error", "Fn", "FnMut", "FnOnce", "AsRef", "AsMut", "Deref", "DerefMut", "Borrow", "BorrowMut",
+          "Serialize", "Deserialize", "JsonSchema", "Parser", "CommandFactory", "Subcommand", "Handler", "Service"])
+        if (STD_TRAITS.has(traitText)) return
+      }
       const list = childNodes(node).find((c) => c.type === "declaration_list")
       if (!list) return
       for (const f of childNodes(list)) {
@@ -3031,10 +3070,27 @@ function extractRustRequests(root: TSNode, filePath: string, out: BridgeFact[]):
   // Local variable names whose initializer is a reqwest/hyper/ureq Client (`let c =
   // reqwest::Client::new();`). `c.get("…")` is the dominant generated-client shape and the
   // receiver `c` carries no client token, so the name alone was refused (RUST-W3-X-01).
-  const clientVars = new Set<string>()
+  // Scope client variables per ENCLOSING FUNCTION (RUST-W4-X-08): a file-level set let a
+  // `let c = reqwest::Client::new()` in fn a turn a `c: &Widget` param in fn b into a client.
+  // Also require a qualified client constructor — a bare `Client::new` matches `db::Client::new`.
+  const clientVarsByFn = new Map<string, Set<string>>()
+  const clientVarsOf = (node: TSNode): Set<string> => {
+    let p: TSNode | null = node.parent
+    let key = "(module)"
+    while (p) {
+      if (p.type === "function_item") {
+        const nm = p.childForFieldName?.("name")?.text ?? childNodes(p).find((c) => c.type === "identifier")?.text
+        key = `fn:${nm ?? ""}:${p.startPosition?.row ?? ""}`
+        break
+      }
+      p = p.parent
+    }
+    let set = clientVarsByFn.get(key)
+    if (!set) clientVarsByFn.set(key, (set = new Set()))
+    return set
+  }
   const isClientInit = (text: string): boolean =>
-    /(?:reqwest::Client|hyper::Client|surf::Client|isahc::HttpClient|reqwest::Client::builder|Client::new\s*\()/i.test(text) ||
-    /\bClient\s*::\s*new\b/.test(text)
+    /(?:reqwest|hyper|surf|isahc)\s*::\s*Client|reqwest::Client::builder|isahc\s*::\s*HttpClient/i.test(text)
   const methodFromText = (text: string): string | null => {
     const m = /\b(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\b/i.exec(text)
     if (m) return m[1]!.toUpperCase()
@@ -3047,7 +3103,7 @@ function extractRustRequests(root: TSNode, filePath: string, out: BridgeFact[]):
       // A function parameter written as a Client (`c: &reqwest::Client`, `http: Client<…>`).
       const pat = node.childForFieldName?.("pattern")
       const nm = pat?.type === "identifier" ? pat.text : ""
-      if (nm && isClientInit(String(node.text ?? ""))) clientVars.add(String(nm))
+      if (nm && isClientInit(String(node.text ?? ""))) clientVarsOf(node).add(String(nm))
       return
     }
     if (node.type === "let_declaration") {
@@ -3057,8 +3113,9 @@ function extractRustRequests(root: TSNode, filePath: string, out: BridgeFact[]):
         // The initializer is the expression child after the pattern (and optional type).
         const init = childNodes(node).filter((c) => c.type !== "identifier" && c.type !== "type_identifier").pop()
         const initText = String(init?.text ?? node.text ?? "")
-        if (isClientInit(initText) || isClientInit(String(node.text ?? ""))) clientVars.add(String(nm))
-        else if (clientVars.has(String(nm))) clientVars.delete(String(nm))
+        const set = clientVarsOf(node)
+        if (isClientInit(initText) || isClientInit(String(node.text ?? ""))) set.add(String(nm))
+        else if (set.has(String(nm))) set.delete(String(nm))
       }
       return
     }
@@ -3079,7 +3136,7 @@ function extractRustRequests(root: TSNode, filePath: string, out: BridgeFact[]):
       const v = String(recvNode?.text ?? "")
       if (CLIENT_FNS.has(f) && (
         /(?:reqwest|ureq|surf|hyper|Client::new|client)/i.test(v) ||
-        (recvNode?.type === "identifier" && clientVars.has(v))
+        (recvNode?.type === "identifier" && clientVarsOf(node).has(v))
       )) {
         if (f === "request") {
           // `.request(Method::GET, "url")` — method in the first argument, path in the second.
@@ -3169,6 +3226,10 @@ function extractRustSubprocess(root: TSNode, filePath: string, out: BridgeFact[]
     }
     for (const lit of lits) {
       if (!/\.(sh|bash|zsh|py|rb|pl|js|mjs|cjs|ts|tsx|go|rs|lua|php|ps1|bat|cmd)$/i.test(lit)) continue
+      // A literal with whitespace is a command line (`python scripts/tool.py` after `-c`), not a
+      // script path; and a bare `hello.py` argument of a non-path program is still a file name,
+      // so only the whitespace class is refused here (RUST-W4-X-05).
+      if (/\s/.test(lit)) continue
       out.push({
         mechanism: "subprocess",
         role: "spawns",

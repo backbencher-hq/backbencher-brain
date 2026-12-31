@@ -1,0 +1,126 @@
+{
+  "fixtureId": "typescript/tsx-jsx-component",
+  "language": "tsx",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Authored 2026-12-30 from the REVIEW's own measurements, then reconciled against the analyzer's output — line numbers read off the run, not guessed. Its worth was checked the only way a fixture's worth can be: the whole expectation was run against the PRE-FIX analyzer (`git show HEAD:src/ast/real-typescript-analyzer.ts`) and 10 of its 16 assertions went red, including both `_`/`$` forbid rows. Two rows were originally written against undeclared names and PASSED on the broken build; they were rewritten to declare the names, because a forbid row whose subject is suppressed by an unrelated guard proves nothing. Executed by script/m14/ts-fixture-probe.ts (grammar tsx), because the shared runner admits one extension per language and this lane's entry is .ts.",
+  "rationale": "ONE COMPONENT RULE, TWO ROWS. Before 2026-12-30 the `renders` arm (extractCallRelationships) and the JSX half of the `instantiates` arm (extractUsageRelationships) each spelled the component test themselves, and the spellings disagreed on three measured shapes. (1) A tag whose FIRST character is `_` or `$` — `<_x/>`, `<$y/>` — was called a component by the `instantiates` arm, because `name[0] === name[0].toUpperCase()` is TRUE for any character with no lower-case form, so it published targets naming no component. The forbid rows pin that this is gone. The contrast is deliberate and is NOT a defect: `<Foo._x/>` is a member-tag component whose FIRST SEGMENT is capitalized, so it renders and its leaf is the instantiation target — `_` disqualifies a tag only at the first position. (2) The arm required `currentSymbol`, so module-level JSX got a `renders` row from the (file) sentinel and NO `instantiates` row; the expect rows pin that both now exist. (3) The dedupe key was `${source}:${leaf}:jsx`, so `<Holder.Bar/>` and `<Bar/>` collapsed into ONE row carrying the FIRST site's line; the expectExactly rows pin two rows at their own lines. THE DOUBLE ROW IS DELIBERATE: deleting the JSX half of `instantiates` was considered and rejected, because `instantiates` feeds test-intel's DIRECT_TYPES, impact's IMPACT_REL_TYPES and orphans' USAGE_TYPES — removing the row would silently change test detection and impact results. The fix is therefore one COMPUTATION (`jsxComponentTag`) behind two row kinds, not one row. NOT PINNED, stated rather than hidden: `<Ns.Chart/>` emits `renders` but NO `instantiates` row, because that arm keeps its long-standing `symbolNames` guard (the target must be a symbol THIS FILE declares) and `Chart` is not declared here — that guard is a separate contract which this fixture does not change.",
+  "expectSymbols": [
+    { "name": "App", "kind": "function" },
+    { "name": "Widget", "kind": "function" },
+    { "name": "Bar", "kind": "function" },
+    { "name": "Screenshot", "kind": "constant" },
+    { "name": "made", "kind": "constant" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "renders",
+      "from": "App",
+      "target": "Ns.Chart",
+      "line_number": 54,
+      "note": "DEFECT 1's positive half: a QUALIFIED tag fires. The doc stated for years that it does not; JA-004 (49da79108) widened the name rule and the doc was never corrected. The target is the FULL written tag."
+    },
+    {
+      "type": "renders",
+      "from": "App",
+      "target": "Holder.Bar",
+      "line_number": 57,
+      "note": "DEFECT 3, first site: a member tag whose leaf is a real file symbol."
+    },
+    {
+      "type": "renders",
+      "from": "App",
+      "target": "Bar",
+      "line_number": 58,
+      "note": "DEFECT 3, second site: same leaf as line 57, different written tag — both must survive as their own row."
+    },
+    {
+      "type": "instantiates",
+      "from": "App",
+      "target": "Bar",
+      "line_number": 57,
+      "meta.jsxTag": "Holder.Bar",
+      "note": "DEFECT 3 positive: the member tag keeps its OWN line. Before the fix this row existed once, keyed on the leaf, carrying whichever site came first."
+    },
+    {
+      "type": "instantiates",
+      "from": "App",
+      "target": "Bar",
+      "line_number": 58,
+      "meta.jsxTag": "Bar",
+      "note": "DEFECT 3 positive: the bare tag is a SECOND row, not a dedupe casualty."
+    },
+    {
+      "type": "renders",
+      "from": "(file)",
+      "target": "Widget",
+      "line_number": 45,
+      "meta.fileLevel": true,
+      "note": "DEFECT 2's positive half: module-level JSX keeps the file-level `renders` row (unchanged behaviour)."
+    },
+    {
+      "type": "instantiates",
+      "from": "(file)",
+      "target": "Widget",
+      "line_number": 45,
+      "meta.isJsxComponent": true,
+      "note": "DEFECT 2 FIXED: the module-level element now gets its `instantiates` row too. Before the fix this arm required an enclosing symbol and published NOTHING here, so one element was half-recorded."
+    },
+    {
+      "type": "calls",
+      "from": "(file)",
+      "target": "createElement",
+      "note": "THE CONTROL that must not break: React.createElement stays a call, never a rendered element."
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "instantiates",
+      "target": "_x",
+      "note": "DEFECT 1 FIXED: `_` is not a capital at the FIRST position of a tag, so `<_x/>` is not a component. The old `name[0] === name[0].toUpperCase()` test called it one and published a target naming no component. `_x` is DECLARED in the fixture so the arm's `symbolNames` guard cannot suppress this row and make the forbid vacuous — verified red on the pre-fix build."
+    },
+    {
+      "type": "instantiates",
+      "target": "$y",
+      "note": "DEFECT 1 FIXED: `$` is not a capital, same rule, the other shape; declared for the same non-vacuity reason."
+    },
+    {
+      "type": "renders",
+      "target": "div",
+      "note": "control: a lowercase intrinsic is an HTML element, not a component."
+    },
+    {
+      "type": "renders",
+      "target": "React",
+      "note": "control: the module a call is made through is not a rendered element."
+    },
+    {
+      "type": "calls",
+      "from": "(file)",
+      "target": "Widget",
+      "note": "control: createElement's ARGUMENT is not called by the module that evaluates the constant."
+    }
+  ],
+  "expectExactly": [
+    {
+      "type": "instantiates",
+      "from": "App",
+      "target": "Bar",
+      "count": 2,
+      "note": "DEFECT 3 FIXED, and this count is the only assertion that can catch it: two elements (`<Holder.Bar/>`, `<Bar/>`) must be two rows. Before the leaf-keyed dedupe the count was 1, and `expectRelationships` (>=1) would still have passed."
+    },
+    {
+      "type": "renders",
+      "from": "App",
+      "target": "Widget",
+      "count": 2,
+      "note": "the paired self-closing `<Widget/>` and the one nested in the fragment — one row each, no double count from reading the opening tag as well."
+    },
+    {
+      "type": "renders",
+      "from": "App",
+      "target": "Ns.Chart",
+      "count": 1,
+      "note": "a qualified tag renders ONCE, and carries no companion `instantiates` row (see the rationale's NOT PINNED note)."
+    }
+  ]
+}

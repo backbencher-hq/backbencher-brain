@@ -20913,6 +20913,202 @@ export function deriveRustEdges(root: any, compareSources = false): { label: str
     }
   }
 
+  // RUST-W4-R-12 mirror of R-01: a bare callee shadowed by a local binder (non-callable) is not
+  // a call of the file's item. Mirrors the analyzer's rule exactly: callable-typed bindings
+  // (fn pointer, Fn/FnMut/Once, closure let) keep the call, and the `let x = x()` initializer
+  // idiom is a call to the OUTER item.
+  const RUST_PRELUDE = new Set(["Ok", "Err", "Some", "None", "String", "Vec", "Box", "Copy", "Send", "Sized", "Sync", "Unpin", "Drop", "Fn", "FnMut", "FnOnce", "Clone", "PartialEq", "PartialOrd", "Eq", "Ord", "From", "Into", "AsRef", "AsMut", "Default", "Iterator", "IntoIterator", "DoubleEndedIterator", "ExactSizeIterator", "Extend", "TryFrom", "TryInto", "FromIterator", "ToString"])
+  const callableTypeText = (text: string): boolean => {
+    for (const k of ["Fn", "FnMut", "FnOnce"]) {
+      let i = text.indexOf(k)
+      while (i >= 0) {
+        const isW = (c: number) => (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95
+        const b = i > 0 ? text.charCodeAt(i - 1) : 0
+        const a = i + k.length < text.length ? text.charCodeAt(i + k.length) : 0
+        if (!isW(b) && !isW(a)) return true
+        i = text.indexOf(k, i + 1)
+      }
+    }
+    // `fn(` as a type head
+    for (let i = 0; i + 3 <= text.length; i++) {
+      if (text.slice(i, i + 3) !== "fn(") continue
+      if (i === 0) return true
+      const prev = text.charCodeAt(i - 1)
+      const w = (prev >= 48 && prev <= 57) || (prev >= 65 && prev <= 90) || (prev >= 97 && prev <= 122) || prev === 95
+      if (!w) return true
+    }
+    return false
+  }
+  // True when `name` is an Fn-bounded generic parameter of the node's OWN enclosing
+  // function/impl (mirrors the analyzer's genericParamIsFnBounded for nested fn params).
+  const isFnBoundedInOwner = (node: any, tyText: string): boolean => {
+    const t = tyText.trim()
+    if (t.length === 0) return false
+    let fn: any = node
+    while (fn && fn.type !== "function_item") fn = fn.parent
+    if (!fn) return false
+    const w: any[] = [fn]
+    while (w.length > 0) {
+      const n = w.pop()!
+      if (n.type === "type_parameter" || n.type === "where_predicate") {
+        const left = n.namedChild(0)
+        if (left && (left.text === t || String(left.text ?? "").includes(t))) {
+          for (let i = 0; i < n.namedChildCount; i++) {
+            const c = n.namedChild(i)
+            if (c && c.type === "trait_bounds" && callableTypeText(String(c.text ?? ""))) return true
+          }
+        }
+      }
+      for (let i = 0; i < n.namedChildCount; i++) { const c = n.namedChild(i); if (c) w.push(c) }
+    }
+    return false
+  }
+  const shadowedCall = (node: any, name: string): boolean => {
+    // Find the enclosing function.
+    let fn: any = node.parent
+    while (fn && fn.type !== "function_item") fn = fn.parent
+    if (!fn) return false
+    // Collect bound names (params, lets, for/match/closure) and callable flags.
+    const bound = new Set<string>()
+    const callable = new Set<string>()
+    const addPattern = (pat: any, isCallable: boolean): void => {
+      if (!pat) return
+      const st = [pat]
+      while (st.length > 0) {
+        const q = st.pop()!
+        if (!q) continue
+        if (q.type === "identifier") {
+          const nm = q.text
+          if (nm && nm !== "_" && nm !== "self" && !nm.startsWith("$")) {
+            if (isCallable) callable.add(nm)
+            bound.add(nm)
+          }
+          continue
+        }
+        if (q.type === "type_identifier" || q.type === "scoped_identifier" || q.type === "field_identifier" || q.type === "lifetime" || q.type === "primitive_type") continue
+        if (q.type === "tuple_struct_pattern") {
+          for (let i = 1; i < q.namedChildCount; i++) { const c = q.namedChild(i); if (c) st.push(c) }
+          continue
+        }
+        for (let i = 0; i < q.namedChildCount; i++) { const c = q.namedChild(i); if (c) st.push(c) }
+      }
+    }
+    const params = fn.childForFieldName?.("parameters")
+    if (params) {
+      for (let i = 0; i < params.namedChildCount; i++) {
+        const p = params.namedChild(i)
+        if (!p || p.type !== "parameter") continue
+        const pat = p.childForFieldName?.("pattern")
+        const ty = p.childForFieldName?.("type")
+        const tyText = ty ? String(ty.text) : String(p.text)
+        let isCallable = callableTypeText(tyText)
+        // A generic type parameter bounded by Fn/FnMut (`fn f<F: FnMut(..)>(matched: F)` or
+        // `where F: FnMut(..)`) is callable — the analyzer keeps the call through it.
+        if (!isCallable) {
+          const t = tyText.trim()
+          if (t.length > 0) {
+            const head = String(fn.text ?? "")
+            const brace = head.indexOf("{")
+            const clause = brace >= 0 ? head.slice(0, brace) : head
+            // `F: ...Fn...` bound anywhere in the generic list/where clause
+            let i = clause.indexOf(t)
+            while (i >= 0) {
+              const isW = (c: number) => (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95
+              const b = i > 0 ? clause.charCodeAt(i - 1) : 0
+              const a = i + t.length < clause.length ? clause.charCodeAt(i + t.length) : 0
+              if (!isW(b) && !isW(a)) {
+                const colon = clause.indexOf(":", i + t.length)
+                if (colon >= 0) {
+                  let end = colon + 1
+                  while (end < clause.length) {
+                    const ch = clause[end]!
+                    if (ch === "," || ch === ";" || ch === "{") break
+                    if (ch === ">") {
+                      if (end > 0 && clause[end - 1] === "-") { end++; continue }
+                      break
+                    }
+                    end++
+                  }
+                  if (callableTypeText(clause.slice(colon + 1, end))) { isCallable = true; break }
+                }
+              }
+              i = clause.indexOf(t, i + 1)
+            }
+          }
+        }
+        addPattern(pat, isCallable)
+      }
+    }
+    // Closure parameters with callable written types (`|cb: &dyn Fn(..)| cb(x)`) and nested
+    // function parameters (`fn recurse<F>(travel_amount: &F) where F: Fn(..)`) are callable too.
+    {
+      const cstack: any[] = [fn]
+      while (cstack.length > 0 && !callable.has(name)) {
+        const m = cstack.pop()!
+        if (m.type === "closure_parameters" || (m.type === "parameters" && m !== params)) {
+          for (let i = 0; i < m.namedChildCount; i++) {
+            const cp = m.namedChild(i)
+            if (!cp) continue
+            const cpat = cp.childForFieldName?.("pattern") ?? (cp.type === "identifier" ? cp : cp.namedChild(0))
+            const cty = cp.childForFieldName?.("type")
+            const ct = cty ? String(cty.text) : String(cp.text ?? "")
+            if (cpat && cpat.type === "identifier" && cpat.text === name && (callableTypeText(ct) || isFnBoundedInOwner(m, ct))) callable.add(name)
+          }
+        }
+        for (let i = m.namedChildCount - 1; i >= 0; i--) { const c = m.namedChild(i); if (c) cstack.push(c) }
+      }
+    }
+    const body: any[] = [fn]
+    while (body.length > 0) {
+      const m = body.pop()!
+      if (m.type === "let_declaration") {
+        const pat = m.childForFieldName?.("pattern")
+        const init = m.namedChild(m.namedChildCount - 1)
+        const initCallable = !!init && (init.type === "closure_expression" || init.type === "identifier" || init.type === "field_expression")
+        addPattern(pat, initCallable)
+      } else if (m.type === "for_expression") {
+        addPattern(m.namedChild(0), false)
+      } else if (m.type === "let_condition") {
+        // `if let Some(Filter(predicate)) = &self.filter` / `while let`: the pattern binds in the
+        // arm body. Without this the oracle left `predicate`/`filter` unbound and derived a calls
+        // row the analyzer (correctly) did not publish — MISSING on the 60-file sample.
+        addPattern(m.namedChild(0), false)
+      } else if (m.type === "match_arm") {
+        // arm pattern (match semantics: uppercase path not binding)
+        const pat = m.childForFieldName?.("pattern")
+        if (pat) {
+          const st = [pat]
+          while (st.length > 0) {
+            const q = st.pop()!
+            if (!q) continue
+            if (q.type === "identifier") {
+              const nm = q.text
+              const upper = nm.length > 0 && nm.charCodeAt(0) >= 65 && nm.charCodeAt(0) <= 90
+              if (!upper && nm !== "_") bound.add(nm)
+              continue
+            }
+            if (q.type === "tuple_struct_pattern") { for (let i = 1; i < q.namedChildCount; i++) { const c = q.namedChild(i); if (c) st.push(c) } ; continue }
+            for (let i = 0; i < q.namedChildCount; i++) { const c = q.namedChild(i); if (c) st.push(c) }
+          }
+        }
+      }
+      for (let i = m.namedChildCount - 1; i >= 0; i--) { const c = m.namedChild(i); if (c) body.push(c) }
+    }
+    if (!bound.has(name)) return false
+    // let-init idiom: inside the initializer of a `let` binding `name`.
+    let cur: any = node.parent
+    while (cur && cur.type !== "function_item") {
+      if (cur.type === "let_declaration") {
+        const pat = cur.childForFieldName?.("pattern")
+        const init = cur.namedChild(cur.namedChildCount - 1)
+        const inInit = init && node.startIndex >= init.startIndex && node.endIndex <= init.endIndex
+        if (inInit && pat && pat.text === name) return false
+      }
+      cur = cur.parent
+    }
+    return !callable.has(name)
+  }
+
   const stack: any[] = [root]
   const leafOf = (fn: any): string | undefined => {
     if (!fn) return undefined
@@ -21029,6 +21225,12 @@ export function deriveRustEdges(root: any, compareSources = false): { label: str
       // `calls -> feature` truth rows that NO analyzer could ever cover — the file's own frontmatter test
       // data, read as Rust.
       if (name && hasEnclosingOwner(n)) {
+        // R-01 mirror: a bare callee shadowed by a non-callable local binder is not a call of the
+        // file item (the analyzer skips it too).
+        if (fn?.type === "identifier" && !RUST_PRELUDE.has(name) && shadowedCall(n, name)) {
+          // fall through past the call branch (still evaluate constructors below? there are none
+          // for a shadowed bare callee) — skip emitting this call.
+        } else {
         const from = expressionSource(n)
         let target = name
         if (compareSources) {
@@ -21045,6 +21247,7 @@ export function deriveRustEdges(root: any, compareSources = false): { label: str
         if (!seenCalls.has(key)) {
           seenCalls.add(key)
           edges.push({ label: "calls", from, target })
+        }
         }
       }
       // ::new / Type() constructor instantiation truth mirrors the family:
@@ -21206,15 +21409,22 @@ export function deriveRustBareUses(root: any): { label: string; from: string; ta
   const useScoped = new Map<string, Set<string>>()
   const useScopeKeyOf = (node: any): string => {
     const mods: string[] = []
+    let fnKey = ""
     let cur: any = node ? node.parent : null
     while (cur) {
       if (cur.type === "mod_item") {
         const nm = cur.childForFieldName?.("name")?.text
         if (nm) mods.unshift(nm)
+      } else if (cur.type === "function_item" && fnKey === "") {
+        // A `use` inside a FUNCTION is scoped to that function only (the analyzer's
+        // `fnUseBindings`): without the function identity a fn-local `use` leaked to every
+        // sibling function (measured: `uses test_index_crud -> OsString` from a `use` inside
+        // `test_file`).
+        fnKey = `fn:${cur.startIndex}`
       }
       cur = cur.parent
     }
-    return mods.join("::")
+    return fnKey !== "" ? `${mods.join("::")}|${fnKey}` : mods.join("::")
   }
 
   const addOwner = (name: string | null, mods: string[]): void => {
@@ -21335,19 +21545,30 @@ export function deriveRustBareUses(root: any): { label: string; from: string; ta
   }
   /** True when a `use` in an ENCLOSING module (or at file scope) binds `nm` — the analyzer's
    *  `useBoundInScope` rule. `mods` is the enclosing module path, outermost first. */
-  const useBoundIn = (nm: string, mods: string[]): boolean => {
-    if (useScoped.get("")?.has(nm)) return true
+  const useBoundIn = (nm: string, mods: string[], fnKey = ""): boolean => {
+    if (fnKey !== "" && useScoped.get(`${mods.join("::")}|${fnKey}`)?.has(nm)) return true
+    // a function-local `use` (key `mods|fn:...`) is NOT in scope for module prefixes below
     for (let len = mods.length; len >= 0; len--) {
       const key = len === 0 ? "" : mods.slice(0, len).join("::")
-      if (useScoped.get(key)?.has(nm)) return true
+      const set = useScoped.get(key)
+      if (set && set.has(nm)) return true
     }
     return false
   }
-  const resolves = (nm: string, mods: string[]): boolean => {
+  const fnKeyOf = (node: any): string => {
+    let cur: any = node ? node.parent : null
+    while (cur) {
+      if (cur.type === "function_item") return `fn:${cur.startIndex}`
+      cur = cur.parent
+    }
+    return ""
+  }
+  const resolves = (nm: string, mods: string[], fromNode?: any): boolean => {
     const o = owners.get(nm)
-    if (!o) return useBoundIn(nm, mods)
+    const fnKey = fromNode ? fnKeyOf(fromNode) : ""
+    if (!o) return useBoundIn(nm, mods, fnKey)
     if (o.has("")) return true
-    if (useBoundIn(nm, mods)) return true
+    if (useBoundIn(nm, mods, fnKey)) return true
     for (const m of mods) if (o.has(m)) return true
     return false
   }
@@ -21627,7 +21848,7 @@ export function deriveRustBareUses(root: any): { label: string; from: string; ta
           if (bound && bound.has(name)) skip = true
         }
       }
-      if (!skip && resolves(name, enclosingMods(n))) emit(name, n)
+      if (!skip && resolves(name, enclosingMods(n), n)) emit(name, n)
     } else if (n.type === "field_expression") {
       // The analyzer's field branch: a field_identifier read is a `uses` edge
       // unless it is the LHS of a write or the callee of a call (tuples parse
