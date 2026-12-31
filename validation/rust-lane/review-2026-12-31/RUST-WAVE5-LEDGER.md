@@ -33,6 +33,19 @@ truthful, verify with fixtures/differential/gate/XL gates, merge to main only wh
 | RUST-W5-X-10 | Low | docs | rust.md said build.rs not covered, omitted tonic attribute/client requirements | PASS-W4-B-XL.md X-10 | FIXED (bdf90a26f) | build.rs compile_protos documented as covered; tonic attribute + Channel/::connect requirement stated |
 | RUST-W5-X-11 | Info | gates | XL gates had no tonic cases | PASS-W4-B-XL.md X-11 | FIXED (f1a2bca30) | langs gate gains tonic server/client + negatives (impl Display with tonic comment, DbClient); schema gate gains proto-package route, grpcKeyMatches different-package negative, two-package ambiguity negative |
 | RUST-W5-X-03b | High | cross-language | a bare gRPC request paired BOTH of two same-leaf qualified proto definitions | schema-gate negative; probe w5-amb | FIXED (f1a2bca30) | the leaf fallback is withheld when >1 qualified definition shares the leaf (ambiguity refused) |
+| RUST-W5-X-01 | High | cross-language | C# DllImport keyed the ffi fact on the managed method name, so a Rust extern "C" symbol could never pair an EntryPoint export | PASS-W5-A-XL.md §4 | FIXED (5c403a532) | the ABI key is the EntryPoint literal; langs gate routes C# through the shared extractor and gates c_hash |
+| RUST-W5-X-02 | Low | gates | no paired-link assertion for proto↔Rust gRPC in verify-bridge-contract | PASS-W5-A-XL.md §3, §6 | OPEN (low) | snippet in PASS-W5-A-XL section 3 |
+| RUST-W5-X-03 | Low | gates | C# EntryPoint untested | PASS-W5-A-XL.md §6 | FIXED (5c403a532) | C# case in verify-bridge-langs |
+| RUST-W5-X-04 | Info | fixtures | bridge-contract fixture stack has no proto/tonic Rust files | PASS-W5-A-XL.md §6 | OPEN (info) | — |
+| RUST-W5-X-05 | Info | cross-language | broker import evidence matched any file text (comment rdkafka re-enabled mpsc tx.send) | PASS-W5-A-XL.md §6 | FIXED (741adc2e9) | broker evidence now comes from a use declaration only |
+| RUST-W5-X-06 | Info | cross-language | Command::new("echo").arg("hello.py") emitted a subprocess fact | PASS-W5-A-XL.md §6 | FIXED (f0042222e) | only an interpreter/shell or direct script program emits |
+| RUST-W5-X-07 | Info | cross-language | `c = other()` reassignment did not clear clientVars | PASS-W5-A-XL.md §6 | OPEN (info) | — |
+| RUST-W5-X-08 | Info | cross-language | C extractor has no global/static variable facts, so Rust #[no_mangle] pub static never pairs | PASS-W5-A-XL.md §6 | OPEN (info) | C-side gap; documented limit |
+| RUST-W5-X-09 | Low | docs | contract doc Rust mechanism list, schema-contract JOIN, C# EntryPoint | PASS-W5-A-XL.md §5 | FIXED (cb63b7e78) | docs/CROSS-LANGUAGE-BRIDGE-CONTRACT.md updated |
+| RUST-W5-R-01/02/06/07/08 | P1 | symbols | raw identifiers canonicalised only at 4 sites; 10 other emission sites kept r#foo | PASS-W5-B-REL.md | FIXED (d060c113b) | method/scoped/turbofish call targets, field-read uses, references, impl self/trait names, extractIdentifier all canonicalise |
+| RUST-W5-R-03 | P2 | calls | callable-let heuristic treated any identifier initializer as callable (`let foo = vec![]; foo()`) | PASS-W5-B-REL.md | FIXED (9d630fe1f) | only a closure or a file-function identifier is callable |
+| RUST-W5-R-04 | P2 | receiver | static/const receiver type ignored a local binding shadowing the name | PASS-W5-B-REL.md | FIXED (9d630fe1f) | a local binding (even untyped) shadows the static map |
+| RUST-W5-R-05 | P2 | uses | associated const / qualified leaf reads (S::K) not emitted while unit-variant leaves are | PASS-W5-B-REL.md | OPEN (semantics question) | docs vs code gap; needs a ruling |
 
 ## Review passes
 
