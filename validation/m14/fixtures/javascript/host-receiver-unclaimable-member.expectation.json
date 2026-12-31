@@ -1,0 +1,45 @@
+{
+  "fixtureId": "javascript/host-receiver-unclaimable-member",
+  "language": "javascript",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "PINS wave-4 (2026-12-31): the withdrawal marker is suppressed for a host-global receiver ONLY when its member is claimable from the closed vocabulary (a HOST_GLOBALS root: document/window/console). A runtime-global receiver (require/process/Buffer) has no member citation, so the row is WITHDRAWN with its named reason — otherwise the name pass binds the leaf (measured: lodash `require.resolve` -> project `resolve@test-fp.js`).",
+  "expectSymbols": [
+    {
+      "name": "hostClaimable",
+      "kind": "function"
+    },
+    {
+      "name": "runtimeReceiverMembers",
+      "kind": "function"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "hostClaimable",
+      "target": "addEventListener",
+      "line_number": 12,
+      "meta.bindReason": "host-global-receiver",
+      "meta.isExternalTarget": true,
+      "note": "document is a cited HOST_GLOBALS root: its member is claimed, so the row is not withdrawn"
+    },
+    {
+      "type": "calls",
+      "from": "runtimeReceiverMembers",
+      "target": "slice",
+      "line_number": 17,
+      "meta.javascriptUnresolvedReceiver": true,
+      "note": "`process.argv.slice` — the receiver chain root is a runtime global, unclaimable: WITHDRAWN"
+    },
+    {
+      "type": "calls",
+      "from": "runtimeReceiverMembers",
+      "target": "from",
+      "line_number": 18,
+      "meta.bindReason": "host-global-receiver",
+      "meta.javascriptUnresolvedReceiver": true,
+      "note": "`Buffer.from` — runtime-global receiver, member not claimable: WITHDRAWN (was bound by leaf)"
+    }
+  ],
+  "forbidRelationships": []
+}

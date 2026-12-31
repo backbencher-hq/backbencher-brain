@@ -1,0 +1,56 @@
+diff --git a/src/ast/real-typescript-analyzer.ts b/src/ast/real-typescript-analyzer.ts
+index 2941bc119..63ea01ad1 100644
+--- a/src/ast/real-typescript-analyzer.ts
++++ b/src/ast/real-typescript-analyzer.ts
+@@ -5964,6 +5964,20 @@ class TypeScriptAnalysisRunner {
+       "module",
+       "variable_declarator",
+     ])
++    // TRUE when `child` sits in a declarator's own `type` field (`const b: Foo = …`).
++    const inDeclaratorAnnotation = (
++      declarator: Node,
++      start: Node,
++    ): boolean => {
++      const ty = declarator.childForFieldName("type")
++      if (!ty) return false
++      let cur: Node | null = start
++      while (cur && cur !== declarator) {
++        if (cur.id === ty.id) return true
++        cur = cur.parent
++      }
++      return false
++    }
+     const resolveOwner = (start: Node): { name: string; node: Node } | null => {
+       let p: Node | null = start.parent
+       while (p) {
+@@ -5982,7 +5996,29 @@ class TypeScriptAnalysisRunner {
+           p.type === "variable_declarator"
+         ) {
+           const name = this.findNamedChild(p)
+-          if (name) return { name: name.text, node: p }
++          if (name) {
++            // AN UNANNOTATED LOCAL DECLARATOR OWNS NOTHING (TS-A5-002, round 5). The
++            // references oracle's rule: only an ANNOTATED declarator is a source
++            // (`const b: Foo = …` -> `b->Foo`); an unannotated local's initializer
++            // mentions belong to the ENCLOSING declaration (`const b = get() as Foo`
++            // inside `f` -> `f->Foo`), and a mention inside a callback/local with no
++            // enclosing declaration has NO owner at all. Attributing the mention to the
++            // local name published a row whose source is not a symbol (`b`, `text` —
++            // the dangling-source class: `text -> TextNode` in parse.spec.ts) and, for a
++            // local named like a published symbol, the wrong owner. So: the declarator's
++            // own `type` annotation keeps it as the owner, and a module-level
++            // (published) declarator keeps it too (the `type-assertion` fixture pins
++            // `b->Foo` at module scope); everything else keeps walking up.
++            if (
++              p.type === "variable_declarator" &&
++              !inDeclaratorAnnotation(p, start) &&
++              !declaredHere.has(name.text)
++            ) {
++              p = p.parent
++              continue
++            }
++            return { name: name.text, node: p }
++          }
+         }
+         p = p.parent
+       }

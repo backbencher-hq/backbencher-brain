@@ -125,6 +125,8 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
       extractTsGeneratedFacts(root, input.filePath, facts)
     } else if (lang === "python") {
       extractPythonRoutesAndRequests(root, input.filePath, facts)
+      extractPythonResidualRoutes(root, input.filePath, facts)
+      extractPythonGrpcRequests(root, input.filePath, facts)
       extractPythonSubprocess(root, input.filePath, facts)
       extractPythonFfi(root, input.filePath, facts)
     } else if (lang === "dart") {
@@ -931,12 +933,21 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
     if (!callee || callee.type !== "attribute") return
     const parts = childNodes(callee)
     const prop = String(parts[parts.length - 1]?.text ?? "")
-    if (prop !== "include_router" && prop !== "register_blueprint") return
+    if (prop !== "include_router" && prop !== "register_blueprint" && prop !== "add_router") return
     const parentVar = String(parts[0]?.text ?? "")
     if (!parentVar) return
     const argList = kids[1]
     if (!argList) return
-    const first = childNodes(argList)[0]
+    const argKids = childNodes(argList)
+    // Django Ninja: `api.add_router("/api/", router)` — prefix FIRST, router SECOND.
+    if (prop === "add_router") {
+      const prefLit = argKids[0] ? pythonStaticPathArg(argList) : null
+      const routerNode = argKids.find((c) => c.type === "identifier" && String(c.text ?? "") !== parentVar)
+      if (!routerNode || prefLit === null || !prefLit.startsWith("/")) return
+      mounts.push({ parent: parentVar, child: String(routerNode.text ?? ""), explicit: prefLit, kind: "fastapi" })
+      return
+    }
+    const first = argKids[0]
     if (!first || first.type !== "identifier") return
     const childVar = String(first.text ?? "")
     const kw = pythonKeywordArgs(argList)
@@ -1145,6 +1156,59 @@ function httpMethodsFromArgs(argList: TSNode): string[] {
 }
 
 /**
+ * PY-R6-XL03: Python gRPC CLIENT calls. `import pkg_pb2_grpc; stub = pkg_pb2_grpc.UserServiceStub(channel)`
+ * then `stub.GetUser(...)` names the RPC on the service the generated stub class belongs to.
+ * The proto side emits `POST /<pkg>.<Service>/<Rpc>` (bridge-extract-schema.ts); this emits
+ * the bare `POST /<Service>/<Rpc>` request, which `grpcKeyMatches` pairs with the qualified
+ * route. Only a stub variable assigned from a `*Stub(...)` constructor in the same file is
+ * accepted (no guess from a receiver name), and only a call on it whose method is an
+ * identifier. AST only.
+ */
+function extractPythonGrpcRequests(root: TSNode, filePath: string, out: BridgeFact[]): void {
+  const stubServices = new Map<string, string>()
+  walk(root, (node) => {
+    if (node.type !== "assignment") return
+    const kids = childNodes(node)
+    const left = kids[0]
+    const right = kids[1]
+    if (!left || left.type !== "identifier" || !right || right.type !== "call") return
+    const callee = childNodes(right)[0]
+    if (!callee || callee.type !== "attribute") return
+    const parts = childNodes(callee)
+    const leaf = String(parts[parts.length - 1]?.text ?? "")
+    if (!leaf.endsWith("Stub")) return
+    const service = leaf.slice(0, leaf.length - "Stub".length)
+    if (!service) return
+    stubServices.set(String(left.text ?? ""), service)
+  })
+  if (stubServices.size === 0) return
+  walk(root, (node) => {
+    if (node.type !== "call") return
+    const callee = childNodes(node)[0]
+    if (!callee || callee.type !== "attribute") return
+    const parts = childNodes(callee)
+    const recv = String(parts[0]?.text ?? "")
+    const rpc = String(parts[parts.length - 1]?.text ?? "")
+    const service = stubServices.get(recv)
+    if (!service || !rpc || rpc === "Stub") return
+    const path = `/${service}/${rpc}`
+    const line = node.startPosition?.row + 1
+    out.push({
+      mechanism: "http-contract",
+      role: "requests",
+      evidenceKind: "ast",
+      certainty: "declared",
+      from: { kind: "symbol", name: enclosingFunctionName(node) ?? "(module)", file: filePath, line },
+      to: { kind: "route", name: path, method: "POST", file: filePath },
+      contractKey: routeContractKey("POST", path) ?? undefined,
+      witness: `grpc stub ${recv}.${rpc}() on ${service}`,
+      line,
+      sourceLanguage: "python",
+    })
+  })
+}
+
+/**
  * PYTHON SUBPROCESS (PY-R3-01): `subprocess.run/Popen/call/check_output/check_call` —
  * and `os.system` — with a script path literal in the argument list, plus
  * `[sys.executable, "-m", "pkg.tool"]` module invocations. The interpreter is often the
@@ -1152,9 +1216,162 @@ function httpMethodsFromArgs(argList: TSNode): string[] {
  * script literal is the one with a known script extension); a `-m` flag is found by
  * literal equality `"-m"`, and the module name by the NEXT string. AST only.
  */
-const PY_SPAWN_FUNCS = new Set(["subprocess.run", "subprocess.Popen", "subprocess.call", "subprocess.check_output", "subprocess.check_call", "os.system"])
+const PY_SPAWN_FUNCS = new Set([
+  "subprocess.run", "subprocess.Popen", "subprocess.call", "subprocess.check_output", "subprocess.check_call", "os.system",
+  // PY-R6-XL02: os.popen(command) is os.system with a pipe; os.exec*/os.spawn* take the program
+  // path (and an argv literal) — the script token is read from the literals the same way.
+  "os.popen", "os.execv", "os.execve", "os.execvp", "os.execvpe", "os.execl", "os.execle", "os.execlp", "os.execlpe",
+  "os.spawnl", "os.spawnle", "os.spawnlp", "os.spawnlpe", "os.spawnv", "os.spawnve", "os.spawnvp", "os.spawnvpe",
+])
 const PY_SCRIPT_EXT = /\.(py|sh|bash|zsh|rb|pl|js|mjs|cjs|ts|tsx|go|rs|lua|php|ps1|bat|cmd|jar|exe|class)$/i
 const PY_MODULE_NAME = /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+$/
+
+/**
+ * PY-R6-XL01: residual Python web-route shapes (static AST evidence only, no regex over source):
+ *   Starlette  `Route(path, handler, methods=[...])` / `WebSocketRoute(path, handler)` in a list
+ *   Django     `path("route/", view)` / `re_path(...)` inside `urlpatterns` (path converters
+ *              `<int:pk>` normalize to `{}`; `include(...)` is skipped — its target is another
+ *              file's URLconf and the pattern is not a route)
+ *   Flask      `app.add_url_rule(path, endpoint, handler, methods=[...])`
+ *   Django Ninja `@router.get` / `@api.get` are already decorator routes; `api.add_router`
+ *              prefix composition is in the mount graph (PY-R6-XL01b).
+ *   aiohttp    `@routes.get(...)` over `web.RouteTableDef()` already flows through the decorator
+ *              arm above (any attribute `@<recv>.<method>` is read), so no new arm is needed.
+ * The handler symbol is read from the AST argument (identifier / attribute leaf), never from a
+ * string. A path with no `/` prefix is normalized by `normalizeBridgeRoutePath` as usual.
+ */
+function extractPythonResidualRoutes(root: TSNode, filePath: string, out: BridgeFact[]): void {
+  const argIdentifier = (call: TSNode, argIndex: number): string => {
+    const args = childNodes(call)[1]
+    if (!args) return ""
+    const a = childNodes(args)[argIndex]
+    if (!a) return ""
+    if (a.type === "identifier") return String(a.text ?? "")
+    if (a.type === "attribute") {
+      const parts = childNodes(a)
+      return String(parts[parts.length - 1]?.text ?? "")
+    }
+    return ""
+  }
+  const routeKeyOf = (path: string, method: string): string | undefined => routeContractKey(method, path) ?? undefined
+  walk(root, (node) => {
+    if (node.type !== "call") return
+    const kids = childNodes(node)
+    const callee = kids[0]
+    if (!callee) return
+    const calleeText = String(callee.text ?? "")
+
+    // Starlette: Route("/users/{id}", handler, methods=["GET","POST"]) / WebSocketRoute("/ws", ws)
+    if (calleeText === "Route" || calleeText === "WebSocketRoute" || /\.(?:Route|WebSocketRoute)$/.test(calleeText)) {
+      const argList = kids[1]
+      if (!argList) return
+      const lit = pythonStaticPathArg(argList)
+      if (lit === null) return
+      const path = normalizeBridgeRoutePath(lit)
+      if (!path) return
+      let handler = argIdentifier(node, 1)
+      if (!handler) {
+        // Starlette accepts the handler as keyword `endpoint=`/`handler=`.
+        const kw = pythonKeywordArgs(argList)
+        for (const k of ["endpoint", "handler", "app"]) {
+          const v = kw.get(k)
+          if (v && v.node) {
+            if (v.node.type === "identifier") handler = String(v.node.text ?? "")
+            else if (v.node.type === "attribute") handler = String(childNodes(v.node).slice(-1)[0]?.text ?? "")
+            break
+          }
+        }
+      }
+      if (!handler || handler === "endpoint") return
+      const isWs = calleeText.endsWith("WebSocketRoute")
+      let methods: string[] = isWs ? ["WS"] : httpMethodsFromArgs(argList)
+      if (methods.length === 0) methods = [isWs ? "WS" : "GET"]
+      for (const method of methods) {
+        out.push({
+          mechanism: "http-contract", role: "defines", evidenceKind: "ast", certainty: "declared",
+          from: { kind: "route", name: path, method, file: filePath, line: node.startPosition?.row + 1 },
+          to: { kind: "symbol", name: handler, file: filePath, line: node.startPosition?.row + 1 },
+          contractKey: routeKeyOf(path, method),
+          witness: `${calleeText}(${JSON.stringify(lit)}, ${handler})`,
+          line: node.startPosition?.row + 1,
+          sourceLanguage: "python",
+        })
+      }
+      return
+    }
+
+    // Django: path("api/users/", views.user_list) / re_path(r"^api/(?P<id>\d+)/$", view)
+    if (calleeText === "path" || calleeText === "re_path") {
+      const argList = kids[1]
+      if (!argList) return
+      const first = childNodes(argList)[0]
+      if (!first) return
+      // `include(...)` is a different URLconf file, not a route path: skip it.
+      const second = childNodes(argList)[1]
+      if (second && second.type === "call" && String(childNodes(second)[0]?.text ?? "") === "include") return
+      const lit = pythonStaticPathArg(argList)
+      if (lit === null) return
+      // `re_path` is a REGEX: only a pattern made of plain path characters is a route path.
+      // A pattern with anchors/groups (`^api/(?P<id>\\d+)/$`) is refused rather than turned
+      // into a fabricated path segment.
+      if (calleeText === "re_path") {
+        const meta = "^$\\()[]{}*+?|"
+        let hasMeta = false
+        for (const ch of lit) if (meta.includes(ch)) { hasMeta = true; break }
+        if (hasMeta) return
+      }
+      // Django path converters `<int:pk>` normalize to `{}` (normalizeBridgeRoutePath handles <...>).
+      const path = normalizeBridgeRoutePath("/" + lit.replace(/^\/+/, ""))
+      if (!path) return
+      const handler = argIdentifier(node, 1)
+      if (!handler) return
+      out.push({
+        mechanism: "http-contract", role: "defines", evidenceKind: "ast", certainty: "declared",
+        from: { kind: "route", name: path, method: "GET", file: filePath, line: node.startPosition?.row + 1 },
+        to: { kind: "symbol", name: handler, file: filePath, line: node.startPosition?.row + 1 },
+        contractKey: routeKeyOf(path, "GET"),
+        witness: `django ${calleeText}(${JSON.stringify(lit)}, ${handler})`,
+        line: node.startPosition?.row + 1,
+        sourceLanguage: "python",
+      })
+      return
+    }
+
+    // Flask: app.add_url_rule("/api/items", "items", list_items, methods=["GET","POST"])
+    if (callee.type === "attribute" && String(childNodes(callee).slice(-1)[0]?.text ?? "") === "add_url_rule") {
+      const argList = kids[1]
+      if (!argList) return
+      const lit = pythonStaticPathArg(argList)
+      if (lit === null) return
+      const path = normalizeBridgeRoutePath(lit)
+      if (!path) return
+      // signature: (rule, endpoint, view_func, ...) — the handler is the 3rd positional arg (or
+      // `view_func=` keyword); the endpoint string is NOT a symbol.
+      let handler = argIdentifier(node, 2)
+      if (!handler) {
+        const vf = pythonKeywordArgs(argList).get("view_func")
+        if (vf && vf.node) {
+          if (vf.node.type === "identifier") handler = String(vf.node.text ?? "")
+          else if (vf.node.type === "attribute") handler = String(childNodes(vf.node).slice(-1)[0]?.text ?? "")
+        }
+      }
+      if (!handler) return
+      let methods = httpMethodsFromArgs(argList)
+      if (methods.length === 0) methods = ["GET"]
+      for (const method of methods) {
+        out.push({
+          mechanism: "http-contract", role: "defines", evidenceKind: "ast", certainty: "declared",
+          from: { kind: "route", name: path, method, file: filePath, line: node.startPosition?.row + 1 },
+          to: { kind: "symbol", name: handler, file: filePath, line: node.startPosition?.row + 1 },
+          contractKey: routeKeyOf(path, method),
+          witness: `flask add_url_rule(${JSON.stringify(lit)}, ... ${handler}, methods=${JSON.stringify(methods)})`,
+          line: node.startPosition?.row + 1,
+          sourceLanguage: "python",
+        })
+      }
+    }
+  })
+}
 
 function extractPythonSubprocess(root: TSNode, filePath: string, out: BridgeFact[]): void {
   walk(root, (node) => {

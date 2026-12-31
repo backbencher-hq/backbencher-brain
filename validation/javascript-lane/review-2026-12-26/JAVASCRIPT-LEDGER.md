@@ -486,6 +486,98 @@ bare `Hash` (calleeExpression null), unchanged. `calls`/`uses`/`contains` unchan
 markdown; the 4 remaining are markdown same-file title rows, unchanged). `calls`/`uses`/`contains`
 unchanged (502 / 96 / 2193 bound).
 
-| JA-067 | P2 | store resolver (dotted targets) | a DOTTED target whose receiver is an import binding still binds by the store's `i13-ranked` LEAF strategy to an unrelated same-named declaration. Measured shapes: `import * as ns from './lib/mod.js'; class X extends ns.Base` → `Base@a_mine.js` (probe `.tmp-probe/probe-ext-lead.mts`) and, with the member-tag renders fix (JA-004), `<Ns.Chart />` → `Chart@a_mine.js` (probe `.tmp-probe/jsxmem-lead.mts`). Root cause: `planBindingResolutions` skips dotted targets (`instr(target_external,'.') = 0`) and the analyzer publishes the dotted spelling the fixtures pin (`call-shaped-heritage-mixins`: `Qualified -> Ns.Base`; TS `tsx-renders` keeps `<Ns.Chart />` with no expected row). A fix is a shared planner route for dotted targets through an import-bound receiver (all lanes), not a JS-only emission change. Also verified NOT affected: member-expression `new`/`instanceof` (JA-065/066, bare leaf + receiver evidence) and external-receiver member calls (already withdrawn) | measured on 2-file probes; JS corpora show 0 real `class X extends a.b` and 0 bound dotted JS rows in the lodash census (`JS-DOTTED-BOUND 0`) | OPEN (shared-store design decision) |
+| JA-067 | P2 | store resolver (dotted targets) | a DOTTED target whose receiver is an import binding bound by the store's leaf strategy to an unrelated same-named declaration: `import * as ns from './lib/mod.js'; class X extends ns.Base {}` → `Base@decoy.js` (TS too), `<Ns.Chart/>` → `Chart@decoy.js`. Root cause: `planBindingResolutions` skipped dotted targets and the eventual `resolveDottedTargets` (import lane [8/10]) re-bound the detached row by leaf. FIXED: (a) the planner resolves a dotted target whose FIRST segment is a namespace/default/require import binding of the row's own file through THAT module — surface, re-export chain, star redistribution, unique evidence only — and DETACHES with `bindingPolicy: refused-dotted-receiver-not-exported` when the module does not publish the member; (b) the loader admits dotted rows for the member-reference types and keeps ONLY those whose receiver is an import binding (other lanes' qualified paths untouched); (c) `resolveDottedTargets` now skips `refused-dotted-receiver-not-exported` rows (by-design policy — same guard as refused-external-claim); (d) the policy is stamped even for a row the name passes never bound, so the later dotted pass cannot re-bind it. New fixture `javascript/dotted-import-receiver` pins the emission; binding gate B19–B21 pin namespace, star-barrel and the detach | probes `.tmp-wave4/j67probe{2,3,4}.mts`, `j67neg{,2}.mts`; JS 118/0, TS 150/0, vue 66/0, svelte 58/0; full 50-lane suite all pass; binding gate 50/50 → 52/52 (B22: a member decorator `@deco.decoName`; B23: a dotted `mixes_in ns.mixMe` — both through an import binding resolve through the module); full 50-lane suite all pass; tsc 0 | FIXED (this commit) + 908f05976 + a32938935 |
 
 | JA-068 | P2 | external claims | the `builtin-owner-member` claim existed only on the `calls` arm and only for `new`/`factory-return`/`cast` — a member READ on a builtin-typed receiver (`/** @param {Array} array */ array.length`, `const s = new Set(); s.size`, `/** @type {Object} */ o.assign`) stayed `owner-member` unclaimed (measured 150 on lodash: `uses|jsdoc` 91, `calls|new` 48, `calls|jsdoc` 9, `calls|assignment` 2). Fixed: the `uses` arm gains the same builtin-owner claim, and the evidence set includes `jsdoc` and `assignment` (cited builtin owner + member in its cited prototype, and the builtin name not declared/bound here). New fixture `builtin-owner-jsdoc-claim` pins the positive (`array.length` jsdoc, `s.size` new) and the guard (a same-file `class Map` refuses the Map claim) | JS 117/0, vue 66/0, svelte 58/0, TS 150/0; binding gate 47/47; tsc 0 | FIXED (this commit) |
+
+## Round 17 — JS wave 4: dotted-target route + unresolved classification (2026-12-31)
+
+Work in worktree `js-wave4-2026-12-30` (branch `js-wave4-2026-12-30`, merged to main).
+
+**Closed this wave**
+
+- **JA-067 (FIXED bc08d1dc1)** — a dotted target through an import-bound receiver now resolves
+  through its module. Planner: first segment must be a namespace/default/require binding of the
+  row's own file; member is looked up on the module surface, re-export chain, star redistribution
+  (unique evidence only); when the module does not publish the member the row is DETACHED with
+  `bindingPolicy: refused-dotted-receiver-not-exported`. Loader admits dotted rows only for the
+  member-reference types and the JS-side filter keeps only import-bound receivers (other lanes'
+  dotted paths untouched). `resolveDottedTargets` (import lane [8/10]) now skips rows carrying
+  that by-design policy — the missing guard that re-bound the detached row by leaf — and the
+  policy is stamped even when the name passes never bound the row.
+  Verified: `extends ns.Base` → `Base@lib/mod.js` (was `Base@decoy.js`), TS same, `<Ns.Chart/>`
+  → `Chart@ui/chart.js`, unexported member → NULL + policy. New fixture
+  `javascript/dotted-import-receiver`; binding gate B19–B21; gate **50/50**.
+
+**Verification at this round (worktree = main `210a37759`)**
+
+- Full 50-lane suite all pass — JavaScript **118/0**, TypeScript 150/0, vue 66/0, svelte 58/0,
+  java 128/0.
+- `verify-js-binding-resolution` 50/50; `tsc` 0.
+
+**Still open / designed decisions**
+
+- `receiverImport` claim (JA-B04) and `Object.create` prototype (JA-A12) remain design rulings.
+- The unresolved-class census (receiver-type-unknown, terminal-local-binding, vendor helpers) is
+  a measured classification, not a defect — recorded in the round 16 section.
+
+### Unresolved-class classification at wave 4 (measured, lodash 55-file census)
+
+- **NO-REASON 1,415** — sampled by file and target: `vendor/firebug-lite/src/firebug-lite-debug.js`
+  (`firebug-lite-debug` 972 + `vendor/firebug-lite/...` 40 = ~1,012) is vendor code whose helpers
+  (`DIV`, `SPAN`, `domplate`, `hasClass`, `bindFixed`, `$STR`, `createElement`, `removeEvent`,
+  `bind`, `cancelEvent`, …, 868 of the 947 calls) are **project-local vendor helpers**, not platform
+  globals — claiming them would violate the closed-list rule. The remainder is AMD `define` /
+  CommonJS `exports.x` rows (`imports` 44, `exports` 19), superproject-relative imports
+  (`../common/*`, `lodash:*` naming nothing in the project), and `test/index.html` /
+  `backbone.html` resource uses (html-specific, `isExternalResource: false`, pointing outside the
+  indexed tree). **No decidable platform claim found** — no vocabulary entry was added
+  (`ActiveXObject` is legacy-IE, not ECMA/WHATWG; `arguments` is a local binding).
+- **receiver-type-unknown 24,667** (calls) — QUnit/assert/lodashStable test-harness receivers
+  (`assert` 8,153, `_` 3,954, `QUnit` 2,932, `lodashStable` 1,481, `Firebug` 371, `Backbone` 292);
+  no in-file declaration states a type, so the withdrawal is correct.
+- **terminal-local-binding 22,177** — the store's proved-local bucket (not a gap).
+- **owner-member 1,517** — 150 were claimable builtins and are now claimed by JA-068; the rest are
+  project owners whose member is declared outside the index or vendor classes.
+- **receiver-not-typable 681**, **host-global-receiver 33**, **refused-* 76** — all reasoned.
+
+| JA-069 | P1 | core analyzer / external claims | a **host-global receiver whose member is NOT claimable** was left unclaimed AND un-withdrawn: `require.resolve('x')`, `process.argv.slice`, `Buffer.from` carry `bindReason: host-global-receiver`, but the claim pass (`memberChainClaim`) cites only HOST_GLOBALS roots (`document`/`window`/`console`), so the runtime-global receiver got no claim and no `javascriptUnresolvedReceiver` marker — the name pass bound the leaf. MEASURED: lodash `require.resolve(result)` (test/test.js:230) → project `resolve@test-fp.js:1007` via r2-bare-name (1 bound `host-global-receiver` row of 130). Fixed: the withdrawal marker is suppressed ONLY when `hostGlobalCitation(receiver)` is non-null (the member is claimable); a runtime-global receiver's row is WITHDRAWN with its named `host-global-receiver` reason, in both the calls and uses arms. New fixture `host-receiver-unclaimable-member` pins `document.addEventListener` (claimed) vs `process.argv.slice`/`Buffer.from` (withdrawn) | probes `.tmp-wave4/hgr2.mts`, `fix69.mts`; JS 119/0, vue 66/0, svelte 58/0, TS 150/0; binding gate 54/54; tsc 0 | FIXED (this commit) |
+| JA-070 | P2 | external claims | a **bare host-global constructor** (`new ReferenceError()`, `new EventTarget()`) was unclaimed because the host-global claim arm skipped `instantiates` outright (`label !== "instantiates"`), while the runtime arm did claim `new Buffer()` — 3 lodash `instantiates` rows for `ReferenceError` had neither claim nor reason. Fixed: a BARE constructor (no `calleeExpression`, not `javascriptUnresolvedReceiver`) is claimed `host-global-type`; a member-expression constructor stays unclaimed. `host-global-claims` fixture gains positive (`throwReference`) and negative (`makeMember`) controls | paired before/after on lodash 55 files: claims 1,186 -> 1,189 (+3 added, 0 removed); JS 119/0; tsc 0 | FIXED (7170923d8) |
+
+## Round 18 — JS wave 4: dotted targets, host receivers, host constructors (2026-12-31)
+
+Work in worktree `js-wave4-2026-12-30`; merged to main (main at `b2a347c68` after this round).
+
+**Closed this wave**
+
+- **JA-067 (FIXED bc08d1dc1, 908f05976, a32938935)** — a dotted target through an import-bound
+  receiver resolves through its module (surface, re-export chain, star redistribution), and
+  detaches with `bindingPolicy: refused-dotted-receiver-not-exported` when the module does not
+  publish the member; the later `resolveDottedTargets` pass skips that policy. Covers `extends ns.Base`,
+  `<Ns.Chart/>`, `@deco.member`, `mixes_in ns.mixMe`; default imports bind the default VALUE, not a
+  named export (B24) while static/object-literal default members resolve (B25). Binding gate
+  50 → 54 checks (B19–B25); new fixture `dotted-import-receiver`.
+- **JA-069 (FIXED f55fd18fc)** — a host-global receiver whose member is NOT claimable from the
+  closed vocabulary (`require.resolve`, `process.argv.slice`, `Buffer.from`) is now WITHDRAWN with
+  its named `host-global-receiver` reason instead of leaf-bound. Measured: lodash
+  `require.resolve` bound to the project's `resolve@test-fp.js` (1 of 130 `host-global-receiver`
+  rows bound). New fixture `host-receiver-unclaimable-member`.
+- **JA-070 (FIXED 7170923d8)** — a BARE host-global constructor (`new ReferenceError()`) is claimed
+  `host-global-type` (the host arm skipped `instantiates` whole); a member-expression constructor
+  stays unclaimed. `host-global-claims` fixture pins both.
+- **Round 17**: JA-067 landed; **JA-068** (builtin-owner-member uses arm) landed earlier in the wave.
+
+**Verification at this round (main `b2a347c68`)**
+
+- Full 50-lane suite all pass — JavaScript **119/0**, vue 66/0, svelte 58/0, TypeScript 150/0,
+  java 128/0.
+- `verify-js-binding-resolution` **54/54**; `tsc` 0; `verify-web-assoc` 28/28; bridge-contract
+  58/58; routes 27/27; bridge-plane 11/11.
+
+**Notes**
+
+- The `main` ref was briefly set to a branch tip without the python-r6 commits; restored by
+  merging `32ce5d386` back and re-pointing main at the merged tip (`7798c8126`), so no commit was
+  lost — verified by ancestry checks.
+- Remaining JS work: none OPEN in the ledger; the unresolved-class census (receiver-type-unknown,
+  terminal-local-binding, vendor helpers) is a measured classification.

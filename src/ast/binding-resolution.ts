@@ -50,7 +50,7 @@ const PROBE_SUFFIXES = ["", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts"
 const INDEX_BASENAMES = ["index.js", "index.mjs", "index.cjs", "index.ts", "index.tsx", "index.jsx", "index.vue", "index.svelte"]
 
 /** Labels this pass may touch. `contains`/`overrides`/`imports`/`exports` are excluded. */
-export const BINDING_LABELS = new Set(["calls", "uses", "instantiates", "references", "extends", "exports", "renders", "imports", "decorates"])
+export const BINDING_LABELS = new Set(["calls", "uses", "instantiates", "references", "extends", "exports", "renders", "imports", "decorates", "mixes_in"])
 
 export interface BindingImport {
   /** The module as the import statement spelled it. */
@@ -189,6 +189,8 @@ export interface BindingResolution {
     | "import-namespace"
     /** A multi-segment namespace chain: `ns.obj.run()` — middle export, then its member. */
     | "import-namespace-chain"
+    /** A dotted target whose import-bound receiver's module does not publish the member (JA-067). */
+    | "dotted-receiver-not-exported"
     | "import-alias"
     | "import-local-alias"
     | "own-file-declaration"
@@ -550,10 +552,160 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
     if (!row.sourceFileId) continue
     const target = row.target_external
     if (!target) continue
+    // ── PYTHON `module:item` IMPORT TARGET (R6, PY-R6-01) ──────────────────────────────────
+    //
+    // A Python `imports` row can carry the item half in `target_external` (`pkg:thing`,
+    // `requests.compat:urlparse`). The planner's bare-name precondition used to skip it, so the
+    // row stayed with whatever the i13-ranked name pass bound — a DECOY when the package's
+    // `__init__.py` re-exports the item from a submodule (measured on a fixture: `pkg:thing`
+    // bound to `decoy/other.py:thing` while the call row resolved correctly to `pkg/impl.py`).
+    //
+    // The item is followed from the MODULE the row names (`metadata.module`, else the target's
+    // prefix) — the same evidence the short-form Python import route uses: direct declaration in
+    // the module file, else the package `__init__.py` re-export chain (`pythonReexportChain`),
+    // else a star source. Unique evidence only: an ambiguous hop declines and never picks.
+    if (
+      row.type === "imports" &&
+      target.includes(":") &&
+      index.languageByFile?.get(row.sourceFileId) === "python"
+    ) {
+      const cut = target.lastIndexOf(":")
+      const item = target.slice(cut + 1)
+      const modRaw = typeof row.module === "string" && row.module.length > 0 ? row.module : target.slice(0, cut)
+      if (item && modRaw) {
+        const pyFiles = bindingCandidateFiles(index, row.sourceFileId, modRaw)
+        if (pyFiles && pyFiles.length === 1) {
+          const pyTarget = pyFiles[0]!
+          const pyHits = index.symbolsByFile.get(pyTarget)?.get(item) ?? []
+          const pyScope = pyHits.filter((id) => !index.memberSymbols?.has(id))
+          if (pyScope.length === 1) {
+            out.push({ id: row.id, symbolId: pyScope[0]!, fileId: pyTarget, via: "import-binding" })
+            seen.add(row.id)
+            continue
+          }
+          if (pyScope.length === 0) {
+            const chain = pythonReexportChain(index, pyTarget, item, new Set())
+            if (chain.length === 1) {
+              out.push({ id: row.id, symbolId: chain[0]!.symbolId, fileId: chain[0]!.fileId, via: "import-reexport" })
+              seen.add(row.id)
+              continue
+            }
+            if (!publishedByNamedClause(index, pyTarget, item) && (index.starsByFile.get(pyTarget)?.length ?? 0) > 0) {
+              const star = resolveThroughStarSources(index, pyTarget, item)
+              if (star.length === 1) {
+                out.push({ id: row.id, symbolId: star[0].symbolId, fileId: star[0].fileId, via: "import-star" })
+                seen.add(row.id)
+                continue
+              }
+            }
+          }
+        }
+      }
+      continue
+    }
     // Bare names only. A dotted target belongs to the qualified-name strategy and a
     // `module:item` target to `resolveImportTargets`.
     const leaf = target.replace(/:\d+$/, "")
-    if (leaf.includes(".") || leaf.includes(":")) continue
+    // ── A DOTTED TARGET THROUGH AN IMPORT-BOUND RECEIVER (JA-067) ────────────────────────
+    //
+    // `import * as ns from './lib/mod.js'; class X extends ns.Base {}` publishes `extends`
+    // with the DOTTED target spelling `ns.Base` (the fixture `call-shaped-heritage-mixins`
+    // pins it: `Qualified -> Ns.Base`). This planner skipped dotted targets, so the store's
+    // name passes bound the LEAF: `ns.Base` became `Base@a_mine.js` via `r3-suffix`/i13-ranked
+    // — an unrelated same-named class in another file (probes `.tmp-probe/probe-ext-lead.mts`,
+    // `jsxmem-lead.mts`; same in TypeScript). A dotted target whose FIRST segment is an import
+    // binding of the row's own file is a module-member reference: resolve it through THAT
+    // module (surface / re-export chain / star redistribution — the same evidence rules as the
+    // bare routes), and DETACH when the module does not publish the member, so the wrong leaf
+    // binding is removed rather than left standing. A dotted target whose first segment is NOT
+    // an import binding of this file is untouched (other lanes' qualified paths).
+    if (leaf.includes(".")) {
+      const dot = leaf.indexOf(".")
+      const recv = leaf.slice(0, dot)
+      const member = leaf.slice(dot + 1)
+      if (recv.length > 0 && member.length > 0 && !member.includes(".")) {
+        const dotBindings = (index.importsByFile.get(row.sourceFileId) ?? []).filter(
+          (b) => b.local === recv && (b.kind === "namespace" || b.kind === "default" || b.kind === "require"),
+        )
+        if (dotBindings.length >= 1) {
+          const modules = new Set(dotBindings.map((b) => b.module))
+          if (modules.size === 1) {
+            const files = bindingCandidateFiles(index, row.sourceFileId, [...modules][0])
+            if (files && files.length === 1) {
+              const targetFile = files[0]!
+              // ── A DEFAULT IMPORT BINDS THE DEFAULT EXPORT VALUE, NOT THE MODULE NAMESPACE ──
+              //
+              // `import Utils from './lib/named.js'; class F extends Utils.Base {}` is a
+              // property read on the DEFAULT export value. With `export default class Utils{}`
+              // beside `export class Base{}`, `Utils.Base` is `undefined` at runtime — it is
+              // NOT the module's named export `Base`. The surface route below is correct for a
+              // NAMESPACE import (`import * as ns`) and for a CommonJS `require` (the exports
+              // OBJECT is the property set), and WRONG for a default import (measured 2026-12-31,
+              // `.tmp-wave4` probe: `Utils.Base` bound to `lib/named.js:Base` via the namespace
+              // arm). A default receiver is therefore resolved from the DEFAULT VALUE's own
+              // member evidence — the same three facts the existing default-member route uses:
+              // an object-literal member (`defaultObjectMemberAllows`), a member OWNED by the
+              // default export symbol (`export default class C { static Base = … }`), or a
+              // member of the local symbol the default exports (`const api = {…};
+              // export default api`). When none holds, the row is DETACHED (the leaf strategy
+              // must not guess), never bound to a namesake export.
+              const defaultOnly = dotBindings.every((b) => b.kind === "default")
+              if (defaultOnly) {
+                const hits = index.symbolsByFile.get(targetFile)?.get(member)
+                if (hits && hits.length === 1) {
+                  const hit = hits[0]!
+                  const defSyms = new Set(index.defaultExportSymbols?.get(targetFile) ?? [])
+                  const owner = index.memberOwner?.get(hit) ?? null
+                  const defLocal = index.defaultExportNames?.get(targetFile) ?? []
+                  const localSyms = defLocal.length === 1 ? (index.symbolsByFile.get(targetFile)?.get(defLocal[0]!) ?? []) : []
+                  const isDefaultValueMember =
+                    defaultObjectMemberAllows(index, targetFile, hit) ||
+                    (owner !== null && (defSyms.has(owner) || (localSyms.length === 1 && localSyms[0] === owner)))
+                  if (isDefaultValueMember) {
+                    out.push({ id: row.id, symbolId: hit, fileId: targetFile, via: "import-default-member" })
+                    seen.add(row.id)
+                    continue
+                  }
+                }
+                // The default value carries no such member: DETACH the leaf guess rather than
+                // attach it to a same-named named export the default import cannot reach.
+                out.push({ id: row.id, symbolId: null, fileId: null, via: "dotted-receiver-not-exported" })
+                seen.add(row.id)
+                continue
+              }
+              const hits = index.symbolsByFile.get(targetFile)?.get(member)
+              if (hits && hits.length === 1 && exportSurfaceAllows(index, targetFile, member)) {
+                out.push({ id: row.id, symbolId: hits[0]!, fileId: targetFile, via: "import-namespace" })
+                seen.add(row.id)
+                continue
+              }
+              if (!hits && exportSurfaceAllows(index, targetFile, member)) {
+                const chain = resolveThroughReexports(index, targetFile, member)
+                if (chain.length === 1) {
+                  out.push({ id: row.id, symbolId: chain[0].symbolId, fileId: chain[0].fileId, via: "import-reexport" })
+                  seen.add(row.id)
+                  continue
+                }
+              }
+              if (!hits && !publishedByNamedClause(index, targetFile, member) && (index.starsByFile.get(targetFile)?.length ?? 0) > 0) {
+                const star = resolveThroughStarSources(index, targetFile, member)
+                if (star.length === 1) {
+                  out.push({ id: row.id, symbolId: star[0].symbolId, fileId: star[0].fileId, via: "import-star" })
+                  seen.add(row.id)
+                  continue
+                }
+              }
+              // The module does not publish the member: DETACH the wrong leaf binding.
+              out.push({ id: row.id, symbolId: null, fileId: null, via: "dotted-receiver-not-exported" })
+              seen.add(row.id)
+              continue
+            }
+          }
+        }
+      }
+      continue
+    }
+    if (leaf.includes(":")) continue
     if (!leaf) continue
 
     const ownFileHits = index.symbolsByFile.get(row.sourceFileId)?.get(leaf)
@@ -1350,9 +1502,23 @@ export function resolveImportBoundTargets(
                END
         WHERE r.project_id = ?
           AND r.target_external IS NOT NULL
-          AND instr(r.target_external, ':') = 0
-          AND instr(r.target_external, '.') = 0
-          AND r.relationship_type IN ('calls','uses','instantiates','references','extends','exports','renders','imports','decorates')`,
+          -- PYTHON module:item import targets (R6, PY-R6-01): an imports row whose target
+          -- is pkg:item carries the item half in target_external (pkg:thing), so the colon
+          -- exclusion kept it OUT of the planner - and the i13-ranked name pass then bound
+          -- it to a decoy when the package __init__ re-exports the item. Only imports rows are
+          -- admitted with a colon; every other kind keeps the bare-name precondition.
+          AND (instr(r.target_external, ':') = 0 OR r.relationship_type = 'imports')
+          -- A DOTTED target is admitted for the member-reference types so the import-bound
+          -- receiver route can resolve it (JA-067): "extends ns.Base" / JSX member tags were
+          -- otherwise only ever leaf-bound by the name passes. The JS-side filter below keeps
+          -- ONLY dotted rows whose first segment is an import binding of the row's own file,
+          -- so every other lane's qualified path is unchanged.
+          -- A Python module:item target ALSO has a dotted module prefix (requests.compat:Morsel),
+          -- so a colon-bearing imports row is admitted regardless of its dots (PY-R6-01).
+          AND (instr(r.target_external, '.') = 0
+               OR r.relationship_type IN ('extends','renders','calls','uses','instantiates','references','decorates','mixes_in')
+               OR (r.relationship_type = 'imports' AND instr(r.target_external, ':') > 0))
+          AND r.relationship_type IN ('calls','uses','instantiates','references','extends','exports','renders','imports','decorates','mixes_in')`,
     ).all(projectId) as any[]
     // The SCOPE, applied to the rows this call may write. Everything the decision
     // reads (the file table, the symbol table, the import records, the edges that
@@ -1522,6 +1688,24 @@ export function resolveImportBoundTargets(
       byReason["no-op-empty-import-index"] = rows.length
     }
 
+    // ── DOTTED ROWS ARE ADMITTED ONLY WHEN THE RECEIVER IS AN IMPORT BINDING (JA-067) ───────
+    // The planner route handles a dotted target whose first segment is a namespace / default /
+    // require binding of the row's own file. Everything else keeps the historical behaviour
+    // (skipped by the planner, left to the name strategies).
+    rows = rows.filter((r: any) => {
+      const te = String(r.target_external ?? "")
+      // `mixes_in` is admitted ONLY as a dotted target through an import-bound receiver (JA-067
+      // extension): a BARE mixes_in row is left to the name strategies exactly as before, so
+      // other lanes' mixing rows keep their current behaviour.
+      if (r.type === "mixes_in" && !te.includes(".")) return false
+      if (!te.includes(".")) return true
+      const dot = te.indexOf(".")
+      const recv = te.slice(0, dot)
+      if (recv.length === 0 || dot === te.length - 1) return false
+      const bindings = index.importsByFile.get(String(r.sourceFileId ?? "")) ?? []
+      return bindings.some((b) => b.local === recv && (b.kind === "namespace" || b.kind === "default" || b.kind === "require"))
+    })
+
     const planned = planBindingResolutions(rows.map((r: any) => ({
       id: String(r.id),
       type: String(r.type),
@@ -1561,6 +1745,21 @@ export function resolveImportBoundTargets(
               metadata = json_remove(COALESCE(metadata, '{}'), '$.bindingBasis', '$.bindingEvidence')
         WHERE id = ? AND project_id = ? AND target_symbol_id IS NOT NULL`,
     )
+    // A DOTTED DETACH NAMES ITS CAUSE (`refused-` family, so the census classifies it by-design;
+    // `resolveDottedTargets` at [8/10] reads it and refuses to re-bind the row). Kept separate
+    // from the historical shadow detach above so that path stays byte-identical. (JA-067)
+    // No `target_symbol_id IS NOT NULL` guard: the POLICY must be written even for a row the
+    // name passes never bound, or the later dotted pass (`resolveDottedTargets`, [8/10]) sees an
+    // unresolved dotted target with no policy and binds its leaf by suffix/name — the very
+    // wrong edge this route exists to prevent.
+    const detachDotted = db.prepare(
+      `UPDATE brain_relationship
+          SET target_symbol_id = NULL, is_cross_file = 0,
+              metadata = json_set(
+                json_remove(COALESCE(metadata, '{}'), '$.bindingBasis', '$.bindingEvidence'),
+                '$.bindingPolicy', 'refused-dotted-receiver-not-exported')
+        WHERE id = ? AND project_id = ?`,
+    )
     const plannedIds = new Set(planned.map((p) => p.id))
     // id -> the target as it stood, so classifying a plan as ATTACH or CORRECT is a map
     // lookup rather than a scan per row (the scan made the pass O(rows x planned)).
@@ -1572,10 +1771,11 @@ export function resolveImportBoundTargets(
       // statement, so a row that was already unresolved counts as AGREED rather than as a
       // change the pass did not make.
       if (p.symbolId === null) {
-        if (!stood) { out.agreed++; continue }
+        const isDotted = p.via === "dotted-receiver-not-exported"
+        if (!stood && !isDotted) { out.agreed++; continue }
         try {
-          const r = detach.run(p.id, projectId)
-          if (typeof r?.changes === "number" ? r.changes > 0 : true) out.detached++
+          const r = (isDotted ? detachDotted : detach).run(p.id, projectId)
+          if (stood && (typeof r?.changes === "number" ? r.changes > 0 : true)) out.detached++
         } catch { /* one bad row must not abandon the pass */ }
         continue
       }

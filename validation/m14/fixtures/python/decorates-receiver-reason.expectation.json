@@ -1,0 +1,16 @@
+{
+  "fixtureId": "python/decorates-receiver-reason",
+  "language": "python",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "R6-A01: a dotted decorator rooted at a module-level VALUE (`app = Registry()`, `register = template.Library()`) has a runtime receiver, so the decorates row carries `reasonCode: dispatch-on-receiver` — the same classification the call emitter gives `app.route(...)`. Without it the perimeter verdict axis had no bucket and counted the 65 whole-population `@register.simple_tag`/`@inclusion_tag` rows (wagtail) UNEXPLAINED. An imported module root (`@functools.wraps`) is classified by the import-evidence claim (qualified-external) and gets no code; an in-file class root (`@Cls.deco`) is statically named and gets no code.",
+  "expectRelationships": [
+    { "type": "decorates", "from": "app_view", "target": "app.route", "meta.reasonCode": "dispatch-on-receiver", "note": "app is a module-level value" },
+    { "type": "decorates", "from": "my_tag", "target": "register.simple_tag", "meta.reasonCode": "dispatch-on-receiver", "note": "register = template.Library(); the wagtail shape" },
+    { "type": "decorates", "from": "wrapped", "target": "functools.wraps", "note": "imported module root: no reasonCode (import claim classifies)" },
+    { "type": "decorates", "from": "class_decorated", "target": "Cls.deco", "note": "in-file class root: statically named, no reasonCode" }
+  ],
+  "forbidRelationships": [
+    { "type": "decorates", "from": "wrapped", "target": "functools.wraps", "meta.reasonCode": "dispatch-on-receiver", "note": "an imported module root must not be coded dispatch-on-receiver" },
+    { "type": "decorates", "from": "class_decorated", "target": "Cls.deco", "meta.reasonCode": "dispatch-on-receiver", "note": "an in-file class root must not be coded dispatch-on-receiver" }
+  ]
+}

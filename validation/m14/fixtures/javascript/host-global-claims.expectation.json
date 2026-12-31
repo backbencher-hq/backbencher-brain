@@ -2,7 +2,7 @@
   "fixtureId": "javascript/host-global-claims",
   "language": "javascript",
   "authoredBeforeAnalyzerRun": true,
-  "rationale": "PINS the JS external-claim pass (2026-10-18, handoff §8.5), updated for JA-045 (2026-12-29). An edge may be marked isExternalTarget about a host platform name ONLY from the CLOSED CITED vocabulary (HOST_GLOBALS + memberChainClaim, both in src/ast/js-builtin-prototypes.ts). Two proofs: (1) the bare name is a cited global (parseInt, JSON, document, window, Date, Error); (2) the receiver CHAIN'S ROOT is one (document.getElementById, window.addEventListener, JSON.stringify, document.body.dataset.theme). NEGATIVE CONTROLS: a parameter's member call (negative(local) -> local.getElementById) gets NO claim; a name the FILE declares (shadowed() -> function setTimeout) gets NO claim (declaredHere is FILE-WIDE and outranks the platform table). JA-045 — the SHADOW TEST FOR THE HOST-GLOBAL LIST IS NOW SITE-SCOPED: a lexical binding inside ONE function (`withLocalRegExp`'s `const RegExp = ...`) no longer refuses `RegExp('b')` in ANOTHER function (`bareRegExp`), which now carries host-global-bare; a lexical binding IN SCOPE at the use site still refuses (`localArray`'s `const Array` -> the row is a local-binding spelling `localArray\\0Array`, not a claim). The RUNTIME/TEST-RUNNER list keeps the FILE-WIDE refusal. The marker is additive — it rewrites no target, adds no edge, and cannot move an edge out of unresolved by itself; incoming-gate.ts's extOK column is where it is counted. JA-045 (2026-12-29): the shadow test is SITE-SCOPED for the HOST-GLOBAL list — a lexical binding inside one function does not shadow the platform global at another function's site (bareRegExp -> RegExp host-global-bare), while a binding IN SCOPE at the use site still refuses (localArray/withLocalRegExp, forbid rows). The RUNTIME/TEST-RUNNER list and declaredHere keep the file-wide refusal.",
+  "rationale": "PINS the JS external-claim pass (2026-10-18, handoff \u00a78.5), updated for JA-045 (2026-12-29). An edge may be marked isExternalTarget about a host platform name ONLY from the CLOSED CITED vocabulary (HOST_GLOBALS + memberChainClaim, both in src/ast/js-builtin-prototypes.ts). Two proofs: (1) the bare name is a cited global (parseInt, JSON, document, window, Date, Error); (2) the receiver CHAIN'S ROOT is one (document.getElementById, window.addEventListener, JSON.stringify, document.body.dataset.theme). NEGATIVE CONTROLS: a parameter's member call (negative(local) -> local.getElementById) gets NO claim; a name the FILE declares (shadowed() -> function setTimeout) gets NO claim (declaredHere is FILE-WIDE and outranks the platform table). JA-045 \u2014 the SHADOW TEST FOR THE HOST-GLOBAL LIST IS NOW SITE-SCOPED: a lexical binding inside ONE function (`withLocalRegExp`'s `const RegExp = ...`) no longer refuses `RegExp('b')` in ANOTHER function (`bareRegExp`), which now carries host-global-bare; a lexical binding IN SCOPE at the use site still refuses (`localArray`'s `const Array` -> the row is a local-binding spelling `localArray\\0Array`, not a claim). The RUNTIME/TEST-RUNNER list keeps the FILE-WIDE refusal. The marker is additive \u2014 it rewrites no target, adds no edge, and cannot move an edge out of unresolved by itself; incoming-gate.ts's extOK column is where it is counted. JA-045 (2026-12-29): the shadow test is SITE-SCOPED for the HOST-GLOBAL list \u2014 a lexical binding inside one function does not shadow the platform global at another function's site (bareRegExp -> RegExp host-global-bare), while a binding IN SCOPE at the use site still refuses (localArray/withLocalRegExp, forbid rows). The RUNTIME/TEST-RUNNER list and declaredHere keep the file-wide refusal. wave-4 (2026-12-31): the HOST-GLOBAL claim arm used to skip `instantiates` altogether (`label !== \"instantiates\"`), so a bare `new ReferenceError()` stayed unclaimed while the RUNTIME arm claimed `new Buffer()`. The arm now claims a BARE host-global constructor with reason `host-global-type` (the same reason `references` uses); a MEMBER-EXPRESSION constructor (`new ns.ReferenceError()`) is NOT eligible because the emitted target is the leaf and the receiver may be a project module \u2014 forbid row pins it.",
   "expectSymbols": [
     {
       "name": "probe",
@@ -141,6 +141,14 @@
       "meta.isExternalTarget": true,
       "meta.externalReason": "host-global-bare",
       "note": "JA-045: a lexical binding in ANOTHER function does not shadow the platform global at this site"
+    },
+    {
+      "type": "instantiates",
+      "from": "throwReference",
+      "target": "ReferenceError",
+      "meta.isExternalTarget": true,
+      "meta.externalReason": "host-global-type",
+      "note": "wave-4: a BARE constructor naming a cited host global is claimed on the instantiates row too"
     }
   ],
   "forbidRelationships": [
@@ -189,6 +197,13 @@
       "target": "Array",
       "meta.isExternalTarget": true,
       "note": "JA-045 negative control: a binding IN SCOPE at the use site refuses the claim"
+    },
+    {
+      "type": "instantiates",
+      "from": "makeMember",
+      "target": "ReferenceError",
+      "meta.isExternalTarget": true,
+      "note": "wave-4 NEGATIVE: a member-expression constructor (`new ns.ReferenceError`) must not be claimed"
     }
   ]
 }
