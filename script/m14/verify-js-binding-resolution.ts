@@ -402,7 +402,12 @@ fs.writeFileSync(path.join(projDir, "dotted.js"), [
 ].join("\n"))
 
 // JA-067 extension: a member DECORATOR (`@deco.name()`) publishes a dotted target too.
-fs.appendFileSync(path.join(projDir, "lib", "base.js"), "export function decoName() { return 1 }\n")
+fs.appendFileSync(path.join(projDir, "lib", "base.js"), "export function decoName() { return 1 }\nexport function mixMe() { return 2 }\n")
+fs.writeFileSync(path.join(projDir, "mixing.js"), [
+  "import * as ns from './lib/base.js'",
+  "export class Mixed extends ns.MixBase.mix(ns.mixMe) {}",
+  "",
+].join("\n"))
 fs.writeFileSync(path.join(projDir, "decorated.js"), [
   "import * as deco from './lib/base.js'",
   "export class Deco {",
@@ -561,6 +566,12 @@ check("B20. `extends nb.Base` through a STAR barrel lands on the module that dec
   check("B21. a dotted target the module does NOT publish is DETACHED (policy refused-dotted-receiver-not-exported)",
     [miss?.tid ?? null, miss?.bp ?? null], [null, "refused-dotted-receiver-not-exported"])
 }
+
+// B23: a DOTTED `mixes_in` target through an import-bound receiver resolves through the module
+// (a leaf-strategy result would have been `mixMe@decoy`).
+const mixRow = landed.find((r: any) => String(r.t) === "mixes_in" && String(r.tgt) === "ns.mixMe")
+check("B23. `mixes_in ns.mixMe` through a namespace import lands on the IMPORTED module's member",
+  where(mixRow), ["lib/base.js", "mixMe"])
 
 // B22: a member decorator whose receiver is an import binding resolves through the module.
 const decRow = landed.find((r: any) => String(r.t) === "decorates" && String(r.tgt) === "deco.decoName")

@@ -50,7 +50,7 @@ const PROBE_SUFFIXES = ["", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".mts"
 const INDEX_BASENAMES = ["index.js", "index.mjs", "index.cjs", "index.ts", "index.tsx", "index.jsx", "index.vue", "index.svelte"]
 
 /** Labels this pass may touch. `contains`/`overrides`/`imports`/`exports` are excluded. */
-export const BINDING_LABELS = new Set(["calls", "uses", "instantiates", "references", "extends", "exports", "renders", "imports", "decorates"])
+export const BINDING_LABELS = new Set(["calls", "uses", "instantiates", "references", "extends", "exports", "renders", "imports", "decorates", "mixes_in"])
 
 export interface BindingImport {
   /** The module as the import statement spelled it. */
@@ -573,6 +573,46 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
             const files = bindingCandidateFiles(index, row.sourceFileId, [...modules][0])
             if (files && files.length === 1) {
               const targetFile = files[0]!
+              // ── A DEFAULT IMPORT BINDS THE DEFAULT EXPORT VALUE, NOT THE MODULE NAMESPACE ──
+              //
+              // `import Utils from './lib/named.js'; class F extends Utils.Base {}` is a
+              // property read on the DEFAULT export value. With `export default class Utils{}`
+              // beside `export class Base{}`, `Utils.Base` is `undefined` at runtime — it is
+              // NOT the module's named export `Base`. The surface route below is correct for a
+              // NAMESPACE import (`import * as ns`) and for a CommonJS `require` (the exports
+              // OBJECT is the property set), and WRONG for a default import (measured 2026-12-31,
+              // `.tmp-wave4` probe: `Utils.Base` bound to `lib/named.js:Base` via the namespace
+              // arm). A default receiver is therefore resolved from the DEFAULT VALUE's own
+              // member evidence — the same three facts the existing default-member route uses:
+              // an object-literal member (`defaultObjectMemberAllows`), a member OWNED by the
+              // default export symbol (`export default class C { static Base = … }`), or a
+              // member of the local symbol the default exports (`const api = {…};
+              // export default api`). When none holds, the row is DETACHED (the leaf strategy
+              // must not guess), never bound to a namesake export.
+              const defaultOnly = dotBindings.every((b) => b.kind === "default")
+              if (defaultOnly) {
+                const hits = index.symbolsByFile.get(targetFile)?.get(member)
+                if (hits && hits.length === 1) {
+                  const hit = hits[0]!
+                  const defSyms = new Set(index.defaultExportSymbols?.get(targetFile) ?? [])
+                  const owner = index.memberOwner?.get(hit) ?? null
+                  const defLocal = index.defaultExportNames?.get(targetFile) ?? []
+                  const localSyms = defLocal.length === 1 ? (index.symbolsByFile.get(targetFile)?.get(defLocal[0]!) ?? []) : []
+                  const isDefaultValueMember =
+                    defaultObjectMemberAllows(index, targetFile, hit) ||
+                    (owner !== null && (defSyms.has(owner) || (localSyms.length === 1 && localSyms[0] === owner)))
+                  if (isDefaultValueMember) {
+                    out.push({ id: row.id, symbolId: hit, fileId: targetFile, via: "import-default-member" })
+                    seen.add(row.id)
+                    continue
+                  }
+                }
+                // The default value carries no such member: DETACH the leaf guess rather than
+                // attach it to a same-named named export the default import cannot reach.
+                out.push({ id: row.id, symbolId: null, fileId: null, via: "dotted-receiver-not-exported" })
+                seen.add(row.id)
+                continue
+              }
               const hits = index.symbolsByFile.get(targetFile)?.get(member)
               if (hits && hits.length === 1 && exportSurfaceAllows(index, targetFile, member)) {
                 out.push({ id: row.id, symbolId: hits[0]!, fileId: targetFile, via: "import-namespace" })
@@ -1409,8 +1449,8 @@ export function resolveImportBoundTargets(
           -- ONLY dotted rows whose first segment is an import binding of the row's own file,
           -- so every other lane's qualified path is unchanged.
           AND (instr(r.target_external, '.') = 0
-               OR r.relationship_type IN ('extends','renders','calls','uses','instantiates','references','decorates'))
-          AND r.relationship_type IN ('calls','uses','instantiates','references','extends','exports','renders','imports','decorates')`,
+               OR r.relationship_type IN ('extends','renders','calls','uses','instantiates','references','decorates','mixes_in'))
+          AND r.relationship_type IN ('calls','uses','instantiates','references','extends','exports','renders','imports','decorates','mixes_in')`,
     ).all(projectId) as any[]
     // The SCOPE, applied to the rows this call may write. Everything the decision
     // reads (the file table, the symbol table, the import records, the edges that
@@ -1586,6 +1626,10 @@ export function resolveImportBoundTargets(
     // (skipped by the planner, left to the name strategies).
     rows = rows.filter((r: any) => {
       const te = String(r.target_external ?? "")
+      // `mixes_in` is admitted ONLY as a dotted target through an import-bound receiver (JA-067
+      // extension): a BARE mixes_in row is left to the name strategies exactly as before, so
+      // other lanes' mixing rows keep their current behaviour.
+      if (r.type === "mixes_in" && !te.includes(".")) return false
       if (!te.includes(".")) return true
       const dot = te.indexOf(".")
       const recv = te.slice(0, dot)
