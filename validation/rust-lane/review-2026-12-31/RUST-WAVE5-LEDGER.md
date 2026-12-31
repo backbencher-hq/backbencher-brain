@@ -29,6 +29,10 @@ truthful, verify with fixtures/differential/gate/XL gates, merge to main only wh
 
 | ID | Sev | Area | Issue description | Issue (evidence) | Status | Fix / verification |
 |---|---|---|---|---|---|---|
+| RUST-W5-X-09 | Low | cross-language | bridge cardinality was per-group, so two independent route keys gave the second `M:N` | RUST-W4-X-09; probe w5-card: GET /a 1:1, GET /b M:N | FIXED (9fa219d8d) | pairs collected first, labelled per (mechanism|contractKey) bucket; probe now both 1:1; pattern route with two concrete requests still M:N |
+| RUST-W5-X-10 | Low | docs | rust.md said build.rs not covered, omitted tonic attribute/client requirements | PASS-W4-B-XL.md X-10 | FIXED (bdf90a26f) | build.rs compile_protos documented as covered; tonic attribute + Channel/::connect requirement stated |
+| RUST-W5-X-11 | Info | gates | XL gates had no tonic cases | PASS-W4-B-XL.md X-11 | FIXED (f1a2bca30) | langs gate gains tonic server/client + negatives (impl Display with tonic comment, DbClient); schema gate gains proto-package route, grpcKeyMatches different-package negative, two-package ambiguity negative |
+| RUST-W5-X-03b | High | cross-language | a bare gRPC request paired BOTH of two same-leaf qualified proto definitions | schema-gate negative; probe w5-amb | FIXED (f1a2bca30) | the leaf fallback is withheld when >1 qualified definition shares the leaf (ambiguity refused) |
 
 ## Review passes
 
