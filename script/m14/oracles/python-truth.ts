@@ -1725,7 +1725,14 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
               add("instantiates", cls, leaf, m.startPosition.row + 1)
             else add("calls", cls, leaf, m.startPosition.row + 1)
           }
-          return
+          // DO NOT RETURN — A NESTED CALL IN THE ARGUMENT LIST IS A REAL CALL TOO
+          // (R6-A04): `PyrexTypes.CFuncType(ret, [PyrexTypes.CFuncTypeArg(...)])` inside a
+          // class-body dict comprehension calls BOTH constructors while the class body runs.
+          // This branch used to `return` after the outer callee, so every call inside the
+          // outer call's arguments was invisible to the oracle — measured on cython
+          // Optimize.py: 6 rows (line 2417 and lines 3573-3577) where the analyzer emitted
+          // `CFuncTypeArg` and the oracle emitted nothing, a calls multiplicity 103 vs 97.
+          // `walkBody` has always descended after a call; this is the same rule, mirrored.
         }
         for (let i = 0; i < m.namedChildCount; i++) walkCallsOnly(m.namedChild(i))
       }
