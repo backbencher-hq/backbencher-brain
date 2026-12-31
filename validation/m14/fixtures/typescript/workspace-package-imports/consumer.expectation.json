@@ -1,0 +1,36 @@
+{
+  "fixtureId": "typescript/workspace-package-imports/consumer",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Round-5 review fixture (TS-A5-003). The sub-directory is a monorepo project: root package.json declares workspaces ['packages/*'], the member packages/utils/package.json is named @fixture/workspace-utils. realPath is required so findProjectRoot walks from the REAL path and lands on the workspace root's package.json. NOTE: the shared fixture runner builds its sub-directory ProjectIndex with the default (Solidity) spec, so the project-index RESOLUTION half of the contract is exercised by script/m14/ts-project-index-probe.ts (probe r5-ws4.ts) instead \u2014 this fixture pins the analyzer-side EMISSION contract that holds with no index.",
+  "rationale": "A monorepo member importing its OWN workspace package by name (`@fixture/workspace-utils`) is a project-local import, not an external dependency. `projectPackageNames(projectRoot)` read only the nearest package.json; in a monorepo that is the member package dir (which has no `workspaces` field), so the workspace member set was empty and every @scope/* import was claimed external at EMISSION time (isExternalTarget: true on the import row) and, with a project index, claimed imported-from-external-module on the downstream rows (MEASURED: 1,243 rows on element-plus). The analyzer now climbs to the nearest ancestor whose package.json#workspaces or pnpm-workspace.yaml declares the workspace and merges its members (loadWorkspacePackages), and the emission-time external rule consults the project package set. The genuinely external package keeps its external claim.",
+  "realPath": true,
+  "expectSymbols": [
+    {
+      "name": "run",
+      "kind": "function"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "imports",
+      "target": "@fixture/workspace-utils:helperUtil",
+      "meta.isExternalTarget": null,
+      "note": "THE PIN: the workspace-member import is NOT marked external"
+    },
+    {
+      "type": "imports",
+      "target": "some-external-pkg:extFn",
+      "meta.isExternalTarget": true,
+      "note": "THE CONTROL: a genuinely external package keeps its external claim"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "imports",
+      "target": "@fixture/workspace-utils:helperUtil",
+      "meta.isExternalTarget": true,
+      "note": "THE PRE-FIX DEFECT: the workspace member claimed external at emission time"
+    }
+  ]
+}
