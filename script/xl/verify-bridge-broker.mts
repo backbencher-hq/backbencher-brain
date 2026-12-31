@@ -3,7 +3,7 @@
 //
 // Asserts, per language, AST-derived bridge facts:
 //   TS/JS   KafkaJS produce, amqplib sendToQueue/consume, Redis publish/subscribe,
-//           emitter emit/on, SQS sendMessage, SNS publish
+//           event-bus emit/on (broker-named receivers only), SQS sendMessage, SNS publish
 //   Python  kafka send/produce/KafkaConsumer, amqplib routing_key/queue, redis, sqs
 //   Go      sarama SendMessage/Topics, NATS Publish/Subscribe, kafka NewReader
 //   Rust    rdkafka FutureRecord send / subscribe array, NATS publish
@@ -64,8 +64,8 @@ async function main(): Promise<void> {
       `channel.consume('jobs', cb)`,
       `redis.publish('events', payload)`,
       `redis.subscribe('events')`,
-      `emitter.emit('user.created')`,
-      `emitter.on('user.created', h)`,
+      `eventBus.emit('user.created')`,
+      `eventBus.on('user.created', h)`,
       `sqs.sendMessage({ QueueUrl: 'https://sqs/q', MessageBody: 'x' })`,
       `sns.publish({ TopicArn: 'arn:aws:sns:us:1:topic-x', Message: 'y' })`,
     ].join("\n"),
@@ -74,7 +74,9 @@ async function main(): Promise<void> {
   check("TS amqplib sendToQueue -> requests", hasMsg(ts, "requests", "jobs"), JSON.stringify(ts))
   check("TS amqplib consume -> defines", hasMsg(ts, "defines", "jobs"), JSON.stringify(ts))
   check("TS redis publish -> requests / subscribe -> defines", hasMsg(ts, "requests", "events") && hasMsg(ts, "defines", "events"), JSON.stringify(ts))
-  check("TS emitter emit -> requests / on -> defines", hasMsg(ts, "requests", "user.created") && hasMsg(ts, "defines", "user.created"), JSON.stringify(ts))
+  // TS-C5-001: `emitter` names a shared event bus in the fixture, so the broker-named
+  // receiver still emits; a Vue component instance / bare `emit('click')` does not (below).
+  check("TS eventBus emit -> requests / on -> defines", hasMsg(ts, "requests", "user.created") && hasMsg(ts, "defines", "user.created"), JSON.stringify(ts))
   check("TS SQS sendMessage QueueUrl -> requests", hasMsg(ts, "requests", "https://sqs/q"), JSON.stringify(ts))
   check("TS SNS publish TopicArn -> requests", hasMsg(ts, "requests", "arn:aws:sns:us:1:topic-x"), JSON.stringify(ts))
 
@@ -226,6 +228,48 @@ async function main(): Promise<void> {
   check("TS res.send / socket.send / client.send are NOT message-contract topics", tsMsgNonProducer.length === 0, JSON.stringify(tsMsgNonProducer))
   const producerVar = await factsFor("producer.ts", `producer.send('orders', payload)\nkafkaProducer.send('payments', payload)\n`)
   check("TS producer.send('orders') still requests the topic", hasMsg(producerVar, "requests", "orders") && hasMsg(producerVar, "requests", "payments"), JSON.stringify(producerVar))
+
+  // TS-C5-001: an in-process component event is NOT a message shared across services.
+  // A Vue component's `emit('click')` / `instance.emit('focus')` / `ctx.emit(...)` and a
+  // Node EventEmitter from the events module produce NO message-contract fact — before
+  // this guard the round-5 element-plus store held 315 such facts, which could pair a
+  // Vue `click` with a backend topic named `click`.
+  const componentEvents = await factsFor(
+    "component.ts",
+    [
+      `const emit = defineEmits(['click'])`,
+      `function handleClick() { emit('click') }`,
+      `const instance = getCurrentInstance()!`,
+      `const { emit: emit2 } = instance`,
+      `emit2('focus', event)`,
+      `ctx.emit('select', item)`,
+      `tree.ctx.emit('check', data)`,
+      `table?.emit('pick')`,
+      `parent?.emit('close')`,
+      `emit?.('blur')`,
+      `import events from 'events'`,
+      `events.emit('order.created')`,
+      `const e = new EventEmitter()`,
+      `e.emit('user.created')`,
+    ].join("\n"),
+  )
+  check("TS Vue component / EventEmitter (events module) emit yields NO message-contract fact",
+    componentEvents.filter((f) => f.mechanism === "message-contract").length === 0, JSON.stringify(componentEvents))
+  // A broker-named receiver or a broker-constructor-bound variable still emits.
+  const brokerBound = await factsFor(
+    "bound.ts",
+    [
+      `const events = kafka.producer()`,
+      `events.emit('user.created')`,
+      `const b = new EventBus()`,
+      `b.on('order.created', h)`,
+      `const eb = new EventBus()`,
+      `eb.emit('user.updated')`,
+    ].join("\n"),
+  )
+  check("TS broker-bound event variable still requests the event name",
+    hasMsg(brokerBound, "requests", "user.created") && hasMsg(brokerBound, "requests", "user.updated"), JSON.stringify(brokerBound))
+  check("TS broker-bound listener still defines the event name", hasMsg(brokerBound, "defines", "order.created"), JSON.stringify(brokerBound))
 
   // TS-C4-003: KafkaJS consumer.subscribe({ topic }) carries the topic in an object.
   const kafkaSub = await factsFor(
