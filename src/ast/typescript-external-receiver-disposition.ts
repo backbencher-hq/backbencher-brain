@@ -1,4 +1,4 @@
-import { typescriptLibVocabulary, typescriptLibMemberSets } from "./typescript-lib-external-declaration"
+import { typescriptLibInterfaceMembers, typescriptLibMemberSets, typescriptLibVocabulary } from "./typescript-lib-external-declaration"
 
 /**
  * TYPESCRIPT — AN UNBOUND CALL ON AN EXTERNALLY-TYPED RECEIVER, OR THROUGH A BARREL THAT
@@ -49,6 +49,10 @@ export interface TypeScriptExternalReceiverResult {
   libReceiverScanned: number
   /** Rows declared external because the receiver is a parameter/local annotated with a lib type. */
   libMemberReceiver: number
+  /** withdrawn-owner-without-provable-member rows declared external: owner is a lib interface. */
+  ownerLibInterface: number
+  /** withdrawn-owner-without-provable-member rows declared external: owner imported externally. */
+  ownerExternalImport: number
 }
 
 export const TS_EXTERNAL_RECEIVER_POLICY = "declared-external"
@@ -56,6 +60,8 @@ export const TS_EXTERNAL_RECEIVER_REASON = "externally-typed-receiver"
 export const TS_EXTERNAL_BARREL_REASON = "barrel-reexports-external"
 export const TS_LIB_GLOBAL_RECEIVER_REASON = "lib-global-receiver"
 export const TS_LIB_MEMBER_RECEIVER_REASON = "lib-member-of-typed-receiver"
+export const TS_OWNER_LIB_INTERFACE_REASON = "owner-is-lib-interface"
+export const TS_OWNER_EXTERNAL_IMPORT_REASON = "owner-imported-from-external"
 
 type ImportFact = { declared: string; local: string; spec: string; external: boolean }
 
@@ -72,6 +78,8 @@ export function applyTypeScriptExternalReceiverDisposition(
     libReceiver: 0,
     libReceiverScanned: 0,
     libMemberReceiver: 0,
+    ownerLibInterface: 0,
+    ownerExternalImport: 0,
   }
 
   // The unmarked-gap candidates: TS-family rows, still unbound, with NOTHING that says why.
@@ -440,6 +448,76 @@ export function applyTypeScriptExternalReceiverDisposition(
     }
   } catch {
     // A store without the lib files or the parameters column declines cleanly.
+  }
+
+  // ── OWNER PROVENANCE FOR `withdrawn-owner-without-provable-member` (TS-R-054) ─────────────
+  //
+  // The owner channel withdrew a member call as "owner without provable member" when the
+  // owner's NAME is not a project class-like symbol (or its member is not declared). The row
+  // still carries `metadata.owner` + `ownerEvidence`, which is enough to decide some of them:
+  //
+  //   (a) the owner IS a TypeScript lib interface (`HTMLElement`, `Element`, `Node`, `WeakMap`,
+  //       `Date`, `Event`, `KeyboardEvent`, ...) and the target leaf is a MEMBER OF IT
+  //       (own or inherited through `extends`). The declaration is in the language library;
+  //       no project symbol can own it. `HTMLElement.contains` is `Node.contains` via
+  //       `HTMLElement extends Element extends Node`.
+  //   (b) the owner NAME is imported by the row's OWN file from an external package
+  //       (`Dayjs`, `TinyColor`, `ShallowRef`, ...). The owner type is external, so its
+  //       member is too.
+  // Both write `declared-external` + proof and clear the withdrawal policy. An owner that is
+  // neither (a project type whose member lookup failed) stays withdrawn — the member-owner
+  // pass's own answer.
+  try {
+    const ownerRows = rawDb
+      .prepare(
+        `SELECT r.id AS id, r.target_external AS leaf, r.metadata AS metadata, sf.relative_path AS srcPath
+           FROM brain_relationship r
+           JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+           JOIN brain_file   sf ON sf.id = ss.file_id
+          WHERE r.project_id = ?
+            AND lower(COALESCE(sf.language, '')) IN ('typescript','tsx','mts','cts')
+            AND r.target_symbol_id IS NULL
+            AND r.relationship_type IN ('calls','uses','instantiates','references')
+            AND json_extract(r.metadata, '$.bindingPolicy') = 'withdrawn-owner-without-provable-member'`,
+      )
+      .all(projectId) as Array<{ id: string; leaf: string; metadata: string; srcPath: string }>
+    const declareOwner = rawDb.prepare(
+      `UPDATE brain_relationship
+          SET metadata = json_set(
+                json_remove(COALESCE(metadata, '{}'), '$.reasonCode'),
+                '$.isExternalTarget', 1,
+                '$.externalReason', ?,
+                '$.externalProof', ?,
+                '$.bindingPolicy', ?,
+                '$.externalDisposition', 'typescript-external-receiver-disposition')
+        WHERE id = ? AND project_id = ? AND target_symbol_id IS NULL
+          AND json_extract(COALESCE(metadata, '{}'), '$.bindingPolicy') = 'withdrawn-owner-without-provable-member'`,
+    )
+    for (const r of ownerRows) {
+      let md: Record<string, any> = {}
+      try { md = JSON.parse(String(r.metadata ?? "{}")) ?? {} } catch { md = {} }
+      const owner = String(md.owner ?? "")
+      const leaf = String(r.leaf ?? "")
+      if (!owner || !leaf) continue
+      const srcImports = importsByFile.get(String(r.srcPath)) ?? []
+      const importedFrom = srcImports.find((f) => f.external && (f.local === owner || f.declared === owner))
+      if (importedFrom) {
+        const proof = `the member call's owner type '${owner}' is imported by this file from the external package '${importedFrom.spec}'; the member's declaration is outside the project`
+        const res = declareOwner.run(TS_OWNER_EXTERNAL_IMPORT_REASON, proof, TS_EXTERNAL_RECEIVER_POLICY, String(r.id), projectId)
+        if (Number((res as any)?.changes ?? 0) > 0) { out.ownerExternalImport++; out.declared++ }
+        continue
+      }
+      // A project symbol of the same name is NOT treated as the owner here: the owner channel
+      // already tried the project type and refused. Only a lib interface decides.
+      const libMembers = typescriptLibInterfaceMembers(owner)
+      if (libMembers && libMembers.has(leaf)) {
+        const proof = `the member call's owner '${owner}' is a TypeScript standard-library interface and '${leaf}' is a member of it (own or inherited via extends); the declaration is in the language library, so no project symbol can own it`
+        const res = declareOwner.run(TS_OWNER_LIB_INTERFACE_REASON, proof, TS_EXTERNAL_RECEIVER_POLICY, String(r.id), projectId)
+        if (Number((res as any)?.changes ?? 0) > 0) { out.ownerLibInterface++; out.declared++ }
+      }
+    }
+  } catch {
+    // A store without the lib files or the metadata column declines cleanly.
   }
   return out
 }

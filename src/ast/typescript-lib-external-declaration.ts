@@ -289,6 +289,150 @@ export function typescriptLibMemberSets(): TypeScriptLibMemberSets | null {
   return memberSetsCache
 }
 
+/**
+ * ALL lib interfaces' OWN member names + `extends` bases, parsed from the shipped lib files.
+ * Heritage-aware: `HTMLElement.contains` is inherited through
+ * `HTMLElement extends Element extends Node extends EventTarget`, and a member reached through
+ * that chain is still declared by the TypeScript library — no project symbol can own it.
+ */
+interface LibInterfaceShape {
+  members: Set<string>
+  bases: string[]
+}
+let libInterfacesCache: Map<string, LibInterfaceShape> | null | undefined
+
+function parseLibInterfaces(): Map<string, LibInterfaceShape> | null {
+  if (libInterfacesCache !== undefined) return libInterfacesCache
+  const shapes = new Map<string, LibInterfaceShape>()
+  let readAny = false
+  for (const lib of libClosure()) {
+    let text = ""
+    try {
+      text = readFileSync(new URL(`../../node_modules/typescript/lib/${lib}.d.ts`, import.meta.url), "utf8")
+    } catch {
+      continue
+    }
+    readAny = true
+    // Find every `interface Name<...>? extends A, B {` at a line start (string scan, no regex).
+    let at = 0
+    while (true) {
+      const hdr = text.indexOf("interface ", at)
+      if (hdr < 0) break
+      const before = hdr === 0 ? "\n" : text[hdr - 1]!
+      if (before !== "\n") { at = hdr + 1; continue }
+      let i = hdr + "interface ".length
+      let name = ""
+      while (i < text.length) {
+        const c = text[i]!
+        const ok = (c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || (c >= "0" && c <= "9") || c === "_" || c === "$"
+        if (!ok) break
+        name += c
+        i++
+      }
+      if (!name) { at = hdr + 1; continue }
+      // Skip a generic parameter list `<...>`.
+      while (i < text.length && (text[i] === " " || text[i] === "\t")) i++
+      if (text[i] === "<") {
+        let depth = 0
+        for (; i < text.length; i++) {
+          if (text[i] === "<") depth++
+          else if (text[i] === ">") { depth--; if (depth === 0) { i++; break } }
+        }
+      }
+      while (i < text.length && (text[i] === " " || text[i] === "\t" || text[i] === "\n" || text[i] === "\r")) i++
+      const bases: string[] = []
+      if (text.startsWith("extends ", i)) {
+        const open = text.indexOf("{", i)
+        if (open < 0) break
+        const baseText = text.slice(i + "extends ".length, open)
+        for (const part of baseText.split(",")) {
+          let b = part.trim()
+          const lt = b.indexOf("<")
+          if (lt >= 0) b = b.slice(0, lt).trim()
+          if (b.length > 0 && /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(b)) bases.push(b)
+        }
+        i = open
+      }
+      if (text[i] !== "{") { at = hdr + 1; continue }
+      // Depth-track the body.
+      let depth = 0
+      let seg = ""
+      let j = i
+      for (; j < text.length; j++) {
+        const ch = text[j]!
+        if (ch === "{") { depth++; if (depth === 1) { seg = ""; continue } }
+        if (ch === "}") { depth--; if (depth === 0) break }
+        if (depth === 1) seg += ch
+      }
+      // Strip comments (string scans) and read depth-0 member declarations.
+      let body = ""
+      for (let k = 0; k < seg.length; k++) {
+        if (seg[k] === "/" && seg[k + 1] === "*") { const c = seg.indexOf("*/", k + 2); if (c < 0) break; body += " "; k = c + 1; continue }
+        if (seg[k] === "/" && seg[k + 1] === "/") { const n = seg.indexOf("\n", k + 2); if (n < 0) break; k = n; continue }
+        body += seg[k]
+      }
+      const members = new Set<string>()
+      let d2 = 0
+      let idx = 0
+      while (idx < body.length) {
+        const ch = body[idx]!
+        if (ch === "{") { d2++; idx++; continue }
+        if (ch === "}") { d2--; idx++; continue }
+        const isStart = (ch >= "a" && ch <= "z") || (ch >= "A" && ch <= "Z") || ch === "_" || ch === "$"
+        if (d2 === 0 && isStart) {
+          let jj = idx
+          while (jj < body.length) {
+            const cj = body[jj]!
+            const ok = (cj >= "a" && cj <= "z") || (cj >= "A" && cj <= "Z") || (cj >= "0" && cj <= "9") || cj === "_" || cj === "$"
+            if (!ok) break
+            jj++
+          }
+          const id = body.slice(idx, jj)
+          // A METHOD (`id(` / `id?(`), a PROPERTY (`id:` / `id?:`), or a readonly property
+          // (`readonly id:`) — the name is a member declaration either way. A `new (...)` or a
+          // call signature has no name before `(`, so it is skipped naturally.
+          let after = jj
+          if (body[after] === "?") after++
+          const next = body[after] ?? ""
+          if (next === "(" || next === ":") members.add(id)
+          idx = jj
+          continue
+        }
+        idx++
+      }
+      const prev = shapes.get(name)
+      if (prev) {
+        for (const m of members) prev.members.add(m)
+        for (const b of bases) if (!prev.bases.includes(b)) prev.bases.push(b)
+      } else shapes.set(name, { members, bases })
+      at = j + 1
+    }
+  }
+  libInterfacesCache = readAny ? shapes : null
+  return libInterfacesCache
+}
+
+/** The full member set (own + inherited) of a lib interface, or null when `owner` is not a lib
+ *  interface. Bounded by a visited set and a hard depth so a cyclic/odd declaration cannot loop. */
+export function typescriptLibInterfaceMembers(owner: string): Set<string> | null {
+  if (!owner) return null
+  const shapes = parseLibInterfaces()
+  if (!shapes || !shapes.has(owner)) return null
+  const out = new Set<string>()
+  const seen = new Set<string>()
+  const queue: string[] = [owner]
+  while (queue.length > 0 && seen.size < 256) {
+    const cur = queue.pop()!
+    if (seen.has(cur)) continue
+    seen.add(cur)
+    const shape = shapes.get(cur)
+    if (!shape) continue
+    for (const m of shape.members) out.add(m)
+    for (const b of shape.bases) if (shapes.has(b) && !seen.has(b)) queue.push(b)
+  }
+  return out
+}
+
 /** The `externalReason` value, so the class is greppable in the store. */
 export const TS_LIB_EXTERNAL_REASON = "typescript-stdlib-declaration"
 
