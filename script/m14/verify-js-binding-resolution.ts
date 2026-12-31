@@ -384,6 +384,23 @@ fs.writeFileSync(path.join(projDir, "nsconsumer.js"), [
   "",
 ].join("\n"))
 
+// ── JA-067 (2026-12-31): a DOTTED target through an import-bound receiver ──────────────────
+// `extends ns.Base` publishes `ns.Base`; before the dotted route the name passes bound the LEAF
+// `Base` to an unrelated declaration in another file. `lib/base.js` exports Base; `lib/decoy.js`
+// also declares a Base (the wrong leaf). A dotted target through a module that does NOT publish
+// the member is detached with policy `refused-dotted-receiver-not-exported`.
+fs.writeFileSync(path.join(projDir, "lib", "base.js"), "export class Base {}\n")
+fs.writeFileSync(path.join(projDir, "lib", "basebarrel.js"), "export * from './base.js'\n")
+fs.appendFileSync(path.join(projDir, "lib", "decoy.js"), "export class Base { constructor() { this.decoy = 1 } }\nexport class Nope {}\n")
+fs.writeFileSync(path.join(projDir, "dotted.js"), [
+  "import * as ns from './lib/base.js'",
+  "import * as nb from './lib/basebarrel.js'",
+  "export class Derived extends ns.Base {}",
+  "export class ViaBarrel extends nb.Base {}",
+  "export class Missing extends ns.Nope {}",
+  "",
+].join("\n"))
+
 const { getProjectId } = await import(path.join(process.cwd(), "src/cli/index.ts"))
 const { indexProjectParallel } = await import(path.join(process.cwd(), "src/ast/parallel-indexer.ts"))
 const { BrainDatabase } = await import(path.join(process.cwd(), "src/brain/database.ts"))
@@ -512,6 +529,27 @@ check("B17. REFUSED — the NAMESPACE form is not a redistribution (no invented 
 // receiver, and the withdrawal is the honest disposition).
 check("B18. REFUSED — a MEMBER call (`holder.parse()`) does not bind to the imported bare name",
   where(callRow("memberCall", "parse")), [null, null])
+
+// ── B19–B21: JA-067, the dotted target through an import-bound receiver ───────────────────
+const dottedRow = (from: string, tgt: string) =>
+  landed.find((r: any) => String(r.t) === "extends" && String(r.sourceSymbol) === from && String(r.tgt) === tgt)
+const dottedPolicy = (from: string) => {
+  const row = raw.prepare(
+    `SELECT json_extract(r.metadata, '$.bindingPolicy') AS bp, r.target_symbol_id AS tid
+       FROM brain_relationship r JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+      WHERE r.project_id = ? AND r.relationship_type = 'extends' AND ss.name = ?`,
+  ).get(pid, from) as any
+  return row
+}
+check("B19. `extends ns.Base` through a namespace import lands on the IMPORTED module's Base, not the decoy's",
+  where(dottedRow("Derived", "ns.Base")), ["lib/base.js", "Base"])
+check("B20. `extends nb.Base` through a STAR barrel lands on the module that declares Base",
+  where(dottedRow("ViaBarrel", "nb.Base")), ["lib/base.js", "Base"])
+{
+  const miss = dottedPolicy("Missing")
+  check("B21. a dotted target the module does NOT publish is DETACHED (policy refused-dotted-receiver-not-exported)",
+    [miss?.tid ?? null, miss?.bp ?? null], [null, "refused-dotted-receiver-not-exported"])
+}
 
 console.log(`\n${failed === 0 ? "PASS" : "FAIL"}  ${total - failed} of ${total} checks (${failed} failing)`)
 console.log(`temp project: ${projDir}`)
