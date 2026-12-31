@@ -375,6 +375,27 @@ async function main(): Promise<void> {
   ] as any, { knownFiles: new Set(["src/a.ts", "src/b.py"]) })
   check("a relative import-path target resolves against the importer's directory for the census", importRelativePresent.length === 1, JSON.stringify(importRelativePresent))
 
+  // TS-C5-002: an extensionless import specifier names a project file through the ordinary
+  // extension/index resolution (`.ts` before `.vue`, directory `index.*` last). Before this,
+  // only an exact path or a relative path linked, so a Vue SFC importing a TS composable as
+  // `./constants` produced NO link (measured element-plus: 2 of 597 vue→typescript imports).
+  const censusExt = new Set(["src/Comp.vue", "src/constants.ts", "src/util.ts", "src/index.ts", "src/alert.ts", "src/alert.vue", "src/dir/index.ts"])
+  const extFacts = (id: string, fromFile: string, toName: string, lang = "vue") => ({
+    id,
+    language: lang,
+    fact: { mechanism: "import-path", role: "imports", evidenceKind: "import-row", certainty: "declared", from: { kind: "file", name: fromFile, file: fromFile }, to: { kind: "file", name: toName, file: toName } },
+  })
+  const extResolved = pairBridgeFacts([extFacts("e1", "src/Comp.vue", "./constants")] as any, { knownFiles: censusExt })
+  check("an extensionless Vue→TS import resolves to the target file and links (TS-C5-002)", extResolved.length === 1 && extResolved[0]?.requestLanguage === "typescript", JSON.stringify(extResolved))
+  const extAmbig = pairBridgeFacts([extFacts("e2", "src/Comp.vue", "./alert")] as any, { knownFiles: censusExt })
+  check("an ambiguous stem resolves in the declared order (.ts before .vue): alert -> alert.ts (cross-family link)", extAmbig.length === 1 && extAmbig[0]?.requestLanguage === "typescript", JSON.stringify(extAmbig))
+  const extIndex = pairBridgeFacts([extFacts("e3", "src/Comp.vue", "./dir")] as any, { knownFiles: censusExt })
+  check("a directory import resolves to its index file and links", extIndex.length === 1 && extIndex[0]?.requestLanguage === "typescript", JSON.stringify(extIndex))
+  const extMissing = pairBridgeFacts([extFacts("e4", "src/Comp.vue", "./does-not-exist")] as any, { knownFiles: censusExt })
+  check("an extensionless specifier with no candidate file still produces no link", extMissing.length === 0, JSON.stringify(extMissing))
+  const extVueOnly = pairBridgeFacts([extFacts("e5", "src/index.ts", "./Comp", "typescript")] as any, { knownFiles: censusExt })
+  check("an extensionless same-family target (ts -> Comp.vue is cross-family, ok; ts -> util is same-family) links only cross-family", extVueOnly.length === 1 && extVueOnly[0]?.requestLanguage === "vue", JSON.stringify(extVueOnly))
+
   db.close()
   report()
   rmSync(work, { recursive: true, force: true })
