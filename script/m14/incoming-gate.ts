@@ -219,6 +219,10 @@ import {
   type ExternalClaim, type ProjectFacts,
   type Outcome, type Classified, type Outcomes,
 } from "./incoming-rule"
+import {
+  javaStoreExternalVerdict, addJavaStoreExternalSymbol, emptyJavaStoreExternalPools,
+  type JavaStoreExternalPools,
+} from "./java-store-external-channel"
 export {
   EXTERNAL_KEYS, isMarkedExternal, externalClaimOf, targetOwner, verifyExternalClaim, classifyEdge, tally,
   FILE_CLAIM_KEY, REMOTE_REF_CLAIM_KEY,
@@ -1266,6 +1270,12 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
   const pooledKinds = new Map<string, Set<string>>()
   const projectDecl = new Map<string, Map<string, number>>()
   /**
+   * JAVA-W5-L-001 (2026-12-31): the STORE's Java external-declaration pools, per project — fed from
+   * the SAME symbol loop as the name key spaces so the gate's model of `applyJavaExternalDeclaration`
+   * can never describe a different population than the store. Only built for the java lane.
+   */
+  const javaStorePools = new Map<string, JavaStoreExternalPools>()
+  /**
    * A CASE-INSENSITIVE LANGUAGE'S NAME SPACE, FOLDED — the language's convention, not the store's.
    *
    * `$obj.Count` and a declaration `[int]$count` are ONE binding in PowerShell and two keys here, and
@@ -1527,6 +1537,9 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
      *  EXTERNAL binding, so the owner channel declines (a single-type import shadows a
      *  same-named project class, JLS 6.4.1). Mirrored from the store's guard. */
     receiverImport: boolean
+    /** JAVA-W5-L-001 (2026-12-31): the analyzer's own `metadata.relationshipType`, which the
+     *  store's `applyJavaExternalDeclaration` reads as `mrt` to decide the import-path proof. */
+    relationshipType: string | null
   }
   const pending: PendingEdge[] = []
   /** file -> specifier -> local names bound, from the run's own IMPORT edges. The evidence the
@@ -1716,6 +1729,13 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
       // requirement is a spelling that actually QUALIFIES, so it must differ from the symbol's name.
       const genuineQual = symQual && symQual !== name ? symQual : ""
       countKey(name, symKind, f, symLine, genuineQual)
+      // JAVA-W5-L-001: the store's Java external-declaration pools — its key space (name / qualified
+      // name / leaf) and its package + type-qualified sets for `isJavaProjectDeclared`.
+      if (lang === "java") {
+        let jp = javaStorePools.get(repoOf(f))
+        if (!jp) javaStorePools.set(repoOf(f), (jp = emptyJavaStoreExternalPools()))
+        addJavaStoreExternalSymbol(jp, { name, kind: symKind, qualifiedName: genuineQual })
+      }
 
       // THE FILE's NAMESPACE — the ANALYZER's `(ns …)` MODULE SYMBOL's NAME. The FIRST module symbol
       // in the file is the file's FIRST namespace form ✓✓. `Module = "module"` in the engine's
@@ -1909,7 +1929,9 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
       const edgeImportedFromRaw = (rel as any)?.metadata?.importedFrom
       const edgeImportedFrom = typeof edgeImportedFromRaw === "string" && edgeImportedFromRaw.length > 0 ? edgeImportedFromRaw : null
       const edgeReceiverImport = (rel as any)?.metadata?.receiverImport !== undefined
-      pending.push({ label, tgt, claim, owner, identity, sig, repo: repoOf(f), srcFile: f, line: edgeLine, bindReason: edgeBindReason, reasonCode: edgeReasonCode, ownerEvidence: edgeOwnerEvidence, memberRead: edgeMemberRead, importedFrom: edgeImportedFrom, receiverImport: edgeReceiverImport })
+      const edgeRelationshipTypeRaw = (rel as any)?.metadata?.relationshipType
+      const edgeRelationshipType = typeof edgeRelationshipTypeRaw === "string" && edgeRelationshipTypeRaw.length > 0 ? edgeRelationshipTypeRaw : null
+      pending.push({ label, tgt, claim, owner, identity, sig, repo: repoOf(f), srcFile: f, line: edgeLine, bindReason: edgeBindReason, reasonCode: edgeReasonCode, ownerEvidence: edgeOwnerEvidence, memberRead: edgeMemberRead, importedFrom: edgeImportedFrom, receiverImport: edgeReceiverImport, relationshipType: edgeRelationshipType })
       continue
     }
   }
@@ -2098,6 +2120,8 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
   /** JAVA-W4-L-003: rows resolved by the store's `r1-imported-from` rule (`importedFrom` names a
    *  project declaration's qualified name) — production binds these; the gate now models it. */
   let importedFromChannel = 0
+  /** JAVA-W5-L-001: rows the STORE's Java external-declaration pass declares external. */
+  let storeExternalChannel = 0
   let moduleQualifiedAbsent = 0
   let moduleQualifiedMany = 0
   let joinAskedSlash = 0
@@ -2242,17 +2266,24 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
       }
     }
     const implClassLike = IMPLEMENTS_CLASS_LIKE && e.label === "implements" && implementsClassLike(e.repo, e.tgt)
+    // JAVA-W5-L-001: the store's `applyJavaExternalDeclaration` declaration, modelled from the
+    // gate's own pools (never from the store's rows). `undefined` for every non-Java lane/repo.
+    const storeExternal = javaStoreExternalVerdict(
+      { label: e.label, mrt: e.relationshipType, target: e.tgt },
+      javaStorePools.get(e.repo),
+    ) ?? undefined
     const pc = classifyEdge(
       projectDecl.get(e.repo)!, projectKinds.get(e.repo)!, e.tgt, e.claim, facts, isContains, ownFileDeclares,
       ownerVerdict === undefined ? undefined : { outcome: ownerVerdict.outcome }, e.srcFile,
       qj, edgeRelFile(e.repo, e.srcFile), implClassLike, moduleVerdict ?? identityVerdict,
-      importedFromJoin,
+      importedFromJoin, storeExternal,
     )
     if (qj !== undefined) {
       if (qj.branch === "slash") joinAskedSlash++
       else joinAskedNamespace++
     }
     if (pc.verifiedBy === "importedFrom") importedFromChannel++
+    if (pc.verifiedBy === "storeDeclaration") storeExternalChannel++
     if (pc.classLike) classLikeResolved++
     if (pc.joined) {
       joinResolved++
@@ -2458,6 +2489,7 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
     `\n  module channel: ${moduleQualifiedChannel} row(s) resolved through it — the claimed module's file declares the name once, so the qualified spelling names that declaration even where the bare name is NOT unique project-wide` +
     `\n  module channel refusals: ${moduleQualifiedAbsent} row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and ${moduleQualifiedMany} where it declares it more than once` +
     `\n  importedFrom channel: ${importedFromChannel} row(s) resolved by the analyzer's imported qualified name (production's r1-imported-from rule — the exact qualified name is declared in the project)` +
+    `\n  store-external channel: ${storeExternalChannel} row(s) declared external by the STORE's applyJavaExternalDeclaration pass (an import path outside the project's package/type space, or a primitive type keyword) — production holds them target_basis='external'` +
     `\n`,
   )
   // ★★★ R109 — THE GRAMMAR REFUTER'S PRODUCER. `clause6Check` reads `rep.grammarVocabulary`, and
@@ -3145,6 +3177,18 @@ function selfTest(): { ok: boolean; failures: string[] } {
     const off = classifyEdge(decl2, k2, "OutputType", null)
     if (off.outcome === "resolved") {
       failures.push("control (importedFrom channel): an ambiguous row resolved WITHOUT the channel's verdict — only the channel may resolve it")
+    }
+    // JAVA-W5-L-001: the store's Java external-declaration channel. A verdict names the mechanism
+    // (`storeDeclaration`); without the verdict the same row is NOT external.
+    {
+      const se = classifyEdge(declCount, kinds, "org.example.lib.Widget", null, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, { outcome: "externalVerified" })
+      if (se.outcome !== "externalVerified" || se.verifiedBy !== "storeDeclaration") {
+        failures.push(`control (store-external channel): a channel verdict read ${se.outcome}/${se.verifiedBy ?? "-"}, expected externalVerified/storeDeclaration`)
+      }
+      const seOff = classifyEdge(declCount, kinds, "org.example.lib.Widget", null)
+      if (seOff.outcome === "externalVerified") {
+        failures.push("control (store-external channel): an unclaimed row read external WITHOUT the channel's verdict — the channel only states the store's declaration")
+      }
     }
     const projectA = new Map<string, number>([["OutputType", 3]])
     const projectAh = classifyEdge(projectA, k2, "OutputType", null, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, { outcome: "resolved" })
