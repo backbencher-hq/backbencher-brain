@@ -501,7 +501,13 @@ function extractRustMessages(root: TSNode, filePath: string, lang: string, emit:
   // a broker-shaped RECEIVER. A bare `tx.send("hello")` (std::mpsc) or `bus.subscribe("x")` has
   // neither and is not a broker fact (RUST-W4-X-06). Note `use` text is not a comment/string scan —
   // it is the import the file really declares (root.text includes the use tree).
-  const hasBrokerImport = /(?:rdkafka|nats|lapin|amqprs|kafka|kube)/i.test(String(root?.text ?? ""))
+  // The broker evidence must come from an actual `use` declaration, never from a comment or
+  // string that merely names a broker crate (wave-5 probe: `// uses rdkafka` + mpsc `tx.send`
+  // re-enabled a message fact). Read the use_declaration nodes' own text.
+  let hasBrokerImport = false
+  walk(root, (n) => {
+    if (n && n.type === "use_declaration" && /(?:rdkafka|nats|lapin|amqprs|kafka|kube)/i.test(String(n.text ?? ""))) hasBrokerImport = true
+  })
   walk(root, (node) => {
     if (!node || node.type !== "call_expression") return
     const name = calleeName(node)
