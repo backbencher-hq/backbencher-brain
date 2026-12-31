@@ -44,3 +44,37 @@ npx tsx script/java-lane/guard-static-receiver.ts
 npx tsx script/java-lane/guard-c5-cross-file-receiver.ts
 npx tsx script/tools/verify-regex-policy.ts
 ```
+
+
+## W5-L-001 (lead, P1) — gate models the store's Java external-declaration pass (fixed)
+
+**Finding.** The largest reported unresolved class was rows the STORE already declares external:
+`applyJavaExternalDeclaration` (src/ast/java-external-declaration.ts) promotes an unbound Java row
+to `target_basis='external'` when its own evidence proves the target names a dependency — an
+import path outside the project's package/type space (`java-import-path-outside-project`) or a
+primitive type keyword (`java-primitive-type-keyword`). The gate had no model of that pass, so
+41,639 `references` (all dotted `import_declaration_mention` paths: `org.jkiss.code.NotNull`
+4,156, `Nullable` 2,644, `org.jkiss.dbeaver.DBException` 1,959, …) and 5,861 dotted `imports`
+(`org.eclipse.swt.widgets` 408, `org.mockito.Mockito.mock` 274, …) read `unresolved`.
+
+**Fix `58c8f70a4`.** New `script/m14/java-store-external-channel.ts` mirrors the store rule from
+the gate's OWN key space (never the store's rows): the project key space (name / qualified name /
+leaf), the precise package/type declaration test (`isJavaProjectDeclared`: the target's OWN package
+is one the project ships a class into, or a prefix is a project TYPE — so `com.google.common.truth`
+under `com.google.common` is NOT project code), and the excluded by-design refusals (reserved
+keyword receivers `super`/`this`/`X.super`, anonymous-class containers — those are not external
+claims). `classifyEdge` gains a `storeExternalChannel` verdict (after the owner/importedFrom
+channels, before the claims) returning `externalVerified` with `verifiedBy: "storeDeclaration"`;
+`incoming-gate.ts` feeds the pools from the same symbol loop as the name key space and passes the
+verdict; the gate discloses the count; three self-test control arms added.
+
+**Verified.** 2-file corpora: `import org.thirdparty.Widget` + `import java.util.List` →
+`store-external channel: 6 rows`, `TOTAL 12: resolved 3 · extOK 9 · unresolved 0`; wildcard
+`import org.eclipse.swt.widgets.*` + static `import static org.mockito.Mockito.mock` →
+`channel: 6`, `TOTAL 8: resolved 2 · extOK 6`; negative corpus (project-package import
+`org.own.Widget` + `super.toString()` + `(int)` cast) → `channel: 0` (project key-space guard
+holds; the by-design keyword/primitive rows are not mis-reported as external). Self-test PASS.
+
+Early estimate of movement on the whole-population arm: the ~47.5k unresolved import-path rows
+(the 41.6k mention references + 5.9k imports) become `extOK`. A fresh whole-population arm is
+running (the box is heavily loaded; the first attempt timed out at 4000/11152).
