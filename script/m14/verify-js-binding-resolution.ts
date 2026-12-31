@@ -451,6 +451,32 @@ fs.writeFileSync(path.join(projDir, "defdotted.js"), [
   "",
 ].join("\n"))
 
+// B26/B27 (wave-4 extension): a NAMED-import receiver (`import { ns as n2 }`; `n2.Deep` reads a
+// member of the imported OBJECT) and a MULTI-SEGMENT namespace path (`top.ns.Deep`) resolve
+// through the module's member evidence — and a decoy leaf of the same name is NOT chosen.
+// Reachable shapes only: an OBJECT-LITERAL METHOD member (`{ Deep() {} }`) is symbolized and
+// owned by the object (`memberOwner`), and a STATIC CLASS FIELD (`static Bar`) is a property
+// owned by the class. A class-expression VALUE on an object property publishes no symbol, so it
+// cannot be asserted (the route detaches it honestly).
+fs.writeFileSync(path.join(projDir, "lib", "objmod.js"), [
+  "export const ns = { Inner() { return 1 } }",
+  "export class Utils { static Bar = class Bar {} }",
+  "export class Base {}",
+].join("\n"))
+fs.writeFileSync(path.join(projDir, "lib", "objdecoy.js"), "export class Inner {}\nexport class Bar {}\n")
+fs.writeFileSync(path.join(projDir, "namedrecv.js"), [
+  "import { ns as n2 } from './lib/objmod.js'",
+  "import { Utils } from './lib/objmod.js'",
+  "export class ByNamed extends n2.Inner {}",
+  "export class ByStatic extends Utils.Bar {}",
+  "",
+].join("\n"))
+fs.writeFileSync(path.join(projDir, "deepns.js"), [
+  "import * as top from './lib/objmod.js'",
+  "export class ByDeep extends top.ns.Inner {}",
+  "",
+].join("\n"))
+
 const { getProjectId } = await import(path.join(process.cwd(), "src/cli/index.ts"))
 const { indexProjectParallel } = await import(path.join(process.cwd(), "src/ast/parallel-indexer.ts"))
 const { BrainDatabase } = await import(path.join(process.cwd(), "src/brain/database.ts"))
@@ -635,6 +661,15 @@ check("B23. `mixes_in ns.mixMe` through a namespace import lands on the IMPORTED
 const decRow = landed.find((r: any) => String(r.t) === "decorates" && String(r.tgt) === "deco.decoName")
 check("B22. `@deco.decoName` through a namespace import lands on the IMPORTED module's member",
   where(decRow), ["lib/base.js", "decoName"])
+
+// B26/B27 (wave-4 extension): named-import receiver and multi-segment namespace path.
+const namedRow = (from: string, tgt: string) =>
+  landed.find((r: any) => String(r.t) === "extends" && String(r.sourceSymbol) === from && String(r.tgt) === tgt)
+check("B26. a NAMED-import receiver resolves its member on the imported object (`n2.Inner` / `Utils.Bar`)",
+  [where(namedRow("ByNamed", "n2.Inner")), where(namedRow("ByStatic", "Utils.Bar"))],
+  [["lib/objmod.js", "Inner"], ["lib/objmod.js", "Bar"]])
+check("B27. a MULTI-SEGMENT namespace path resolves through the module (`top.ns.Inner`)",
+  where(namedRow("ByDeep", "top.ns.Inner")), ["lib/objmod.js", "Inner"])
 
 console.log(`\n${failed === 0 ? "PASS" : "FAIL"}  ${total - failed} of ${total} checks (${failed} failing)`)
 console.log(`temp project: ${projDir}`)
