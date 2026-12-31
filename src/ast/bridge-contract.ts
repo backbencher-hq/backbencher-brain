@@ -268,6 +268,12 @@ export function grpcKeyMatches(qualifiedKey: string, bareKey: string): boolean {
     isUpper(x.seg[1]) && isUpper(x.seg[0].slice(x.seg[0].lastIndexOf(".") + 1))
   if (!grpcShaped(a) || !grpcShaped(b)) return false
   const leaf = (s: string): string => s.slice(s.lastIndexOf(".") + 1)
+  const aQualified = a.seg[0].includes(".")
+  const bQualified = b.seg[0].includes(".")
+  // Both sides spell a package: the packages must be IDENTICAL. Matching only the leaf turned
+  // `a.Hello/SayHello` into a pair for `b.Hello/SayHello` (RUST-W4-X-03).
+  if (aQualified && bQualified) return a.seg[0] === b.seg[0] && a.seg[1] === b.seg[1]
+  // One side is bare (hand-written Rust cannot spell the package): compare the service leaf.
   return leaf(a.seg[0]) === leaf(b.seg[0]) && a.seg[1] === b.seg[1]
 }
 

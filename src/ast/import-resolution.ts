@@ -1635,7 +1635,18 @@ export function resolveDottedTargets(
          -- claims; the rows stay unresolved (the honest state).
          AND COALESCE(json_extract(COALESCE(r.metadata, '{}'), '$.isExternalTarget'), 0) <> 1
          AND COALESCE(json_extract(COALESCE(r.metadata, '{}'), '$.isStdlib'), 0) <> 1
-         AND COALESCE(json_extract(COALESCE(r.metadata, '{}'), '$.bindingPolicy'), '') <> 'refused-external-claim'${scopeClause}`,
+         AND COALESCE(json_extract(COALESCE(r.metadata, '{}'), '$.bindingPolicy'), '') <> 'refused-external-claim'
+         -- A ROW THE BINDING-RESOLUTION PLANNER DETACHED MAY NOT BE RE-BOUND BY A NAME STRATEGY
+         -- (JA-067, 2026-12-31). The planner proves the receiver IS an import binding of the row's
+         -- own file and the module does NOT publish the member, and detaches with
+         -- bindingPolicy refused-dotted-receiver-not-exported (the refused- family, so the census
+         -- classifies it by-design). This pass runs LATER (from
+         -- resolveImportLane at [8/10]) and selected only target_symbol_id IS NULL, so it
+         -- re-bound exactly those rows by their LEAF: measured extends ns.Base -> detach ->
+         -- re-bound Base@decoy.js by this pass (probes .tmp-wave4/j67order.mts). By-design
+         -- policies are decisions, not gaps; the same guard the refused-external-claim arm
+         -- above applies. (Prefix families: refused-/withdrawn-/declined-/suppressed-.)
+         AND COALESCE(json_extract(COALESCE(r.metadata, '{}'), '$.bindingPolicy'), '') <> 'refused-dotted-receiver-not-exported'${scopeClause}`,
     ).run(projectId, ...scopeArgs)
     const scanned = Number((db.prepare(`SELECT COUNT(*) AS c FROM _dt_src`).get() as any)?.c ?? 0)
     if (scanned === 0) {

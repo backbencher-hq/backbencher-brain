@@ -189,6 +189,8 @@ export interface BindingResolution {
     | "import-namespace"
     /** A multi-segment namespace chain: `ns.obj.run()` — middle export, then its member. */
     | "import-namespace-chain"
+    /** A dotted target whose import-bound receiver's module does not publish the member (JA-067). */
+    | "dotted-receiver-not-exported"
     | "import-alias"
     | "import-local-alias"
     | "own-file-declaration"
@@ -595,7 +597,66 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
     // Bare names only. A dotted target belongs to the qualified-name strategy and a
     // `module:item` target to `resolveImportTargets`.
     const leaf = target.replace(/:\d+$/, "")
-    if (leaf.includes(".") || leaf.includes(":")) continue
+    // ── A DOTTED TARGET THROUGH AN IMPORT-BOUND RECEIVER (JA-067) ────────────────────────
+    //
+    // `import * as ns from './lib/mod.js'; class X extends ns.Base {}` publishes `extends`
+    // with the DOTTED target spelling `ns.Base` (the fixture `call-shaped-heritage-mixins`
+    // pins it: `Qualified -> Ns.Base`). This planner skipped dotted targets, so the store's
+    // name passes bound the LEAF: `ns.Base` became `Base@a_mine.js` via `r3-suffix`/i13-ranked
+    // — an unrelated same-named class in another file (probes `.tmp-probe/probe-ext-lead.mts`,
+    // `jsxmem-lead.mts`; same in TypeScript). A dotted target whose FIRST segment is an import
+    // binding of the row's own file is a module-member reference: resolve it through THAT
+    // module (surface / re-export chain / star redistribution — the same evidence rules as the
+    // bare routes), and DETACH when the module does not publish the member, so the wrong leaf
+    // binding is removed rather than left standing. A dotted target whose first segment is NOT
+    // an import binding of this file is untouched (other lanes' qualified paths).
+    if (leaf.includes(".")) {
+      const dot = leaf.indexOf(".")
+      const recv = leaf.slice(0, dot)
+      const member = leaf.slice(dot + 1)
+      if (recv.length > 0 && member.length > 0 && !member.includes(".")) {
+        const dotBindings = (index.importsByFile.get(row.sourceFileId) ?? []).filter(
+          (b) => b.local === recv && (b.kind === "namespace" || b.kind === "default" || b.kind === "require"),
+        )
+        if (dotBindings.length >= 1) {
+          const modules = new Set(dotBindings.map((b) => b.module))
+          if (modules.size === 1) {
+            const files = bindingCandidateFiles(index, row.sourceFileId, [...modules][0])
+            if (files && files.length === 1) {
+              const targetFile = files[0]!
+              const hits = index.symbolsByFile.get(targetFile)?.get(member)
+              if (hits && hits.length === 1 && exportSurfaceAllows(index, targetFile, member)) {
+                out.push({ id: row.id, symbolId: hits[0]!, fileId: targetFile, via: "import-namespace" })
+                seen.add(row.id)
+                continue
+              }
+              if (!hits && exportSurfaceAllows(index, targetFile, member)) {
+                const chain = resolveThroughReexports(index, targetFile, member)
+                if (chain.length === 1) {
+                  out.push({ id: row.id, symbolId: chain[0].symbolId, fileId: chain[0].fileId, via: "import-reexport" })
+                  seen.add(row.id)
+                  continue
+                }
+              }
+              if (!hits && !publishedByNamedClause(index, targetFile, member) && (index.starsByFile.get(targetFile)?.length ?? 0) > 0) {
+                const star = resolveThroughStarSources(index, targetFile, member)
+                if (star.length === 1) {
+                  out.push({ id: row.id, symbolId: star[0].symbolId, fileId: star[0].fileId, via: "import-star" })
+                  seen.add(row.id)
+                  continue
+                }
+              }
+              // The module does not publish the member: DETACH the wrong leaf binding.
+              out.push({ id: row.id, symbolId: null, fileId: null, via: "dotted-receiver-not-exported" })
+              seen.add(row.id)
+              continue
+            }
+          }
+        }
+      }
+      continue
+    }
+    if (leaf.includes(":")) continue
     if (!leaf) continue
 
     const ownFileHits = index.symbolsByFile.get(row.sourceFileId)?.get(leaf)
@@ -1394,13 +1455,20 @@ export function resolveImportBoundTargets(
           AND r.target_external IS NOT NULL
           -- PYTHON module:item import targets (R6, PY-R6-01): an imports row whose target
           -- is pkg:item carries the item half in target_external (pkg:thing), so the colon
-          -- exclusion below kept it OUT of the planner - and the i13-ranked name pass then bound
+          -- exclusion kept it OUT of the planner - and the i13-ranked name pass then bound
           -- it to a decoy when the package __init__ re-exports the item. Only imports rows are
           -- admitted with a colon; every other kind keeps the bare-name precondition.
           AND (instr(r.target_external, ':') = 0 OR r.relationship_type = 'imports')
-          -- A Python module:item target also has a DOTTED module prefix (requests.compat:Morsel),
-          -- so the dot exclusion is waived for those rows too.
-          AND (instr(r.target_external, '.') = 0 OR (r.relationship_type = 'imports' AND instr(r.target_external, ':') > 0))
+          -- A DOTTED target is admitted for the member-reference types so the import-bound
+          -- receiver route can resolve it (JA-067): "extends ns.Base" / JSX member tags were
+          -- otherwise only ever leaf-bound by the name passes. The JS-side filter below keeps
+          -- ONLY dotted rows whose first segment is an import binding of the row's own file,
+          -- so every other lane's qualified path is unchanged.
+          -- A Python module:item target ALSO has a dotted module prefix (requests.compat:Morsel),
+          -- so a colon-bearing imports row is admitted regardless of its dots (PY-R6-01).
+          AND (instr(r.target_external, '.') = 0
+               OR r.relationship_type IN ('extends','renders','calls','uses','instantiates','references')
+               OR (r.relationship_type = 'imports' AND instr(r.target_external, ':') > 0))
           AND r.relationship_type IN ('calls','uses','instantiates','references','extends','exports','renders','imports','decorates')`,
     ).all(projectId) as any[]
     // The SCOPE, applied to the rows this call may write. Everything the decision
@@ -1571,6 +1639,20 @@ export function resolveImportBoundTargets(
       byReason["no-op-empty-import-index"] = rows.length
     }
 
+    // ── DOTTED ROWS ARE ADMITTED ONLY WHEN THE RECEIVER IS AN IMPORT BINDING (JA-067) ───────
+    // The planner route handles a dotted target whose first segment is a namespace / default /
+    // require binding of the row's own file. Everything else keeps the historical behaviour
+    // (skipped by the planner, left to the name strategies).
+    rows = rows.filter((r: any) => {
+      const te = String(r.target_external ?? "")
+      if (!te.includes(".")) return true
+      const dot = te.indexOf(".")
+      const recv = te.slice(0, dot)
+      if (recv.length === 0 || dot === te.length - 1) return false
+      const bindings = index.importsByFile.get(String(r.sourceFileId ?? "")) ?? []
+      return bindings.some((b) => b.local === recv && (b.kind === "namespace" || b.kind === "default" || b.kind === "require"))
+    })
+
     const planned = planBindingResolutions(rows.map((r: any) => ({
       id: String(r.id),
       type: String(r.type),
@@ -1610,6 +1692,21 @@ export function resolveImportBoundTargets(
               metadata = json_remove(COALESCE(metadata, '{}'), '$.bindingBasis', '$.bindingEvidence')
         WHERE id = ? AND project_id = ? AND target_symbol_id IS NOT NULL`,
     )
+    // A DOTTED DETACH NAMES ITS CAUSE (`refused-` family, so the census classifies it by-design;
+    // `resolveDottedTargets` at [8/10] reads it and refuses to re-bind the row). Kept separate
+    // from the historical shadow detach above so that path stays byte-identical. (JA-067)
+    // No `target_symbol_id IS NOT NULL` guard: the POLICY must be written even for a row the
+    // name passes never bound, or the later dotted pass (`resolveDottedTargets`, [8/10]) sees an
+    // unresolved dotted target with no policy and binds its leaf by suffix/name — the very
+    // wrong edge this route exists to prevent.
+    const detachDotted = db.prepare(
+      `UPDATE brain_relationship
+          SET target_symbol_id = NULL, is_cross_file = 0,
+              metadata = json_set(
+                json_remove(COALESCE(metadata, '{}'), '$.bindingBasis', '$.bindingEvidence'),
+                '$.bindingPolicy', 'refused-dotted-receiver-not-exported')
+        WHERE id = ? AND project_id = ?`,
+    )
     const plannedIds = new Set(planned.map((p) => p.id))
     // id -> the target as it stood, so classifying a plan as ATTACH or CORRECT is a map
     // lookup rather than a scan per row (the scan made the pass O(rows x planned)).
@@ -1621,10 +1718,11 @@ export function resolveImportBoundTargets(
       // statement, so a row that was already unresolved counts as AGREED rather than as a
       // change the pass did not make.
       if (p.symbolId === null) {
-        if (!stood) { out.agreed++; continue }
+        const isDotted = p.via === "dotted-receiver-not-exported"
+        if (!stood && !isDotted) { out.agreed++; continue }
         try {
-          const r = detach.run(p.id, projectId)
-          if (typeof r?.changes === "number" ? r.changes > 0 : true) out.detached++
+          const r = (isDotted ? detachDotted : detach).run(p.id, projectId)
+          if (stood && (typeof r?.changes === "number" ? r.changes > 0 : true)) out.detached++
         } catch { /* one bad row must not abandon the pass */ }
         continue
       }

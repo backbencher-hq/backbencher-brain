@@ -93,9 +93,15 @@ export function deriveRustContainsTruth(root: any): RustContainsEdge[] {
   const named = (n: any): any[] => (n?.namedChildren ?? [])
   const firstOfType = (n: any, t: string): any => named(n).find((c: any) => c?.type === t) ?? null
 
+  // RUST-W4-S-01 (wave 4): the analyzer publishes the CANONICAL name for a raw identifier
+  // (`fn r#async` -> `async`); the oracle must publish the same spelling or the pair reads MISSING.
+  const canon = (s: string): string => {
+    const t = s.trim()
+    return t.startsWith("r#") && t !== "r#impl" ? t.slice(2) : t
+  }
   const add = (from: string, target: string): void => {
-    const o = String(from ?? "").trim()
-    const t = String(target ?? "").trim()
+    const o = canon(String(from ?? ""))
+    const t = canon(String(target ?? ""))
     // A BLANK NAME DECLARES NOTHING (added 2026-11-27, the analyzer's R12 rule): `const _: u32 = 0;`
     // is valid Rust and `_` is not a symbol — the analyzer refuses it, and this oracle used to emit
     // `contains Outer -> _` for it (1 row over the whole population, and it read as MISSING).

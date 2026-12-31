@@ -4,29 +4,33 @@
 // WHAT THIS FILE IS — `RealTypeScriptAnalyzer`, the TypeScript/TSX AST analyzer. It is
 // registered in `engine.ts` for BOTH language ids: `typescript` (.ts/.mts/.cts) and `tsx`
 // (.tsx); the code is shared and only the wasm grammar differs.
-// RELATIONSHIP TYPES IT EMITS — TWELVE of the canonical vocabulary: the ten stored values
+// RELATIONSHIP TYPES IT EMITS — ALL FOURTEEN of the canonical vocabulary: the ten stored values
 // (calls, uses, contains, imports, exports, references, extends, implements, overrides,
-// instantiates) plus two additional types the canonical ten could not spell honestly —
-// `decorates` (a decorator is applied TO a declaration; `references` claimed the body mentioned it)
-// and `renders` (a JSX element renders a component; `uses` claimed a mention). The remaining two
-// of the fourteen are NOT emitted, and they are NOT the same kind of absence — stating that they
-// were would be a header that the code does not bear out:
-//   · `mixes_in` — ZERO SITES, and the absence is a fact about THE CORPUS, not about the language.
-//     TypeScript composes a mixin with `class X extends Mixin(Base) {}`, whose extends-expression
-//     is a call_expression; the language CAN express it, so this is not a grammar absence. Over
-//     the whole admitted population (17,689 files / 42 repos, digest 949d0fd6a615bd3e…; 2,186
-//     class heritage clauses, 1,107 interface declaration-merging clauses) the count of call-shaped
-//     heritage sites is 0, no heritage base is named `*mixin*`, and this analyzer emits 0 edges —
-//     the same shape is 76 sites in the javascript lane, so the difference is about the corpora.
-//     It IS expressible, so it STAYS IN THE DENOMINATOR as corpus-unexercised — it does not
-//     shrink n, and no reading of this file may turn it into a claim about the language.
-//   · `part_of` — A REAL CONSTRUCT THE SERVED GRAMMAR MIS-LEXES. The triple-slash directive
-//     (`/// <reference path="…" />`, `types="…"`, `lib="…"`) is lexed as a COMMENT by the served
-//     build (8515404dceed…), so it has no node and no relation can be read from it. It is IN
-//     GRAMMAR REMEDY PENDING and STAYS IN THE DENOMINATOR: a pending type is expressible, so it is
-//     an unimplemented gap and not an exclusion.
-// ⇒⇒⇒ SO THIS LANE IS 12 OF 14, NEVER 12 OF 12: twelve emitted types, `mixes_in` expressible but
-// unexercised, `part_of` expressible but pending a grammar remedy. Both stay in n.
+// instantiates) plus four the canonical ten could not spell honestly — `decorates` (a decorator is
+// applied TO a declaration; `references` claimed the body mentioned it), `renders` (a JSX element
+// renders a component; `uses` claimed a mention), `mixes_in` (a class heritage whose
+// extends-expression is a CALL is an application, not inheritance) and `part_of` (a triple-slash
+// reference directive).
+//
+// THIS HEADER SAID "12 OF 14" AND WAS WRONG ABOUT BOTH OF THE LAST TWO (corrected 2026-12-30). It
+// claimed `mixes_in` had ZERO SITES and `part_of` was "GRAMMAR REMEDY PENDING" because the served
+// build lexed the directive as a COMMENT. Both claims were stale: `extractMixinApplications` and
+// `extractReferenceDirectives` are live passes, and the PATCHED build is the SERVED build — the
+// bytes in `wasm/tree-sitter-typescript.wasm` digest to `b75fa34c…`, exactly the value pinned in
+// `engine.ts`'s `PATCHED_GRAMMAR_SHA256`, and the grammar yields a `reference_directive` NODE.
+// MEASURED on three directives: 3 `part_of` rows, `partRole` path/types/lib, no parse error node.
+// MEASURED on `class X extends Mixin(Base)`: `extends X -> Mixin` AND `mixes_in X -> Mixin`.
+// ⇒ so that no reader prices a live pass as pending, the KINDS statement is now the code's own and
+//   the two sparse kinds are described by EXERCISE, not by absence.
+//
+// `mixes_in` and `part_of` are CORPUS-SPARSE, not unimplemented, and the two documents in this repo
+// disagree about how sparse: docs/analyzers/typescript.md's kind census reports `mixes_in` 2 and
+// `part_of` 49 over its admitted population (41 repos), while this header's own former measurement
+// reported 0 and 0 over a different population (42 repos, digest 949d0fd6…). Those are two runs, not
+// two facts, and neither is re-measured here — the CONSTRUCT is exercised either way, by the
+// `mixin-application` fixture and by the triple-slash directive probe, which is the property this
+// file is responsible for. A future round that re-runs the census should collapse them to one
+// population rather than trusting either number.
 // The applicable-set evidence for every construct and every type is
 // validation/m14/verification/TYPESCRIPT-APPLICABLE-SET.md.
 // WHERE ITS EVIDENCE LIVES — docs/analyzers/typescript.md (+ -ontology.md);
@@ -615,6 +619,73 @@ function calleeLeafName(node: Node | null | undefined): string | null {
     return last && isPlainIdentifier(last.text) ? last.text : null
   }
   return null
+}
+
+// ============================================================================
+// ONE JSX COMPONENT RULE, CALLED BY BOTH ARMS (2026-12-30)
+//
+// The `renders` arm (extractCallRelationships) and the JSX half of the
+// `instantiates` arm (extractUsageRelationships) each used to spell the
+// component test themselves, and the two spellings DISAGREED. Measured on one
+// tsx source before this function existed:
+//
+//   <Foo._x />   renders App -> Foo._x   AND  instantiates App -> _x
+//   <Foo.$y />   renders App -> Foo.$y   AND  instantiates App -> $y
+//
+// The causes were three, one per column: the `instantiates` arm capitalized
+// `name[0] === name[0].toUpperCase()`, which is TRUE for `_`, `$` and digits
+// because those characters have no lower-case form (`renders` tested
+// `c === c.toUpperCase() && c !== c.toLowerCase()`, which is the real rule);
+// it took the LEAF after the last `.` where `renders` took the written tag; and
+// it required `currentSymbol`, so module-level JSX got a `renders` row from the
+// `(file)` sentinel and no `instantiates` row at all.
+//
+// ⇒ the rule lives here, once, and both arms call it. A component is an
+//   OPENING identifier whose FIRST character is a cased upper-case letter;
+//   the tag is the FULL WRITTEN spelling (`Foo.Bar` stays `Foo.Bar`), which is
+//   what `renders` publishes and what `instantiates` reduces to its leaf.
+// ----------------------------------------------------------------------------
+function jsxOpeningElement(n: Node): Node | null {
+  const opening =
+    n.type === "jsx_self_closing_element"
+      ? n
+      : n.type === "jsx_element"
+        ? n.namedChild(0)
+        : null
+  if (!opening) return null
+  return opening.type === "jsx_self_closing_element" ||
+    opening.type === "jsx_opening_element"
+    ? opening
+    : null
+}
+
+/**
+ * The written component tag of a JSX element, or `null` when the element is not a
+ * component. `null` covers, each for its own documented reason: a lowercase
+ * intrinsic tag (`<div>` — an HTML element), a fragment (no opening identifier),
+ * and any tag whose first character is not a cased capital (which excludes `_`,
+ * `$` and digits, the three shapes the old `instantiates` spelling let through).
+ */
+function jsxComponentTag(n: Node): string | null {
+  const opening = jsxOpeningElement(n)
+  if (!opening) return null
+  const identifier = opening.namedChild(0)
+  if (!identifier) return null
+  const t = identifier.type
+  if (t !== "identifier" && t !== "nested_identifier" && t !== "member_expression")
+    return null
+  const tag = identifier.text
+  if (tag.length === 0) return null
+  const c = tag[0]
+  return c === c.toUpperCase() && c !== c.toLowerCase() ? tag : null
+}
+
+/** The leaf of a written tag: `Foo.Bar` -> `Bar`, `Bar` -> `Bar`. Used by the
+ *  `instantiates` arm, whose family contract is the constructor LEAF (the same
+ *  reduction `new Ns.Thing()` gets). */
+function jsxTagLeaf(tag: string): string {
+  const dot = tag.lastIndexOf(".")
+  return dot === -1 ? tag : tag.slice(dot + 1)
 }
 
 // ============================================================================
@@ -3557,7 +3628,7 @@ class TypeScriptAnalysisRunner {
     node: Node
   }> = []
 
-  constructor() {
+  constructor(private readonly language: "typescript" | "tsx" = "typescript") {
     this.scopeManager = new ScopeManager()
     this.typeInference = new TypeInferenceEngine()
   }
@@ -3959,9 +4030,18 @@ class TypeScriptAnalysisRunner {
     // (real-javascript-analyzer.ts:1005 reads the payload out of the map).
     // A symbol the dup-key collapse removed is skipped — its payload died
     // with it.
+    //
+    // MEMBERSHIP IS A SET, NOT A SCAN (2026-12-30). This was
+    // `symbols.indexOf(pending.symbol) === -1`, and there is ONE pending entry per
+    // function, method, constructor and arrow/function-valued declarator
+    // (`_pendingQualifiedCalls.push` at four sites), so the pass cost
+    // O(symbols x pendings) reference comparisons — tens of millions on a 5k-symbol
+    // file. The membership QUESTION is unchanged: this is the same object-identity
+    // test, answered in O(1).
+    const liveSymbols = new Set<ASTEngine.UniversalSymbol>(symbols)
     const qcByOwner = new Map<ASTEngine.UniversalSymbol, string[]>()
     for (const pending of this._pendingQualifiedCalls) {
-      if (symbols.indexOf(pending.symbol) === -1) continue
+      if (!liveSymbols.has(pending.symbol)) continue
       this.extractQualifiedCalls(
         pending.node,
         pending.symbol,
@@ -4053,11 +4133,14 @@ class TypeScriptAnalysisRunner {
     // `mixes_in` (R3 — no grammar change): a mixin APPLICATION is a class whose extends-expression
     // is a CALL, `class X extends Mixin(Base) {}`. The discriminator against `extends` is THE SHAPE,
     // not the name: a plain name in the heritage position is inheritance, a call is an application.
-    // ⇒ MEASURED: the whole admitted population holds ZERO such sites (script/m14/ts-mixin-sites.ts),
-    // so this pass adds no row on today's corpus and the cell's totals do not move. The proof that
-    // it is a real implementation and not a decoration is the FIXTURE that goes red without it —
-    // the csharp lane's `renders` precedent, which the gate counts once inside `implemented` with
-    // its corpus-unexercised status reported beside it.
+    // ⇒ the pass is LIVE and it FIRES (measured 2026-12-30 on `class X extends Mixin(Base) {}`:
+    // `extends X -> Mixin` AND `mixes_in X -> Mixin`, the latter at 0.9 with
+    // `mixinCalleeShape`/`mixinArgCount`). The earlier note here claimed the population held ZERO
+    // such sites and that the pass "adds no row on today's corpus"; docs/analyzers/typescript.md's
+    // census reports 2 rows on ITS population, so the two measurements disagree rather than
+    // establishing zero. What is not in dispute is that the construct is implemented and exercised:
+    // the `mixin-application` fixture goes red without it, which is the property that makes it code
+    // and not decoration.
     this.extractMixinApplications(rootNode, relationships)
     // `extends`/`implements` for an ANONYMOUS class EXPRESSION (TS-R-022). The class extractor only
     // runs for a class carrying a name (`class C {}` or a named expression); an anonymous
@@ -4065,10 +4148,16 @@ class TypeScriptAnalysisRunner {
     // heritage edge, while the JS twin emits `extends A -> Base`. The binding name is the source.
     this.extractAnonymousClassExpressionHeritage(rootNode, relationships, symbols)
     // `part_of` (R2 — the grammar is patched by the lane): the triple-slash reference directive.
-    // The SERVED build lexes it as a comment, so this pass emits NOTHING until the patched build
-    // (b75fa34c…/8586372d… — see script/m14/ts-partof-grammar-proof.ts) is the wired grammar. It is
-    // guarded rather than absent on purpose: the analyzer must be ready to read a node that the
-    // current bytes do not produce, and the guard is the node type, not a flag.
+    //
+    // THE PATCHED BUILD IS THE WIRED GRAMMAR (corrected 2026-12-30). This comment used to say the
+    // SERVED build lexes the directive as a comment and that the pass "emits NOTHING until the
+    // patched build … is the wired grammar". It already is: `wasm/tree-sitter-typescript.wasm`
+    // digests to `b75fa34c…`, the exact value in `engine.ts`'s `PATCHED_GRAMMAR_SHA256`, and the
+    // grammar produces a `reference_directive` NODE. MEASURED: three directives
+    // (`path`/`types`/`lib`) produced three `part_of` rows with `partRole` set and NO error node.
+    // The guard in the pass is therefore not a placeholder for a future grammar — it is the
+    // ordinary "read the node type" contract, and it protects the tsx build and any stock build
+    // that may be served if the digest ever fails to match.
     this.extractReferenceDirectives(rootNode, relationships, filePath)
 
     // THE FILE-LEVEL TAG PASS (2026-11-17, JS-twin parity; see FILE_LEVEL_SOURCE).
@@ -4210,7 +4299,7 @@ class TypeScriptAnalysisRunner {
     void this.applyProjectIndexClaims(relationships, context)
 
     return {
-      language: "typescript",
+      language: this.language,
       symbols,
       relationships,
       imports,
@@ -10619,16 +10708,18 @@ class TypeScriptAnalysisRunner {
       if (this.inDecoratorPosition(n, ancestorInDecorator)) return
 
       // Extract call expressions, instantiations and JSX component usages
-      // TSD4 (JAD2-class): the top-level fallback is the file's module LEAF
-      // name — the same source imports/exports use — never a "(script)"
-      // placeholder no consumer can resolve (JS parity: moduleName).
-      const callSource = currentSymbol || {
-        name: FILE_LEVEL_SOURCE,
-        scope: undefined,
-        kind: "module" as any,
-        range: { startLine: 0, startColumn: 0, endLine: 0, endColumn: 0 },
-        metadata: {} as any,
-      }
+      // TSD4 (JAD2-class): the top-level fallback is the file-level sentinel —
+      // the same source imports/exports use — never a "(script)" placeholder no
+      // consumer can resolve (JS parity: moduleName).
+      //
+      // THIS IS A NAME, NOT A SYMBOL (2026-12-30). It used to be a fabricated
+      // `UniversalSymbol` (`kind: "module" as any`, `metadata: {} as any`) whose
+      // range started at `startLine: 0` — an off-by-one in a file where every
+      // real symbol is 1-based, and three `as any` casts deep. Only `.name` was
+      // ever read (here and by `pushInstantiation`), so the object carried one
+      // real field and five invented ones.
+      const callSource = currentSymbol?.name ?? FILE_LEVEL_SOURCE
+
       if (
         n.type === "call_expression" ||
         n.type === "new_expression" ||
@@ -10722,7 +10813,7 @@ class TypeScriptAnalysisRunner {
                 this.scopeIdOf(callee),
               )
               relationships.push({
-                source: callSource.name,
+                source: callSource,
                 target: targetName,
                 type: ASTEngine.RelationshipType.Calls,
                 confidence: 0.9,
@@ -10824,48 +10915,26 @@ class TypeScriptAnalysisRunner {
           // `React.createElement(Foo, …)` call is a CALL of `createElement` with `Foo` as an
           // argument, so it stays a `calls` row (and `Foo` is reached, if at all, by the
           // ordinary argument walk) — it is not a rendered element in the syntax.
-          const opening =
-            n.type === "jsx_self_closing_element" ? n : n.namedChild(0)
-          if (
-            opening &&
-            (opening.type === "jsx_self_closing_element" ||
-              opening.type === "jsx_opening_element")
-          ) {
-            const identifier = opening.namedChild(0)
-            // JA-004 (2026-12-27): a MEMBER-TAG component (`<Ns.Chart />`) is a `member_expression`
-            // in this tsx grammar (a `nested_identifier` in some versions) — same component
-            // convention as the bare identifier tag, first segment capitalized. Publish the full
-            // written tag.
-            const tagName = identifier
-              ? (identifier.type === "identifier" ||
-                  identifier.type === "nested_identifier" ||
-                  identifier.type === "member_expression"
-                ? identifier.text
-                : "")
-              : ""
-            if (tagName.length > 0) {
-              const char = tagName[0]
-              // Only components (capitalized)
-              if (
-                char &&
-                char === char.toUpperCase() &&
-                char !== char.toLowerCase()
-              ) {
-                relationships.push({
-                  source: callSource.name,
-                  target: tagName,
-                  type: ASTEngine.RelationshipType.Renders,
-                  confidence: 0.9,
-                  ...this.lineField(identifier),
-                  metadata: {
-                    // The pre-relabel key is KEPT: a consumer written against the old row should
-                    // not have to learn a second metadata spelling for the same fact.
-                    jsxElement: tagName,
-                    line: n.startPosition.row + 1,
-                  } as any,
-                })
-              }
-            }
+          //
+          // THE NAME RULE ITSELF LIVES IN `jsxComponentTag` (2026-12-30): this arm and the JSX
+          // half of `instantiates` used to spell it twice and the spellings disagreed. See that
+          // function's header for the measured cases.
+          const tagName = jsxComponentTag(n)
+          if (tagName !== null) {
+            const identifier = jsxOpeningElement(n)?.namedChild(0) ?? null
+            relationships.push({
+              source: callSource,
+              target: tagName,
+              type: ASTEngine.RelationshipType.Renders,
+              confidence: 0.9,
+              ...this.lineField(identifier),
+              metadata: {
+                // The pre-relabel key is KEPT: a consumer written against the old row should
+                // not have to learn a second metadata spelling for the same fact.
+                jsxElement: tagName,
+                line: n.startPosition.row + 1,
+              } as any,
+            })
           }
         }
       }
@@ -11136,30 +11205,44 @@ class TypeScriptAnalysisRunner {
         }
       }
 
-      // JSX component usage detection
-      if (
-        (n.type === "jsx_element" || n.type === "jsx_self_closing_element") &&
-        currentSymbol
-      ) {
-        const opening = n.type === "jsx_element" ? n.namedChild(0) : n
-        const id = opening?.namedChild(0)
-        if (id) {
-          const tag = id.text
-          const name =
-            tag.indexOf(".") !== -1 ? tag.split(".").pop() || tag : tag
-          const isUpper = name.length > 1 && name[0] === name[0].toUpperCase()
-          if (isUpper && name !== currentSymbol.name) {
+      // JSX component usage detection — THE `instantiates` HALF OF THE SAME ELEMENT.
+      //
+      // The component test lives in `jsxComponentTag` and is CALLED here, not re-spelled: the two
+      // arms disagreed on three measured shapes before 2026-12-30 (see that function's header).
+      // What this arm adds over the `renders` row is the LEAF target, which is the family's
+      // constructor contract (`new Ns.Thing()` -> `Thing`) and what `test-intel`/`impact` read.
+      //
+      // FIVE FIXES, each measured before it was made:
+      //   · the actor falls back to the FILE-LEVEL SENTINEL, so module-level JSX
+      //     (`export const App = () => <Widget/>`) is no longer half-recorded — it used to get a
+      //     `renders` row and no `instantiates` row because this arm required `currentSymbol`;
+      //   · the capitalization test is the cased-letter one, so `<Foo._x/>` and `<Foo.$y/>` are no
+      //     longer "components" whose leaf names nothing;
+      //   · the dedupe key is the WRITTEN TAG, not the leaf: `${source}:${tag}:jsx` keeps `<Foo.Bar/>`
+      //     and `<Bar/>` as two rows, where the leaf key collapsed them into one row carrying the
+      //     FIRST site's line;
+      //   · `line` is the element's own line for the same reason (it used to be the surviving
+      //     sibling's);
+      //   · the self-reference guard compares the LEAF against the actor, which is what it was
+      //     trying to say (`name !== currentSymbol.name`), and it now also holds at file level.
+      if (n.type === "jsx_element" || n.type === "jsx_self_closing_element") {
+        const tag = jsxComponentTag(n)
+        if (tag !== null) {
+          const name = jsxTagLeaf(tag)
+          const actor = currentSymbol?.name ?? FILE_LEVEL_SOURCE
+          if (name.length > 0 && name !== actor) {
             const known = !!symbolNames[name]
             if (known) {
-              const key = `${currentSymbol.name}:${name}:jsx`
-              if (!!!processed[key]) {
+              const key = `${actor}:${tag}:jsx`
+              if (!processed[key]) {
                 processed[key] = true
+                const identifier = jsxOpeningElement(n)?.namedChild(0) ?? null
                 relationships.push({
-                  source: currentSymbol.name,
+                  source: actor,
                   target: name,
                   type: ASTEngine.RelationshipType.Instantiates,
                   confidence: 0.95,
-                  ...this.lineField(id),
+                  ...this.lineField(identifier),
                   metadata: {
                     isJsxComponent: true,
                     jsxTag: tag,
@@ -11675,7 +11758,7 @@ class TypeScriptAnalysisRunner {
   private pushInstantiation(
     constructor: Node,
     expressionNode: Node,
-    source: { name: string },
+    sourceName: string,
     relationships: ASTEngine.UniversalRelationship[],
   ): void {
     // X8 (RULED 2026-09-27): construction candidates are NAMEABLE LEAVES only.
@@ -11735,7 +11818,7 @@ class TypeScriptAnalysisRunner {
     if (JS_GLOBAL_CONSTRUCTORS.has(className)) return
 
     relationships.push({
-      source: source.name,
+      source: sourceName,
       target: className,
       type: ASTEngine.RelationshipType.Instantiates,
       confidence: 1.0,
@@ -12730,16 +12813,39 @@ class TypeScriptAnalysisRunner {
     symbols: ASTEngine.UniversalSymbol[],
     relationships: ASTEngine.UniversalRelationship[],
   ): void {
-    // R2a: one name -> FIRST-declared-symbol index, built in a single pass.
+    // R2a: one name -> FIRST-declared CONTAINER index, built in a single pass.
     // This loop was O(n^2): a linear `findItem` per member that has an owner,
     // which is the one surviving half of the "no O(n^2] scans" claim the
     // analyzer doc used to make. `findItem` returned the FIRST name match, so
     // the index keeps the first occurrence per name and the resolution is
     // behaviour-identical — including for the repeated-name case (two classes
     // each with a `save()`), where first-wins is the contract, not an accident.
+    //
+    // FIRST-WINS IS PER NAME *AND KIND-CLASS* (2026-12-30). The index was keyed on
+    // the bare name, so a member of `class Foo` whose `ownerName` is `Foo` attached to
+    // whichever declaration of `Foo` came FIRST in the file — including a `const Foo`
+    // or a `function Foo` that cannot own members at all. The documented rule
+    // ("two classes each with a `save()`") is about REPEATED CONTAINERS and is
+    // unchanged; a same-named value declaration stealing a class's members was never
+    // that rule. A container kind still wins by first-declaration order among
+    // containers, and a non-container is used only when no container names it.
+    const CAN_OWN_MEMBERS = new Set<ASTEngine.SymbolKind>([
+      ASTEngine.SymbolKind.Class,
+      ASTEngine.SymbolKind.Interface,
+      ASTEngine.SymbolKind.Enum,
+      ASTEngine.SymbolKind.Namespace,
+      ASTEngine.SymbolKind.Module,
+      ASTEngine.SymbolKind.Type,
+    ])
     const firstByName = new Map<string, ASTEngine.UniversalSymbol>()
     for (const s of symbols) {
-      if (!firstByName.has(s.name)) firstByName.set(s.name, s)
+      const held = firstByName.get(s.name)
+      if (!held) {
+        firstByName.set(s.name, s)
+        continue
+      }
+      if (!CAN_OWN_MEMBERS.has(held.kind) && CAN_OWN_MEMBERS.has(s.kind))
+        firstByName.set(s.name, s)
     }
     for (const symbol of symbols) {
       if (symbol.ownerName) {
@@ -14889,13 +14995,31 @@ function enclosingTypeDeclName(node: Node): string | null {
 }
 
 export class RealTypeScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
+  /**
+   * THE LANGUAGE ID THIS INSTANCE WAS REGISTERED FOR (`typescript` or `tsx`).
+   *
+   * Both ids share this analyzer and only the wasm grammar differs (`engine.ts`
+   * `getAnalyzer`), so the two are one implementation but two FACTS about a file. The
+   * result used to hard-code `language: "typescript"`, which the engine overwrites for
+   * the tsx path — but this analyzer is also driven DIRECTLY by instruments and by
+   * `script/m14/run-fixtures.ts:1879` (`lang: result.language ?? runLangLang`), where
+   * a tsx run self-reported as typescript and the fixture's own language was whatever
+   * the runner guessed. Defaulting keeps every existing `new RealTypeScriptAnalyzer()`
+   * call site honest for the `.ts` lane; the engine passes the real id.
+   */
+  private readonly language: "typescript" | "tsx"
+
+  constructor(language: "typescript" | "tsx" = "typescript") {
+    this.language = language
+  }
+
   analyze(
     rootNode: Node,
     content: string,
     filePath: string,
     context?: ASTEngine.AnalyzeContext,
   ): ASTEngine.ParseResult & { metadata: Partial<ASTEngine.FileMetadata> } {
-    return new TypeScriptAnalysisRunner().analyze(
+    return new TypeScriptAnalysisRunner(this.language).analyze(
       rootNode,
       content,
       filePath,

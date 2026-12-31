@@ -6708,7 +6708,8 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
             // The builtin constructor name must NOT be a file declaration / binding: `class Map {}`
             // in this file makes `new Map()` the project's class, never the ECMA-262 builtin.
             if (ownerName.length > 0 && isJsBuiltin(ownerName) && jsBuiltinHasMember(ownerName, target) &&
-                (ownerEv === "new" || ownerEv === "factory-return" || ownerEv === "cast") &&
+                (ownerEv === "new" || ownerEv === "factory-return" || ownerEv === "cast" ||
+                 ownerEv === "jsdoc" || ownerEv === "assignment") &&
                 !declaredHere.has(ownerName) && !bound.has(ownerName)) {
               reason = "builtin-owner-member"
               receiver = ownerName
@@ -6734,6 +6735,25 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
           if (root.length > 0 && isPlainJsIdentifier(root) && !boundAtSite(md, root) && !declaredHere.has(root)) {
             citation = memberChainClaim(root, target)
             if (citation !== null) { reason = "host-global-member"; receiver = root }
+          }
+          // A MEMBER READ ON A BUILTIN THE IDENTIFIER'S OWN TYPE STATEMENT NAMES — the `uses`
+          // twin of the calls arm's builtin-owner claim (JA-046). `/** @param {Array} array */`
+          // + `array.length`, or `const m = new Map(); m.size`: the owner is a cited ECMA-262
+          // builtin and the member is in its cited prototype, so the read is the builtin's, not a
+          // project declaration's. The builtin name must NOT be a file declaration/binding
+          // (`class Array {}` makes it the project's). Before this those 91 lodash `uses` rows
+          // stayed `owner-member` (unclaimed). (JA-068, 2026-12-29)
+          if (reason === null) {
+            const ownerName = typeof md.owner === "string" ? md.owner : ""
+            const ownerEv = typeof md.ownerEvidence === "string" ? md.ownerEvidence : ""
+            if (ownerName.length > 0 && isJsBuiltin(ownerName) && jsBuiltinHasMember(ownerName, target) &&
+                (ownerEv === "new" || ownerEv === "factory-return" || ownerEv === "cast" ||
+                 ownerEv === "jsdoc" || ownerEv === "assignment") &&
+                !declaredHere.has(ownerName) && !bound.has(ownerName)) {
+              reason = "builtin-owner-member"
+              receiver = ownerName
+              citation = `${ownerName} prototype member — the receiver \`${root || ownerName}\` is typed ${ownerName} (ownerEvidence ${ownerEv}), so \`${target}\` is the builtin prototype's, not a project declaration`
+            }
           }
         }
       } else if (label === "imports") {

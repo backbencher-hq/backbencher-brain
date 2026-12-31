@@ -128,7 +128,8 @@ export function pairStoredBridgeFacts(rawDb: RawDb, projectId: string): BridgePa
     // The project's file census, so a self-pair (import/spawn/generated-code) never
     // links to a target the project does not contain. External package specifiers
     // (`dayjs/plugin/localeData.js`) and unresolved glob strings in configs were
-    // producing cross-language links to absent files (TS-C4-006).
+    // producing cross-language links to absent files (TS-C4-006). (This is the same
+    // check the Rust lane added for its self-pairs — merged into the shared helper.)
     let knownFiles: Set<string> | undefined
     try {
       const census = rawDb

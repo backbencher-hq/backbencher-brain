@@ -43,7 +43,7 @@
 | returnType | ✅ | function `return_type` node text |
 | documentation/comments | ✅ | outer doc comments above an item: `///` line docs and block doc comments accumulate onto the item's `docstring` (review 2026-12-26); inner `//!` module docs are not attached to the next item |
 | complexity metrics | ✅ | cyclomatic complexity (match/if/while/loop/for branches); patterns are AST-node driven (`Unsafe Code` from `unsafe_block`, `Error Propagation (?)` from `try_expression`, `Explicit Lifetimes` from `lifetime`, `Auto Traits`/`Re-exports` from declared trait bounds and `use` clauses) EXCEPT the four attribute-marker patterns (`Testing`, `Derive Macros`, `Must Use`, `Deprecated API`), which scan the attribute TEXT already extracted from the AST — never source text |
-| syntax errors | ✅ | ERROR/missing nodes surfaced as warnings; counted in `parseErrors` |
+| syntax errors | ✅ | ERROR/missing nodes surfaced as warnings; counted in the file's `metadata.errors` |
 | decorators/attributes | ✅ | `pub`/`pub(crate)`/`pub(super)` visibility; `const fn`/`async fn`/`unsafe fn` modifiers; an outer attribute applied to a declaration → `decorates` edge (both classes via `metadata.attributeKind`); `#[derive(…)]` → `mixes_in` per derived trait; `#[get("/path")]` axum route → `Exports` edge (pure-String `extractRoutePath`); inner `#![…]` and nameless-target attributes are refused and counted (`metadata.unattributedEdges`) |
 
 ## Relationship ontology
@@ -562,28 +562,28 @@ and its decoys (a local `mymod::Thing`, a `crate::` path) silent.
 
 | type | edges | resolved | amb(decl) | unresolved | extOK | bindOK |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `calls` | 180,486 | 52,694 | 85,103 | **27,774** | 13,424 | 1,491 |
-| `references` | 39,278 | 17,676 | 9,475 | **498** | 7,181 | 4,448 |
-| `uses` | 27,717 | 20,219 | 6,053 | **489** | 0 | 956 |
-| `contains` | 22,503 | 22,503 | 0 | **0** | 0 | 0 |
-| `decorates` | 15,930 | 1,968 | 6,567 | **387** | 6,952 | 56 |
-| `imports` | 13,495 | 2,071 | 297 | **1,141** | 9,986 | 0 |
-| `mixes_in` | 11,176 | 695 | 1,030 | **2** | 6,925 | 2,524 |
-| `exports` | 6,183 | 5,809 | 338 | **0** | 0 | 36 |
-| `instantiates` | 6,149 | 4,524 | 1,097 | **6** | 458 | 64 |
+| `calls` | 180,307 | 52,725 | 85,091 | **26,873** | 14,077 | 1,541 |
+| `references` | 40,384 | 17,888 | 9,721 | **482** | 7,648 | 4,645 |
+| `uses` | 23,040 | 17,114 | 5,130 | **786** | 0 | 371 |
+| `contains` | 24,812 | 24,812 | 0 | **0** | 0 | 0 |
+| `decorates` | 14,912 | 2,282 | 6,162 | **358** | 6,054 | 56 |
+| `imports` | 13,747 | 2,300 | 300 | **1,139** | 10,008 | 0 |
+| `mixes_in` | 11,129 | 688 | 1,023 | **1** | 6,900 | 2,517 |
+| `exports` | 6,209 | 5,835 | 338 | **0** | 0 | 36 |
+| `instantiates` | 6,149 | 4,524 | 1,097 | **0** | 464 | 64 |
 | `overrides` | 2,910 | 2,910 | 0 | **0** | 0 | 0 |
-| `implements` | 1,901 | 698 | 191 | **39** | 653 | 320 |
-| `extends` | 30 | 1 | 1 | **1** | 23 | 4 |
+| `implements` | 1,901 | 698 | 191 | **11** | 681 | 320 |
+| `extends` | 30 | 1 | 1 | **0** | 24 | 4 |
 | `part_of` | 3 | 0 | 0 | **0** | 3 | 0 |
 | `renders` | 0 | 0 | 0 | **0** | 0 | 0 |
-| **TOTAL** | **327,761** | **131,768** | **110,152** | **30,337** | **45,605** | **9,899** |
+| **TOTAL** | **325,533** | **131,777** | **109,054** | **29,289** | **45,859** | **9,554** |
 
-**Edges with a CHECKED answer: 187,272 of 327,761 = 57.1%** (was 57.0%); unresolved 30,850 → 30,337
+**Edges with a CHECKED answer: 187,190 of 325,533 = 57.5%** (resolved + extOK + bindOK; wave-4 arm, 2026-12-29); unresolved 29,289
 and extOK 45,091 → 45,605 — the two move together because every row this pass moved went from
 "nothing" to "a claim the arbiter VERIFIES", with `extFAIL 0` and `ext? 0` throughout. Per type:
 `references` −381, `implements` −175, `imports` −92, `instantiates` −41, `extends` −1.
 
-**One trade is stated rather than hidden: `calls` +177.** RUST-D45 re-spells a call as
+**One trade is stated rather than hidden: `calls` count movement.** RUST-D45 re-spells a call as
 `<Type>::<member>` when the receiver's type is written. The gate's key space holds member names with
 an OWNER (`parse`, owner `Parser`), not the `::`-joined key, so 186 rows that were AMBIGUOUS on a bare
 member name (and 9 that a project-wide name count happened to resolve) now read UNRESOLVED. That is the
@@ -1267,8 +1267,8 @@ so a namespace claim can only reach PATH-shaped targets, and the shared matcher 
   - decision citations — `npx tsx script/m14/rust-decision-citations.ts`: every `RUST-D<n>` cited in the
     analyzer, this page and `RUST-STATE.md` resolved against the spec's register (45 citations, 22 ids,
     **0 phantom**; 15 phantoms + exit 1 against the pre-pass register, so the check can fail)
-- Fixtures: `validation/m14/fixtures/rust/` (M14, **43 fixtures** incl. `resolution-claims`,
-  `std-path-claim`, `written-receiver-type` and `turbofish-callee-is-a-call`) and `validation/m12/fixtures/rust/` (M12)
+- Fixtures: `validation/m14/fixtures/rust/` (M14, **45 fixtures** incl. `resolution-claims`,
+  `std-path-claim`, `written-receiver-type`, `turbofish-callee-is-a-call` and the review-regression pair) and `validation/m12/fixtures/rust/` (M12)
 - M14 import-claim evidence: `validation/m14/fixtures/rust/import-claim-rows.json` and the
   census instrument `validation/m14/fixtures/rust/import-claim-census.mts`. **CORRECTED
   2026-11-20**: this list also named `import-claim-census-after6.txt`, `gate-400-before.txt`,
@@ -1461,8 +1461,8 @@ different-class one.
 complete, derived from the arm's TABLE 1 by `script/m14/rust-declaration.ts` rather than typed.
 
 **The two blocks in this declaration carry DIFFERENT quantities and that is the point.** `causeRulings`
-is keyed by CAUSE and its counts are the RESIDUAL (sums to 140,489). `__byKind` is keyed by KIND and
-its counts are the EDGE TOTALS (sums to 327,761). `clause6Check` compares a kind's count against the
+is keyed by CAUSE and its counts are the RESIDUAL (sums to 138,343). `__byKind` is keyed by KIND and
+its counts are the EDGE TOTALS (sums to 325,533). `clause6Check` compares a kind's count against the
 measured edges for that kind (`incoming-gate.ts:3846`), so a residual written into `__byKind` would be
 refused — and a population written into the cause block would over-price clause 3 by 187,272.
 
@@ -1514,10 +1514,10 @@ permission, and the `KIND_CANDIDATES` table is shared machinery a lane may not w
 
 | quantity | value |
 | --- | ---: |
-| `Σ closure.ambDecl` | 110,152 |
-| `Σ closure.unresolved` | 30,337 |
-| **`ambDecl + unresolved`** (gate's target, `:4208`) | **140,489** |
-| declared cause counts over the matching population | **140,489** |
+| `Σ closure.ambDecl` | 109,054 |
+| `Σ closure.unresolved` | 29,289 |
+| **`ambDecl + unresolved`** (gate's target, `:4208`) | **138,343** |
+| declared cause counts over the matching population | **138,343** |
 | **over-price** | **0** |
 
 R157 found c and cpp over-pricing by exactly their `bindOK`. **Rust's `bindOK` is 9,899** — had any of
@@ -1528,8 +1528,8 @@ verified OUTCOME; it is never a cause.
 
 | clause | before | after (two identical runs) |
 | --- | --- | --- |
-| 1 | FAIL — 140,489 | FAIL — 140,489 (unchanged, correctly) |
-| 3 | ok — **"no declared cause carries a count, so there is nothing to rule"** | ok — **15 rulings cover 140,489 of 140,489** |
+| 1 | FAIL — 138,343 | FAIL — 138,343 (unchanged, correctly) |
+| 3 | ok — **"no declared cause carries a count, so there is nothing to rule"** | ok — **14 rulings cover 138,343 of 138,343** |
 | 6 | **ABSENT** | **ok — 14 of 14: 13 non-zero, 1 measured zero, 0 not-expressible** |
 
 Clause 1 still FAILS and this lane does not claim otherwise. Clauses 3 and 6 are the honesty clauses:
