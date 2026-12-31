@@ -1291,6 +1291,10 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
   // `impl Foo` blocks previously produced THREE symbols all id "Foo"; 2,852
   // duplicates across cargo+ripgrep). Reset per analyze() call.
   private usedIds = new Set<string>()
+  /** Per-function callable-binding set (RUST-W5-P-02): computed once per enclosing function and
+   *  reused by every shadowed bare call in it, instead of re-walking the function subtree twice
+   *  per call site. Flow-insensitive, same as the shadow rule itself. Reset in analyze(). */
+  private callableBindingCache = new Map<number, Set<string>>()
 
   /**
    * M59.A7 (#825): the 1-based line of a syntax node, or `undefined` when the
@@ -1407,6 +1411,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
     this.collectUseBindings(rootNode, ctx.useBindings, ctx.fnUseBindings)
     this.usedIds = new Set<string>()
+    this.callableBindingCache = new Map<number, Set<string>>()
 
     // R1 (rust review): order-independent resolution sets (CGD26 class):
     // file-visible VALUE names mapped to their owners ("" = file scope),
@@ -6507,6 +6512,61 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     void modulePath
   }
 
+  /** The CALLABLE VALUE bindings of one enclosing function (RUST-W5-P-02): parameters whose
+   *  written type is callable (`fn(..)`, `dyn`/`impl Fn`, an `Fn`-bounded generic), closure
+   *  parameters with a callable type, and `let` bindings initialized with a closure or a file
+   *  function. Cached per function startIndex for the analyze() run. */
+  private callableBindingsOf(ctx: RustContext, fn: Node): Set<string> {
+    const hit = this.callableBindingCache.get(fn.startIndex)
+    if (hit) return hit
+    const out = new Set<string>()
+    // parameters
+    const params = fn.childForFieldName("parameters")
+    if (params) {
+      for (let i = 0; i < params.namedChildCount; i++) {
+        const p = params.namedChild(i)
+        if (!p || p.type !== "parameter") continue
+        const pat = p.childForFieldName("pattern")
+        if (!pat) continue
+        const patId = pat.type === "identifier" ? pat : pat.type === "mut_pattern" ? (pat.namedChild(0) ?? null) : null
+        if (!patId) continue
+        const ty = p.childForFieldName("type")
+        const tyText = ty ? String(ty.text) : String(p.text)
+        let callable = isCallableTypeSpelling(tyText)
+        if (!callable && isIdentifierAscii(tyText.trim())) {
+          if (genericParamIsFnBounded(fn, tyText.trim())) callable = true
+        }
+        if (callable) out.add(String(patId.text))
+      }
+    }
+    // closures + let bindings + nested fn params, one DFS
+    const stack: Node[] = [fn]
+    while (stack.length > 0) {
+      const m = stack.pop()!
+      if (m.type === "closure_parameters" || (m.type === "parameters" && m !== params)) {
+        for (let i = 0; i < m.namedChildCount; i++) {
+          const cp = m.namedChild(i)
+          if (!cp) continue
+          const cpat = cp.childForFieldName("pattern") ?? (cp.type === "identifier" ? cp : cp.namedChild(0))
+          const cty = cp.childForFieldName("type")
+          const ct = cty ? String(cty.text) : String(cp.text ?? "")
+          if (cpat && cpat.type === "identifier" && isCallableTypeSpelling(ct)) out.add(String(cpat.text))
+          else if (cpat && cpat.type === "identifier" && isIdentifierAscii(ct.trim()) && genericParamIsFnBounded(fn, ct.trim())) out.add(String(cpat.text))
+        }
+      } else if (m.type === "let_declaration") {
+        const pat = m.childForFieldName("pattern")
+        if (pat && pat.type === "identifier") {
+          const init = m.namedChild(m.namedChildCount - 1)
+          if (init && init.type === "closure_expression") out.add(String(pat.text))
+          else if (init && init.type === "identifier" && ctx.valueOwners?.get(String(init.text))?.has("")) out.add(String(pat.text))
+        }
+      }
+      for (let i = m.namedChildCount - 1; i >= 0; i--) { const c = m.namedChild(i); if (c) stack.push(c) }
+    }
+    this.callableBindingCache.set(fn.startIndex, out)
+    return out
+  }
+
   // Extract function calls at any scope (not just inside function bodies)
   private handleCallExpression(
     node: Node,
@@ -6562,73 +6622,12 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         }
         let callableParam = false
         if (!initOfOwnBinding) {
-          // A CLOSURE parameter that holds a callable value (`|cb: &dyn Fn(..)| cb(x)`) is in
-          // `fnBindings` too; its written type says it is callable, so the call is through the
-          // binding. Search the closure parameters of the enclosing function for this name.
-          if (ownerFn) {
-            const cstack: Node[] = [ownerFn]
-            while (cstack.length > 0 && !callableParam) {
-              const m = cstack.pop()!
-              if (m.type === "closure_parameters") {
-                for (let i = 0; i < m.namedChildCount; i++) {
-                  const cp = m.namedChild(i)
-                  if (!cp) continue
-                  const cpat = cp.childForFieldName("pattern") ?? (cp.type === "identifier" ? cp : cp.namedChild(0))
-                  const cty = cp.childForFieldName("type")
-                  const ct = cty ? String(cty.text) : String(cp.text ?? "")
-                  if (cpat && cpat.type === "identifier" && cpat.text === name && isCallableTypeSpelling(ct)) callableParam = true
-                }
-              }
-              for (let i = m.namedChildCount - 1; i >= 0; i--) { const c = m.namedChild(i); if (c) cstack.push(c) }
-            }
-          }
-          const params = ownerFn?.childForFieldName("parameters")
-          if (!callableParam && params) {
-            for (let i = 0; i < params.namedChildCount; i++) {
-              const p = params.namedChild(i)
-              if (!p || p.type !== "parameter") continue
-              const pat = p.childForFieldName("pattern")
-              if (!pat) continue
-              // `mut replacement: impl FnMut(..)` parses the pattern as mut_pattern -> identifier.
-              const patId = pat.type === "identifier" ? pat : pat.type === "mut_pattern" ? (pat.namedChild(0) ?? null) : null
-              if (!patId || patId.text !== name) continue
-              const ty = p.childForFieldName("type")
-              const tyText = ty ? String(ty.text) : String(p.text)
-              if (isCallableTypeSpelling(tyText)) callableParam = true
-              // A generic type parameter bounded by Fn/FnMut (`fn f<F: FnMut(..)>(matched: F)`,
-              // `where F: FnMut(..)`) is a callable value too. Read the bound from the AST
-              // (type_parameters / where_predicate) — a text scan over the signature mis-reads the
-              // `,` inside a generic return type (`Result<(), Self::Error>`) as the end of the bound.
-              if (!callableParam && ownerFn && isIdentifierAscii(tyText.trim())) {
-                if (genericParamIsFnBounded(ownerFn, tyText.trim())) callableParam = true
-              }
-            }
-          }
-          // A `let f = |…|` closure or `let f = some_fn` binder is a callable value.
-          if (!callableParam) {
-            let fnNode2: Node | null = node.parent
-            while (fnNode2 && fnNode2.type !== "function_item") fnNode2 = fnNode2.parent
-            if (fnNode2) {
-              const st: Node[] = [fnNode2]
-              while (st.length > 0) {
-                const m = st.pop()!
-                if (m.type === "let_declaration") {
-                  const pat = m.childForFieldName("pattern")
-                  if (pat && pat.type === "identifier" && pat.text === name) {
-                    const init = m.namedChild(m.namedChildCount - 1)
-                    // RUST-W5-R-03 (wave 5): an arbitrary `let foo = a` (a Vec/u32/…) is NOT a
-                    // callable; only a closure, or an identifier that names a FILE FUNCTION
-                    // (`fn g` → `let f = g`), makes the binding a callable value. A field read
-                    // (`let f = s.cb`) is callable only when its written field type says so — not
-                    // derivable here, so it is refused rather than guessed.
-                    if (init && init.type === "closure_expression") callableParam = true
-                    else if (init && init.type === "identifier" && valueOwnersAtCall?.get(String(init.text))?.has("")) callableParam = true
-                  }
-                }
-                for (let i = m.namedChildCount - 1; i >= 0; i--) { const c = m.namedChild(i); if (c) st.push(c) }
-              }
-            }
-          }
+          // RUST-W5-P-02 (wave 5): the callable-binding set of the enclosing function is computed
+          // ONCE per function (callableBindingsOf) and reused here, instead of walking the function
+          // subtree twice for every shadowed bare call. Equivalent to the old per-call walks:
+          // a callable parameter (fn pointer, dyn/impl Fn, Fn-bounded generic), a closure
+          // parameter with a callable type, or a `let` initialized with a closure / file function.
+          callableParam = ownerFn ? this.callableBindingsOf(ctx, ownerFn).has(name) : false
           if (!callableParam) return
           shadowedValueCall = true
         } else {
