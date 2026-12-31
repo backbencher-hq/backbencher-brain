@@ -1467,7 +1467,7 @@ export function resolveImportBoundTargets(
           -- A Python module:item target ALSO has a dotted module prefix (requests.compat:Morsel),
           -- so a colon-bearing imports row is admitted regardless of its dots (PY-R6-01).
           AND (instr(r.target_external, '.') = 0
-               OR r.relationship_type IN ('extends','renders','calls','uses','instantiates','references')
+               OR r.relationship_type IN ('extends','renders','calls','uses','instantiates','references','decorates')
                OR (r.relationship_type = 'imports' AND instr(r.target_external, ':') > 0))
           AND r.relationship_type IN ('calls','uses','instantiates','references','extends','exports','renders','imports','decorates')`,
     ).all(projectId) as any[]
