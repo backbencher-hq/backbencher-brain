@@ -95,9 +95,13 @@ export function deriveRustContainsTruth(root: any): RustContainsEdge[] {
 
   // RUST-W4-S-01 (wave 4): the analyzer publishes the CANONICAL name for a raw identifier
   // (`fn r#async` -> `async`); the oracle must publish the same spelling or the pair reads MISSING.
+  const RUST_KW = new Set(["as","async","await","break","const","continue","crate","dyn","else","enum","extern","false","fn","for","if","impl","in","let","loop","match","mod","move","mut","pub","ref","return","self","Self","static","struct","super","trait","true","type","unsafe","use","where","while","try","abstract","become","box","do","final","macro","override","priv","typeof","unsized","virtual","yield"])
   const canon = (s: string): string => {
     const t = s.trim()
-    return t.startsWith("r#") && t !== "r#impl" ? t.slice(2) : t
+    if (!t.startsWith("r#") || t === "r#impl") return t
+    const tail = t.slice(2)
+    // RUST-W5-S-01: a raw identifier keeps `r#` when the tail is a keyword (r#type, r#async).
+    return RUST_KW.has(tail) && tail.length > 0 ? t : tail
   }
   const add = (from: string, target: string): void => {
     const o = canon(String(from ?? ""))

@@ -171,6 +171,15 @@ function genericParamIsFnBounded(node: Node, name: string): boolean {
   return false
 }
 
+/** The Rust KEYWORDS: a bare (non-raw) spelling is not a legal identifier. */
+const RUST_KEYWORD_SET = new Set([
+  "as", "async", "await", "break", "const", "continue", "crate", "dyn", "else", "enum", "extern",
+  "false", "fn", "for", "if", "impl", "in", "let", "loop", "match", "mod", "move", "mut", "pub",
+  "ref", "return", "self", "Self", "static", "struct", "super", "trait", "true", "type", "unsafe",
+  "use", "where", "while", "try", "abstract", "become", "box", "do", "final", "macro", "override",
+  "priv", "typeof", "unsized", "virtual", "yield",
+])
+
 function startsUpperAscii(s: string): boolean {
   if (s.length === 0) return false
   const c = s.charCodeAt(0)
@@ -3706,13 +3715,22 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
   }
 
-  /** The CANONICAL spelling of a raw identifier (`r#foo` -> `foo`). A raw identifier and its
-   *  plain spelling name the SAME item in Rust; the tree keeps the `r#` prefix, so a symbol
-   *  declared `fn r#foo()` and a call written `foo()` disagreed (RUST-W4-S-01). The prefix is
-   *  dropped for every name that crosses an edge/symbol boundary; the source spelling stays in
-   *  the node text. */
+  /** The CANONICAL spelling of a raw identifier. A raw identifier and a plain identifier are
+   *  the same item (`r#foo` and `foo`), so the `r#` prefix is dropped — EXCEPT when the tail is a
+   *  Rust KEYWORD (`r#type`, `r#async`, `r#struct`): the bare spelling is not a legal identifier
+   *  at all, and the name-surface gate (F14 R2) refuses a bare keyword segment, so `r#type` must
+   *  stay `r#type` on both the symbol and its targets (RUST-W5-S-01). */
   private canonicalIdent(name: string): string {
-    return name.startsWith("r#") ? name.slice(2) : name
+    if (!name.startsWith("r#")) return name
+    const tail = name.slice(2)
+    let i = 0
+    while (i < tail.length) {
+      const c = tail.charCodeAt(i)
+      const isWord = (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95
+      if (!isWord) break
+      i++
+    }
+    return RUST_KEYWORD_SET.has(tail.slice(0, i)) && i === tail.length ? name : tail
   }
 
   private extractIdentifier(node: Node, field: string): string | null {
