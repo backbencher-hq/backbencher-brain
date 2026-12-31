@@ -158,24 +158,53 @@ gate 66/66 (2 new checks).
 
 ## Final fresh-store measurement (after fixes)
 
-`BB_DATA_DIR=.ts-store-r5-after bb index element-plus --force` (worktree code with TS-C5-001/002/003/005/006).
-See below (filled when the run completes).
+A full `bb index /home/ishaq2321/bb_tests/repositories/element-plus --force` into a worktree-local
+`BB_DATA_DIR` (`.ts-store-r5-after`) with the worktree code (TS-C5-001/002/003/005/006) parsed all
+2,583 files. The full `--post`/derived phase of the CLI did not finish inside the session, so the
+bridge derived passes were run directly on that freshly parsed store (`scratch/xl5-derived.ts`):
+`pairStoredBridgeFacts` then `applyCrossLanguageEvidence`.
 
-## Gates after fixes (all green — see commit list)
+| metric | round-5 baseline | fresh store, after fixes |
+|---|---:|---:|
+| bridge facts | 3,270 | **2,955** |
+| message-contract facts | 315 | **0** (all 315 were Vue/TS component events — TS-C5-001) |
+| import-path facts | 2,951 | 2,951 |
+| http-contract facts | 4 | 4 |
+| bridge links | 458 | **911** |
+| import-path links by language | ts→vue 338, tsx→vue 112, ts→scss 5, vue→ts 2, ts→css 1 | **vue→ts 453**, ts→vue 338, tsx→vue 112, ts→scss 5, ts→css 1, ts→json 1, vue→json 1 |
+| cross-language rows (`is_cross_language=1`) | 968 | 1,455 (import-path 1,379 + include-chain 76) |
+| same-family flagged rows | 0 | 0 (tsx→vue 1, ts→vue 2, vue→ts 1,374 — all cross-family) |
+| rows with mechanism while flagged 0 | 32 | **0** (TS-C5-005) |
+| message links | 0 | 0 |
+
+Note: the 1,455 vs 968 cross-language-row delta reflects the TS-C5-002 link change plus the
+`--post` pass over a fresh parse (`runPostProcessing` resolves more import edges when the store is
+freshly built); the invariant checks (same-family 0, mechanism/flag agreement, no dangling links)
+hold. On the baseline store re-paired as-is (`scratch/xl5-truth-table.ts`), links move 458 → 911 and
+the 32 contradictory rows remain until the next evidence pass clears them.
+
+## Gates after fixes (all green on final HEAD, verified after the merge with main)
 
 | gate | baseline | after |
 |---|---|---|
-| verify-bridge-contract | 45/45 | 66/66 |
+| verify-bridge-contract | 45/45 | **75/75** |
 | verify-bridge-langs | 62/62 | 81/81 |
 | verify-bridge-schema | 104/0 | 106/0 |
 | verify-bridge-broker | 43/43 | 46/46 |
-| verify-graph-bridges | 18/18 | 21/18→21/21 |
+| verify-graph-bridges | 18/18 | 21/21 |
 | verify-bridge-flow | 46/46 | 47/47 |
 | verify-cli-bridges | 19 | 19 |
 | verify-rvb1-3-bridges | 11/11 | 11/11 |
 | verify-web-assoc | 28/28 | 28/28 |
+| verify-bridge-plane | 10/10 | 11/11 |
+| bridges fixture (default) | 12/12 | 12/12 |
 | routes fixture | 27/27 | 27/27 |
+| `bun run script/m14/run-fixtures.ts --lang typescript` | 150/0 | 150/0 (with concurrent analyzer edits stashed; those are another lane's files) |
 | `npx tsc --noEmit` | clean | clean |
+
+## Commits (on this branch, all with repo author metadata)
+
+`316e3105c` TS-C5-001 (emitter guard) · `e01147c7b` TS-C5-002 + TS-C5-003 (extension resolution + graph/impact target) · `e5b716312` TS-C5-003 refinement · `608e4d52f` TS-C5-005 (stale mechanism) · `5a8109ef8` TS-C5-006 (json/yaml targets) · `43ff1e79e` TS-C5-007 (gRPC gate) · `2687fa252`/`cd0738c16` round-5C audit record. (SHAs are the pre-merge branch SHAs; same commits are in current HEAD as `f97adb699`, `6fd64be47`, `fafef989e`, `7a5129323`, `530c88051`, `bc129ef3e`.)
 
 ## Open items
 
