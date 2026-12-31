@@ -1573,11 +1573,12 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
           const source = this.edgeSource(parent)
           if (!source) {
             this.noOwner(ctx, "uses:field_expression")
-          } else if (!ctx.emittedUses.has(`${source}::uses::${field.text}`)) {
-            ctx.emittedUses.add(`${source}::uses::${field.text}`)
+          } else if (!ctx.emittedUses.has(`${source}::uses::${this.canonicalIdent(field.text)}`)) {
+            const fieldName = this.canonicalIdent(field.text)
+            ctx.emittedUses.add(`${source}::uses::${fieldName}`)
             ctx.relationships.push({
               source,
-              target: field.text,
+              target: fieldName,
               type: ASTEngine.RelationshipType.Uses,
               confidence: 0.9,
               // M59.A7 (#825): the FIELD identifier's line, not the receiver's —
@@ -1972,9 +1973,10 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
                 if (!leaf.text || genericParams.has(leaf.text)) continue
                 if (leaf.text === "Self" || leaf.text === "self" || leaf.text === "crate" || leaf.text === "super") continue
                 if (!boundSource) { this.noOwner(ctx, "references"); continue }
+                const leafCanon = this.canonicalIdent(leaf.text)
                 ctx.relationships.push({
                   source: boundSource,
-                  target: leaf.text,
+                  target: leafCanon,
                   type: ASTEngine.RelationshipType.References,
                   ...(this.nodeLine(leaf) ? { line_number: this.nodeLine(leaf)! } : {}),
                   metadata: {
@@ -3711,12 +3713,12 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
 
   private extractIdentifier(node: Node, field: string): string | null {
     const child = node.childForFieldName(field)
-    if (child) return child.text
+    if (child) return this.canonicalIdent(child.text)
 
     for (let i = 0; i < node.namedChildCount; i++) {
       const c = node.namedChild(i)
       if (c && (c.type === "identifier" || c.type === "type_identifier" || c.type === "scoped_identifier")) {
-        return c.text
+        return this.canonicalIdent(c.text)
       }
     }
     return null
@@ -4107,7 +4109,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
   private implTypeSymbolName(typeNode: Node | null): string | null {
     const n = this.nominalTypeNode(typeNode)
     if (!n) return null
-    return this.stripGenerics(n.text) || null
+    return this.canonicalIdent(this.stripGenerics(n.text)) || null
   }
 
   /** The name `Self` resolves to inside the impl: the unwrapped type's LEAF
@@ -4116,7 +4118,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
   private implSelfTypeName(typeNode: Node | null): string | null {
     const n = this.nominalTypeNode(typeNode)
     if (!n) return null
-    return this.stripGenerics(n.text).split("::").filter(Boolean).pop() || null
+    return this.canonicalIdent(this.stripGenerics(n.text).split("::").filter(Boolean).pop() ?? "") || null
   }
 
   private createSymbol(
@@ -4585,13 +4587,13 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
   /** Leaf type name of a trait reference: `super::Repository<User>` → `Repository`. */
   private extractTraitName(node: Node): string {
     const nameField = node.childForFieldName("name") || node.namedChild(0)
-    if (nameField && nameField.type === "type_identifier") return nameField.text
+    if (nameField && nameField.type === "type_identifier") return this.canonicalIdent(nameField.text)
     if (nameField && nameField.type === "scoped_type_identifier") {
       const last = nameField.namedChild(nameField.namedChildCount - 1)
-      if (last && last.type === "type_identifier") return last.text
+      if (last && last.type === "type_identifier") return this.canonicalIdent(last.text)
     }
-    if (node.type === "type_identifier") return node.text
-    return this.stripGenerics(node.text).split("::").pop() || node.text
+    if (node.type === "type_identifier") return this.canonicalIdent(node.text)
+    return this.canonicalIdent(this.stripGenerics(node.text).split("::").pop() ?? "") || node.text
   }
 
   private handleMod(
@@ -6613,7 +6615,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       const fieldNode = functionNode.childForFieldName("field")
       const valueNode = functionNode.childForFieldName("value")
       if (fieldNode) {
-        target = fieldNode.text
+        target = this.canonicalIdent(fieldNode.text)
         qualified = valueNode ? `${valueNode.text}.${fieldNode.text}` : fieldNode.text
         calleeNameNode = fieldNode
       }
@@ -6621,7 +6623,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       // std::fs::read() or crate::foo::bar()
       const nameNode = functionNode.childForFieldName("name") || functionNode.namedChild(functionNode.namedChildCount - 1)
       if (nameNode) {
-        target = nameNode.text
+        target = this.canonicalIdent(nameNode.text)
         qualified = functionNode.text
         calleeNameNode = nameNode
       }
@@ -6643,7 +6645,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         } else if (baseNode.type === "scoped_identifier") {
           const nameNode = baseNode.childForFieldName("name") || baseNode.namedChild(baseNode.namedChildCount - 1)
           if (nameNode) {
-            target = nameNode.text
+            target = this.canonicalIdent(nameNode.text)
             qualified = baseNode.text
             calleeNameNode = nameNode
           }
