@@ -543,3 +543,41 @@ Work in worktree `js-wave4-2026-12-30` (branch `js-wave4-2026-12-30`, merged to 
 
 | JA-069 | P1 | core analyzer / external claims | a **host-global receiver whose member is NOT claimable** was left unclaimed AND un-withdrawn: `require.resolve('x')`, `process.argv.slice`, `Buffer.from` carry `bindReason: host-global-receiver`, but the claim pass (`memberChainClaim`) cites only HOST_GLOBALS roots (`document`/`window`/`console`), so the runtime-global receiver got no claim and no `javascriptUnresolvedReceiver` marker — the name pass bound the leaf. MEASURED: lodash `require.resolve(result)` (test/test.js:230) → project `resolve@test-fp.js:1007` via r2-bare-name (1 bound `host-global-receiver` row of 130). Fixed: the withdrawal marker is suppressed ONLY when `hostGlobalCitation(receiver)` is non-null (the member is claimable); a runtime-global receiver's row is WITHDRAWN with its named `host-global-receiver` reason, in both the calls and uses arms. New fixture `host-receiver-unclaimable-member` pins `document.addEventListener` (claimed) vs `process.argv.slice`/`Buffer.from` (withdrawn) | probes `.tmp-wave4/hgr2.mts`, `fix69.mts`; JS 119/0, vue 66/0, svelte 58/0, TS 150/0; binding gate 54/54; tsc 0 | FIXED (this commit) |
 | JA-070 | P2 | external claims | a **bare host-global constructor** (`new ReferenceError()`, `new EventTarget()`) was unclaimed because the host-global claim arm skipped `instantiates` outright (`label !== "instantiates"`), while the runtime arm did claim `new Buffer()` — 3 lodash `instantiates` rows for `ReferenceError` had neither claim nor reason. Fixed: a BARE constructor (no `calleeExpression`, not `javascriptUnresolvedReceiver`) is claimed `host-global-type`; a member-expression constructor stays unclaimed. `host-global-claims` fixture gains positive (`throwReference`) and negative (`makeMember`) controls | paired before/after on lodash 55 files: claims 1,186 -> 1,189 (+3 added, 0 removed); JS 119/0; tsc 0 | FIXED (7170923d8) |
+
+## Round 18 — JS wave 4: dotted targets, host receivers, host constructors (2026-12-31)
+
+Work in worktree `js-wave4-2026-12-30`; merged to main (main at `b2a347c68` after this round).
+
+**Closed this wave**
+
+- **JA-067 (FIXED bc08d1dc1, 908f05976, a32938935)** — a dotted target through an import-bound
+  receiver resolves through its module (surface, re-export chain, star redistribution), and
+  detaches with `bindingPolicy: refused-dotted-receiver-not-exported` when the module does not
+  publish the member; the later `resolveDottedTargets` pass skips that policy. Covers `extends ns.Base`,
+  `<Ns.Chart/>`, `@deco.member`, `mixes_in ns.mixMe`; default imports bind the default VALUE, not a
+  named export (B24) while static/object-literal default members resolve (B25). Binding gate
+  50 → 54 checks (B19–B25); new fixture `dotted-import-receiver`.
+- **JA-069 (FIXED f55fd18fc)** — a host-global receiver whose member is NOT claimable from the
+  closed vocabulary (`require.resolve`, `process.argv.slice`, `Buffer.from`) is now WITHDRAWN with
+  its named `host-global-receiver` reason instead of leaf-bound. Measured: lodash
+  `require.resolve` bound to the project's `resolve@test-fp.js` (1 of 130 `host-global-receiver`
+  rows bound). New fixture `host-receiver-unclaimable-member`.
+- **JA-070 (FIXED 7170923d8)** — a BARE host-global constructor (`new ReferenceError()`) is claimed
+  `host-global-type` (the host arm skipped `instantiates` whole); a member-expression constructor
+  stays unclaimed. `host-global-claims` fixture pins both.
+- **Round 17**: JA-067 landed; **JA-068** (builtin-owner-member uses arm) landed earlier in the wave.
+
+**Verification at this round (main `b2a347c68`)**
+
+- Full 50-lane suite all pass — JavaScript **119/0**, vue 66/0, svelte 58/0, TypeScript 150/0,
+  java 128/0.
+- `verify-js-binding-resolution` **54/54**; `tsc` 0; `verify-web-assoc` 28/28; bridge-contract
+  58/58; routes 27/27; bridge-plane 11/11.
+
+**Notes**
+
+- The `main` ref was briefly set to a branch tip without the python-r6 commits; restored by
+  merging `32ce5d386` back and re-pointing main at the merged tip (`7798c8126`), so no commit was
+  lost — verified by ancestry checks.
+- Remaining JS work: none OPEN in the ledger; the unresolved-class census (receiver-type-unknown,
+  terminal-local-binding, vendor helpers) is a measured classification.
