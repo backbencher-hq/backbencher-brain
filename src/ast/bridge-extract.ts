@@ -1817,6 +1817,23 @@ function javaAnnotations(decl: TSNode): JavaAnnotation[] {
           const valueNode = pk.length > 1 ? pk[pk.length - 1] : null
           // String values first (`value = "/api"`), else the raw value text — an enum
           // constant is not a string literal and `stringLiterals` returns [] for it.
+          // JAVA-W5-X-08/X-14 (2026-12-31): an ARRAY value (`method = {RequestMethod.GET,
+          // RequestMethod.POST}`) is ONE `element_value_array_initializer` node; the old code
+          // stored its WHOLE text as a single array entry, so `verbOf` saw one malformed string
+          // and only the first verb survived. Flatten the initializer's own children instead.
+          const arrChildren = valueNode && valueNode.type === "element_value_array_initializer"
+            ? childNodes(valueNode).filter((c) => c.type !== "}" && c.type !== "{")
+            : null
+          if (arrChildren !== null) {
+            const elems: string[] = []
+            for (const el of arrChildren) {
+              const lits = stringLiterals(el)
+              if (lits.length > 0) { elems.push(...lits); continue }
+              const t = String(el.text ?? "").trim()
+              if (t.length > 0) elems.push(t)
+            }
+            if (elems.length > 0) { args[key] = elems; continue }
+          }
           const vals = valueNode ? stringLiterals(valueNode) : stringLiterals(pair)
           if (vals.length > 0) { args[key] = vals; continue }
           if (valueNode) args[key] = [String(valueNode.text ?? "").trim()]
@@ -2037,65 +2054,81 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
         const handler = nameNode ? String(nameNode.text ?? "") : ""
         const mAnns = javaAnnotations(m)
         // Spring: @GetMapping/@PostMapping/... or @RequestMapping(method=...)
-        let method: string | null = null
-        let path: string | null = null
+        // JAVA-W5-X-08/X-14 (2026-12-31): an annotation value may be an ARRAY
+        // (`@GetMapping({"/a","/b"})`, `@RequestMapping(value={"/a","/b"}, method={GET,POST})`)
+        // and every literal/verb it lists is a real route; the old code read only the first
+        // (`literals[0]`, `args.method[0]`). And `@HttpExchange(method = HttpMethod.POST)`
+        // carried its VERB as an enum argument the old code ignored (it defaulted to GET) —
+        // the same wrong-verb defect JAVA-W4-X-05 fixed for @RequestMapping.
+        const httpVerbs = new Set(["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"])
+        const verbOf = (v: string): string | null => {
+          const s = String(v ?? "").trim()
+          if (s.length === 0) return null
+          const leaf = s.slice(s.lastIndexOf(".") + 1).toUpperCase()
+          return httpVerbs.has(leaf) ? leaf : null
+        }
+        let methods: string[] = []
+        let paths: string[] = []
         let isJaxRs = false
         for (const a of mAnns) {
-          // An interface method declaration may carry `@GetMapping("/x")` (Feign,
-          // Spring HTTP interfaces) or `@GetExchange("/x")`; `@RequestMapping(value=…,
-          // method=RequestMethod.POST)` must read the VERB it declares, not default to
-          // GET (JAVA-W4-X-05: a POST mapping was emitted as `GET /b`, pairing with a
-          // GET client that the server does not answer and never pairing with the POST
-          // one it does). `method` may be an array `{GET, POST}` — the first verb wins.
           if (a.name === "RequestMapping") {
-            const mp = a.args["value"]?.[0] ?? a.args["path"]?.[0] ?? a.literals[0]
-            if (mp) {
-              path = joinRoute(springPrefix, mp)
-              const vm = a.args["method"]?.[0] ?? ""
-              if (vm) {
-                const verb = vm.slice(vm.lastIndexOf(".") + 1).toUpperCase()
-                method = ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"].includes(verb) ? verb : "GET"
-              } else method = "GET"
+            const mps = a.args["value"] ?? a.args["path"] ?? (a.literals.length > 0 ? [a.literals[0]!] : [])
+            if (mps.length > 0) {
+              paths = mps.map((mp) => joinRoute(springPrefix, mp))
+              const vs = (a.args["method"] ?? []).map(verbOf).filter((v): v is string => v !== null)
+              methods = vs.length > 0 ? [...new Set(vs)] : ["GET"]
               break
             }
           }
-          if (a.name in PREFIX_MAPPING && a.literals.length > 0) {
-            method = PREFIX_MAPPING[a.name]!
-            path = joinRoute(springPrefix, a.literals[0]!)
-            break
+          if (a.name in PREFIX_MAPPING) {
+            const lits = a.args["value"] ?? a.args["path"] ?? a.literals
+            if (lits.length > 0) {
+              methods = [PREFIX_MAPPING[a.name]!]
+              paths = lits.map((p) => joinRoute(springPrefix, p))
+              break
+            }
           }
-          if (a.name in HTTP_EXCHANGE_METHODS && a.literals.length > 0) {
-            method = HTTP_EXCHANGE_METHODS[a.name]!
-            path = joinRoute(springPrefix, a.literals[0]!)
-            break
+          if (a.name in HTTP_EXCHANGE_METHODS) {
+            const lits = a.args["value"] ?? a.args["path"] ?? a.literals
+            if (lits.length > 0) {
+              methods = [HTTP_EXCHANGE_METHODS[a.name]!]
+              paths = lits.map((p) => joinRoute(springPrefix, p))
+              break
+            }
           }
           if (a.name === "HttpExchange") {
-            const ep = a.args["url"]?.[0] ?? a.args["value"]?.[0] ?? a.literals[0]
-            if (ep) { path = joinRoute(springPrefix, ep); method = "GET" }
+            const eps = a.args["url"] ?? a.args["value"] ?? (a.literals.length > 0 ? [a.literals[0]!] : [])
+            if (eps.length > 0) {
+              const vs = (a.args["method"] ?? []).map(verbOf).filter((v): v is string => v !== null)
+              methods = vs.length > 0 ? [...new Set(vs)] : ["GET"]
+              paths = eps.map((ep) => joinRoute(springPrefix, ep))
+            }
           }
         }
-        if (!path) {
+        if (paths.length === 0) {
           // JAX-RS: a verb annotation + optional method @Path
           for (const a of mAnns) {
-            if (a.name in JAXRS_VERBS) { method = JAXRS_VERBS[a.name]!; isJaxRs = true; break }
+            if (a.name in JAXRS_VERBS) { methods = [JAXRS_VERBS[a.name]!]; isJaxRs = true; break }
           }
-          if (method) {
-            let mp = ""
+          if (methods.length > 0) {
+            let mps: string[] = []
             for (const a of mAnns) {
-              if (a.name === "Path" && a.literals.length > 0) { mp = a.literals[0]!; break }
+              if (a.name === "Path" && a.literals.length > 0) { mps = a.literals; break }
             }
-            path = joinRoute(jaxrsPrefix, mp)
+            paths = (mps.length > 0 ? mps : [""]).map((mp) => joinRoute(jaxrsPrefix, mp))
           }
         }
-        if (method && path) {
+        for (const path of paths) for (const method of methods) {
+          {
           // JAVA-W4-X-04: a Feign/HttpExchange client composes its own `path` prefix with
           // the method's path. Java client interfaces never reach the legacy composer's
           // Spring prefix; the new plane has the prefix in `this` class's annotation. The
           // prefix applies only to the client classes (a Spring controller has no
           // `path` arg).
           const isClient = classAnns.some((a) => a.name === "FeignClient" || a.name === "HttpExchange")
-          if (isClient && feignPrefix) path = joinRoute(feignPrefix, path)
-          const norm = normalizeBridgeRoutePath(path)
+          let fullPath = path
+          if (isClient && feignPrefix) fullPath = joinRoute(feignPrefix, path)
+          const norm = normalizeBridgeRoutePath(fullPath)
           if (norm) {
             // JAVA-W3-X-005: a `@FeignClient` (or `@HttpExchange`) interface is an HTTP
             // CLIENT, not a server route. Emitting it as `defines` made it pair with a
@@ -2130,6 +2163,7 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
                 sourceLanguage: "java",
               })
             }
+          }
           }
         }
       }
