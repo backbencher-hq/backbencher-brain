@@ -270,11 +270,22 @@ const char *s = "std::system(\\"python3 scripts/report.py\\")";
     language: "csharp",
     file: "Sample.cs",
     positive: `using System.Diagnostics;
+using System.Runtime.InteropServices;
 public class A {
   void Run() { Process.Start("python3", "scripts/report.py"); }
+  [DllImport("native", EntryPoint = "c_hash")]
+  public static extern int Hash(int x);
+  [DllImport("native")]
+  public static extern int add_numbers(int a);
 }
 `,
-    expects: [{ mechanism: "subprocess", role: "spawns", name: "scripts/report.py" }],
+    expects: [
+      { mechanism: "subprocess", role: "spawns", name: "scripts/report.py" },
+      // RUST-W5-X-01: the ABI key is the EntryPoint, not the managed method name.
+      // (The fact's from/to names are the managed method and the library; the ABI name is the key.)
+      { mechanism: "ffi", role: "binds", contractKey: "c_hash" },
+      { mechanism: "ffi", role: "binds", contractKey: "add_numbers" },
+    ],
     negative: `using System.Diagnostics;
 // Process.Start("python3", "scripts/report.py");
 public class A { string s = "Process.Start(\\"python3\\", \\"scripts/report.py\\")"; }
@@ -300,7 +311,10 @@ async function main(): Promise<void> {
     // JAVA-W4: the same is true for Java — its extractor (`extractJavaFacts`) lives in the
     // shared module, so the gate must call `extractBridgeFacts` for java as well; routing
     // it through `extractBridgeFactsForLangs` (which has no Java arm) returned [].
-    const facts = language === "rust" || language === "java"
+    // C# also has shared-module extractors (extractCSharpDllImport + subprocess); the
+    // second-lane module has no C# DllImport arm, so route it through the same entry the
+    // engine calls (wave-5: the EntryPoint ABI-key gate case needs the shared extractor).
+    const facts = language === "rust" || language === "java" || language === "csharp"
       ? extractBridgeFacts({ language, filePath: file, content, tree: root })
       : extractBridgeFactsForLangs({ language, filePath: file, content, root })
     try { t.tree?.delete?.() } catch {}

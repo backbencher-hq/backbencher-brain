@@ -1574,8 +1574,26 @@ function extractCSharpDllImport(root: TSNode, filePath: string, out: BridgeFact[
       if (!txt.includes("DllImport") && !txt.includes("LibraryImport")) continue
       const lits = stringLiterals(attr)
       const library = lits[0] ?? ""
-      const name = String(methodName ?? "")
-      if (!name) continue
+      const methodNameText = String(methodName ?? "")
+      if (!methodNameText) continue
+      // RUST-W5-X-01 (wave 5): the ABI symbol a P/Invoke binds is its `EntryPoint`, not the
+      // managed method name. `[DllImport("native", EntryPoint="c_hash")] public static extern
+      // int Hash(..)` exports the C symbol `c_hash`; keying the fact on `Hash` meant a Rust
+      // `extern "C" { fn c_hash; }` (key `c_hash`) could never pair. Read the EntryPoint
+      // literal when present (it is the string after `EntryPoint =`), else the method name.
+      let abiName = methodNameText
+      const attrText = String(attr.text ?? "")
+      const epAt = attrText.indexOf("EntryPoint")
+      if (epAt >= 0) {
+        const eq = attrText.indexOf("=", epAt)
+        if (eq >= 0) {
+          const q1 = attrText.indexOf('"', eq)
+          const q2 = q1 >= 0 ? attrText.indexOf('"', q1 + 1) : -1
+          const ep = q1 >= 0 && q2 > q1 + 1 ? attrText.slice(q1 + 1, q2) : ""
+          if (ep.length > 0) abiName = ep
+        }
+      }
+      const name = methodNameText
       out.push({
         mechanism: "ffi",
         role: "binds",
@@ -1583,8 +1601,8 @@ function extractCSharpDllImport(root: TSNode, filePath: string, out: BridgeFact[
         certainty: "declared",
         from: { kind: "symbol", name, file: filePath, line: node.startPosition?.row + 1 },
         to: { kind: "external", name: library, file: filePath },
-        contractKey: name,
-        witness: `[DllImport(${JSON.stringify(library)})] on ${name}`,
+        contractKey: abiName,
+        witness: `[DllImport(${JSON.stringify(library)})] on ${name}${abiName !== name ? ` (EntryPoint ${JSON.stringify(abiName)})` : ""}`,
         line: node.startPosition?.row + 1,
         sourceLanguage: "csharp",
       })
