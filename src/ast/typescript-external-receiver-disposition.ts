@@ -1,4 +1,4 @@
-import { typescriptLibVocabulary } from "./typescript-lib-external-declaration"
+import { typescriptLibVocabulary, typescriptLibMemberSets } from "./typescript-lib-external-declaration"
 
 /**
  * TYPESCRIPT — AN UNBOUND CALL ON AN EXTERNALLY-TYPED RECEIVER, OR THROUGH A BARREL THAT
@@ -47,12 +47,15 @@ export interface TypeScriptExternalReceiverResult {
   libReceiver: number
   /** Withdrawn-unproven-receiver rows scanned for the lib-global arm. */
   libReceiverScanned: number
+  /** Rows declared external because the receiver is a parameter/local annotated with a lib type. */
+  libMemberReceiver: number
 }
 
 export const TS_EXTERNAL_RECEIVER_POLICY = "declared-external"
 export const TS_EXTERNAL_RECEIVER_REASON = "externally-typed-receiver"
 export const TS_EXTERNAL_BARREL_REASON = "barrel-reexports-external"
 export const TS_LIB_GLOBAL_RECEIVER_REASON = "lib-global-receiver"
+export const TS_LIB_MEMBER_RECEIVER_REASON = "lib-member-of-typed-receiver"
 
 type ImportFact = { declared: string; local: string; spec: string; external: boolean }
 
@@ -68,6 +71,7 @@ export function applyTypeScriptExternalReceiverDisposition(
     notDecidable: 0,
     libReceiver: 0,
     libReceiverScanned: 0,
+    libMemberReceiver: 0,
   }
 
   // The unmarked-gap candidates: TS-family rows, still unbound, with NOTHING that says why.
@@ -334,6 +338,108 @@ export function applyTypeScriptExternalReceiverDisposition(
   } catch {
     // A store without the lib files or the metadata column declines cleanly; the rows stay
     // withdrawn, which is the historical state.
+  }
+
+  // ── PROTOTYPE MEMBER OF A TYPED RECEIVER (TS-R-054) ───────────────────────────────────────
+  //
+  // The lib-global arm above covers `Math.max` / `document.createElement` — a member call on a
+  // lib GLOBAL. A TYPED PARAMETER/LOCAL (`components: Plugin[]`, `name: string`, `cls: string`)
+  // is equally language-known: `components.forEach` is `Array.prototype.forEach` and
+  // `name.startsWith` is `String.prototype.startsWith` — the receiver's TYPE is the compiler's
+  // own, so the member's declaration is in the lib, not the project. The type annotation is
+  // already stored on the enclosing symbol (`brain_symbol.parameters`: [{name, type}]), so the
+  // class is decidable without guessing.
+  //
+  // THE RULE:
+  //   1. currently `withdrawn-unproven-receiver`; TS-family; `calleeExpression` is exactly
+  //      `IDENT.member` (one hop, no chain, no bracket/literal receiver — those are separate
+  //      shapes and handled, if at all, by their own rule);
+  //   2. `IDENT` is a PARAMETER of the row's source symbol with a type that is a lib type:
+  //      `string` / `String`, any `X[]` / `Array<X>` / `ReadonlyArray<X>`, or a tuple `[A, B]`;
+  //   3. `member` is a METHOD of that lib interface (parsed from the shipped lib files —
+  //      Array / ReadonlyArray / String member sets, never a hand list);
+  //   4. the source file declares/imports `IDENT` only as the parameter (a same-name import in
+  //      the file does not matter: the parameter shadows it in scope, and the type is what the
+  //      parameter says).
+  // It writes the external claim + proof and clears the withdrawal policy. A member not in the
+  // interface's method set (e.g. a project-defined property of the element type) stays
+  // withdrawn: for `arr.map(cb)` the member is Array.prototype's; for `arr.customProp` it
+  // is not and the row is left alone.
+  try {
+    const sets = typescriptLibMemberSets()
+    if (sets) {
+      const typedRows = rawDb
+        .prepare(
+          `SELECT r.id AS id, r.target_external AS leaf, r.metadata AS metadata,
+                  ss.parameters AS params, sf.relative_path AS srcPath
+             FROM brain_relationship r
+             JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+             JOIN brain_file   sf ON sf.id = ss.file_id
+            WHERE r.project_id = ?
+              AND lower(COALESCE(sf.language, '')) IN ('typescript','tsx','mts','cts')
+              AND r.target_symbol_id IS NULL
+              AND r.relationship_type IN ('calls','uses','instantiates','references')
+              AND json_extract(r.metadata, '$.bindingPolicy') = 'withdrawn-unproven-receiver'`,
+        )
+        .all(projectId) as Array<{ id: string; leaf: string; metadata: string; params: string | null; srcPath: string }>
+      const declareTyped = rawDb.prepare(
+        `UPDATE brain_relationship
+            SET metadata = json_set(
+                  json_remove(COALESCE(metadata, '{}'), '$.reasonCode'),
+                  '$.isExternalTarget', 1,
+                  '$.externalReason', ?,
+                  '$.externalProof', ?,
+                  '$.bindingPolicy', ?,
+                  '$.externalDisposition', 'typescript-external-receiver-disposition')
+          WHERE id = ? AND project_id = ? AND target_symbol_id IS NULL
+            AND json_extract(COALESCE(metadata, '{}'), '$.bindingPolicy') = 'withdrawn-unproven-receiver'`,
+      )
+      for (const r of typedRows) {
+        let md: Record<string, any> = {}
+        try { md = JSON.parse(String(r.metadata ?? "{}")) ?? {} } catch { md = {} }
+        const rawCallee = String(md.calleeExpression ?? "").trim()
+        const firstLine = rawCallee.split("\n")[0]!.trim()
+        // Exactly `IDENT.member` on the first line and the whole expression (a chain or a
+        // bracket/literal receiver is a different shape — no receiver type is proven for it).
+        if (firstLine !== rawCallee) continue
+        const dot = rawCallee.indexOf(".")
+        if (dot <= 0) continue
+        const recv = rawCallee.slice(0, dot)
+        const member = rawCallee.slice(dot + 1)
+        let plain = recv.length > 0
+        for (let i = 0; i < recv.length; i++) {
+          const ch = recv.charCodeAt(i)
+          const ok =
+            (ch >= 97 && ch <= 122) || (ch >= 65 && ch <= 90) || (ch >= 48 && ch <= 57) || ch === 95 || ch === 36
+          if (!ok || (i === 0 && ch >= 48 && ch <= 57)) { plain = false; break }
+        }
+        if (!plain) continue
+        if (String(r.leaf ?? "") !== member) continue
+        let params: Array<{ name?: string; type?: string }> = []
+        try { params = JSON.parse(String(r.params ?? "[]")) ?? [] } catch { params = [] }
+        const p = params.find((x) => x?.name === recv)
+        if (!p || typeof p.type !== "string") continue
+        const ty = p.type.trim()
+        if (ty.length === 0) continue
+        const isString = ty === "string" || ty === "String"
+        const arrBracket = ty.endsWith("[]") && ty.length > 2 && !ty.slice(0, -2).includes(" ")
+        const arrGeneric = ty.startsWith("Array<") || ty.startsWith("ReadonlyArray<")
+        const tuple = ty.startsWith("[") && ty.endsWith("]")
+        const isArray = arrBracket || arrGeneric || tuple
+        if (!isString && !isArray) continue
+        const declaredBy = sets.byName.get(member)
+        if (!declaredBy) continue
+        const intf = isString
+          ? (declaredBy.has("String") ? "String" : null)
+          : (declaredBy.has("Array") ? "Array" : declaredBy.has("ReadonlyArray") ? "ReadonlyArray" : null)
+        if (!intf) continue
+        const proof = `the call's receiver '${recv}' is a ${intf === "String" ? "string" : "array"} parameter (${JSON.stringify(ty)}); '${member}' is a ${intf} prototype method declared by the TypeScript standard library, so no project declaration can be its target`
+        const res = declareTyped.run(TS_LIB_MEMBER_RECEIVER_REASON, proof, TS_EXTERNAL_RECEIVER_POLICY, String(r.id), projectId)
+        if (Number((res as any)?.changes ?? 0) > 0) out.libMemberReceiver++
+      }
+    }
+  } catch {
+    // A store without the lib files or the parameters column declines cleanly.
   }
   return out
 }

@@ -155,6 +155,140 @@ export function typescriptLibVocabulary(): { names: Map<string, string>; size: n
   return loadVocabulary()
 }
 
+/**
+ * RECEIVER TYPES -> THE LIB INTERFACE WHOSE MEMBER SET THEY CARRY.
+ *
+ * The lib-global arm only covers a member call on a lib GLOBAL (`Math.max`,
+ * `document.createElement`). A typed PARAMETER (`components: Plugin[]`, `name: string`,
+ * `value: string`) is equally language-known: `components.forEach` is `Array.prototype.forEach`
+ * and `name.startsWith` is `String.prototype.startsWith`, because the array/string element or
+ * text types are the compiler's own, not the project's. The receiver's type annotation is
+ * already stored on the enclosing symbol (`brain_symbol.parameters`), so the class is decidable
+ * WITHOUT guessing:
+ *
+ *   - `string` / `String` / `'a' | 'b'` string-literal unions  -> String members;
+ *   - `T[]` / `Array<T>` / `ReadonlyArray<T>` / tuple `[A, B]` -> Array members;
+ *   - a member name present in that interface's OWN method declarations (parsed from the
+ *     shipped lib files, never a hand list).
+ *
+ * This returns the receiver-kind -> member-name-set map for the interfaces that carry the
+ * common prototype methods. Unknown receiver types contribute nothing.
+ */
+export interface TypeScriptLibMemberSets {
+  /** member spelling -> the lib interfaces that declare it as a method */
+  byName: Map<string, Set<string>>
+  /** how many (interface, member) entries were read */
+  entries: number
+}
+
+/** The interface names whose prototype methods cover the typed receiver classes. */
+const LIB_MEMBER_INTERFACES = [
+  "Array", "ReadonlyArray", "String", "Number", "Boolean", "Date", "Map", "Set", "WeakMap",
+  "WeakSet", "Promise", "RegExp", "Function", "URL", "URLSearchParams", "Headers", "FormData",
+  "HTMLElement", "Element", "Node", "Event", "Document", "Window", "CSSStyleDeclaration",
+  "Blob", "File",
+] as const
+
+let memberSetsCache: TypeScriptLibMemberSets | null | undefined
+
+/** Parse the interface's own `name(...)` method declarations from its lib file (string ops,
+ *  no regex literal). Depth-tracked so nested object types do not leak names. */
+function interfaceMemberNames(text: string, intf: string): string[] {
+  const out: string[] = []
+  const marker = `interface ${intf}`
+  let from = 0
+  while (true) {
+    const at = text.indexOf(marker, from)
+    if (at < 0) break
+    const before = at === 0 ? "\n" : text[at - 1]!
+    const after = text[at + marker.length] ?? ""
+    if (before !== "\n" || (after !== " " && after !== "<" && after !== "{" && after !== "\n" && after !== "\r")) {
+      from = at + 1
+      continue
+    }
+    const open = text.indexOf("{", at)
+    if (open < 0) break
+    let depth = 0
+    let seg = ""
+    let i = open
+    for (; i < text.length; i++) {
+      const ch = text[i]!
+      if (ch === "{") { depth++; if (depth === 1) { seg = ""; continue } }
+      if (ch === "}") { depth--; if (depth === 0) break }
+      if (depth === 1) seg += ch
+    }
+    // Strip comments with string scans; then read identifier-followed-by-( at depth 0.
+    let body = ""
+    for (let k = 0; k < seg.length; k++) {
+      if (seg[k] === "/" && seg[k + 1] === "*") {
+        const close = seg.indexOf("*/", k + 2)
+        if (close < 0) break
+        body += " "
+        k = close + 1
+        continue
+      }
+      if (seg[k] === "/" && seg[k + 1] === "/") {
+        const nl = seg.indexOf("\n", k + 2)
+        if (nl < 0) break
+        k = nl
+        continue
+      }
+      body += seg[k]
+    }
+    let d2 = 0
+    let idx = 0
+    while (idx < body.length) {
+      const ch = body[idx]!
+      if (ch === "{") { d2++; idx++; continue }
+      if (ch === "}") { d2--; idx++; continue }
+      const isStart = (ch >= "a" && ch <= "z") || (ch >= "A" && ch <= "Z") || ch === "_" || ch === "$"
+      if (d2 === 0 && isStart) {
+        let j = idx
+        while (j < body.length) {
+          const cj = body[j]!
+          const ok = (cj >= "a" && cj <= "z") || (cj >= "A" && cj <= "Z") || (cj >= "0" && cj <= "9") || cj === "_" || cj === "$"
+          if (!ok) break
+          j++
+        }
+        const id = body.slice(idx, j)
+        if (body[j] === "(" || (body[j] === "?" && body[j + 1] === "(")) out.push(id)
+        idx = j
+        continue
+      }
+      idx++
+    }
+    from = at + 1
+  }
+  return out
+}
+
+/** member spelling -> the lib interfaces that declare it as a method, or null when no lib
+ *  could be read. Cached for the process (same access pattern as the lib vocabulary). */
+export function typescriptLibMemberSets(): TypeScriptLibMemberSets | null {
+  if (memberSetsCache !== undefined) return memberSetsCache
+  const byName = new Map<string, Set<string>>()
+  let entries = 0
+  let readAny = false
+  for (const lib of libClosure()) {
+    let text = ""
+    try {
+      text = readFileSync(new URL(`../../node_modules/typescript/lib/${lib}.d.ts`, import.meta.url), "utf8")
+    } catch {
+      continue
+    }
+    readAny = true
+    for (const intf of LIB_MEMBER_INTERFACES) {
+      for (const m of interfaceMemberNames(text, intf)) {
+        if (!byName.has(m)) byName.set(m, new Set())
+        const set = byName.get(m)!
+        if (!set.has(intf)) { set.add(intf); entries++ }
+      }
+    }
+  }
+  memberSetsCache = readAny ? { byName, entries } : null
+  return memberSetsCache
+}
+
 /** The `externalReason` value, so the class is greppable in the store. */
 export const TS_LIB_EXTERNAL_REASON = "typescript-stdlib-declaration"
 
