@@ -62,3 +62,17 @@ function localArray() {
   const Array = (n) => [n]
   return Array(3)
 }
+
+// POSITIVE CONTROL 4 (wave-4, 2026-12-31) — a BARE constructor whose name is a cited host global
+// is claimed (`new ReferenceError()` -> instantiates -> ReferenceError, host-global-type), the same
+// proof the same-site `uses` row already carries. The host arm used to skip `instantiates` whole,
+// so this row stayed unclaimed while `new Buffer()` (runtime arm) was claimed.
+function throwReference() {
+  throw new ReferenceError('x')
+}
+
+// NEGATIVE CONTROL 4 — a MEMBER-EXPRESSION constructor is NOT claimed: the emitted target is the
+// leaf, and the receiver ns may be a project module that exports a class of that name.
+function makeMember(ns) {
+  return new ns.ReferenceError('x')
+}

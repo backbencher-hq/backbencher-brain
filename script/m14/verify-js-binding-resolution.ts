@@ -417,6 +417,40 @@ fs.writeFileSync(path.join(projDir, "decorated.js"), [
   "",
 ].join("\n"))
 
+// ── JA-067 (2026-12-31, default-import semantics): a DEFAULT import binds the DEFAULT EXPORT
+// VALUE, not the module namespace. `import Utils from './lib/defnamed.js'; Utils.Base` is a
+// property read on the default value: with `export default class Utils{}` + `export class
+// Base{}` there is NO `Base` property, so the dotted target MUST detach (the namespace arm
+// once bound it to the NAMED export `lib/defnamed.js:Base` — ES-wrong). The default-value
+// member shapes that DO exist must still resolve: a class's static member (`static Base`)
+// and an object-literal default member (`export default { Base }`).
+fs.writeFileSync(path.join(projDir, "lib", "defnamed.js"), [
+  "export default class Utils { }",
+  "export class Base { hello() { return 1 } }",
+  "",
+].join("\n"))
+fs.writeFileSync(path.join(projDir, "lib", "defstatic.js"), [
+  "export default class Utils { static Base = class B { } }",
+  "",
+].join("\n"))
+// NOTE the shape: `export default { Base() {} }` (a method on the default object literal).
+// `export default { Base: class Base {} }` emits NO `Base` symbol at all — the analyzer records
+// only the inner class's method — so that shape cannot be asserted here; the member the store
+// can see is the object-literal METHOD.
+fs.writeFileSync(path.join(projDir, "lib", "defobj.js"), [
+  "export default { Base() { return 1 } }",
+  "",
+].join("\n"))
+fs.writeFileSync(path.join(projDir, "defdotted.js"), [
+  "import Utils from './lib/defnamed.js'",
+  "import St from './lib/defstatic.js'",
+  "import obj from './lib/defobj.js'",
+  "export class DefNamed extends Utils.Base {}",
+  "export class DefStatic extends St.Base {}",
+  "export class DefObj extends obj.Base {}",
+  "",
+].join("\n"))
+
 const { getProjectId } = await import(path.join(process.cwd(), "src/cli/index.ts"))
 const { indexProjectParallel } = await import(path.join(process.cwd(), "src/ast/parallel-indexer.ts"))
 const { BrainDatabase } = await import(path.join(process.cwd(), "src/brain/database.ts"))
@@ -470,8 +504,22 @@ for (const s of raw.prepare(
 check("B4. every export edge is consistent with its own file (local lands on local, re-export leaves)",
   exportRows
     .map((r: any) => {
-      const local = declaredByFile.get(String(r.src))?.has(String(r.tgt)) ?? false
       const landedInSource = String(r.file) === String(r.src)
+      // A `default` export is a LOCAL export published under the reserved name `default`: the
+      // declaration it lands on lives in its OWN file (`export default class Utils{}` ->
+      // `Utils`, `export default { Base(){} }` -> the object-literal member). It is never a
+      // re-export, so the `declaredByFile` name test (which cannot see the reserved spelling)
+      // must not classify it as one. An UNRESOLVED default export (no landed file — the
+      // anonymous default object literal names no symbol of its own) is simply unbound, not a
+      // cross-file claim; only a default export that landed in ANOTHER file breaks the rule.
+      // (JA-067 default-import gate arms B24/B25.)
+      const isDefault = String(r.tgt) === "default"
+      if (isDefault) {
+        return r.file !== null && r.file !== undefined && !landedInSource
+          ? `${r.src} -> ${r.tgt} @ ${r.file} (default export left its file)`
+          : null
+      }
+      const local = declaredByFile.get(String(r.src))?.has(String(r.tgt)) ?? false
       if (local) return landedInSource ? null : `${r.src} -> ${r.tgt} @ ${r.file} (local export left its file)`
       return landedInSource ? `${r.src} -> ${r.tgt} (re-export claims a local symbol)` : null
     })
@@ -566,6 +614,16 @@ check("B20. `extends nb.Base` through a STAR barrel lands on the module that dec
   check("B21. a dotted target the module does NOT publish is DETACHED (policy refused-dotted-receiver-not-exported)",
     [miss?.tid ?? null, miss?.bp ?? null], [null, "refused-dotted-receiver-not-exported"])
 }
+
+// B24/B25 (JA-067 default-import semantics): a default import binds the DEFAULT VALUE, not the
+// module namespace. `import Utils from './lib/defnamed.js'; Utils.Base` cannot reach the NAMED
+// export `Base` — it must detach, not bind the namesake; but a member ON the default value
+// (a class's static member, an object-literal default member) IS reachable and resolves.
+check("B24. a default import's dotted member cannot reach a NAMED export — detached, never bound to the namesake",
+  where(dottedRow("DefNamed", "Utils.Base")), [null, null])
+check("B25. a dotted member that IS on the default export value resolves (static member / object-literal default)",
+  [where(dottedRow("DefStatic", "St.Base")), where(dottedRow("DefObj", "obj.Base"))],
+  [["lib/defstatic.js", "Base"], ["lib/defobj.js", "Base"]])
 
 // B23: a DOTTED `mixes_in` target through an import-bound receiver resolves through the module
 // (a leaf-strategy result would have been `mixMe@decoy`).

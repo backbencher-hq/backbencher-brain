@@ -6798,7 +6798,24 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
         // A BASE, an `instanceof` type or a constructed class that is a cited host/runtime class
         // (`extends Error`, `x instanceof Date`, `new Buffer`). The name is the target itself, so
         // the bare proof applies.
-        if (!bound.has(target) && label !== "instantiates" ) {
+        //
+        // WAVE-4 (2026-12-31): the host-global arm used to skip `instantiates` outright
+        // (`label !== "instantiates"`), which made the RUNTIME arm claim `new Buffer()` while the
+        // HOST arm left `new ReferenceError()` / `new EventTarget()` unclaimed — even though
+        // `ReferenceError`/`EventTarget` are cited ECMA-262/WHATWG globals and their SAME-SITE `uses`
+        // row already carries `host-global-bare`. Measured on lodash: 3 `instantiates` rows for
+        // `ReferenceError` (test/test.js:178,326; vendor/underscore/test/objects.js:874) had no
+        // claim and no reason. The reason is `host-global-type` for both `references` and
+        // `instantiates`; `extends` keeps `host-global-base`.
+        //
+        // A MEMBER-EXPRESSION CONSTRUCTOR (`new ns.ReferenceError()`) MUST NOT be claimed here:
+        // the emitted target is the bare LEAF, and `ns` may be a project module that exports a
+        // class of that name — the receiver is the only evidence of WHICH ReferenceError is
+        // constructed, and the member-constructor shape already carries `calleeExpression` +
+        // `javascriptUnresolvedReceiver`. Only a BARE constructor (no `calleeExpression`) has the
+        // target itself as the name, so only that shape is eligible.
+        const bareConstructor = label !== "instantiates" || (md.calleeExpression === undefined && md.javascriptUnresolvedReceiver !== true)
+        if (!bound.has(target) && bareConstructor) {
           citation = hostGlobalCitation(target)
           if (citation !== null) reason = label === "extends" ? "host-global-base" : "host-global-type"
         }
