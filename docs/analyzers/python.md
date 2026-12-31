@@ -2284,6 +2284,23 @@ resolution becomes a CLAIM instead of a guess. Every class has a fixture row tha
 red, and every count in the D7 disposition table (`validation/m14/verification/PYTHON-DEPTH-D7.md`)
 comes from a printed command.
 
+### Round 6 (2026-12-30) — residual review
+
+- **`decorates` over a module-level value** (`@app.route`, `@register.simple_tag`) carries
+  `reasonCode: dispatch-on-receiver` (`PY-R6-A01`): the receiver is a runtime value, so the verdict
+  axis places the row on declared-dynamic instead of UNEXPLAINED (the 65 wagtail rows moved off the
+  defect axis; 0 incoming UNEXPLAINED at wave-6 head). An imported module root keeps the
+  import-evidence claim (no code), an in-file class root (`@Cls.deco`) is statically named and gets
+  no code.
+- **`__slots__` names publish per-site** (`PY-R6-A02`): a class that both annotates a field and lists
+  it in `__slots__` has two declaration sites (name + line), so the slot site is no longer
+  name-deduped away (20 sqlalchemy `contains` rows restored).
+- **Local alias propagation** (`PY-R6-A03`): `y = x` where `x` has a proven owner (annotation,
+  constructor, return annotation, etc.) gives `y` the same owner; refusals for rebinding and for a
+  source name that is not proven in the body.
+- **Oracle**: a nested call in a class-body comprehension argument list (`outer(inner(k))`) is now
+  derived by the oracle too (`PY-R6-A04`), so the differential's multiplicity agrees.
+
 ### Round 5 (2026-12-29) — more static receiver proofs
 
 - **Indexed containers** (`PY-R5-A01`): `d["k"].render()` where `d: dict[str, Widget]` takes the mapping

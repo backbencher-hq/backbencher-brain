@@ -3465,7 +3465,14 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         for (const sn of slotStrings) {
           const raw = pyStringLiteralContent(sn.text)
           if (raw === null || !isPyIdentifier(raw)) continue
-          if (ctx.symbols.some((sym) => sym.ownerName === ctx.currentClass && sym.name === raw)) continue
+          // PER SITE, NOT PER NAME (PY-R6-A02): a class that annotates `_mapped_by_synonym` in
+          // its body AND lists the same name in `__slots__` declares the member at TWO sites —
+          // the lane's class-member contract publishes per-site (by name AND line), and the
+          // oracle derives `contains` for the slot string too. The earlier name-dedupe
+          // suppressed the slot row and left 20 `contains` rows MISSING on sqlalchemy (measured
+          // 2026-12-30: `ColumnProperty -> _mapped_by_synonym @L141`, `_AttributeImpl -> class_
+          // @L935`, …). A slot name the class already has at the annotation line gets its own
+          // slot-site symbol as well, the same way a duplicated `x = 1` site would.
           ctx.symbols.push({
             name: raw,
             kind: ASTEngine.SymbolKind.Property,
@@ -7223,6 +7230,48 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         // pin down to a single declaration.
         if (e.count === 1 && e.owner !== undefined && e.evidence !== undefined) hints.set(name, { owner: e.owner, evidence: e.evidence })
       }
+      // ── LOCAL ALIAS PROPAGATION (PY-R6-A03) ─────────────────────────────────────────────────
+      // `y = x` where `x: Widget` (or any other proven hint in this body) makes `y` a Widget too:
+      // the RHS names the SAME object, so the receiver type is the source's. Only when the alias
+      // is bound ONCE in this body (a rebinding makes it a maybe), the RHS is a bare identifier
+      // PROVEN in this body (never a global/outer name — a different proof), and the target has no
+      // other evidence. A fixed point over the alias edges resolves chains (`b = a; a = x`).
+      {
+        const aliasEdges: Array<{ to: string; from: string }> = []
+        const walkAliases = (n: Node): void => {
+          if (n.type === "function_definition" || n.type === "lambda" || n.type === "class_definition") return
+          if (n.type === "assignment") {
+            const lhs = n.childForFieldName("left")
+            const rhs = n.childForFieldName("right")
+            if (lhs?.type === "identifier" && lhs.text && rhs?.type === "identifier" && rhs.text) {
+              aliasEdges.push({ to: lhs.text, from: rhs.text })
+            }
+          }
+          for (let i = 0; i < n.namedChildCount; i++) {
+            const c = n.namedChild(i)
+            if (c) walkAliases(c)
+          }
+        }
+        if (body) walkAliases(body)
+        const aliasCount = new Map<string, number>()
+        for (const e of aliasEdges) aliasCount.set(e.to, (aliasCount.get(e.to) ?? 0) + 1)
+        let changed = true
+        let guard = 0
+        while (changed && guard < 8) {
+          changed = false
+          guard++
+          for (const e of aliasEdges) {
+            if (aliasCount.get(e.to) !== 1) continue
+            if (hints.has(e.to)) continue
+            const src = seen.get(e.to)
+            if (!src || src.count !== 1) continue
+            const from = hints.get(e.from)
+            if (from === undefined) continue
+            hints.set(e.to, { owner: from.owner, evidence: from.evidence })
+            changed = true
+          }
+        }
+      }
 
       // ── INDEXED-RECEIVER TYPING (`d["k"].render()` / `xs[0].render()`) ───────────────────────
       // The subscript receiver's base name is annotated as a mapping or sequence; python's typing
@@ -8612,6 +8661,32 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
    * consumer can tell "this name is written on the `@` line" from "this name is the
    * declaration".
    */
+  /**
+   * PY-R6-A01 — the receiver classification for a DOTTED decorator target (`@app.route`,
+   * `@register.simple_tag`, `@MyClass.deco`), read from the written chain's root:
+   *   `self`/`cls`                                  -> dispatch-on-parameter
+   *   root bound by this file's import (importRoots) -> undefined (the route explains it:
+   *                                                    external-member-call / qualified-external)
+   *   anything else                                  -> dispatch-on-receiver (a module-level
+   *                                                    value; its type is not statically known)
+   * Bare decorators carry no reasoning (their target is the name itself and the import
+   * evidence claims them directly).
+   */
+  private decoratorReceiverReason(chain: string, ctx: PythonContext): "dispatch-on-parameter" | "dispatch-on-receiver" | undefined {
+    const root = dottedChainRoot(chain)
+    if (root === "" || root === chain) return undefined
+    if (root === "self" || root === "cls") return "dispatch-on-parameter"
+    // An IMPORTED module root is classified by the import-evidence claim (external-member-call
+    // / qualified-external) from the written route — leave it uncoded.
+    if (ctx.importRoots.has(root)) return undefined
+    // An IN-FILE class root (`@Cls.deco`) is statically named: the store's qualified/symbol
+    // route can bind it, so it is NOT a dynamic receiver and gets no code.
+    if (ctx.declaredTypes.has(root)) return undefined
+    // Everything else — a module-level VALUE (`register = template.Library()`, `app = Flask()`)
+    // whose type no static evidence in this file names — is the honest dispatch-on-receiver.
+    return "dispatch-on-receiver"
+  }
+
   private extractDecoratorReferences(rootNode: Node, ctx: PythonContext, phantoms: Set<string>): void {
     const walk = (n: Node): void => {
       if (n.type === "decorated_definition") {
@@ -8644,6 +8719,21 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
               // root `functools` bound by this file's import). For a bare name the target IS
               // the route and the claim's target-bound shape reads it directly.
               ...(target.chain ? { qualified: target.chain } : {}),
+              // PY-R6-A01 — THE RECEIVER'S PROVENANCE, as a reason code. A dotted decorator is a
+              // member of its root: `@app.route` / `@register.simple_tag` / `@MyClass.deco`.
+              // The SAME classification the call emitter gives a member call:
+              //   - `self.`/`cls.` root           -> dispatch-on-parameter (implicit receiver)
+              //   - root is an IMPORTED MODULE     -> NO code here (the import-evidence claim
+              //                                      classifies it `external-member-call` /
+              //                                      qualified-external from the written route)
+              //   - any other root (a module-level VALUE: `register = template.Library()`,
+              //     `app = Flask(...)`, a class attribute) -> dispatch-on-receiver: the member's
+              //     owner is a value whose type no static evidence names in this file.
+              // Without this code the instrument's verdict axis had no bucket for those rows and
+              // counted them UNEXPLAINED (65 rows of `@register.simple_tag`/`@inclusion_tag`,
+              // measured 2026-12-30); with it they land on the declared-dynamic axis, which is
+              // the honest one — the receiver is a runtime value, not a dangling name.
+              ...(target.chain ? { reasonCode: this.decoratorReceiverReason(target.chain, ctx) } : {}),
             }, this.nodeLine(target.node))
           }
         }

@@ -543,6 +543,57 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
     if (!row.sourceFileId) continue
     const target = row.target_external
     if (!target) continue
+    // ── PYTHON `module:item` IMPORT TARGET (R6, PY-R6-01) ──────────────────────────────────
+    //
+    // A Python `imports` row can carry the item half in `target_external` (`pkg:thing`,
+    // `requests.compat:urlparse`). The planner's bare-name precondition used to skip it, so the
+    // row stayed with whatever the i13-ranked name pass bound — a DECOY when the package's
+    // `__init__.py` re-exports the item from a submodule (measured on a fixture: `pkg:thing`
+    // bound to `decoy/other.py:thing` while the call row resolved correctly to `pkg/impl.py`).
+    //
+    // The item is followed from the MODULE the row names (`metadata.module`, else the target's
+    // prefix) — the same evidence the short-form Python import route uses: direct declaration in
+    // the module file, else the package `__init__.py` re-export chain (`pythonReexportChain`),
+    // else a star source. Unique evidence only: an ambiguous hop declines and never picks.
+    if (
+      row.type === "imports" &&
+      target.includes(":") &&
+      index.languageByFile?.get(row.sourceFileId) === "python"
+    ) {
+      const cut = target.lastIndexOf(":")
+      const item = target.slice(cut + 1)
+      const modRaw = typeof row.module === "string" && row.module.length > 0 ? row.module : target.slice(0, cut)
+      if (item && modRaw) {
+        const pyFiles = bindingCandidateFiles(index, row.sourceFileId, modRaw)
+        if (pyFiles && pyFiles.length === 1) {
+          const pyTarget = pyFiles[0]!
+          const pyHits = index.symbolsByFile.get(pyTarget)?.get(item) ?? []
+          const pyScope = pyHits.filter((id) => !index.memberSymbols?.has(id))
+          if (pyScope.length === 1) {
+            out.push({ id: row.id, symbolId: pyScope[0]!, fileId: pyTarget, via: "import-binding" })
+            seen.add(row.id)
+            continue
+          }
+          if (pyScope.length === 0) {
+            const chain = pythonReexportChain(index, pyTarget, item, new Set())
+            if (chain.length === 1) {
+              out.push({ id: row.id, symbolId: chain[0]!.symbolId, fileId: chain[0]!.fileId, via: "import-reexport" })
+              seen.add(row.id)
+              continue
+            }
+            if (!publishedByNamedClause(index, pyTarget, item) && (index.starsByFile.get(pyTarget)?.length ?? 0) > 0) {
+              const star = resolveThroughStarSources(index, pyTarget, item)
+              if (star.length === 1) {
+                out.push({ id: row.id, symbolId: star[0].symbolId, fileId: star[0].fileId, via: "import-star" })
+                seen.add(row.id)
+                continue
+              }
+            }
+          }
+        }
+      }
+      continue
+    }
     // Bare names only. A dotted target belongs to the qualified-name strategy and a
     // `module:item` target to `resolveImportTargets`.
     const leaf = target.replace(/:\d+$/, "")
@@ -1442,14 +1493,22 @@ export function resolveImportBoundTargets(
                END
         WHERE r.project_id = ?
           AND r.target_external IS NOT NULL
-          AND instr(r.target_external, ':') = 0
+          -- PYTHON module:item import targets (R6, PY-R6-01): an imports row whose target
+          -- is pkg:item carries the item half in target_external (pkg:thing), so the colon
+          -- exclusion kept it OUT of the planner - and the i13-ranked name pass then bound
+          -- it to a decoy when the package __init__ re-exports the item. Only imports rows are
+          -- admitted with a colon; every other kind keeps the bare-name precondition.
+          AND (instr(r.target_external, ':') = 0 OR r.relationship_type = 'imports')
           -- A DOTTED target is admitted for the member-reference types so the import-bound
           -- receiver route can resolve it (JA-067): "extends ns.Base" / JSX member tags were
           -- otherwise only ever leaf-bound by the name passes. The JS-side filter below keeps
           -- ONLY dotted rows whose first segment is an import binding of the row's own file,
           -- so every other lane's qualified path is unchanged.
+          -- A Python module:item target ALSO has a dotted module prefix (requests.compat:Morsel),
+          -- so a colon-bearing imports row is admitted regardless of its dots (PY-R6-01).
           AND (instr(r.target_external, '.') = 0
-               OR r.relationship_type IN ('extends','renders','calls','uses','instantiates','references','decorates','mixes_in'))
+               OR r.relationship_type IN ('extends','renders','calls','uses','instantiates','references','decorates','mixes_in')
+               OR (r.relationship_type = 'imports' AND instr(r.target_external, ':') > 0))
           AND r.relationship_type IN ('calls','uses','instantiates','references','extends','exports','renders','imports','decorates','mixes_in')`,
     ).all(projectId) as any[]
     // The SCOPE, applied to the rows this call may write. Everything the decision
