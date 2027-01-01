@@ -4569,6 +4569,72 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
     // and the pass repopulates it on re-analysis, so the Python rule ran with no
     // companion at all and every cross-file base stayed a guess.
     const overrideCompanion = ctx.overrideCompanion
+    // ── PY-R7-A01 — THE PROJECT-INDEX PROOF FOR CROSS-FILE BASES (PY-R-027) ──────────────────
+    //
+    // At the R6 head the `overrides` guess tier stood at 3,972 guesses on sqlalchemy (682
+    // verified, 3,972 at 0.5 `first-parent-guess`; ~2% historically confirmed). The tier exists
+    // because a base in another module was "unread". That was true for a per-file parse and is
+    // NOT true when the run carries a COMPLETE project index: `typeKinds`/`typeMembers`/
+    // `typeBases` (PYTHON_DECLARATION_SPEC has a base resolver, so the closure is
+    // inheritance-closed) were built from the same admitted files.
+    //
+    // Measured on sqlalchemy at the R7 head with the complete index: of the 3,972 guesses,
+    //   943 bases PROVABLY DECLARE the method   -> a verified 0.95 proof
+    // 1,829 bases PROVABLY DO NOT declare it    -> no edge (a base we have read cannot be
+    //                                               overridden; the same rule the in-file base
+    //                                               follows)
+    // 1,200 bases cannot be decided (not in the index, an ambiguous name, or an ancestor the
+    //       index cannot resolve)              -> the 0.5 guess stays, as the family contract
+    //                                               says it should where the question is open.
+    //
+    // FAIL-CLOSED: without a COMPLETE index (`complete === true`) and the four maps this is the
+    // no-op the fixture/differential arms see, byte-identical. A base name declared more than once
+    // in the project is AMBIGUOUS and treated as unknown (no proof in either direction); a base
+    // the index does not know as a class is unknown (external); an ancestor with unresolved
+    // bases makes the closure unknown. `object` is left to the OBJECT_MEMBERS rule below.
+    const pIndex = context?.projectIndex
+    const pIndexReady = pIndex?.complete === true &&
+      typeof pIndex.typeKinds?.get === "function" &&
+      typeof pIndex.typeMembers?.get === "function" &&
+      typeof pIndex.typeBases?.get === "function" &&
+      typeof pIndex.symbolCounts?.get === "function"
+    type IndexClosure = { members: Set<string>; unknown: number }
+    const indexClosureCache = new Map<string, IndexClosure>()
+    const indexClosure = (name: string, seen: Set<string>): IndexClosure => {
+      const cached = indexClosureCache.get(name)
+      if (cached) return cached
+      if (!pIndexReady || seen.has(name)) return { members: new Set(), unknown: seen.has(name) ? 0 : 1 }
+      seen.add(name)
+      // A name the project declares more than once identifies no single class -> unknown.
+      const count = pIndex.symbolCounts.get(name) ?? 0
+      if (count !== 1 || pIndex.typeKinds.get(name) === undefined) {
+        const r = { members: new Set<string>(), unknown: 1 }
+        indexClosureCache.set(name, r)
+        return r
+      }
+      const out = new Set<string>()
+      for (const m of pIndex.typeMembers.get(name) ?? []) out.add(m)
+      let unknown = 0
+      for (const b of pIndex.typeBases.get(name) ?? []) {
+        const c = indexClosure(b, new Set(seen))
+        for (const m of c.members) out.add(m)
+        unknown += c.unknown
+      }
+      const r = { members: out, unknown }
+      indexClosureCache.set(name, r)
+      return r
+    }
+    /** "declares" | "absent" | "unknown" for a cross-file base AND a member. Only a complete
+     *  index with a fully resolved, unambiguous closure may decide either way. */
+    const indexProof = (base: string, member: string): "declares" | "absent" | "unknown" => {
+      if (!pIndexReady) return "unknown"
+      // An in-file class of the same name is the in-file rule's business, never the index's.
+      if (declaredClasses.has(base)) return "unknown"
+      if (base === "object") return "unknown"
+      const c = indexClosure(base, new Set())
+      if (c.unknown > 0) return "unknown"
+      return c.members.has(member) ? "declares" : "absent"
+    }
     // (The companion tier is read inline where the MRO walk asks `declaring` — see the
     // `overrideCompanion?.get(b)?.has(s.name)` clause there and the `firstUnread` check below.
     // A second `baseDeclares` predicate used to sit here and was never called; deleted rather
@@ -4670,7 +4736,10 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
               bm.ownerClassKey === baseKey &&
               bm.kind === ASTEngine.SymbolKind.Method,
           ) ?? false
-          return inFile || !!overrideCompanion?.get(b)?.has(s.name)
+          if (inFile || !!overrideCompanion?.get(b)?.has(s.name)) return true
+          // PY-R7-A01: a COMPLETE project index that resolves the base's closure and finds the
+          // method declared proves the override as squarely as the in-file read does.
+          return indexProof(b, s.name) === "declares"
         })
         if (declaring) {
           // INCOMING_PY / M14 §4: 0.95 is below 1.0, so this edge owes a reason code
@@ -4771,9 +4840,17 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
         // OBJECT_MEMBERS for the measurement and for the two boundaries this refusal keeps:
         // a name object DOES declare still gets its 0.5 guess, and every other unreadable
         // base is untouched.
+        // PY-R7-A01: the guess candidate is the FIRST base this file never read, as the contract
+        // says. A base the project index RESOLVES and proves does NOT declare the method is one
+        // we HAVE read (through the index) and found lacking — so the guess is SUPPRESSED, not
+        // moved to the next unread base. Moving on would fabricate an edge against a base the
+        // source's MRO never pointed at; `companion-index/comp-child` pins exactly that
+        // (`Redirect(Mixin, SecondUnknown).__init__`: Mixin is resolved and lacks `__init__`, so
+        // there is NO edge, not a guess against SecondUnknown).
         const firstUnread = bases.find((b) => !declaredClasses.has(b))
         const objectGuessIsFalse = firstUnread === "object" && !OBJECT_MEMBERS.has(s.name)
-        if (firstUnread !== undefined && !overrideCompanion?.has(firstUnread) && !objectGuessIsFalse) {
+        const indexSaysAbsent = firstUnread !== undefined && indexProof(firstUnread, s.name) === "absent"
+        if (firstUnread !== undefined && !overrideCompanion?.has(firstUnread) && !objectGuessIsFalse && !indexSaysAbsent) {
           emittedOverride.add(overrideKey)
           this.pushRel(ctx, `${s.ownerName}.${s.name}`, s.name, ASTEngine.RelationshipType.Overrides, 0.5, { reasonCode: "first-parent-guess" }, s.range?.startLine)
         }
