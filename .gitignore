@@ -376,3 +376,10 @@ validation/m14/measurements/fsharp-residual-dump-*.ndjson
 
 # Round-4 measurement store (local; never tracked).
 .ts-store-r4/
+
+# Round-5 measurement stores (local; never tracked).
+.ts-store-r5/
+.ts-store-r5-after/
+.ts-store-r5b/
+.ts-store-r5c/
+.ts-store-r5a/
