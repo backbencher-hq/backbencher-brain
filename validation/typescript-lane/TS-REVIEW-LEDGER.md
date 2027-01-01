@@ -100,7 +100,7 @@ npx tsx script/verify/run.ts --tier pr
 
 ## Final state after review waves 1–12
 
-- 30 ledger rows: 27 FIXED, 2 WONTFIX (ruled, with reasons), 1 BLOCKED (TS-R-003 needs the store).
+- 30 ledger rows (at the round-3 pause): 27 FIXED, 2 WONTFIX (ruled, with reasons), 1 BLOCKED (TS-R-003, later recorded WONTFIX in round 5).
 - Fixes span the analyzer (`real-typescript-analyzer.ts`), store wiring/passes
   (`parallel-indexer.ts` full + bounded paths, `apply-guards.ts`, `super-self-binding-refusal.ts`,
   `typescript-namespace-owner-resolution.ts`, `typescript-i13-scoping-refusal.ts`), cross-language
@@ -131,7 +131,8 @@ npx tsx script/verify/run.ts --tier pr
   default import, i13 path-alias reachability, `#private` actor/member, overload group dedupe,
   destructured require bindings, class and object-literal accessor actor, and the FFI `.node`
   require-path arm). Goal round 1 closed TS-R-045 (commit 8d659c2de) and TS-R-041 (commit 83c15dbaf).
-  Only TS-R-003 remains, BLOCKED on the 5.8 GB `.tmp-ts-lane` store not present in this worktree.
+  Only TS-R-003 remained; round 5 recorded it WONTFIX (the 5.8 GB `.tmp-ts-lane` store is not
+  present; a synthetic tsconfig-paths project binds both alias calls).
 - Final fixture baseline: TypeScript 136 pass / 0 fail; all 50 language suites pass;
   `npx tsc --noEmit` clean; analyzer regex count 0. Evidence: round-2/A.md, round-2/B.md.
 
@@ -339,7 +340,8 @@ unexplained, 138 → 127 MISSING; element-plus 15 → 14 unexplained, 43 → 36 
 - TS-R-048/049/050/051 analyzer recall (ts-review-a in progress: type refs, local binding refs,
   `contains Owner->setup` for callback object literals, destructured props reads).
 - TS-R-060 (261 vue SFC default-export imports have no `exports` row) — analyzer-side.
-- TS-R-003 BLOCKED (needs a tsconfig-paths corpus; element-plus has 0 aliasRebind rows).
+- TS-R-003 — **WONTFIX (recorded, round 5)** (needs a tsconfig-paths corpus; element-plus has 0
+  aliasRebind rows; synthetic probe binds via `ts-path-alias-import`).
 - TS↔GraphQL in-store links (fixture gates cover; element-plus has no gql consumer);
   TS↔Java/Kotlin/Go/C#/Dart/Swift remains http-contract only; Go gRPC Invoke path vs proto
   Service.Rpc key not joined (low).
