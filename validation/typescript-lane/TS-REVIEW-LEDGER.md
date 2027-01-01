@@ -405,9 +405,15 @@ graph-bridges 21/21, flow 47/47, cli 19.
 
 ### Still open after round 5
 - `useNamespace` returned object-literal members (~200 rows) — analyzer-side (no member symbols
-  for a returned literal); `props.*` (91) — no per-prop types; interface member symbols missing
-  in store (`SelectProps.*`, `Table.emit`, `FormInstance.validate`, …) for the 110 residual
-  owner-without-provable-member rows.
+  for a returned literal); `props.*` (91) — no per-prop types.
+- **Residual 110 owner-without-provable-member rows — root cause found (round-5 close)**: the
+  production `SelectProps` is a type alias over a type query (`export type SelectProps =
+  ExtractPropTypes<typeof selectProps>`, select.ts:339) with NO materialized member symbols; the
+  `interface SelectProps { filterMethod?: any }` that carries a same-named member lives in
+  `__tests__/select.test.ts`. Declining to bind `props.filterMethod` to the test-file interface's
+  member is the CORRECT behaviour (the production type has no member row to bind to). A fix needs
+  type-alias-member materialization (the same family as `useNamespace`'s returned-literal shape)
+  — recorded, not a defect in the member proof.
 - TS-R-003 BLOCKED on a tsconfig-paths corpus (element-plus has no aliases; synthetic probe
   binds via `ts-path-alias-import`).
 - TS-R-060: `<script setup>` SFC default exports verified emitted; locale/lang default-export
