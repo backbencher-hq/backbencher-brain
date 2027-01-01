@@ -337,8 +337,11 @@ unexplained, 138 → 127 MISSING; element-plus 15 → 14 unexplained, 43 → 36 
 
 ### Still open after round 4
 
-- TS-R-048/049/050/051 analyzer recall (ts-review-a in progress: type refs, local binding refs,
-  `contains Owner->setup` for callback object literals, destructured props reads).
+- TS-R-048/049/050/051 — **resolved/ruled in round 4** (`round-4/A.md`): TS-A4-004 fixed
+  TS-R-048 (heritage bases are type mentions); TS-A4-003 fixed TS-R-050 (callback-bound object
+  literal keeps its `contains` row); TS-A4-002 fixed the duplicate `uses` row; TS-R-049/051 were
+  ruled ORACLE artifacts (`useKeydown->el$` and `setup->label/style`: the oracle's `declaredNames`
+  includes interface properties / destructured names that are not file declarations).
 - TS-R-060 (261 vue SFC default-export imports have no `exports` row) — analyzer-side.
 - TS-R-003 — **WONTFIX (recorded, round 5)** (needs a tsconfig-paths corpus; element-plus has 0
   aliasRebind rows; synthetic probe binds via `ts-path-alias-import`).
