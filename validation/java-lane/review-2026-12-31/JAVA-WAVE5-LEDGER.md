@@ -116,3 +116,53 @@ own package prefix, not claimed as external because the project ships classes in
   two gate arms (bridge-contract 60/60).
 - **W5-C-002** (core, in flight) — analyzer-side array routes (`real-java-analyzer.ts`): endpoint per
   route with the class-prefix cartesian product.
+
+
+## Wave-5 close (2026-12-31)
+
+Verification on the branch (all run after the last edit): `npx tsc --noEmit` exit 0 · Java fixtures
+**129/129** · bridge-contract 60/60 · bridge-langs 81/81 · bridge-broker 43/43 · bridge-schema 104
+checks 0 failed · graph-bridges 18/18 · bridge-flow 46/46 · resolution-fixes 48/48 · xl-admission
+10/10 · routes 27/27 · Java guards GREEN · store e2e PASS · regex policy PASS.
+
+### Fixes landed
+
+| ID | Sev | Area | Issue | Evidence | State |
+|---|---|---|---|---|---|
+| JAVA-W5-L-001 | P1 | gate / store external | the gate had no model of the STORE's `applyJavaExternalDeclaration` pass, so 41,639 dotted `import_declaration_mention` references + 5,861 dotted imports the store declares external read unresolved | wave-5 arm: unresolved 98,718 → 55,099, extOK 553,589 → 580,910; `store-external channel: 145,839 rows`; 2-file corpora + negative corpus | **FIXED** `58c8f70a4` (+ by-design refusal disclosure `96f433c44`) |
+| JAVA-W5-X-08/X-14 | P2 | bridge facts / routes | annotation ARRAY values read only the first literal (`@GetMapping({"/a","/b"})`, `@RequestMapping(value={…}, method={GET,POST})`); `@HttpExchange(method = HttpMethod.POST)` emitted GET | `r5-x08-x14-probe.ts`, `r5-x14-method-probe.ts`: before `/a` only and GET; after `/a` + `/b` and GET+POST; `@HttpExchange` verbs POST/PUT/DELETE/PATCH | **FIXED** `55a0ebf4f`; fixture `bridge-contract/api-java-array` + 2 gate arms `ff3c7e533` (60/60) |
+| JAVA-W5-C-002 | P2 | analyzer / routes | analyzer-side array-valued mapping routes: only the first route got an `api_endpoint` (and the named `value={…}` form leaked raw initializer text) | `java-probe.ts` on `array-mapping-routes.java`: 4 api_endpoint edges (`/api/a`, `/api/b`, `/api/c`, `/api/d`), POST kept | **FIXED** `5513c21dd`; fixture `java/array-mapping-routes` (suite 128 → 129) |
+
+### Reviewed / decided (not defects)
+
+- **JAVA-W5-C-007 `super`/`this` keyword calls (4,941)** — by design: the store classifies them
+  `refused-java-keyword-receiver`; the gate's unresolved agrees with the store's
+  `target_basis='unresolved'`. Disclosed now as `store by-design refusals: 7,221` (includes the
+  anonymous-class containers), not moved to a bucket.
+- **Wildcard-imported library owners (`import java.util.*` → `Map` / `List`, ~1,666 of 3,240 owner
+  rows in a 300-file sample)** — NOT claimed: a wildcard import does not prove WHICH declaration the
+  simple name means (two wildcards can both declare it), so there is no evidence to verify a claim
+  against without a JDK type table. Recorded as a design decision, not a gap.
+- **Remaining unresolved references/imports (12,571 / 3,191)** — the top are the dbeaver project's
+  OWN package names (`org.jkiss.dbeaver.DBException`, `org.jkiss.dbeaver.model`) — the store's
+  `isJavaProjectDeclared` refuses to claim them external because the project ships classes into
+  those exact packages (correct), and the declaration `DBException` is not in the corpus tree.
+- **X-11 (JVM dotted imports new-plane fact)** — not implemented this wave: the new-plane
+  `import-path` fact is a FILE→FILE pairing, and the target file for `import com.acme.Service`
+  needs the source-root package rule (which the legacy evidence pass already owns and certifies);
+  adding it needs the extractor to resolve a package path to a path, which the shared extractor does
+  not hold (it sees one file at a time). Design note, no edge lost (legacy certifies the rows).
+- **X-13 (schema-contract ↔ http-contract implementer join)** — `pairBridgeFacts` already joins a
+  schema route `defines` with an `http-contract` `requests` fact (TS-C4-007). A schema route ↔ a
+  Java route `defines` (implementer join) is NOT implemented: the contract's pairing table has
+  defines×requests only; adding defines×defines needs a contract decision (would also pair two
+  independent servers on one path). Design question, recorded.
+
+### Teammates
+
+- `java-deep-core`: committed the analyzer array-route work (`5513c21dd`); its later rounds failed
+  with provider errors (`FREEPI_ADS_REQUIRED`, 502), no ROUND5-CORE.md written — this ledger carries
+  the findings.
+- `java-deep-xlang`: failed with provider errors after probing X-08/X-14/X-11/X-13
+  (`probes/r5-*.ts`); the lead took over its fixes (X-08/X-14 above) and recorded X-11/X-13 as
+  design items.
