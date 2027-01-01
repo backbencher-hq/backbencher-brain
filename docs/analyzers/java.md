@@ -1610,4 +1610,12 @@ name means, so there is no evidence to verify a claim against without a JDK type
 unresolved references/imports are dbeaver's own package names, correctly refused as external
 because the project ships classes into those packages.
 
+**Cross-language.** A JVM dotted import (`import com.acme.util.Helper`) now emits new-plane
+`import-path` facts via the source-root package rule (its own root, or a sibling language root —
+`src/main/kotlin` importing `src/main/java`); the pairing census keeps the candidate that exists,
+same-language roots and wildcard/static imports are skipped (`X-11`). An OpenAPI schema route
+`defines` now also pairs the `http-contract` `defines` of the server route that implements it
+(cross-family, same route predicate; the link stays `schema-contract`) — an OpenAPI spec joins the
+Java Spring controller that serves it (`X-13`).
+
 Wave-5 ledger: `validation/java-lane/review-2026-12-31/JAVA-WAVE5-LEDGER.md`.
