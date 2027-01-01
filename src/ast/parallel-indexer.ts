@@ -14287,7 +14287,7 @@ export async function runPostProcessing(
       // own marker would have SILENTLY DISARMED that 45-row java rebind - it would find nothing and
       // report `bound: 0` with no error anywhere. Both sides now import OVERRIDE_SELF_EDGE_POLICY.
       try {
-        const ose = applyOverrideSelfEdgeRefusal(rawDb as any, projectId, ["kotlin", "scala", "java"])
+        const ose = applyOverrideSelfEdgeRefusal(rawDb as any, projectId, ["kotlin", "scala", "java", "python"])
         if (ose.withdrawn > 0) {
           _log.log(`        override self-edge: withdrew ${ose.withdrawn} of ${ose.scanned} (impossible: a method cannot override itself)`)
         }
