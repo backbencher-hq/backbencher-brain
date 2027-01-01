@@ -21817,6 +21817,7 @@ export function deriveRustBareUses(root: any): { label: string; from: string; ta
             outer.parent.childForFieldName?.("path")?.startIndex === outer.startIndex
           ) outer = outer.parent
           if (outer !== p) skip = true
+          else if (outer.parent && outer.parent.type === "scoped_type_identifier") skip = true
           else {
             // The path's leaf is the CALLEE of a call (`E::io(e)`): the calls branch owns it, and
             // the analyzer publishes no `uses` beside it (review 2026-12-26).
