@@ -169,3 +169,14 @@ checks 0 failed · graph-bridges 18/18 · bridge-flow 46/46 · resolution-fixes 
 - `java-deep-xlang`: failed with provider errors after probing X-08/X-14/X-11/X-13
   (`probes/r5-*.ts`); the lead took over its fixes (X-08/X-14 above) and recorded X-11/X-13 as
   design items.
+
+
+### Wave-5 after-arm (measured from `97d4712bb`, clean tree)
+
+`.tmp-java-w5/arm-after.txt` — the resolution table is **identical** to the wave-5 baseline
+(`edges 1,539,312 · resolved 702,030 · ambiguous 130,616 · unresolved 55,099 · extOK 580,910 ·
+bindOK 70,657`), as expected: the gate-side model landed BEFORE the baseline arm was taken, and the
+wave-5 post-baseline fixes (array routes/verbs, X-11 JVM import-path facts, X-13 schema↔http
+implementer join) move `api_endpoint` edges and the bridge plane, not the resolution buckets. The
+wave-5 delta over wave-4 is the 43,619-row unresolved reduction (98,718 → 55,099, extOK
+553,589 → 580,910, bindOK 54,359 → 70,657).
