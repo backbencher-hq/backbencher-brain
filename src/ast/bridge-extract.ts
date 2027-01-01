@@ -3562,7 +3562,14 @@ function extractImportFacts(root: TSNode, filePath: string, lang: string, out: B
         if (ok && p + root.length > rootLen) { rootAt = p; rootLen = p + root.length }
       }
     }
-    const rootPrefix = rootAt >= 0 ? segs.slice(0, rootAt + rootLen).join("/") : ""
+    let rootPrefix = rootAt >= 0 ? segs.slice(0, rootAt + rootLen).join("/") : ""
+    // JAVA-W5-X-19: a layout with no recognised JVM root but a `src` directory
+    // (`src/com/acme/...`) is the evidence pass's `src/` fallback layout — read its imports
+    // too, so the candidate loop below can resolve them.
+    if (rootPrefix === "") {
+      const srcAt = segs.lastIndexOf("src")
+      if (srcAt >= 0) rootPrefix = segs.slice(0, srcAt + 1).join("/")
+    }
     if (rootPrefix !== "") {
       const collect = (text: string, line: number): void => {
         // strip trailing `;`, a wildcard `*` (a package, not a type) and an alias `as X`.
@@ -3811,7 +3818,15 @@ function extractImportFacts(root: TSNode, filePath: string, lang: string, out: B
         if (ok && p + root.length > rootLen) { rootAt = p; rootLen = p + root.length }
       }
     }
-    const rootPrefix = rootAt >= 0 ? segs.slice(0, rootAt + rootLen).join("/") : ""
+    let rootPrefix = rootAt >= 0 ? segs.slice(0, rootAt + rootLen).join("/") : ""
+    // JAVA-W5-X-19: a layout with no recognised JVM root but a `src` directory
+    // (`src/com/acme/...`) is the evidence pass's `src/` fallback layout. Use the path
+    // up to and including `src` as the shared root so both planes resolve it the same.
+    let sharedRoot = false
+    if (rootPrefix === "") {
+      const srcAt = segs.lastIndexOf("src")
+      if (srcAt >= 0) { rootPrefix = segs.slice(0, srcAt + 1).join("/"); sharedRoot = true }
+    }
     if (rootPrefix !== "") {
       // A JVM import's class may live under a SIBLING language root (`src/main/kotlin` importing
       // `src/main/java`); each candidate root names its OWN language extension, and the SOURCE
@@ -3825,15 +3840,54 @@ function extractImportFacts(root: TSNode, filePath: string, lang: string, out: B
         ? rootParts.slice(0, -1).join("/")
         : ""
       const candidates: Array<{ root: string; ext: string }> = []
-      if (ROOT_LANG_EXT[lastSeg] !== undefined) {
-        // the source's own root and its sibling language roots (skipping the source's own language)
+      const addRoot = (root: string, ext: string): void => {
+        if (root === "" || ext === "") return
+        if (!candidates.some((c) => c.root === root && c.ext === ext)) candidates.push({ root, ext })
+      }
+      if (sharedRoot) {
+        // shared root (`src/com/acme/...`): every language shares the same directory tree
         for (const [langDir, ext] of Object.entries(ROOT_LANG_EXT)) {
-          if (langDir === srcLangDir[lang] ) continue
-          if (parentPrefix !== "") candidates.push({ root: `${parentPrefix}/${langDir}`, ext })
+          if (langDir === srcLangDir[lang]) continue
+          addRoot(rootPrefix, ext)
+        }
+      } else if (ROOT_LANG_EXT[lastSeg] !== undefined) {
+        // the source's own root and its sibling language roots (skipping the source's own language)
+        const siblingBase = parentPrefix !== "" ? `${parentPrefix}/` : ""
+        for (const [langDir, ext] of Object.entries(ROOT_LANG_EXT)) {
+          if (langDir === srcLangDir[lang]) continue
+          addRoot(`${siblingBase}${langDir}`, ext)
+        }
+        // JAVA-W5-X-19: a TEST source root imports MAIN classes — Gradle/Maven put main
+        // on the test classpath. `src/test/kotlin/com/acme/MainTest.kt` importing
+        // `com.acme.Service` (declared in `src/main/java`) is the ordinary JUnit shape;
+        // the old candidate list only searched sibling TEST roots, so such an import
+        // resolved to nothing and the link was lost. Add the matching main roots.
+        if (rootParts.includes("test") || rootParts.includes("integrationTest") || rootParts.includes("it")) {
+          const mainParts = rootParts.slice()
+          for (let i = mainParts.length - 1; i >= 0; i--) {
+            if (mainParts[i] === "test" || mainParts[i] === "integrationTest" || mainParts[i] === "it") { mainParts[i] = "main"; break }
+          }
+          const mainBase = mainParts.slice(0, -1).join("/")
+          for (const [langDir, ext] of Object.entries(ROOT_LANG_EXT)) {
+            addRoot(`${mainBase !== "" ? mainBase + "/" : ""}${langDir}`, ext)
+          }
         }
       } else {
-        candidates.push({ root: rootPrefix, ext: ROOT_LANG_EXT[srcLangDir[lang]!] ?? "java" })
+        // JAVA-W5-X-19: a shared root (`src/com/acme/...`, no language directory) is a
+        // real JVM layout (the evidence pass's `jvmPackageOfDir` strips `src/`), and a
+        // flat `<lang>/com/acme` root with a single path segment. The old `else` branch
+        // emitted ONLY the source language's own extension, so `src/com/acme/Use.kt`
+        // importing `com.acme.Helper` (java) emitted no cross-language candidate at all.
+        for (const [langDir, ext] of Object.entries(ROOT_LANG_EXT)) {
+          if (langDir === srcLangDir[lang]) continue
+          addRoot(rootPrefix, ext)
+        }
       }
+      // JAVA-W5-X-19: `rootPrefix` may end in a language dir (`java` when the file is
+      // `src/main/java/...` — handled above) or be a flat `src`/`java` root. The
+      // evidence pass's package rule (`jvmPackageOfDir`) is the arbiter; these candidate
+      // paths are its spelling. `rootPrefix` for a matched root is the source root,
+      // and for the shared/`src` layout it is that layout's directory prefix.
       for (const { spec, line } of jvmImportSpecs) {
         const rel = spec.split(".").join("/")
         for (const { root, ext } of candidates) {
