@@ -493,6 +493,16 @@ export function pairBridgeFacts(
   facts: ReadonlyArray<{ id: string; fact: BridgeFact; language: string | null }>,
   opts: { knownFiles?: ReadonlySet<string> } = {},
 ): BridgePairing[] {
+  // ORDER-INDEPENDENT BY CONSTRUCTION (verified-bridge-flow gate, 2027-01-01).
+  // A `binds` group pairs symmetric facts as unordered pairs and then dedupes by
+  // (key, define language, request language) — both steps read the INPUT order,
+  // and the stored-fact SELECT has no ORDER BY, so a re-run (`--post`) that
+  // returned the same rows in another order produced a different link set
+  // (measured: 2 links + M:N after `--force`, 1 link + 1:1 after `--post` for
+  // the same three `addon` facts). Sorting by the stable fact id makes the
+  // pairing a pure function of the fact SET.
+  const ordered = [...facts].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  facts = ordered
   const knownFiles = opts.knownFiles
   /** The census paths a self-pair fact's target may name, in RESOLUTION ORDER.
    *  TS-C4-006 required the target to exist in the project; TS-C5-002 adds the
