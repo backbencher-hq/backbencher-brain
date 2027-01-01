@@ -18,9 +18,9 @@ truthful, verify with fixtures/differential/gate/XL gates, merge to main only wh
 
 | ID | Sev | Area | Status | Note |
 |---|---|---|---|---|
-| RUST-W4-X-09 | Low | cross-language | OPEN | cardinality `pairCount` is per-bucket (mechanism+key)… verify current main state |
-| RUST-W4-X-10 | Low | docs | OPEN | rust.md `build.rs` note stale (compile_protos covered); tonic attribute/client requirements not documented |
-| RUST-W4-X-11 | Info | gates | OPEN | XL gates have no tonic cases (X-01/02/03 ungated) |
+| RUST-W4-X-09 | Low | cross-language | FIXED in wave 5 (9fa219d8d) — cardinality per contract key | see RUST-W5-X-09 below |
+| RUST-W4-X-10 | Low | docs | FIXED in wave 5 (bdf90a26f) | build.rs + tonic requirements documented |
+| RUST-W4-X-11 | Info | gates | FIXED in wave 5 (f1a2bca30, cc464face) | tonic cases in verify-bridge-langs + schema; paired link in verify-bridge-contract |
 | RUST-W3-X-05 | Medium | cross-language | PARTIAL | bare `x.rs` generated names and `include!(env!("OUT_DIR"))` remain |
 | RUST-W4-P-01 | P2 | performance | OPEN (lane-external) | caching node.parent per tree (~2.4–4× measured) |
 | RUST-E-06/E-13 | P2/P3 | performance | PARTIAL | TreeCursor rewrite + pass fusion not done |
@@ -55,7 +55,7 @@ truthful, verify with fixtures/differential/gate/XL gates, merge to main only wh
 | RUST-W5-P-01 | P2 | performance | node.parent/type caching via node.id is a measured ~2.4x win WITHOUT patching Node.prototype (prepass 15.3 ms/file, net 18-48%) | PASS-W5-C-PERF.md | OPEN (lane-wide refactor) | needs a per-analyzer accessor wired into the read sites (not done; large change) |
 | RUST-W5-P-03/P-04 | P3 | performance | hasAncestor 0% cache-hit; TreeCursor is slower (0.87x) than namedChild loop | PASS-W5-C-PERF.md | RULED | drop TreeCursor from E-06; parent map is the lever |
 | RUST-W5-D-01 | P2 | docs | three current totals in three files (declaration 325,596, rust.md 325,533, RUST-STATE 327,761) | PASS-W5-C-PERF.md | FIXED (043560db5, 6b2cbcf06) | declaration + rust.md now the wave-5 arm (324,246 / 138,366); RUST-STATE note still older (open low) |
-| RUST-W5-R-05 | P2 | uses | associated const / qualified leaf reads (S::K) not emitted while unit-variant leaves are | PASS-W5-B-REL.md | OPEN (semantics question) | docs vs code gap; needs a ruling |
+| RUST-W5-R-05 | P2 | uses | associated const / qualified leaf reads (`S::K`) not emitted while unit-variant leaves (`E::A`) are | PASS-W5-B-REL.md | WONTFIX (ruled) | the code's rule is documented: unit-variant leaves read (valueOwners includes enum variants), associated items are not values in valueOwners (`inImpl`), so `S::K`/`m::MK` stay out; docs already describe variant leaf reads (rust.md:523). Narrowing costs a receiver-type proof the one-file analyzer does not have; the docs and code agree. |
 
 ## Review passes
 
