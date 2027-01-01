@@ -2109,10 +2109,10 @@ export function deriveJaxRsRoutesInText(text: string): Array<{ path: string; han
 
 export function deriveSpringRoutesInText(text: string): Array<{ path: string; handlerName: string | null }> {
   const out: Array<{ path: string; handlerName: string | null }> = []
-  const mapRe = /@(RequestMapping|GetMapping|PostMapping|PutMapping|DeleteMapping|PatchMapping)\s*\(([^)]*)\)/g
+  const mapRe = /@(RequestMapping|GetMapping|PostMapping|PutMapping|DeleteMapping|PatchMapping|GetExchange|PostExchange|PutExchange|DeleteExchange|PatchExchange|HttpExchange)\s*\(([^)]*)\)/g
   // Class declarations in file order, with their @RequestMapping prefix and brace span.
-  const classDeclRe = /(@RequestMapping\s*\([^)]*\)\s*)?(?:@[A-Za-z_][\w.]*(?:\([^)]*\))?\s*)*(?:public\s+|protected\s+|private\s+|abstract\s+|final\s+|static\s+)*(?:class|interface|enum|record)\s+([A-Za-z_]\w*)[^{]*\{/g
-  const classes: Array<{ start: number; end: number; prefix: string }> = []
+  const classDeclRe = /(@(?:RequestMapping|HttpExchange)\s*\([^)]*\)\s*)?(?:@[A-Za-z_][\w.]*(?:\([^)]*\))?\s*)*(?:public\s+|protected\s+|private\s+|abstract\s+|final\s+|static\s+)*(?:class|interface|enum|record)\s+([A-Za-z_]\w*)[^{]*\{/g
+  const classes: Array<{ start: number; end: number; prefix: string; isClient: boolean }> = []
   let cd: RegExpExecArray | null
   while ((cd = classDeclRe.exec(text))) {
     const braceIndex = cd.index + cd[0].length - 1
@@ -2124,15 +2124,40 @@ export function deriveSpringRoutesInText(text: string): Array<{ path: string; ha
       else if (ch === "}") depth--
       i++
     }
-    const cm = /@RequestMapping\s*\(([^)]*)\)/.exec(cd[0])
-    const cl = cm ? /["']([^"'\n]{1,160})["']/.exec(cm[1] ?? "") : null
-    classes.push({ start: braceIndex, end: i, prefix: cl ? cl[1]!.replace(/\/$/, "") : "" })
+    const cm = /@(?:RequestMapping|HttpExchange)\s*\(([^)]*)\)/.exec(cd[0])
+    // JAVA-W5-X-18: an array prefix `@RequestMapping({"/api","/v2"})` lists every mount
+    // point; the old single-literal read kept only the first. An `@HttpExchange(url = "/api")`
+    // class annotation is the HTTP-interface prefix (Spring 6 aliases `value` to `url`).
+    const cms = cm ? (cm[1] ?? "").match(/["']([^"'\n]{1,160})["']/g) ?? [] : []
+    // Join with "\u0000" so one class may carry several prefixes; `classPrefixes` splits.
+    const prefixes = cms.map((l) => l.replace(/^["']|["']$/g, "").replace(/\/$/, "")).join("\u0000")
+    // JAVA-W5-X-16: a `@FeignClient` / `@HttpExchange` INTERFACE is an HTTP CLIENT, not a
+    // server route definition — its method annotations issue requests. Treating them as
+    // definitions paired a client with a browser fetch as client↔client (measured: probe
+    // r5-legacy-java-probe). The new plane emits them as `requests`; the legacy composer
+    // must not claim them as definitions.
+    const isClient = /@(?:FeignClient|HttpExchange)\b/.test(cd[0])
+    classes.push({ start: braceIndex, end: i, prefix: prefixes, isClient })
   }
   let m: RegExpExecArray | null
   while ((m = mapRe.exec(text))) {
     const body = m[2] ?? ""
-    const lit = /["']([^"'\n]{1,160})["']/.exec(body)
-    if (!lit) continue
+    // JAVA-W5-X-17: the route PATH is the argument that carries it — positional or named
+    // `value`/`path`/`url`. A named NON-path argument (`produces = "application/json"`) is
+    // not a route; the old code read the first string literal of the annotation and emitted
+    // `/application/json` for `@GetMapping(produces = "application/json")`.
+    const argText = (key: string): string => {
+      // named `key = "…"` or `key = {"…", …}`; `[^)]*` already bounds the body
+      const k = new RegExp(`\\b${key}\\s*=\\s*(\\{[^}]*\\}|["'][^"'\\n]{1,160}["']|${key === "value" ? "\\{[^}]*\\}" : ""})`)
+      const km = k.exec(body)
+      return km ? km[1] ?? "" : ""
+    }
+    const litsOf = (frag: string): string[] => (frag.match(/["']([^"'\\n]{1,160})["']/g) ?? []).map((x) => x.replace(/^["']|["']$/g, ""))
+    const posArg = body.replace(/\b(?:value|path|url|method|produces|consumes|params|headers)\s*=\s*(?:\{[^}]*\}|["'][^"'\\n]*["']|[A-Za-z_][\w.]*)/g, "").trim()
+    const named = [...litsOf(argText("value")), ...litsOf(argText("path")), ...litsOf(argText("url"))]
+    const pos = posArg.startsWith("{") || posArg.startsWith('"') || posArg.startsWith("'") ? litsOf(posArg) : []
+    const paths = named.length > 0 ? [...new Set(named)] : [...new Set(pos)]
+    if (paths.length === 0) continue
     const kind = m[1]!
     // The annotation is followed by the declaration it decorates. `class`/`interface`/etc.
     // before the next brace or semicolon means CLASS-LEVEL; otherwise it decorates a method.
@@ -2149,26 +2174,37 @@ export function deriveSpringRoutesInText(text: string): Array<{ path: string; ha
     // The enclosing class-level prefix: the deepest class whose brace span contains the match.
     let prefix = ""
     let bestStart = -1
+    let enclosingIsClient = false
     for (const c of classes) {
       if (m.index > c.start && m.index < c.end && c.start >= bestStart) {
         bestStart = c.start
         prefix = c.prefix
+        enclosingIsClient = c.isClient
       }
     }
-    let path = lit[1]!
-    // JAVA-R2-X-004: a mapping that spells its path without a leading slash
-    // (`@GetMapping("health")` under `@RequestMapping("/api")`) is a real Spring
-    // route. Composing it without a separator produced `/apihealth`, and the
-    // leading-slash `normalizeRoutePath` then refused the bare `health` — so the
-    // composed route was missed by BOTH readers. Insert the separator here; a
-    // method-only mapping with no class prefix is still rooted at `/`.
-    if (prefix) {
-      if (!path.startsWith("/")) path = "/" + path
-      path = prefix + path
-    } else if (!path.startsWith("/")) {
-      path = "/" + path
+    // JAVA-W5-X-16: a client interface's method mapping is a REQUEST, not a route the
+    // server serves — the legacy definition pass must not emit it as a definition.
+    if (enclosingIsClient) continue
+    // JAVA-W5-X-18: compose each method path against EVERY class prefix (cartesian).
+    const classPrefixes = prefix === "" ? [""] : prefix.split("\u0000")
+    for (const cp of classPrefixes) {
+      for (const rawPath of paths) {
+        let path = rawPath
+        // JAVA-R2-X-004: a mapping that spells its path without a leading slash
+        // (`@GetMapping("health")` under `@RequestMapping("/api")`) is a real Spring
+        // route. Composing it without a separator produced `/apihealth`, and the
+        // leading-slash `normalizeRoutePath` then refused the bare `health` — so the
+        // composed route was missed by BOTH readers. Insert the separator here; a
+        // method-only mapping with no class prefix is still rooted at `/`.
+        if (cp) {
+          if (!path.startsWith("/")) path = "/" + path
+          path = cp + path
+        } else if (!path.startsWith("/")) {
+          path = "/" + path
+        }
+        out.push({ path, handlerName })
+      }
     }
-    out.push({ path, handlerName })
   }
   return out
 }

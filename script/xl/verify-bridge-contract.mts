@@ -300,6 +300,42 @@ async function main(): Promise<void> {
   const jvmWild = await jvmImportFacts("src/main/java/com/acme/W.java", "java",
     "package com.acme;\nimport com.acme.util.*;\nimport static com.acme.U.help;\nclass W {}\n")
   check("a wildcard import emits NO import-path fact", jvmWild.length === 0, JSON.stringify(jvmWild))
+  // JAVA-W5-X-19: a test source root imports MAIN classes (Gradle/Maven put main on the
+  // test classpath), and a shared `src/com/acme` root is a real JVM layout.
+  const jvmTest = await jvmImportFacts("src/test/kotlin/com/acme/MainTest.kt", "kotlin",
+    "package com.acme\nimport com.acme.Service\nclass MainTest {}\n")
+  check("a test-root Kotlin import emits a main-root candidate for the class it names",
+    jvmTest.includes("src/main/java/com/acme/Service.java"), JSON.stringify(jvmTest))
+  const jvmShared = await jvmImportFacts("src/com/acme/Use.kt", "kotlin",
+    "package com.acme\nimport com.acme.Helper\nfun use() {}\n")
+  check("a shared src/com/acme root import emits a cross-language candidate",
+    jvmShared.includes("src/com/acme/Helper.java"), JSON.stringify(jvmShared))
+  // JAVA-W5-X-15: `.scala`/`.groovy` targets must infer their language so a self-pair
+  // import-path fact to a Scala/Groovy file LINKS (inferLanguageFromFile had no entry and
+  // the target resolved to "" — every such link was silently dropped).
+  {
+    const { pairBridgeFacts } = await import(join(ROOT, "src/ast/bridge-contract.ts"))
+    const scalaLink = pairBridgeFacts([{
+      id: "kl", language: "kotlin",
+      fact: {
+        mechanism: "import-path", role: "imports", evidenceKind: "import-row", certainty: "declared",
+        from: { kind: "file", name: "src/main/kotlin/com/acme/Main.kt", file: "src/main/kotlin/com/acme/Main.kt" },
+        to: { kind: "file", name: "src/main/scala/com/acme/Helper.scala", file: "src/main/scala/com/acme/Helper.scala" },
+      },
+    }] as any)
+    check("an import-path fact to a Scala target links (target language inferred)",
+      scalaLink.length === 1 && scalaLink[0]!.requestLanguage === "scala", JSON.stringify(scalaLink))
+    const groovyLink = pairBridgeFacts([{
+      id: "kg", language: "java",
+      fact: {
+        mechanism: "import-path", role: "imports", evidenceKind: "import-row", certainty: "declared",
+        from: { kind: "file", name: "src/main/java/com/acme/Main.java", file: "src/main/java/com/acme/Main.java" },
+        to: { kind: "file", name: "src/main/groovy/com/acme/Helper.groovy", file: "src/main/groovy/com/acme/Helper.groovy" },
+      },
+    }] as any)
+    check("an import-path fact to a Groovy target links (target language inferred)",
+      groovyLink.length === 1 && groovyLink[0]!.requestLanguage === "groovy", JSON.stringify(groovyLink))
+  }
 
   const absMulti = await pyImportFacts("from pkg import a, b\n")
   check("from pkg import a, b emits the module pkg.py and NOT pkg/a.py (members are not provably submodules)",
