@@ -1545,6 +1545,10 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
   /** file -> specifier -> local names bound, from the run's own IMPORT edges. The evidence the
    *  imported-binding claim is verified against (charter §18.10). */
   const importEvidence = new Map<string, Map<string, Map<string, Set<string>>>>()
+  /** JAVA-W6-D-001: repo -> file -> packages the file type-imports ON DEMAND (`import java.util.*`)
+   *  — the evidence a `wildcardOwner` claim is verified against. Built from the run's OWN
+   *  `imports` edges (`isWildcard: true`), never from the claim. */
+  const wildcardImportEvidence = new Map<string, Map<string, Set<string>>>()
   /** WHERE each declaration lives — see `classifyIntent`. Filled by `countKey` in both key spaces. */
   const declPos = new Map<string, { file: string; line: number }[]>()
 
@@ -1876,6 +1880,19 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
         // names this map does not hold.
         const bareTargetName =
           tgtItem.length === 0 && tgt !== "*" && tgt.length > 0 && !tgt.includes(":") && /^[A-Za-z_$][\w$]*$/.test(tgt)
+        // JAVA-W6-D-001: a WILDCARD import records its PACKAGE (the edge target) as a wildcard
+        // package of the file — `import java.util.*` -> `java.util`. This is the file-scoped
+        // evidence a `wildcardOwner` claim (receiver type from a type-import-on-demand) is
+        // verified against; a plain-text `isWildcard: true` on the metadata is the analyzer's
+        // own parse, and the presence of the imports edge is the run's.
+        if (relMdEarly?.isWildcard === true && tgt.length > 0 && tgt !== "*") {
+          const repoW = repoOf(f)
+          let byFileW = wildcardImportEvidence.get(repoW)
+          if (!byFileW) wildcardImportEvidence.set(repoW, (byFileW = new Map()))
+          let setW = byFileW.get(f)
+          if (!setW) byFileW.set(f, (setW = new Set()))
+          setW.add(tgt.replace(/\.\*$/, ""))
+        }
         if (names || aliasName || (tgtItem.length > 0 && tgtItem !== "*") || bareTargetName) {
           const repo = repoOf(f)
           let byFile = importEvidence.get(repo)
@@ -1942,6 +1959,10 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
     for (const [repo, byFile] of importEvidence) {
       const base = projectFacts.get(repo)
       if (base) projectFacts.set(repo, { ...base, importsByFile: byFile })
+    }
+    for (const [repo, byFile] of wildcardImportEvidence) {
+      const base = projectFacts.get(repo)
+      if (base) projectFacts.set(repo, { ...base, wildcardImportsByFile: byFile })
     }
   }
   // OWNER-MEMBER EVIDENCE (ownerMemberAbsent claim): built from the SAME symbols the owner channel
@@ -3200,6 +3221,29 @@ function selfTest(): { ok: boolean; failures: string[] } {
     if (projectAh.outcome !== "resolved") {
       failures.push(`control (importedFrom channel): a row whose imported qualified name the project declares did not resolve (${projectAh.outcome})`)
     }
+  }
+
+  // THE WILDCARD-OWNER CLAIM (JAVA-W6-D-001): a receiver type from a type-import-on-demand
+  // (`import java.util.*` -> `Map`) is verified against the file's own wildcard imports; a claim
+  // whose package the file does not wildcard-import is REFUTED; with no import evidence it is
+  // UNVERIFIED (never quietly accepted).
+  {
+    const routed = externalClaimOf({ metadata: { wildcardOwner: { owner: "Map", packages: ["java.util"] } } })
+    if (routed?.kind !== "wildcardOwner") failures.push("control: `wildcardOwner` did not route to its claim kind")
+    const wFacts: ProjectFacts = {
+      packages: new Set(),
+      files: new Set(["src/main/java/demo/A.java"]),
+      sdkLib: false,
+      wildcardImportsByFile: new Map([["src/main/java/demo/A.java", new Set(["java.util"])]]),
+    }
+    const wDecl = new Map<string, number>()
+    const wKinds = new Map<string, Set<string>>()
+    const ok = classifyEdge(wDecl, wKinds, "add", { kind: "wildcardOwner", owner: "Map", packages: ["java.util"] }, wFacts, undefined, undefined, undefined, "src/main/java/demo/A.java")
+    if (ok.outcome !== "bindingVerified") failures.push(`control (wildcardOwner): a verified wildcard-owner claim read ${ok.outcome}, expected bindingVerified`)
+    const badPkg = classifyEdge(wDecl, wKinds, "add", { kind: "wildcardOwner", owner: "Map", packages: ["java.awt"] }, wFacts, undefined, undefined, undefined, "src/main/java/demo/A.java")
+    if (badPkg.outcome !== "bindingRefuted") failures.push(`control (wildcardOwner): a claim whose package the file does not wildcard-import read ${badPkg.outcome}, expected bindingRefuted`)
+    const noFacts = classifyEdge(wDecl, wKinds, "add", { kind: "wildcardOwner", owner: "Map", packages: ["java.util"] })
+    if (noFacts.outcome !== "bindingUnverified") failures.push(`control (wildcardOwner): a claim with no import evidence read ${noFacts.outcome}, expected bindingUnverified`)
   }
 
   if (externalClaimOf({ metadata: { isExternalBase: true } })?.kind !== "owner") {
