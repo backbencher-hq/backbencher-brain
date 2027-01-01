@@ -4289,8 +4289,22 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                     // reason and is left for the external-claim path, which is where a decided row
                     // belongs. Nothing is bound that was not bound before — this only stops a proven
                     // row from being withdrawn as unproven.
+                    // ── A HOST RECEIVER IS ONLY "DECIDED" WHEN ITS MEMBER IS CLAIMABLE ───────────
+                    //
+                    // The marker is suppressed so the claim pass can claim the row — but the claim
+                    // pass (`memberChainClaim`) cites only a receiver root in HOST_GLOBALS
+                    // (`document`, `window`, `console`, …). A receiver that is a RUNTIME global
+                    // (`require`, `process`, `Buffer`, …) has NO citation for its member: the row
+                    // got neither a claim nor the withdrawal marker, so the name model bound the
+                    // leaf. MEASURED on lodash: `result = require.resolve(result)` (test/test.js:230)
+                    // bound to the project's `resolve` function (test-fp.js:1007) by r2-bare-name,
+                    // while the claim pass has no rule to claim `require.resolve` (the runtime
+                    // list's header states its members are deliberately NOT claimed). The honest
+                    // state for such a row is WITHDRAWN with its named reason, not a guessed
+                    // binding. (wave-4, 2026-12-31)
+                    const hostClaimable = hostName !== "" && hostGlobalCitation(hostName) !== null
                     return {
-                      ...(hostName ? {} : { javascriptUnresolvedReceiver: true }),
+                      ...(hostClaimable ? {} : { javascriptUnresolvedReceiver: true }),
                       bindReason: hostName ? "host-global-receiver" : "receiver-type-unknown",
                       ...(hostName ? { hostGlobal: hostName } : {}),
                     }
@@ -5778,7 +5792,12 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                       // are claimed externally by `memberChainClaim` (`js-builtin-prototypes.ts`), and
                       // withdrawing them here would delete a correct external claim to fix a gap that
                       // is already decided — measured 204 rows, kept.
-                      ...(recvOwner || (cur?.type === "identifier" && JS_HOST_GLOBAL_RECEIVERS.has(String(cur.text)) && !this.bindingModel?.allNames.has(String(cur.text)))
+                      // Same rule as the call site: a host receiver's marker is suppressed ONLY
+                      // when the receiver root is a cited HOST_GLOBALS entry (its member is
+                      // claimable). A runtime-global receiver (`process.argv`, `Buffer.from`, …)
+                      // has no member citation, so the row stays withdrawable — otherwise the
+                      // name model binds the leaf (`process.argv` -> a project `argv`). (wave-4)
+                      ...(recvOwner || (cur?.type === "identifier" && JS_HOST_GLOBAL_RECEIVERS.has(String(cur.text)) && !this.bindingModel?.allNames.has(String(cur.text)) && hostGlobalCitation(String(cur.text)) !== null)
                         ? {}
                         : { javascriptUnresolvedReceiver: true }),
                       // THE SAME REASON VOCABULARY THE CALL SITE USES, so a `uses` wall row is as
@@ -6798,7 +6817,24 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
         // A BASE, an `instanceof` type or a constructed class that is a cited host/runtime class
         // (`extends Error`, `x instanceof Date`, `new Buffer`). The name is the target itself, so
         // the bare proof applies.
-        if (!bound.has(target) && label !== "instantiates" ) {
+        //
+        // WAVE-4 (2026-12-31): the host-global arm used to skip `instantiates` outright
+        // (`label !== "instantiates"`), which made the RUNTIME arm claim `new Buffer()` while the
+        // HOST arm left `new ReferenceError()` / `new EventTarget()` unclaimed — even though
+        // `ReferenceError`/`EventTarget` are cited ECMA-262/WHATWG globals and their SAME-SITE `uses`
+        // row already carries `host-global-bare`. Measured on lodash: 3 `instantiates` rows for
+        // `ReferenceError` (test/test.js:178,326; vendor/underscore/test/objects.js:874) had no
+        // claim and no reason. The reason is `host-global-type` for both `references` and
+        // `instantiates`; `extends` keeps `host-global-base`.
+        //
+        // A MEMBER-EXPRESSION CONSTRUCTOR (`new ns.ReferenceError()`) MUST NOT be claimed here:
+        // the emitted target is the bare LEAF, and `ns` may be a project module that exports a
+        // class of that name — the receiver is the only evidence of WHICH ReferenceError is
+        // constructed, and the member-constructor shape already carries `calleeExpression` +
+        // `javascriptUnresolvedReceiver`. Only a BARE constructor (no `calleeExpression`) has the
+        // target itself as the name, so only that shape is eligible.
+        const bareConstructor = label !== "instantiates" || (md.calleeExpression === undefined && md.javascriptUnresolvedReceiver !== true)
+        if (!bound.has(target) && bareConstructor) {
           citation = hostGlobalCitation(target)
           if (citation !== null) reason = label === "extends" ? "host-global-base" : "host-global-type"
         }

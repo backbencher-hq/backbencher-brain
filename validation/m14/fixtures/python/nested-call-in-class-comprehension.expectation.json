@@ -1,0 +1,32 @@
+{
+ "fixtureId": "python/nested-call-in-class-comprehension",
+ "language": "python",
+ "authoredBeforeAnalyzerRun": false,
+ "rationale": "R6-A04: a nested call in a class-body comprehension's argument list (`outer(inner(k))`) runs when the class body runs, so both calls are facts; the oracle's class-body comprehension walk returned at the outer call and never descended into its arguments. This fixture pins the analyzer's two-call output for both the dict and list comprehension shapes; the oracle now matches (differential 0/0, multiplicity agrees).",
+ "expectRelationships": [
+  {
+   "type": "calls",
+   "from": "A",
+   "target": "outer",
+   "line_number": 9
+  },
+  {
+   "type": "calls",
+   "from": "A",
+   "target": "inner",
+   "line_number": 9
+  },
+  {
+   "type": "calls",
+   "from": "A",
+   "target": "build",
+   "line_number": 11
+  },
+  {
+   "type": "calls",
+   "from": "A",
+   "target": "make",
+   "line_number": 11
+  }
+ ]
+}

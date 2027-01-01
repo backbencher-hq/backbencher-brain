@@ -384,6 +384,99 @@ fs.writeFileSync(path.join(projDir, "nsconsumer.js"), [
   "",
 ].join("\n"))
 
+// ── JA-067 (2026-12-31): a DOTTED target through an import-bound receiver ──────────────────
+// `extends ns.Base` publishes `ns.Base`; before the dotted route the name passes bound the LEAF
+// `Base` to an unrelated declaration in another file. `lib/base.js` exports Base; `lib/decoy.js`
+// also declares a Base (the wrong leaf). A dotted target through a module that does NOT publish
+// the member is detached with policy `refused-dotted-receiver-not-exported`.
+fs.writeFileSync(path.join(projDir, "lib", "base.js"), "export class Base {}\n")
+fs.writeFileSync(path.join(projDir, "lib", "basebarrel.js"), "export * from './base.js'\n")
+fs.appendFileSync(path.join(projDir, "lib", "decoy.js"), "export class Base { constructor() { this.decoy = 1 } }\nexport class Nope {}\n")
+fs.writeFileSync(path.join(projDir, "dotted.js"), [
+  "import * as ns from './lib/base.js'",
+  "import * as nb from './lib/basebarrel.js'",
+  "export class Derived extends ns.Base {}",
+  "export class ViaBarrel extends nb.Base {}",
+  "export class Missing extends ns.Nope {}",
+  "",
+].join("\n"))
+
+// JA-067 extension: a member DECORATOR (`@deco.name()`) publishes a dotted target too.
+fs.appendFileSync(path.join(projDir, "lib", "base.js"), "export function decoName() { return 1 }\nexport function mixMe() { return 2 }\n")
+fs.writeFileSync(path.join(projDir, "mixing.js"), [
+  "import * as ns from './lib/base.js'",
+  "export class Mixed extends ns.MixBase.mix(ns.mixMe) {}",
+  "",
+].join("\n"))
+fs.writeFileSync(path.join(projDir, "decorated.js"), [
+  "import * as deco from './lib/base.js'",
+  "export class Deco {",
+  "  @deco.decoName",
+  "  m() {}",
+  "}",
+  "",
+].join("\n"))
+
+// ── JA-067 (2026-12-31, default-import semantics): a DEFAULT import binds the DEFAULT EXPORT
+// VALUE, not the module namespace. `import Utils from './lib/defnamed.js'; Utils.Base` is a
+// property read on the default value: with `export default class Utils{}` + `export class
+// Base{}` there is NO `Base` property, so the dotted target MUST detach (the namespace arm
+// once bound it to the NAMED export `lib/defnamed.js:Base` — ES-wrong). The default-value
+// member shapes that DO exist must still resolve: a class's static member (`static Base`)
+// and an object-literal default member (`export default { Base }`).
+fs.writeFileSync(path.join(projDir, "lib", "defnamed.js"), [
+  "export default class Utils { }",
+  "export class Base { hello() { return 1 } }",
+  "",
+].join("\n"))
+fs.writeFileSync(path.join(projDir, "lib", "defstatic.js"), [
+  "export default class Utils { static Base = class B { } }",
+  "",
+].join("\n"))
+// NOTE the shape: `export default { Base() {} }` (a method on the default object literal).
+// `export default { Base: class Base {} }` emits NO `Base` symbol at all — the analyzer records
+// only the inner class's method — so that shape cannot be asserted here; the member the store
+// can see is the object-literal METHOD.
+fs.writeFileSync(path.join(projDir, "lib", "defobj.js"), [
+  "export default { Base() { return 1 } }",
+  "",
+].join("\n"))
+fs.writeFileSync(path.join(projDir, "defdotted.js"), [
+  "import Utils from './lib/defnamed.js'",
+  "import St from './lib/defstatic.js'",
+  "import obj from './lib/defobj.js'",
+  "export class DefNamed extends Utils.Base {}",
+  "export class DefStatic extends St.Base {}",
+  "export class DefObj extends obj.Base {}",
+  "",
+].join("\n"))
+
+// B26/B27 (wave-4 extension): a NAMED-import receiver (`import { ns as n2 }`; `n2.Deep` reads a
+// member of the imported OBJECT) and a MULTI-SEGMENT namespace path (`top.ns.Deep`) resolve
+// through the module's member evidence — and a decoy leaf of the same name is NOT chosen.
+// Reachable shapes only: an OBJECT-LITERAL METHOD member (`{ Deep() {} }`) is symbolized and
+// owned by the object (`memberOwner`), and a STATIC CLASS FIELD (`static Bar`) is a property
+// owned by the class. A class-expression VALUE on an object property publishes no symbol, so it
+// cannot be asserted (the route detaches it honestly).
+fs.writeFileSync(path.join(projDir, "lib", "objmod.js"), [
+  "export const ns = { Inner() { return 1 } }",
+  "export class Utils { static Bar = class Bar {} }",
+  "export class Base {}",
+].join("\n"))
+fs.writeFileSync(path.join(projDir, "lib", "objdecoy.js"), "export class Inner {}\nexport class Bar {}\n")
+fs.writeFileSync(path.join(projDir, "namedrecv.js"), [
+  "import { ns as n2 } from './lib/objmod.js'",
+  "import { Utils } from './lib/objmod.js'",
+  "export class ByNamed extends n2.Inner {}",
+  "export class ByStatic extends Utils.Bar {}",
+  "",
+].join("\n"))
+fs.writeFileSync(path.join(projDir, "deepns.js"), [
+  "import * as top from './lib/objmod.js'",
+  "export class ByDeep extends top.ns.Inner {}",
+  "",
+].join("\n"))
+
 const { getProjectId } = await import(path.join(process.cwd(), "src/cli/index.ts"))
 const { indexProjectParallel } = await import(path.join(process.cwd(), "src/ast/parallel-indexer.ts"))
 const { BrainDatabase } = await import(path.join(process.cwd(), "src/brain/database.ts"))
@@ -437,8 +530,22 @@ for (const s of raw.prepare(
 check("B4. every export edge is consistent with its own file (local lands on local, re-export leaves)",
   exportRows
     .map((r: any) => {
-      const local = declaredByFile.get(String(r.src))?.has(String(r.tgt)) ?? false
       const landedInSource = String(r.file) === String(r.src)
+      // A `default` export is a LOCAL export published under the reserved name `default`: the
+      // declaration it lands on lives in its OWN file (`export default class Utils{}` ->
+      // `Utils`, `export default { Base(){} }` -> the object-literal member). It is never a
+      // re-export, so the `declaredByFile` name test (which cannot see the reserved spelling)
+      // must not classify it as one. An UNRESOLVED default export (no landed file — the
+      // anonymous default object literal names no symbol of its own) is simply unbound, not a
+      // cross-file claim; only a default export that landed in ANOTHER file breaks the rule.
+      // (JA-067 default-import gate arms B24/B25.)
+      const isDefault = String(r.tgt) === "default"
+      if (isDefault) {
+        return r.file !== null && r.file !== undefined && !landedInSource
+          ? `${r.src} -> ${r.tgt} @ ${r.file} (default export left its file)`
+          : null
+      }
+      const local = declaredByFile.get(String(r.src))?.has(String(r.tgt)) ?? false
       if (local) return landedInSource ? null : `${r.src} -> ${r.tgt} @ ${r.file} (local export left its file)`
       return landedInSource ? `${r.src} -> ${r.tgt} (re-export claims a local symbol)` : null
     })
@@ -512,6 +619,57 @@ check("B17. REFUSED — the NAMESPACE form is not a redistribution (no invented 
 // receiver, and the withdrawal is the honest disposition).
 check("B18. REFUSED — a MEMBER call (`holder.parse()`) does not bind to the imported bare name",
   where(callRow("memberCall", "parse")), [null, null])
+
+// ── B19–B21: JA-067, the dotted target through an import-bound receiver ───────────────────
+const dottedRow = (from: string, tgt: string) =>
+  landed.find((r: any) => String(r.t) === "extends" && String(r.sourceSymbol) === from && String(r.tgt) === tgt)
+const dottedPolicy = (from: string) => {
+  const row = raw.prepare(
+    `SELECT json_extract(r.metadata, '$.bindingPolicy') AS bp, r.target_symbol_id AS tid
+       FROM brain_relationship r JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+      WHERE r.project_id = ? AND r.relationship_type = 'extends' AND ss.name = ?`,
+  ).get(pid, from) as any
+  return row
+}
+check("B19. `extends ns.Base` through a namespace import lands on the IMPORTED module's Base, not the decoy's",
+  where(dottedRow("Derived", "ns.Base")), ["lib/base.js", "Base"])
+check("B20. `extends nb.Base` through a STAR barrel lands on the module that declares Base",
+  where(dottedRow("ViaBarrel", "nb.Base")), ["lib/base.js", "Base"])
+{
+  const miss = dottedPolicy("Missing")
+  check("B21. a dotted target the module does NOT publish is DETACHED (policy refused-dotted-receiver-not-exported)",
+    [miss?.tid ?? null, miss?.bp ?? null], [null, "refused-dotted-receiver-not-exported"])
+}
+
+// B24/B25 (JA-067 default-import semantics): a default import binds the DEFAULT VALUE, not the
+// module namespace. `import Utils from './lib/defnamed.js'; Utils.Base` cannot reach the NAMED
+// export `Base` — it must detach, not bind the namesake; but a member ON the default value
+// (a class's static member, an object-literal default member) IS reachable and resolves.
+check("B24. a default import's dotted member cannot reach a NAMED export — detached, never bound to the namesake",
+  where(dottedRow("DefNamed", "Utils.Base")), [null, null])
+check("B25. a dotted member that IS on the default export value resolves (static member / object-literal default)",
+  [where(dottedRow("DefStatic", "St.Base")), where(dottedRow("DefObj", "obj.Base"))],
+  [["lib/defstatic.js", "Base"], ["lib/defobj.js", "Base"]])
+
+// B23: a DOTTED `mixes_in` target through an import-bound receiver resolves through the module
+// (a leaf-strategy result would have been `mixMe@decoy`).
+const mixRow = landed.find((r: any) => String(r.t) === "mixes_in" && String(r.tgt) === "ns.mixMe")
+check("B23. `mixes_in ns.mixMe` through a namespace import lands on the IMPORTED module's member",
+  where(mixRow), ["lib/base.js", "mixMe"])
+
+// B22: a member decorator whose receiver is an import binding resolves through the module.
+const decRow = landed.find((r: any) => String(r.t) === "decorates" && String(r.tgt) === "deco.decoName")
+check("B22. `@deco.decoName` through a namespace import lands on the IMPORTED module's member",
+  where(decRow), ["lib/base.js", "decoName"])
+
+// B26/B27 (wave-4 extension): named-import receiver and multi-segment namespace path.
+const namedRow = (from: string, tgt: string) =>
+  landed.find((r: any) => String(r.t) === "extends" && String(r.sourceSymbol) === from && String(r.tgt) === tgt)
+check("B26. a NAMED-import receiver resolves its member on the imported object (`n2.Inner` / `Utils.Bar`)",
+  [where(namedRow("ByNamed", "n2.Inner")), where(namedRow("ByStatic", "Utils.Bar"))],
+  [["lib/objmod.js", "Inner"], ["lib/objmod.js", "Bar"]])
+check("B27. a MULTI-SEGMENT namespace path resolves through the module (`top.ns.Inner`)",
+  where(namedRow("ByDeep", "top.ns.Inner")), ["lib/objmod.js", "Inner"])
 
 console.log(`\n${failed === 0 ? "PASS" : "FAIL"}  ${total - failed} of ${total} checks (${failed} failing)`)
 console.log(`temp project: ${projDir}`)

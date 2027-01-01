@@ -1,0 +1,33 @@
+{
+  "fixtureId": "javascript/dotted-import-receiver",
+  "language": "javascript",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "PINS the EMISSION half of JA-067 (2026-12-31): a class whose base is a member expression through an import binding publishes the DOTTED target `ns.Base` (the fixture call-shaped-heritage-mixins pins the same spelling for `Ns.Base`), and the namespace import records its local binding. The store-side dotted route then resolves it through the module (or detaches with policy `refused-dotted-receiver-not-exported` when the module does not publish the member).",
+  "expectSymbols": [
+    {
+      "name": "Derived",
+      "kind": "class"
+    },
+    {
+      "name": "render",
+      "kind": "function"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "extends",
+      "from": "Derived",
+      "target": "ns.Base",
+      "line_number": 15,
+      "note": "the dotted base spelling is preserved (JSD19); the store resolves it through the imported module"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "extends",
+      "from": "Derived",
+      "target": "Base",
+      "note": "the base must NOT be published as a bare leaf: that spelling is what the name pass bound to an unrelated Base"
+    }
+  ]
+}

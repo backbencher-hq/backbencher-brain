@@ -93,6 +93,13 @@ async function main(): Promise<void> {
   // JAVA lane (round-2): a Java Spring `@GetMapping("/api/orders/{id}")` ↔ TS fetch, and a Java
   // `native` method ↔ its mangled C JNI export. Both pair through the two-plane contract.
   check("Java Spring route ↔ TypeScript client link", has("http-contract", "java", "typescript"), JSON.stringify(links))
+  // JAVA-W5-X-08/X-14: an annotation ARRAY value lists every route, and `method = {...}` every verb.
+  {
+    const facts = db.prepare(`SELECT contract_key AS k FROM brain_bridge_fact WHERE mechanism='http-contract' AND source_language='java' AND role='defines'`).all() as Array<{ k: string }>
+    const keys = facts.map((f) => f.k)
+    check("array route value emits every literal (GET /api/a and GET /api/b)", keys.includes("GET /api/a") && keys.includes("GET /api/b"), JSON.stringify(keys))
+    check("array verb emits every verb (GET /api/c and POST /api/c)", keys.includes("GET /api/c") && keys.includes("POST /api/c"), JSON.stringify(keys))
+  }
   check("Java JNI native ↔ C mangled export link", has("ffi", "c", "java") || has("ffi", "java", "c"), JSON.stringify(links))
   // TypeScript native addon: a `require('./addon.node')` specifier contributes an `ffi` fact
   // keyed on the .node stem; the C side declares the same ABI name. The two-plane model pairs
@@ -256,6 +263,30 @@ async function main(): Promise<void> {
   check("from . import a, b emits both submodules and does not guess members off an absolute package",
     (await pyImportFacts("from . import a, b\n")).includes("./a.py") && (await pyImportFacts("from . import a, b\n")).includes("./b.py"),
     JSON.stringify(await pyImportFacts("from . import a, b\n")))
+  // JAVA-W5-X-11: a JVM dotted import names a TYPE; the source-root package rule resolves it to
+  // the target file under the sibling language root. Same-language roots are skipped (a
+  // same-family fact never links) and the pairing census keeps the candidate that exists.
+  const jvmImportFacts = async (filePath: string, lang: string, src: string): Promise<any[]> => {
+    const t: any = await ASTEngine.parseTree(filePath, src)
+    return extractBridgeFacts({ language: lang, filePath, content: src, tree: t.tree.rootNode })
+      .filter((f: any) => f.mechanism === "import-path").map((f: any) => f.to?.name)
+  }
+  const jvmKt = await jvmImportFacts("src/main/kotlin/com/acme/Main.kt", "kotlin",
+    "package com.acme\nimport com.acme.util.Helper\nfun main() {}\n")
+  check("a Kotlin import emits a src/main/java candidate for the class it names",
+    jvmKt.includes("src/main/java/com/acme/util/Helper.java"), JSON.stringify(jvmKt))
+  check("a Kotlin import does NOT emit a same-language (kotlin) candidate",
+    !jvmKt.some((t) => t.startsWith("src/main/kotlin/")), JSON.stringify(jvmKt))
+  const jvmJava = await jvmImportFacts("src/main/java/com/acme/Use.java", "java",
+    "package com.acme;\nimport com.acme.util.Helper;\nclass Use {}\n")
+  check("a Java import emits a sibling-root candidate for a Kotlin class it names",
+    jvmJava.includes("src/main/kotlin/com/acme/util/Helper.kt"), JSON.stringify(jvmJava))
+  check("a Java import does NOT emit a same-language (java) candidate",
+    !jvmJava.some((t) => t.startsWith("src/main/java/")), JSON.stringify(jvmJava))
+  const jvmWild = await jvmImportFacts("src/main/java/com/acme/W.java", "java",
+    "package com.acme;\nimport com.acme.util.*;\nimport static com.acme.U.help;\nclass W {}\n")
+  check("a wildcard import emits NO import-path fact", jvmWild.length === 0, JSON.stringify(jvmWild))
+
   const absMulti = await pyImportFacts("from pkg import a, b\n")
   check("from pkg import a, b emits the module pkg.py and NOT pkg/a.py (members are not provably submodules)",
     absMulti.length === 1 && absMulti[0] === "pkg.py",
@@ -306,6 +337,48 @@ async function main(): Promise<void> {
   const notClient = await pySessionFacts(`obj.get("/api/not-http")\ndef helper(x): pass\nhelper.get("/api/x")\n`)
   check("an arbitrary receiver's .get('/...') is NOT a Python HTTP request",
     notClient.length === 0, JSON.stringify(notClient.map((f: any) => f.contractKey)))
+
+  // PY-R6-XL01: residual Python web-route shapes — Starlette Route/WebSocketRoute, Django
+  // path()/urlpatterns, Flask add_url_rule, Django Ninja @router.get + add_router prefix.
+  const pyRoutes = async (src: string): Promise<any[]> => {
+    const t: any = await ASTEngine.parseTree("web.py", src)
+    return extractBridgeFacts({ language: "python", filePath: "web.py", content: src, tree: t.tree.rootNode })
+      .filter((f: any) => f.mechanism === "http-contract" && f.role === "defines")
+  }
+  const starKeys = (await pyRoutes(`from starlette.routing import Route, WebSocketRoute\nfrom starlette.applications import Starlette\nroutes = [Route("/", homepage), Route("/users/{id}", user_handler, methods=["GET", "POST"]), WebSocketRoute("/ws", ws)]\n`)).map((f: any) => f.contractKey)
+  check("Starlette Route(...) defines GET/POST and WebSocketRoute defines WS",
+    starKeys.includes("GET /users/{}") && starKeys.includes("POST /users/{}") && starKeys.includes("WS /ws"), JSON.stringify(starKeys))
+  const djKeys = (await pyRoutes(`from django.urls import path, include\nurlpatterns = [path("api/users/", views.user_list), path("api/orders/<int:pk>/", views.order_detail, name="order"), path("blog/", include("blog.urls"))]\n`)).map((f: any) => f.contractKey)
+  check("Django path() defines routes with converters normalized and skips include()",
+    djKeys.includes("GET /api/users") && djKeys.includes("GET /api/orders/{}") && djKeys.length === 2, JSON.stringify(djKeys))
+  const flaskKeys = (await pyRoutes(`from flask import Flask\napp = Flask(__name__)\napp.add_url_rule("/api/items", "items", list_items, methods=["GET", "POST"])\n`)).map((f: any) => f.contractKey)
+  check("Flask add_url_rule defines methods from the methods= list", flaskKeys.includes("GET /api/items") && flaskKeys.includes("POST /api/items"), JSON.stringify(flaskKeys))
+  const ninjaKeys = (await pyRoutes(`from ninja import NinjaAPI, Router\nrouter = Router()\n@router.get("/users")\ndef list_users(request): ...\napi = NinjaAPI()\napi.add_router("/api/", router)\n`)).map((f: any) => f.contractKey)
+  check("Django Ninja add_router(prefix, router) composes the router's route",
+    ninjaKeys.includes("GET /api/users"), JSON.stringify(ninjaKeys))
+  const aioKeys = (await pyRoutes(`from aiohttp import web\nroutes = web.RouteTableDef()\n@routes.get("/api/items")\nasync def items(request): ...\n`)).map((f: any) => f.contractKey)
+  check("aiohttp RouteTableDef @routes.get defines the route", aioKeys.includes("GET /api/items"), JSON.stringify(aioKeys))
+  const rePathKeys = (await pyRoutes(`from django.urls import re_path\nurlpatterns = [re_path(r"^api/(?P<id>\\d+)/$", views.get)]\n`)).map((f: any) => f.contractKey)
+  check("Django re_path with regex metacharacters emits no fabricated route", rePathKeys.length === 0, JSON.stringify(rePathKeys))
+
+  // PY-R6-XL02/03: os.popen / os.exec* / os.spawn* script literals and Python gRPC stub requests.
+  const osSpawn = (await (async () => {
+    const t: any = await ASTEngine.parseTree("s.py", `import os\nos.popen("python3 tools/b.py")\nos.execv("/usr/bin/python3", ["python3", "tools/run.py"])\nos.spawnv(os.P_WAIT, "python3", ["python3", "tools/a.py"])\n`)
+    return extractBridgeFacts({ language: "python", filePath: "s.py", content: "", tree: t.tree.rootNode }).filter((f: any) => f.mechanism === "subprocess").map((f: any) => f.to?.name)
+  })())
+  check("os.popen / os.execv / os.spawnv script literals are subprocess facts",
+    osSpawn.includes("tools/b.py") && osSpawn.includes("tools/run.py") && osSpawn.includes("tools/a.py"), JSON.stringify(osSpawn))
+  const grpcReq = (await (async () => {
+    const t: any = await ASTEngine.parseTree("c.py", `import grpc\nfrom pkg import user_pb2, user_pb2_grpc\ndef call():\n    ch = grpc.insecure_channel("localhost:50051")\n    stub = user_pb2_grpc.UserServiceStub(ch)\n    return stub.GetUser(user_pb2.GetUserRequest())\n`)
+    return extractBridgeFacts({ language: "python", filePath: "c.py", content: "", tree: t.tree.rootNode }).filter((f: any) => f.mechanism === "http-contract" && f.role === "requests").map((f: any) => f.contractKey)
+  })())
+  check("a generated *Stub(channel) variable's RPC call is a gRPC request (bare /Service/Rpc)",
+    grpcReq.includes("POST /UserService/GetUser"), JSON.stringify(grpcReq))
+  const grpcBad = (await (async () => {
+    const t: any = await ASTEngine.parseTree("c.py", `some_obj.GetUser()\n`)
+    return extractBridgeFacts({ language: "python", filePath: "c.py", content: "", tree: t.tree.rootNode }).filter((f: any) => f.mechanism === "http-contract")
+  })())
+  check("a non-stub receiver's .GetUser() is NOT a gRPC request", grpcBad.length === 0, JSON.stringify(grpcBad))
 
   // Negative (TypeScript lane, TS-B3-001 class): a CLIENT call `api.get('/x')` is a request,
   // never a route DEFINITION — a definition needs a handler argument (`app.get('/x', h)`).

@@ -1,0 +1,42 @@
+{
+  "fixtureId": "python/local-alias-receiver-owner",
+  "language": "python",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "R6-A03: local alias propagation \u2014 `y = x` where `x: Widget` (a single-binding alias in the same body) carries x's proven receiver type, and chains (`z = y`) resolve to the same owner. A rebinding makes the alias a maybe (both calls unowned), and an alias of an untyped name stays unowned.",
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "from": "chain",
+      "target": "render",
+      "line_number": 14,
+      "meta.owner": "Widget",
+      "meta.ownerEvidence": "annotation",
+      "note": "y = x; y.render()"
+    },
+    {
+      "type": "calls",
+      "from": "chain",
+      "target": "render",
+      "line_number": 16,
+      "meta.owner": "Widget",
+      "meta.ownerEvidence": "annotation",
+      "note": "z = y; z.render()"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "from": "untyped",
+      "target": "render",
+      "meta.owner": "Widget",
+      "note": "an alias of an untyped name proves nothing"
+    },
+    {
+      "type": "calls",
+      "from": "rebound",
+      "target": "render",
+      "meta.owner": "Widget",
+      "note": "a name rebound in the body is a maybe \u2014 both calls unowned"
+    }
+  ]
+}

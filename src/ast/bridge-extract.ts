@@ -125,6 +125,8 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
       extractTsGeneratedFacts(root, input.filePath, facts)
     } else if (lang === "python") {
       extractPythonRoutesAndRequests(root, input.filePath, facts)
+      extractPythonResidualRoutes(root, input.filePath, facts)
+      extractPythonGrpcRequests(root, input.filePath, facts)
       extractPythonSubprocess(root, input.filePath, facts)
       extractPythonFfi(root, input.filePath, facts)
     } else if (lang === "dart") {
@@ -932,12 +934,21 @@ function extractPythonRoutesAndRequests(root: TSNode, filePath: string, out: Bri
     if (!callee || callee.type !== "attribute") return
     const parts = childNodes(callee)
     const prop = String(parts[parts.length - 1]?.text ?? "")
-    if (prop !== "include_router" && prop !== "register_blueprint") return
+    if (prop !== "include_router" && prop !== "register_blueprint" && prop !== "add_router") return
     const parentVar = String(parts[0]?.text ?? "")
     if (!parentVar) return
     const argList = kids[1]
     if (!argList) return
-    const first = childNodes(argList)[0]
+    const argKids = childNodes(argList)
+    // Django Ninja: `api.add_router("/api/", router)` — prefix FIRST, router SECOND.
+    if (prop === "add_router") {
+      const prefLit = argKids[0] ? pythonStaticPathArg(argList) : null
+      const routerNode = argKids.find((c) => c.type === "identifier" && String(c.text ?? "") !== parentVar)
+      if (!routerNode || prefLit === null || !prefLit.startsWith("/")) return
+      mounts.push({ parent: parentVar, child: String(routerNode.text ?? ""), explicit: prefLit, kind: "fastapi" })
+      return
+    }
+    const first = argKids[0]
     if (!first || first.type !== "identifier") return
     const childVar = String(first.text ?? "")
     const kw = pythonKeywordArgs(argList)
@@ -1146,6 +1157,59 @@ function httpMethodsFromArgs(argList: TSNode): string[] {
 }
 
 /**
+ * PY-R6-XL03: Python gRPC CLIENT calls. `import pkg_pb2_grpc; stub = pkg_pb2_grpc.UserServiceStub(channel)`
+ * then `stub.GetUser(...)` names the RPC on the service the generated stub class belongs to.
+ * The proto side emits `POST /<pkg>.<Service>/<Rpc>` (bridge-extract-schema.ts); this emits
+ * the bare `POST /<Service>/<Rpc>` request, which `grpcKeyMatches` pairs with the qualified
+ * route. Only a stub variable assigned from a `*Stub(...)` constructor in the same file is
+ * accepted (no guess from a receiver name), and only a call on it whose method is an
+ * identifier. AST only.
+ */
+function extractPythonGrpcRequests(root: TSNode, filePath: string, out: BridgeFact[]): void {
+  const stubServices = new Map<string, string>()
+  walk(root, (node) => {
+    if (node.type !== "assignment") return
+    const kids = childNodes(node)
+    const left = kids[0]
+    const right = kids[1]
+    if (!left || left.type !== "identifier" || !right || right.type !== "call") return
+    const callee = childNodes(right)[0]
+    if (!callee || callee.type !== "attribute") return
+    const parts = childNodes(callee)
+    const leaf = String(parts[parts.length - 1]?.text ?? "")
+    if (!leaf.endsWith("Stub")) return
+    const service = leaf.slice(0, leaf.length - "Stub".length)
+    if (!service) return
+    stubServices.set(String(left.text ?? ""), service)
+  })
+  if (stubServices.size === 0) return
+  walk(root, (node) => {
+    if (node.type !== "call") return
+    const callee = childNodes(node)[0]
+    if (!callee || callee.type !== "attribute") return
+    const parts = childNodes(callee)
+    const recv = String(parts[0]?.text ?? "")
+    const rpc = String(parts[parts.length - 1]?.text ?? "")
+    const service = stubServices.get(recv)
+    if (!service || !rpc || rpc === "Stub") return
+    const path = `/${service}/${rpc}`
+    const line = node.startPosition?.row + 1
+    out.push({
+      mechanism: "http-contract",
+      role: "requests",
+      evidenceKind: "ast",
+      certainty: "declared",
+      from: { kind: "symbol", name: enclosingFunctionName(node) ?? "(module)", file: filePath, line },
+      to: { kind: "route", name: path, method: "POST", file: filePath },
+      contractKey: routeContractKey("POST", path) ?? undefined,
+      witness: `grpc stub ${recv}.${rpc}() on ${service}`,
+      line,
+      sourceLanguage: "python",
+    })
+  })
+}
+
+/**
  * PYTHON SUBPROCESS (PY-R3-01): `subprocess.run/Popen/call/check_output/check_call` —
  * and `os.system` — with a script path literal in the argument list, plus
  * `[sys.executable, "-m", "pkg.tool"]` module invocations. The interpreter is often the
@@ -1153,9 +1217,162 @@ function httpMethodsFromArgs(argList: TSNode): string[] {
  * script literal is the one with a known script extension); a `-m` flag is found by
  * literal equality `"-m"`, and the module name by the NEXT string. AST only.
  */
-const PY_SPAWN_FUNCS = new Set(["subprocess.run", "subprocess.Popen", "subprocess.call", "subprocess.check_output", "subprocess.check_call", "os.system"])
+const PY_SPAWN_FUNCS = new Set([
+  "subprocess.run", "subprocess.Popen", "subprocess.call", "subprocess.check_output", "subprocess.check_call", "os.system",
+  // PY-R6-XL02: os.popen(command) is os.system with a pipe; os.exec*/os.spawn* take the program
+  // path (and an argv literal) — the script token is read from the literals the same way.
+  "os.popen", "os.execv", "os.execve", "os.execvp", "os.execvpe", "os.execl", "os.execle", "os.execlp", "os.execlpe",
+  "os.spawnl", "os.spawnle", "os.spawnlp", "os.spawnlpe", "os.spawnv", "os.spawnve", "os.spawnvp", "os.spawnvpe",
+])
 const PY_SCRIPT_EXT = /\.(py|sh|bash|zsh|rb|pl|js|mjs|cjs|ts|tsx|go|rs|lua|php|ps1|bat|cmd|jar|exe|class)$/i
 const PY_MODULE_NAME = /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+$/
+
+/**
+ * PY-R6-XL01: residual Python web-route shapes (static AST evidence only, no regex over source):
+ *   Starlette  `Route(path, handler, methods=[...])` / `WebSocketRoute(path, handler)` in a list
+ *   Django     `path("route/", view)` / `re_path(...)` inside `urlpatterns` (path converters
+ *              `<int:pk>` normalize to `{}`; `include(...)` is skipped — its target is another
+ *              file's URLconf and the pattern is not a route)
+ *   Flask      `app.add_url_rule(path, endpoint, handler, methods=[...])`
+ *   Django Ninja `@router.get` / `@api.get` are already decorator routes; `api.add_router`
+ *              prefix composition is in the mount graph (PY-R6-XL01b).
+ *   aiohttp    `@routes.get(...)` over `web.RouteTableDef()` already flows through the decorator
+ *              arm above (any attribute `@<recv>.<method>` is read), so no new arm is needed.
+ * The handler symbol is read from the AST argument (identifier / attribute leaf), never from a
+ * string. A path with no `/` prefix is normalized by `normalizeBridgeRoutePath` as usual.
+ */
+function extractPythonResidualRoutes(root: TSNode, filePath: string, out: BridgeFact[]): void {
+  const argIdentifier = (call: TSNode, argIndex: number): string => {
+    const args = childNodes(call)[1]
+    if (!args) return ""
+    const a = childNodes(args)[argIndex]
+    if (!a) return ""
+    if (a.type === "identifier") return String(a.text ?? "")
+    if (a.type === "attribute") {
+      const parts = childNodes(a)
+      return String(parts[parts.length - 1]?.text ?? "")
+    }
+    return ""
+  }
+  const routeKeyOf = (path: string, method: string): string | undefined => routeContractKey(method, path) ?? undefined
+  walk(root, (node) => {
+    if (node.type !== "call") return
+    const kids = childNodes(node)
+    const callee = kids[0]
+    if (!callee) return
+    const calleeText = String(callee.text ?? "")
+
+    // Starlette: Route("/users/{id}", handler, methods=["GET","POST"]) / WebSocketRoute("/ws", ws)
+    if (calleeText === "Route" || calleeText === "WebSocketRoute" || /\.(?:Route|WebSocketRoute)$/.test(calleeText)) {
+      const argList = kids[1]
+      if (!argList) return
+      const lit = pythonStaticPathArg(argList)
+      if (lit === null) return
+      const path = normalizeBridgeRoutePath(lit)
+      if (!path) return
+      let handler = argIdentifier(node, 1)
+      if (!handler) {
+        // Starlette accepts the handler as keyword `endpoint=`/`handler=`.
+        const kw = pythonKeywordArgs(argList)
+        for (const k of ["endpoint", "handler", "app"]) {
+          const v = kw.get(k)
+          if (v && v.node) {
+            if (v.node.type === "identifier") handler = String(v.node.text ?? "")
+            else if (v.node.type === "attribute") handler = String(childNodes(v.node).slice(-1)[0]?.text ?? "")
+            break
+          }
+        }
+      }
+      if (!handler || handler === "endpoint") return
+      const isWs = calleeText.endsWith("WebSocketRoute")
+      let methods: string[] = isWs ? ["WS"] : httpMethodsFromArgs(argList)
+      if (methods.length === 0) methods = [isWs ? "WS" : "GET"]
+      for (const method of methods) {
+        out.push({
+          mechanism: "http-contract", role: "defines", evidenceKind: "ast", certainty: "declared",
+          from: { kind: "route", name: path, method, file: filePath, line: node.startPosition?.row + 1 },
+          to: { kind: "symbol", name: handler, file: filePath, line: node.startPosition?.row + 1 },
+          contractKey: routeKeyOf(path, method),
+          witness: `${calleeText}(${JSON.stringify(lit)}, ${handler})`,
+          line: node.startPosition?.row + 1,
+          sourceLanguage: "python",
+        })
+      }
+      return
+    }
+
+    // Django: path("api/users/", views.user_list) / re_path(r"^api/(?P<id>\d+)/$", view)
+    if (calleeText === "path" || calleeText === "re_path") {
+      const argList = kids[1]
+      if (!argList) return
+      const first = childNodes(argList)[0]
+      if (!first) return
+      // `include(...)` is a different URLconf file, not a route path: skip it.
+      const second = childNodes(argList)[1]
+      if (second && second.type === "call" && String(childNodes(second)[0]?.text ?? "") === "include") return
+      const lit = pythonStaticPathArg(argList)
+      if (lit === null) return
+      // `re_path` is a REGEX: only a pattern made of plain path characters is a route path.
+      // A pattern with anchors/groups (`^api/(?P<id>\\d+)/$`) is refused rather than turned
+      // into a fabricated path segment.
+      if (calleeText === "re_path") {
+        const meta = "^$\\()[]{}*+?|"
+        let hasMeta = false
+        for (const ch of lit) if (meta.includes(ch)) { hasMeta = true; break }
+        if (hasMeta) return
+      }
+      // Django path converters `<int:pk>` normalize to `{}` (normalizeBridgeRoutePath handles <...>).
+      const path = normalizeBridgeRoutePath("/" + lit.replace(/^\/+/, ""))
+      if (!path) return
+      const handler = argIdentifier(node, 1)
+      if (!handler) return
+      out.push({
+        mechanism: "http-contract", role: "defines", evidenceKind: "ast", certainty: "declared",
+        from: { kind: "route", name: path, method: "GET", file: filePath, line: node.startPosition?.row + 1 },
+        to: { kind: "symbol", name: handler, file: filePath, line: node.startPosition?.row + 1 },
+        contractKey: routeKeyOf(path, "GET"),
+        witness: `django ${calleeText}(${JSON.stringify(lit)}, ${handler})`,
+        line: node.startPosition?.row + 1,
+        sourceLanguage: "python",
+      })
+      return
+    }
+
+    // Flask: app.add_url_rule("/api/items", "items", list_items, methods=["GET","POST"])
+    if (callee.type === "attribute" && String(childNodes(callee).slice(-1)[0]?.text ?? "") === "add_url_rule") {
+      const argList = kids[1]
+      if (!argList) return
+      const lit = pythonStaticPathArg(argList)
+      if (lit === null) return
+      const path = normalizeBridgeRoutePath(lit)
+      if (!path) return
+      // signature: (rule, endpoint, view_func, ...) — the handler is the 3rd positional arg (or
+      // `view_func=` keyword); the endpoint string is NOT a symbol.
+      let handler = argIdentifier(node, 2)
+      if (!handler) {
+        const vf = pythonKeywordArgs(argList).get("view_func")
+        if (vf && vf.node) {
+          if (vf.node.type === "identifier") handler = String(vf.node.text ?? "")
+          else if (vf.node.type === "attribute") handler = String(childNodes(vf.node).slice(-1)[0]?.text ?? "")
+        }
+      }
+      if (!handler) return
+      let methods = httpMethodsFromArgs(argList)
+      if (methods.length === 0) methods = ["GET"]
+      for (const method of methods) {
+        out.push({
+          mechanism: "http-contract", role: "defines", evidenceKind: "ast", certainty: "declared",
+          from: { kind: "route", name: path, method, file: filePath, line: node.startPosition?.row + 1 },
+          to: { kind: "symbol", name: handler, file: filePath, line: node.startPosition?.row + 1 },
+          contractKey: routeKeyOf(path, method),
+          witness: `flask add_url_rule(${JSON.stringify(lit)}, ... ${handler}, methods=${JSON.stringify(methods)})`,
+          line: node.startPosition?.row + 1,
+          sourceLanguage: "python",
+        })
+      }
+    }
+  })
+}
 
 function extractPythonSubprocess(root: TSNode, filePath: string, out: BridgeFact[]): void {
   walk(root, (node) => {
@@ -1888,6 +2105,23 @@ function javaAnnotations(decl: TSNode): JavaAnnotation[] {
           const valueNode = pk.length > 1 ? pk[pk.length - 1] : null
           // String values first (`value = "/api"`), else the raw value text — an enum
           // constant is not a string literal and `stringLiterals` returns [] for it.
+          // JAVA-W5-X-08/X-14 (2026-12-31): an ARRAY value (`method = {RequestMethod.GET,
+          // RequestMethod.POST}`) is ONE `element_value_array_initializer` node; the old code
+          // stored its WHOLE text as a single array entry, so `verbOf` saw one malformed string
+          // and only the first verb survived. Flatten the initializer's own children instead.
+          const arrChildren = valueNode && valueNode.type === "element_value_array_initializer"
+            ? childNodes(valueNode).filter((c) => c.type !== "}" && c.type !== "{")
+            : null
+          if (arrChildren !== null) {
+            const elems: string[] = []
+            for (const el of arrChildren) {
+              const lits = stringLiterals(el)
+              if (lits.length > 0) { elems.push(...lits); continue }
+              const t = String(el.text ?? "").trim()
+              if (t.length > 0) elems.push(t)
+            }
+            if (elems.length > 0) { args[key] = elems; continue }
+          }
           const vals = valueNode ? stringLiterals(valueNode) : stringLiterals(pair)
           if (vals.length > 0) { args[key] = vals; continue }
           if (valueNode) args[key] = [String(valueNode.text ?? "").trim()]
@@ -2108,65 +2342,81 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
         const handler = nameNode ? String(nameNode.text ?? "") : ""
         const mAnns = javaAnnotations(m)
         // Spring: @GetMapping/@PostMapping/... or @RequestMapping(method=...)
-        let method: string | null = null
-        let path: string | null = null
+        // JAVA-W5-X-08/X-14 (2026-12-31): an annotation value may be an ARRAY
+        // (`@GetMapping({"/a","/b"})`, `@RequestMapping(value={"/a","/b"}, method={GET,POST})`)
+        // and every literal/verb it lists is a real route; the old code read only the first
+        // (`literals[0]`, `args.method[0]`). And `@HttpExchange(method = HttpMethod.POST)`
+        // carried its VERB as an enum argument the old code ignored (it defaulted to GET) —
+        // the same wrong-verb defect JAVA-W4-X-05 fixed for @RequestMapping.
+        const httpVerbs = new Set(["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"])
+        const verbOf = (v: string): string | null => {
+          const s = String(v ?? "").trim()
+          if (s.length === 0) return null
+          const leaf = s.slice(s.lastIndexOf(".") + 1).toUpperCase()
+          return httpVerbs.has(leaf) ? leaf : null
+        }
+        let methods: string[] = []
+        let paths: string[] = []
         let isJaxRs = false
         for (const a of mAnns) {
-          // An interface method declaration may carry `@GetMapping("/x")` (Feign,
-          // Spring HTTP interfaces) or `@GetExchange("/x")`; `@RequestMapping(value=…,
-          // method=RequestMethod.POST)` must read the VERB it declares, not default to
-          // GET (JAVA-W4-X-05: a POST mapping was emitted as `GET /b`, pairing with a
-          // GET client that the server does not answer and never pairing with the POST
-          // one it does). `method` may be an array `{GET, POST}` — the first verb wins.
           if (a.name === "RequestMapping") {
-            const mp = a.args["value"]?.[0] ?? a.args["path"]?.[0] ?? a.literals[0]
-            if (mp) {
-              path = joinRoute(springPrefix, mp)
-              const vm = a.args["method"]?.[0] ?? ""
-              if (vm) {
-                const verb = vm.slice(vm.lastIndexOf(".") + 1).toUpperCase()
-                method = ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"].includes(verb) ? verb : "GET"
-              } else method = "GET"
+            const mps = a.args["value"] ?? a.args["path"] ?? (a.literals.length > 0 ? [a.literals[0]!] : [])
+            if (mps.length > 0) {
+              paths = mps.map((mp) => joinRoute(springPrefix, mp))
+              const vs = (a.args["method"] ?? []).map(verbOf).filter((v): v is string => v !== null)
+              methods = vs.length > 0 ? [...new Set(vs)] : ["GET"]
               break
             }
           }
-          if (a.name in PREFIX_MAPPING && a.literals.length > 0) {
-            method = PREFIX_MAPPING[a.name]!
-            path = joinRoute(springPrefix, a.literals[0]!)
-            break
+          if (a.name in PREFIX_MAPPING) {
+            const lits = a.args["value"] ?? a.args["path"] ?? a.literals
+            if (lits.length > 0) {
+              methods = [PREFIX_MAPPING[a.name]!]
+              paths = lits.map((p) => joinRoute(springPrefix, p))
+              break
+            }
           }
-          if (a.name in HTTP_EXCHANGE_METHODS && a.literals.length > 0) {
-            method = HTTP_EXCHANGE_METHODS[a.name]!
-            path = joinRoute(springPrefix, a.literals[0]!)
-            break
+          if (a.name in HTTP_EXCHANGE_METHODS) {
+            const lits = a.args["value"] ?? a.args["path"] ?? a.literals
+            if (lits.length > 0) {
+              methods = [HTTP_EXCHANGE_METHODS[a.name]!]
+              paths = lits.map((p) => joinRoute(springPrefix, p))
+              break
+            }
           }
           if (a.name === "HttpExchange") {
-            const ep = a.args["url"]?.[0] ?? a.args["value"]?.[0] ?? a.literals[0]
-            if (ep) { path = joinRoute(springPrefix, ep); method = "GET" }
+            const eps = a.args["url"] ?? a.args["value"] ?? (a.literals.length > 0 ? [a.literals[0]!] : [])
+            if (eps.length > 0) {
+              const vs = (a.args["method"] ?? []).map(verbOf).filter((v): v is string => v !== null)
+              methods = vs.length > 0 ? [...new Set(vs)] : ["GET"]
+              paths = eps.map((ep) => joinRoute(springPrefix, ep))
+            }
           }
         }
-        if (!path) {
+        if (paths.length === 0) {
           // JAX-RS: a verb annotation + optional method @Path
           for (const a of mAnns) {
-            if (a.name in JAXRS_VERBS) { method = JAXRS_VERBS[a.name]!; isJaxRs = true; break }
+            if (a.name in JAXRS_VERBS) { methods = [JAXRS_VERBS[a.name]!]; isJaxRs = true; break }
           }
-          if (method) {
-            let mp = ""
+          if (methods.length > 0) {
+            let mps: string[] = []
             for (const a of mAnns) {
-              if (a.name === "Path" && a.literals.length > 0) { mp = a.literals[0]!; break }
+              if (a.name === "Path" && a.literals.length > 0) { mps = a.literals; break }
             }
-            path = joinRoute(jaxrsPrefix, mp)
+            paths = (mps.length > 0 ? mps : [""]).map((mp) => joinRoute(jaxrsPrefix, mp))
           }
         }
-        if (method && path) {
+        for (const path of paths) for (const method of methods) {
+          {
           // JAVA-W4-X-04: a Feign/HttpExchange client composes its own `path` prefix with
           // the method's path. Java client interfaces never reach the legacy composer's
           // Spring prefix; the new plane has the prefix in `this` class's annotation. The
           // prefix applies only to the client classes (a Spring controller has no
           // `path` arg).
           const isClient = classAnns.some((a) => a.name === "FeignClient" || a.name === "HttpExchange")
-          if (isClient && feignPrefix) path = joinRoute(feignPrefix, path)
-          const norm = normalizeBridgeRoutePath(path)
+          let fullPath = path
+          if (isClient && feignPrefix) fullPath = joinRoute(feignPrefix, path)
+          const norm = normalizeBridgeRoutePath(fullPath)
           if (norm) {
             // JAVA-W3-X-005: a `@FeignClient` (or `@HttpExchange`) interface is an HTTP
             // CLIENT, not a server route. Emitting it as `defines` made it pair with a
@@ -2201,6 +2451,7 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
                 sourceLanguage: "java",
               })
             }
+          }
           }
         }
       }
@@ -3528,6 +3779,61 @@ function extractStylesheetImportFacts(root: TSNode, filePath: string, lang: stri
 function extractImportFacts(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
   const extOk = (spec: string): boolean => /\.(py|js|jsx|ts|tsx|mjs|cjs|dart|kt|java|swift|c|cc|cpp|h|hpp|go|rs|rb|php|cs)$/.test(spec) || spec.startsWith("./") || spec.startsWith("../")
   const specs: string[] = []
+  // JAVA-W5-X-11 (2026-12-31): JVM DOTTED IMPORTS have no new-plane fact — `import com.acme.Service`
+  // (Kotlin/Scala/Java/Groovy) names a TYPE, not a file path, so the extractor (one file at a time)
+  // emitted nothing and `brain_bridge_link` could not carry a JVM import (the legacy evidence pass
+  // still certifies those rows). The FILE target is derivable from the importing file's OWN
+  // source-root: under `src/main/kotlin`, `import com.acme.util.Helper` is
+  // `src/main/kotlin/com/acme/util/Helper.<ext>`; under a shared root, `src/main/java/...`. We
+  // emit one `import-path` fact per PLAUSIBLE extension (java/kt/scala/groovy); the pairing's
+  // `knownFiles` census keeps the one that exists (a direct `pairBridgeFacts` without a census
+  // would pair speculatively — `pairStoredBridgeFacts` always passes the census).
+  const jvmImportSpecs: Array<{ spec: string; line: number }> = []
+  if (lang === "java" || lang === "kotlin" || lang === "scala" || lang === "groovy") {
+    const JVM_ROOTS: ReadonlyArray<ReadonlyArray<string>> = [
+      ["src", "main", "java"], ["src", "main", "kotlin"], ["src", "main", "scala"], ["src", "main", "groovy"],
+      ["src", "test", "java"], ["src", "test", "kotlin"], ["src", "test", "scala"], ["src", "test", "groovy"],
+      ["src", "integrationTest", "java"], ["src", "it", "java"],
+      ["java"], ["kotlin"], ["scala"], ["groovy"],
+    ]
+    const segs = filePath.replace(/\\/g, "/").split("/").filter((x) => x.length > 0)
+    // the DEEPEST recognised source root (a module prefix may precede it); the segments below it
+    // are the package. `rootPrefix` is the path up to and including that root.
+    let rootAt = -1
+    let rootLen = 0
+    for (let p = 0; p < segs.length; p++) {
+      for (const root of JVM_ROOTS) {
+        if (root.length > segs.length - p) continue
+        let ok = true
+        for (let i = 0; i < root.length; i++) if (segs[p + i] !== root[i]) { ok = false; break }
+        if (ok && p + root.length > rootLen) { rootAt = p; rootLen = p + root.length }
+      }
+    }
+    const rootPrefix = rootAt >= 0 ? segs.slice(0, rootAt + rootLen).join("/") : ""
+    if (rootPrefix !== "") {
+      const collect = (text: string, line: number): void => {
+        // strip trailing `;`, a wildcard `*` (a package, not a type) and an alias `as X`.
+        // A STATIC import names a MEMBER (field/method), not a type file — no file target.
+        let t = text.replace(/^import\s+/, "").replace(/;\s*$/, "").trim()
+        if (t.startsWith("static ")) return
+        t = t.replace(/\s+as\s+[A-Za-z_$][\w$]*$/, "").trim()
+        if (t.endsWith(".*") || t.endsWith(".*;")) return
+        if (!/^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)+$/.test(t)) return
+        jvmImportSpecs.push({ spec: t, line })
+      }
+      if (lang === "java") {
+        walk(root, (n) => {
+          if (n.type !== "import_declaration") return
+          collect(String(n.text ?? ""), (n.startPosition?.row ?? 0) + 1)
+        })
+      } else {
+        walk(root, (n) => {
+          if (n.type !== "import_header") return
+          collect(String(n.text ?? ""), (n.startPosition?.row ?? 0) + 1)
+        })
+      }
+    }
+  }
   if (lang === "typescript" || lang === "tsx" || lang === "javascript" || lang === "jsx") {
     walk(root, (n) => {
       if (n.type !== "import_statement") return
@@ -3732,5 +4038,66 @@ function extractImportFacts(root: TSNode, filePath: string, lang: string, out: B
       witness: `${lang} import ${JSON.stringify(spec)}`,
       sourceLanguage: lang,
     })
+  }
+  // JAVA-W5-X-11: one fact per plausible target extension; the pairing census keeps the real one.
+  if (jvmImportSpecs.length > 0) {
+    const segs = filePath.replace(/\\/g, "/").split("/").filter((x) => x.length > 0)
+    const JVM_ROOTS: ReadonlyArray<ReadonlyArray<string>> = [
+      ["src", "main", "java"], ["src", "main", "kotlin"], ["src", "main", "scala"], ["src", "main", "groovy"],
+      ["src", "test", "java"], ["src", "test", "kotlin"], ["src", "test", "scala"], ["src", "test", "groovy"],
+      ["src", "integrationTest", "java"], ["src", "it", "java"],
+      ["java"], ["kotlin"], ["scala"], ["groovy"],
+    ]
+    let rootAt = -1
+    let rootLen = 0
+    for (let p = 0; p < segs.length; p++) {
+      for (const root of JVM_ROOTS) {
+        if (root.length > segs.length - p) continue
+        let ok = true
+        for (let i = 0; i < root.length; i++) if (segs[p + i] !== root[i]) { ok = false; break }
+        if (ok && p + root.length > rootLen) { rootAt = p; rootLen = p + root.length }
+      }
+    }
+    const rootPrefix = rootAt >= 0 ? segs.slice(0, rootAt + rootLen).join("/") : ""
+    if (rootPrefix !== "") {
+      // A JVM import's class may live under a SIBLING language root (`src/main/kotlin` importing
+      // `src/main/java`); each candidate root names its OWN language extension, and the SOURCE
+      // language's own root is skipped (a same-family fact never links, so emitting its candidates
+      // is dead weight). The pairing census keeps the one candidate that exists.
+      const ROOT_LANG_EXT: Record<string, string> = { java: "java", kotlin: "kt", scala: "scala", groovy: "groovy" }
+      const srcLangDir: Record<string, string> = { java: "java", kotlin: "kotlin", scala: "scala", groovy: "groovy" }
+      const rootParts = rootPrefix.split("/")
+      const lastSeg = rootParts[rootParts.length - 1] ?? ""
+      const parentPrefix = rootParts.length > 1 && ROOT_LANG_EXT[lastSeg] !== undefined
+        ? rootParts.slice(0, -1).join("/")
+        : ""
+      const candidates: Array<{ root: string; ext: string }> = []
+      if (ROOT_LANG_EXT[lastSeg] !== undefined) {
+        // the source's own root and its sibling language roots (skipping the source's own language)
+        for (const [langDir, ext] of Object.entries(ROOT_LANG_EXT)) {
+          if (langDir === srcLangDir[lang] ) continue
+          if (parentPrefix !== "") candidates.push({ root: `${parentPrefix}/${langDir}`, ext })
+        }
+      } else {
+        candidates.push({ root: rootPrefix, ext: ROOT_LANG_EXT[srcLangDir[lang]!] ?? "java" })
+      }
+      for (const { spec, line } of jvmImportSpecs) {
+        const rel = spec.split(".").join("/")
+        for (const { root, ext } of candidates) {
+          const target = `${root}/${rel}.${ext}`
+          out.push({
+            mechanism: "import-path",
+            role: "imports",
+            evidenceKind: "import-row",
+            certainty: "declared",
+            from: { kind: "file", name: filePath, file: filePath, line },
+            to: { kind: "file", name: target, file: target },
+            witness: `${lang} import ${JSON.stringify(spec)} -> ${target} (source-root package rule)`,
+            line,
+            sourceLanguage: lang,
+          })
+        }
+      }
+    }
   }
 }
