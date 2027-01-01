@@ -357,7 +357,7 @@ M12 / full-extent sweeps, which predate the admitted-population rule (the disk
 sweeps counted every `.rs` present, the arm counts the git-tracked ≤ 1 MiB set).
 Each block names its own scope and artifact.
 
-### CURRENT — the 2026-11-27 final-review arm (2,532 `.rs` files, closure exact)
+### CURRENT — wave-5 arm (2,532 `.rs` files, closure exact; 2026-12-31)
 
 `BB_CORPUS_ROOT=… bun script/m14/incoming-gate.ts rust rs 0`, committed verbatim as
 `validation/m14/measurements/rust-arm-final-2026-11-27.log`. Same population as the arm it
@@ -388,11 +388,11 @@ terminal state from "nothing" into a CHECKED statement.
 | **TOTAL** | **324,246** | **130,467** | **109,082** | **29,284** | **45,859** | **9,554** |
 
 **What the arm says, in the two numbers that matter.** Edges with a CHECKED answer — resolved, or a
-claim the project verifies — went from **137,868 of 326,092 (42.3%)** to **185,005 of 328,362
-(56.3%)**; unresolved fell from **77,897 (23.9%)** to **32,966 (10.0%)**, a 58% cut, with **0
+claim the project verifies — went from **137,868 of 326,092 (42.3%)** to **185,880 of 324,246
+(57.3%)**; unresolved fell from **77,897 (23.9%)** to **29,284 (9.0%)**, a 62% cut, with **0
 refuted and 0 unverifiable claims** in either family.
 
-**The 28,813 unresolved `calls` rows that remain are one class, and it is the language's.**
+**The 26,881 unresolved `calls` rows that remain are one class, and it is the language's.**
 `v.clone()`, `cmd.run()`, `builder.header(..)` — a method's leaf names a member of a receiver whose
 type no one-file analyzer can know, and `metadata.qualified` carries the receiver EXPRESSION, not a
 path. Fabricating a receiver type is the `arbitraryTwin` failure the indexer measures ~75% wrong, so
@@ -531,6 +531,8 @@ and the self-circular `self::`/`super::` one-segment case. Each needs either a r
 
 ### The 2026-11-28 deep pass — the wall the lane had declared unreachable
 
+_Note (2026-12-31): the table below was updated to the wave-5 arm; the 2026-11-28 narrative around it is the historical pass that closed the wall._
+
 The two passes above closed statements that said the OPPOSITE of the source. This one attacks the
 classes both of them wrote off as needing "a claim kind the arbiter does not have": the `calls` leaf
 (27,597 unresolved) and the `std`-rooted leaf (`std::fmt::Formatter` → `Formatter`). Both are closed
@@ -564,24 +566,24 @@ and its decoys (a local `mymod::Thing`, a `crate::` path) silent.
 
 | type | edges | resolved | amb(decl) | unresolved | extOK | bindOK |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `calls` | 180,307 | 52,725 | 85,091 | **26,873** | 14,077 | 1,541 |
+| `calls` | 180,337 | 52,731 | 85,107 | **26,881** | 14,077 | 1,541 |
 | `references` | 40,384 | 17,888 | 9,721 | **482** | 7,648 | 4,645 |
-| `uses` | 23,040 | 17,114 | 5,130 | **786** | 0 | 371 |
-| `contains` | 24,812 | 24,812 | 0 | **0** | 0 | 0 |
+| `uses` | 23,040 | 17,114 | 5,142 | **413** | 0 | 371 |
+| `contains` | 23,461 | 23,461 | 0 | **0** | 0 | 0 |
 | `decorates` | 14,912 | 2,282 | 6,162 | **358** | 6,054 | 56 |
-| `imports` | 13,747 | 2,300 | 300 | **1,139** | 10,008 | 0 |
+| `imports` | 13,747 | 2,301 | 300 | **1,138** | 10,008 | 0 |
 | `mixes_in` | 11,129 | 688 | 1,023 | **1** | 6,900 | 2,517 |
-| `exports` | 6,209 | 5,835 | 338 | **0** | 0 | 36 |
+| `exports` | 6,243 | 5,869 | 338 | **0** | 0 | 36 |
 | `instantiates` | 6,149 | 4,524 | 1,097 | **0** | 464 | 64 |
 | `overrides` | 2,910 | 2,910 | 0 | **0** | 0 | 0 |
 | `implements` | 1,901 | 698 | 191 | **11** | 681 | 320 |
 | `extends` | 30 | 1 | 1 | **0** | 24 | 4 |
 | `part_of` | 3 | 0 | 0 | **0** | 3 | 0 |
 | `renders` | 0 | 0 | 0 | **0** | 0 | 0 |
-| **TOTAL** | **325,533** | **131,777** | **109,054** | **29,289** | **45,859** | **9,554** |
+| **TOTAL** | **324,246** | **130,467** | **109,082** | **29,284** | **45,859** | **9,554** |
 
 **Edges with a CHECKED answer: 185,880 of 324,246 = 57.3%** (resolved + extOK + bindOK; wave-5 arm, 2026-12-31); unresolved 29,284
-and extOK 45,091 → 45,605 — the two move together because every row this pass moved went from
+and extOK 45,091 → 45,859 — the two move together because every row this pass moved went from
 "nothing" to "a claim the arbiter VERIFIES", with `extFAIL 0` and `ext? 0` throughout. Per type:
 `references` −381, `implements` −175, `imports` −92, `instantiates` −41, `extends` −1.
 
@@ -1466,7 +1468,7 @@ complete, derived from the arm's TABLE 1 by `script/m14/rust-declaration.ts` rat
 is keyed by CAUSE and its counts are the RESIDUAL (sums to 138,366). `__byKind` is keyed by KIND and
 its counts are the EDGE TOTALS (sums to 324,246). `clause6Check` compares a kind's count against the
 measured edges for that kind (`incoming-gate.ts:3846`), so a residual written into `__byKind` would be
-refused — and a population written into the cause block would over-price clause 3 by 187,272.
+refused — and a population written into the cause block would over-price clause 3 by 185,880.
 
 | kind | count | verdict | grammar refuter | witness nodes |
 | --- | ---: | --- | --- | --- |
@@ -1522,16 +1524,16 @@ permission, and the `KIND_CANDIDATES` table is shared machinery a lane may not w
 | declared cause counts over the matching population | **138,366** |
 | **over-price** | **0** |
 
-R157 found c and cpp over-pricing by exactly their `bindOK`. **Rust's `bindOK` is 9,899** — had any of
-it been folded into a cause the over-price would be 9,899, not 0. `bindOK` stays in the closure as a
+R157 found c and cpp over-pricing by exactly their `bindOK`. **Rust's `bindOK` is 9,554** — had any of
+it been folded into a cause the over-price would be 9,554, not 0. `bindOK` stays in the closure as a
 verified OUTCOME; it is never a cause.
 
 ### Before and after
 
 | clause | before | after (two identical runs) |
 | --- | --- | --- |
-| 1 | FAIL — 138,343 | FAIL — 138,343 (unchanged, correctly) |
-| 3 | ok — **"no declared cause carries a count, so there is nothing to rule"** | ok — **14 rulings cover 138,343 of 138,343** |
+| 1 | FAIL — 138,366 | FAIL — 138,366 (unchanged, correctly) |
+| 3 | ok — **"no declared cause carries a count, so there is nothing to rule"** | ok — **14 rulings cover 138,366 of 138,366** |
 | 6 | **ABSENT** | **ok — 14 of 14: 13 non-zero, 1 measured zero, 0 not-expressible** |
 
 Clause 1 still FAILS and this lane does not claim otherwise. Clauses 3 and 6 are the honesty clauses:
