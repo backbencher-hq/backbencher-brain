@@ -43,6 +43,7 @@ import { applySolidityMemberVsVariableRefusal } from "./solidity-member-vs-varia
 import { applyStrictAbsentContradictionRestore } from "./strict-absent-contradiction-restore"
 import { applyJavaSuperSelfBindingRefusal } from "./java-super-self-binding-refusal"
 import { applySuperSelfBindingRefusal } from "./super-self-binding-refusal"
+import { rebindOverridesToDeclaringAncestor } from "./override-ancestor-rebind"
 import { applyOverrideSelfEdgeRefusal } from "./override-self-edge-refusal"
 import { applyMultiLangTypeRefusals } from "./multi-lang-type-refusals"
 import { applyMemberCallNameOnlyRefusal } from "./member-call-name-only-refusal"
@@ -12099,13 +12100,24 @@ export async function indexProjectParallel(
           if (passStats.confirmedIds?.length) {
             try {
               const wbDb: any = await BrainDatabase.getRawInstance(projectId)
-              const upd = wbDb.prepare("UPDATE brain_relationship SET confidence = ? WHERE id = ?")
+              // THE CLASSIFICATION RIDES WITH THE CONFIDENCE (PY-R7-01, defect A). The re-parse produced
+              // `mro-base-declares-method` / `structural` for these rows; updating only `confidence` left
+              // the store at 0.95 still labelled `first-parent-guess` / `inferred` — measured 660 such
+              // self-contradictory rows on sqlalchemy (a verified claim carrying a guess's label).
+              const upd = wbDb.prepare(
+                "UPDATE brain_relationship SET confidence = ?, metadata = json_set(COALESCE(metadata, '{}'), '$.reasonCode', ?, '$.evidenceClass', ?) WHERE id = ?",
+              )
               const attempted = passStats.confirmedIds.length
               let matched = 0
               let zeroRow = 0
-              const apply = wbDb.transaction((rows: Array<{ id: string; confidence: number }>) => {
+              const apply = wbDb.transaction((rows: Array<{ id: string; confidence: number; reasonCode?: string; evidenceClass?: string }>) => {
                 for (const r of rows) {
-                  const n = upd.run(r.confidence, r.id).changes
+                  const n = upd.run(
+                    r.confidence,
+                    r.reasonCode ?? "mro-base-declares-method",
+                    r.evidenceClass ?? "structural",
+                    r.id,
+                  ).changes
                   matched += n
                   if (n === 0) {
                     zeroRow++
@@ -12149,6 +12161,36 @@ export async function indexProjectParallel(
                 `override companion (${companionLang}) write-back: ${res.matched} row(s) matched of ` +
                   `${attempted} id(s) attempted, ${res.zeroRow} matched NOTHING`,
               )
+              // ── THE WITHDRAWN ROWS (PY-R7-01, defect B) ─────────────────────────────────────────────
+              // A first-parse guess the companion REFUTED is not in the re-parse at all, so the confirmed
+              // write-back (which names only rows it confirmed) never touches it and it survives every
+              // re-index: measured on sqlalchemy, 1,863 refuted guesses stayed in the store as 0.5
+              // `first-parent-guess` rows (store 4,654 vs 1,346 confirmed + 1,445 still-guess = 2,791).
+              // This UPDATE withdraws EXACTLY the ids the first parse emitted and the re-parse did not —
+              // never an unconfirmed-but-still-present row (those are in `stillGuessIds`, and this list
+              // is the complement: first-parse ids minus re-parse ids).
+              if (passStats.withdrawnIds?.length) {
+                try {
+                  const withdrawn = wbDb.prepare(
+                    "UPDATE brain_relationship SET target_symbol_id = NULL, is_cross_file = 0, " +
+                      "metadata = json_set(json_remove(COALESCE(metadata, '{}'), '$.bindingBasis'), " +
+                      "'$.bindingPolicy', 'withdrawn-override-refuted-by-companion') WHERE id = ?",
+                  )
+                  const tryWithdraw = wbDb.transaction((rows: Array<{ id: string }>) => {
+                    let n = 0
+                    for (const r of rows) n += Number(withdrawn.run(r.id).changes ?? 0)
+                    return n
+                  })
+                  const wd = tryWithdraw(passStats.withdrawnIds)
+                  log.info(
+                    `override companion (${companionLang}) withdrawal: ${wd} refuted guess(es) withdrawn of ` +
+                      `${passStats.withdrawnIds.length} first-parse id(s) the re-parse no longer emits` +
+                      `${passStats.withdrawnIdsMissed ? ` (+${passStats.withdrawnIdsMissed} without an id)` : ""}`,
+                  )
+                } catch (e: any) {
+                  log.warn(`override companion (${companionLang}) withdrawal failed: ${e?.message ?? e}`)
+                }
+              }
               // THE STORE CENSUS, IN EVERY RUN — so the acceptance does not need a second instrument.
               // `0.95` must rise by (confirmed - rows already at 0.95) and `0.5` must fall by exactly that;
               // the TOTAL must not move, which is clause 4 at the store level: NO ROW LOST. And the
@@ -14287,7 +14329,7 @@ export async function runPostProcessing(
       // own marker would have SILENTLY DISARMED that 45-row java rebind - it would find nothing and
       // report `bound: 0` with no error anywhere. Both sides now import OVERRIDE_SELF_EDGE_POLICY.
       try {
-        const ose = applyOverrideSelfEdgeRefusal(rawDb as any, projectId, ["kotlin", "scala", "java"])
+        const ose = applyOverrideSelfEdgeRefusal(rawDb as any, projectId, ["kotlin", "scala", "java", "python"])
         if (ose.withdrawn > 0) {
           _log.log(`        override self-edge: withdrew ${ose.withdrawn} of ${ose.scanned} (impossible: a method cannot override itself)`)
         }
@@ -14368,6 +14410,27 @@ export async function runPostProcessing(
         }
       } catch (jrErr: any) {
         log.warn("java override rebind failed", { error: jrErr?.message })
+      }
+      // ── PYTHON VERIFIED-TIER OVERRIDES NAME THE DECLARING ANCESTOR (PY-R7-A02) ───────────────
+      //
+      // `retargetCrossFileOverrides` covers the GUESS tier (`confidence < 0.7`). A VERIFIED
+      // python override (0.95 `mro-base-declares-method`) carries the bare method name as its
+      // target, and the store's name resolution then binds it like a call target — preferring
+      // the row's OWN file. Measured on sqlalchemy: 1,342 verified python override rows, 1,006
+      // bound to a NON-ancestor (587 to a member of the row's own class, 419 to a sibling class
+      // in the same file; `DBAPIError.__init__ -> EmulatedDBAPIException.__init__`). This pass
+      // rebinds to the ancestor that provably declares the method; a verified row with no
+      // declaring ancestor in the hierarchy has its impossible binding withdrawn.
+      try {
+        const pyOverride = rebindOverridesToDeclaringAncestor(rawDb as any, projectId, ["python"])
+        if (pyOverride.rebound > 0 || pyOverride.withdrawn > 0) {
+          _log.log(
+            `        python override ancestor rebind: rebound ${pyOverride.rebound} of ${pyOverride.scanned} ` +
+              `(already-correct ${pyOverride.alreadyCorrect}, ambiguous ${pyOverride.ambiguous}, withdrawn ${pyOverride.withdrawn})`,
+          )
+        }
+      } catch (pyOverrideErr: any) {
+        log.warn("python override ancestor rebind failed", { error: pyOverrideErr?.message })
       }
 
       // ── `Foo.bar()` — A CLASS NAME AS RECEIVER NAMES THAT TYPE'S OWN MEMBER ──────────────────
@@ -16867,6 +16930,26 @@ export async function runBoundedPostProcessing(
       }
     } catch (e: any) {
       log.warn("bounded java guard passes failed", { error: e?.message })
+    }
+    // PYTHON VERIFIED-TIER OVERRIDE REBIND ON THE BOUNDED PATH (PY-R7-A02): the full pass runs it
+    // after resolution; a `--changed` refresh must reach the same answers or the store's honesty
+    // depends on which run wrote the last row. Guarded by a python-existence probe so a project
+    // without python pays nothing.
+    try {
+      const hasPython = rawDb
+        .prepare(`SELECT 1 AS x FROM brain_file WHERE project_id = ? AND language = 'python' LIMIT 1`)
+        .get(projectId)
+      if (hasPython) {
+        const pyOverride = rebindOverridesToDeclaringAncestor(rawDb as any, projectId, ["python"])
+        if (pyOverride.rebound > 0 || pyOverride.withdrawn > 0) {
+          _log.log(
+            `  bounded: python override ancestor rebind rebound ${pyOverride.rebound} of ${pyOverride.scanned} ` +
+              `(withdrawn ${pyOverride.withdrawn}, already-correct ${pyOverride.alreadyCorrect})`,
+          )
+        }
+      }
+    } catch (e: any) {
+      log.warn("bounded python override ancestor rebind failed", { error: e?.message })
     }
     // The analyzer-asserted-external pass runs on BOTH paths, for the reason every other arm in
     // this file records: a resolver wired to one index path is a correct answer nobody reaches.
