@@ -393,6 +393,14 @@ saved); `useNamespace` returned object-literal members (~200 rows) open P2; fixt
 - **TS-C5-006 (low)** json/yaml import targets infer language (2 links).
 - **TS-C5-007 (low)** gRPC Invoke-vs-proto pinned with 3 schema-gate checks (proto rpc → http
   route; Go `conn.Invoke` pairs protobuf→go).
+- **TS-C5-008 (med) `pairBridgeFacts` order-independence** — the pairing pass read
+  `brain_bridge_fact` with no ORDER BY and a symmetric ABI `binds` pair took its define/request
+  orientation from arrival order, so a full index and a `--post` re-pair of the SAME facts wrote
+  different link sets (bridge-flow fixture: 28 links after `--force`, 27 after `--post`; gate
+  46/47 on main). Sorting facts by stable id makes the join a pure function of the fact SET:
+  verified natural vs reversed order identical, fresh full and `--post` both 27, gate 47/47.
+  Landed on main independently at the same time (`2ca102cfe`) and adopted in the round-5 merge
+  (`620b93a20`); the TS branch commit is `0b8c3c3d3`.
 
 ### Resolution numbers (both stores COMPLETE full-pipeline runs, same corpus)
 
