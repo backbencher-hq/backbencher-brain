@@ -1,0 +1,29 @@
+{
+  "fixtureId": "java/wildcardownerproject/WildcardOwner",
+  "language": "java",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "JAVA-W6-D-001 (wave-6 review, 2027-01-01): a receiver whose declared type comes from a type-import-on-demand (import java.util.*; List xs; xs.add(...)) has no single-type import naming the type, so the receiver-import claim has no evidence. JLS 7.5.2 puts every accessible top-level type of the wildcarded package in scope; the JDK catalog lists List under java.util, so the analyzer publishes metadata.wildcardOwner = { owner: 'List', packages: ['java.util'] } and the gate verifies it against the file's own wildcard imports. A file-declared type of the name shadows the wildcard and is refused.",
+  "expectSymbols": [
+    {
+      "name": "WildcardOwner",
+      "kind": "class"
+    },
+    {
+      "name": "both",
+      "kind": "method"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "calls",
+      "target": "add",
+      "meta.owner": "List",
+      "meta.wildcardOwner": {
+        "owner": "List",
+        "packages": [
+          "java.util"
+        ]
+      }
+    }
+  ]
+}

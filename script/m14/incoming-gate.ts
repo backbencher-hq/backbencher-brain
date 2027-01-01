@@ -1545,6 +1545,10 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
   /** file -> specifier -> local names bound, from the run's own IMPORT edges. The evidence the
    *  imported-binding claim is verified against (charter §18.10). */
   const importEvidence = new Map<string, Map<string, Map<string, Set<string>>>>()
+  /** JAVA-W6-D-001: repo -> file -> packages the file type-imports ON DEMAND (`import java.util.*`)
+   *  — the evidence a `wildcardOwner` claim is verified against. Built from the run's OWN
+   *  `imports` edges (`isWildcard: true`), never from the claim. */
+  const wildcardImportEvidence = new Map<string, Map<string, Set<string>>>()
   /** WHERE each declaration lives — see `classifyIntent`. Filled by `countKey` in both key spaces. */
   const declPos = new Map<string, { file: string; line: number }[]>()
 
@@ -1876,6 +1880,19 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
         // names this map does not hold.
         const bareTargetName =
           tgtItem.length === 0 && tgt !== "*" && tgt.length > 0 && !tgt.includes(":") && /^[A-Za-z_$][\w$]*$/.test(tgt)
+        // JAVA-W6-D-001: a WILDCARD import records its PACKAGE (the edge target) as a wildcard
+        // package of the file — `import java.util.*` -> `java.util`. This is the file-scoped
+        // evidence a `wildcardOwner` claim (receiver type from a type-import-on-demand) is
+        // verified against; a plain-text `isWildcard: true` on the metadata is the analyzer's
+        // own parse, and the presence of the imports edge is the run's.
+        if (relMdEarly?.isWildcard === true && tgt.length > 0 && tgt !== "*") {
+          const repoW = repoOf(f)
+          let byFileW = wildcardImportEvidence.get(repoW)
+          if (!byFileW) wildcardImportEvidence.set(repoW, (byFileW = new Map()))
+          let setW = byFileW.get(f)
+          if (!setW) byFileW.set(f, (setW = new Set()))
+          setW.add(tgt.replace(/\.\*$/, ""))
+        }
         if (names || aliasName || (tgtItem.length > 0 && tgtItem !== "*") || bareTargetName) {
           const repo = repoOf(f)
           let byFile = importEvidence.get(repo)
@@ -1942,6 +1959,10 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
     for (const [repo, byFile] of importEvidence) {
       const base = projectFacts.get(repo)
       if (base) projectFacts.set(repo, { ...base, importsByFile: byFile })
+    }
+    for (const [repo, byFile] of wildcardImportEvidence) {
+      const base = projectFacts.get(repo)
+      if (base) projectFacts.set(repo, { ...base, wildcardImportsByFile: byFile })
     }
   }
   // OWNER-MEMBER EVIDENCE (ownerMemberAbsent claim): built from the SAME symbols the owner channel
@@ -2122,6 +2143,9 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
   let importedFromChannel = 0
   /** JAVA-W5-L-001: rows the STORE's Java external-declaration pass declares external. */
   let storeExternalChannel = 0
+  /** JAVA-W6-D-001: rows verified by the wildcard-import owner claim (receiver type from a
+   *  type-import-on-demand, proven by the JDK catalog + the file's wildcard imports). */
+  let wildcardOwnerChannel = 0
   /** JAVA-W5-L-001: Java by-design refusals the store records (keyword receivers, anonymous
    *  containers). They are NOT external claims (target_basis stays unresolved) — disclosed only. */
   let storeByDesignRefusals = 0
@@ -2287,6 +2311,7 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
     }
     if (pc.verifiedBy === "importedFrom") importedFromChannel++
     if (pc.verifiedBy === "storeDeclaration") storeExternalChannel++
+    if (pc.verifiedBy === "wildcardOwner") wildcardOwnerChannel++
     if (javaStoreByDesignRefusal({ label: e.label, mrt: e.relationshipType, target: e.tgt }) !== null) storeByDesignRefusals++
     if (pc.classLike) classLikeResolved++
     if (pc.joined) {
@@ -2495,6 +2520,7 @@ async function measure(lang: string, ext: string, maxFiles: number, useIndex: bo
     `\n  importedFrom channel: ${importedFromChannel} row(s) resolved by the analyzer's imported qualified name (production's r1-imported-from rule — the exact qualified name is declared in the project)` +
     `\n  store-external channel: ${storeExternalChannel} row(s) declared external by the STORE's applyJavaExternalDeclaration pass (an import path outside the project's package/type space, or a primitive type keyword) — production holds them target_basis='external'` +
     `\n  store by-design refusals: ${storeByDesignRefusals} Java row(s) the store records as refused (reserved-keyword receivers super/this, anonymous-class containers) — NOT external claims: the store's target_basis reads unresolved for them, so the gate's unresolved agrees` +
+    `\n  wildcardOwner channel: ${wildcardOwnerChannel} row(s) verified by the wildcard-import owner claim (a receiver type from a type-import-on-demand, proven by the JDK catalog + the file's own wildcard imports)` +
     `\n`,
   )
   // ★★★ R109 — THE GRAMMAR REFUTER'S PRODUCER. `clause6Check` reads `rep.grammarVocabulary`, and
@@ -3200,6 +3226,29 @@ function selfTest(): { ok: boolean; failures: string[] } {
     if (projectAh.outcome !== "resolved") {
       failures.push(`control (importedFrom channel): a row whose imported qualified name the project declares did not resolve (${projectAh.outcome})`)
     }
+  }
+
+  // THE WILDCARD-OWNER CLAIM (JAVA-W6-D-001): a receiver type from a type-import-on-demand
+  // (`import java.util.*` -> `Map`) is verified against the file's own wildcard imports; a claim
+  // whose package the file does not wildcard-import is REFUTED; with no import evidence it is
+  // UNVERIFIED (never quietly accepted).
+  {
+    const routed = externalClaimOf({ metadata: { wildcardOwner: { owner: "Map", packages: ["java.util"] } } })
+    if (routed?.kind !== "wildcardOwner") failures.push("control: `wildcardOwner` did not route to its claim kind")
+    const wFacts: ProjectFacts = {
+      packages: new Set(),
+      files: new Set(["src/main/java/demo/A.java"]),
+      sdkLib: false,
+      wildcardImportsByFile: new Map([["src/main/java/demo/A.java", new Set(["java.util"])]]),
+    }
+    const wDecl = new Map<string, number>()
+    const wKinds = new Map<string, Set<string>>()
+    const ok = classifyEdge(wDecl, wKinds, "add", { kind: "wildcardOwner", owner: "Map", packages: ["java.util"] }, wFacts, undefined, undefined, undefined, "src/main/java/demo/A.java")
+    if (ok.outcome !== "bindingVerified") failures.push(`control (wildcardOwner): a verified wildcard-owner claim read ${ok.outcome}, expected bindingVerified`)
+    const badPkg = classifyEdge(wDecl, wKinds, "add", { kind: "wildcardOwner", owner: "Map", packages: ["java.awt"] }, wFacts, undefined, undefined, undefined, "src/main/java/demo/A.java")
+    if (badPkg.outcome !== "bindingRefuted") failures.push(`control (wildcardOwner): a claim whose package the file does not wildcard-import read ${badPkg.outcome}, expected bindingRefuted`)
+    const noFacts = classifyEdge(wDecl, wKinds, "add", { kind: "wildcardOwner", owner: "Map", packages: ["java.util"] })
+    if (noFacts.outcome !== "bindingUnverified") failures.push(`control (wildcardOwner): a claim with no import evidence read ${noFacts.outcome}, expected bindingUnverified`)
   }
 
   if (externalClaimOf({ metadata: { isExternalBase: true } })?.kind !== "owner") {
