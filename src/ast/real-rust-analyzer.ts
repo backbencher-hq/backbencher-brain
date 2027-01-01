@@ -6012,6 +6012,14 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         outer.parent.childForFieldName("path")?.startIndex === outer.startIndex
       ) outer = outer.parent
       if (outer !== p) return
+      // RUST-W5-R-06 (wave 5): a segment that is part of a TYPE path is a type-namespace segment,
+      // never a value read. In a nested type path the grammar puts the prefix in a
+      // `scoped_identifier` child of the outer `scoped_type_identifier`
+      // (`std::fmt::Error` -> scoped_type_identifier -> scoped_identifier(std::fmt) -> fmt), so the
+      // `scoped_type_identifier` guard below never saw it and the module segment published a
+      // `uses` row (`use std::fmt;` made `Result<(), std::fmt::Error>` emit `uses f->fmt`).
+      // Any scoped_identifier that IS a child of a scoped_type_identifier is such a prefix.
+      if (outer.parent && outer.parent.type === "scoped_type_identifier") return
       // The LEAF of a path that IS a call's callee (`E::io(e)`, `String::new()`) or a macro's name
       // is a callee, and the call/macro branch owns it — publishing `uses` beside `calls` states
       // the same occurrence twice and claims a namespaced function is a value read. Measured:
