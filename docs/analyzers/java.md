@@ -1574,3 +1574,40 @@ Java also gained a `@RequestMapping` verb fix and `@HttpExchange`/`@GetExchange`
 
 Wave-4 ledger: `validation/java-lane/review-2026-12-29/JAVA-WAVE4-LEDGER.md` with reports
 `ROUND4-CORE.md` and `ROUND4-XLANG.md`.
+
+---
+
+## 2026-12-31 — WAVE 5 (gate models the store's Java externals; route arrays/verbs)
+
+Whole-population indexed arm (11,152 files, 19 repos): edges 1,539,312 · resolved 702,030 ·
+ambiguous 130,616 · unresolved **55,099** (was 98,718) · extOK **580,910** (was 553,589) · bindOK
+**70,657** (was 54,359).
+
+**The gate now models the store's Java external-declaration pass.** `applyJavaExternalDeclaration`
+promotes an unbound Java row to `target_basis='external'` when the row's own evidence proves the
+target names a dependency — an import path outside the project's package/type space, or a primitive
+type keyword. The gate had no model of that store pass, so the 41.6k dotted
+`import_declaration_mention` references (`org.jkiss.code.NotNull`, `org.jkiss.dbeaver.DBException`,
+`org.eclipse.swt.SWT` …) and 5.9k dotted imports it declares external read `unresolved`. A new
+`java-store-external-channel` mirrors the store rule from the gate's own key space (the project's
+name/qualified-name key space, its package + type-qualified sets, `isJavaProjectDeclared`) and
+returns `externalVerified` with `verifiedBy: "storeDeclaration"`; the reserved-keyword receivers
+(`super`/`this`) and anonymous-class containers are excluded as by-design refusals and disclosed
+separately (they are NOT external claims — the store's `target_basis` is `unresolved` for them).
+
+**Route annotations: every literal and verb.** An annotation value may be an ARRAY
+(`@GetMapping({"/a","/b"})`, `@RequestMapping(value={…}, method={GET,POST})`) and every element is a
+real route; only the first was read. Both the bridge-fact extractor (new plane, `GET /api/a` AND
+`GET /api/b`; `method = {GET,POST}` emits both verbs) and the analyzer's own `api_endpoint` edges
+(one per route, class `@RequestMapping` prefix composed, `POST` kept) now emit every element, and
+`@HttpExchange(method = HttpMethod.POST)` carries its declared verb instead of defaulting to GET.
+
+**Decided, not defects.** `super`/`this` keyword calls stay by-design (store
+`refused-java-keyword-receiver`, gate agrees with `target_basis='unresolved'`, disclosed).
+Wildcard-imported library owners (`import java.util.*` → `Map`/`List`, ~half of the remaining
+owner-reason calls) are NOT claimed — a wildcard import does not prove which declaration the simple
+name means, so there is no evidence to verify a claim against without a JDK type table. Remaining
+unresolved references/imports are dbeaver's own package names, correctly refused as external
+because the project ships classes into those packages.
+
+Wave-5 ledger: `validation/java-lane/review-2026-12-31/JAVA-WAVE5-LEDGER.md`.
