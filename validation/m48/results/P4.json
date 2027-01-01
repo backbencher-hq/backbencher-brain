@@ -1,21 +1,18 @@
 {
   "status": "verified",
-  "currentCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
+  "currentCommit": "8e97319e01bfa9ca63d647082bb9ca3c3f2693e2",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m48/verify-p4-param-matrix.ts",
   "evidenceFile": "P4.json",
-  "generatedAt": "2026-12-21T07:46:11.713Z",
+  "generatedAt": "2027-01-01T14:29:08.899Z",
   "passed": 496,
   "failed": 0,
   "negativeCases": 2,
   "failures": [],
   "matrixStats": {
-    "registryRows": 247,
-    "cliRows": 59,
-    "total": 306,
+    "registryRows": 249,
+    "cliRows": 61,
+    "total": 310,
     "verifiedRows": 243
-  },
-  "inputFingerprint": "5fcc0e56a20a08953134307b42e0b59fd6a45b335b3b181872e32d7bb6aee61b",
-  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 423
+  }
 }

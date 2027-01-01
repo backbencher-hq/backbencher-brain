@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-21T07:46:11.688Z",
-  "sourceCommit": "6d4c5198577fe682fcd7bb5356c27c19c7f860d1",
+  "generatedAt": "2027-01-01T14:29:08.872Z",
+  "sourceCommit": "8e97319e01bfa9ca63d647082bb9ca3c3f2693e2",
   "counts": {
-    "registryRows": 247,
-    "cliRows": 59,
-    "total": 306,
+    "registryRows": 249,
+    "cliRows": 61,
+    "total": 310,
     "verified": 243
   },
   "rows": [
@@ -1211,6 +1211,12 @@
     {
       "tool": "bb_graph",
       "kind": "param",
+      "name": "includeBridges",
+      "verifiedBy": null
+    },
+    {
+      "tool": "bb_graph",
+      "kind": "param",
       "name": "includeCrossLanguage",
       "verifiedBy": "C1-bb_graph.json"
     },
@@ -1273,6 +1279,12 @@
       "kind": "param",
       "name": "file",
       "verifiedBy": "C1-bb_impact.json"
+    },
+    {
+      "tool": "bb_impact",
+      "kind": "param",
+      "name": "includeBridges",
+      "verifiedBy": null
     },
     {
       "tool": "bb_impact",
@@ -1553,6 +1565,12 @@
     {
       "tool": "cli",
       "kind": "cli-command",
+      "name": "bridges",
+      "verifiedBy": null
+    },
+    {
+      "tool": "cli",
+      "kind": "cli-command",
       "name": "status",
       "verifiedBy": null
     },
@@ -1698,6 +1716,12 @@
       "tool": "cli",
       "kind": "cli-flag",
       "name": "--apply",
+      "verifiedBy": null
+    },
+    {
+      "tool": "cli",
+      "kind": "cli-flag",
+      "name": "--json",
       "verifiedBy": null
     },
     {

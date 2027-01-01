@@ -4497,8 +4497,6 @@ class TypeScriptAnalysisRunner {
         case "internal_module":
         case "ambient_declaration":
         case "module":
-        case "namespace_declaration":
-        case "module_declaration":
           skipChildren = this.extractNamespace(node, symbols, stack)
           break
 
@@ -4549,8 +4547,6 @@ class TypeScriptAnalysisRunner {
             "internal_module",
             "ambient_declaration",
             "module",
-            "namespace_declaration",
-            "module_declaration",
           ].includes(node.type)
         ) {
           // A FUNCTION-VALUED EXPRESSION IS A FUNCTION BOUNDARY (TS-A3-003, round 3). The walker
@@ -7795,8 +7791,6 @@ class TypeScriptAnalysisRunner {
       const ambientHere = child.type === "ambient_declaration"
       const namespaceBoundary =
         child.type === "internal_module" ||
-        child.type === "module_declaration" ||
-        child.type === "namespace_declaration" ||
         child.type === "module"
       if (namespaceBoundary && !insideAmbient) continue
       this.extractExports(child, exports, symbols, insideAmbient || ambientHere)
@@ -8585,9 +8579,7 @@ class TypeScriptAnalysisRunner {
         }
       } else if (
         n.type === "internal_module" ||
-        n.type === "module" ||
-        n.type === "module_declaration" ||
-        n.type === "namespace_declaration"
+        n.type === "module"
       ) {
         // NAMESPACE MEMBER SET (TS-R-028): a namespace's exported members are a receiver's owner
         // candidates for `N.f()`. Only the namespace's own body is scanned; nested namespaces are
@@ -11376,8 +11368,6 @@ class TypeScriptAnalysisRunner {
             "enum_assignment",
             "interface_declaration",
             "type_alias_declaration",
-            "namespace_declaration",
-            "module_declaration",
             "internal_module",
             "import_statement",
             "import_specifier",
@@ -11580,8 +11570,6 @@ class TypeScriptAnalysisRunner {
             "class_declaration",
             "abstract_class_declaration",
             "enum_declaration",
-            "namespace_declaration",
-            "module_declaration",
             "internal_module",
             "type_parameter",
           ].includes(declParent.type)

@@ -5,10 +5,10 @@
   "counts": {
     "product-map": 22,
     "shipped-reference": 23,
-    "internal-record": 242,
+    "internal-record": 248,
     "per-tool-evidence": 73
   },
-  "total": 360,
+  "total": 366,
   "entries": [
     {
       "path": "AGENTS.md",
@@ -1316,6 +1316,21 @@
       "reason": "unshipped repository documentation"
     },
     {
+      "path": "validation/cross-language/PYTHON-R4-MEASUREMENTS.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/cross-language/PYTHON-R5-MEASUREMENTS.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/cross-language/PYTHON-R6-MEASUREMENTS.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
       "path": "validation/go-lane/GO-PACKAGE-ENTITY-DESIGN.md",
       "cls": "internal-record",
       "reason": "unshipped repository documentation"
@@ -1392,6 +1407,11 @@
     },
     {
       "path": "validation/markdown/ANCHOR-ORDINAL-FIX-AND-ONTOLOGY.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/python-lane/review-2026-12-26/PYTHON-LEDGER.md",
       "cls": "internal-record",
       "reason": "unshipped repository documentation"
     },
@@ -1809,6 +1829,16 @@
       "path": "validation/typescript-lane/review-2026-12-26/round-3/XL-CONTRACT-ROUND2.md",
       "cls": "internal-record",
       "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/typescript-lane/review-2026-12-26/round-4/C.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
+      "path": "validation/typescript-lane/review-2026-12-26/round-5/LEAD-BASELINE.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
     }
   ],
   "perTool": [
@@ -1980,7 +2010,7 @@
       ],
       "evidenceDir": "validation/tools/bb_cross_language",
       "evidenceDirExists": true,
-      "filesNaming": 58
+      "filesNaming": 64
     },
     {
       "tool": "bb_annotate",

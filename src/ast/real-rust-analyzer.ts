@@ -147,7 +147,7 @@ function genericParamIsFnBounded(node: Node, name: string): boolean {
   const stack: Node[] = [node]
   while (stack.length > 0) {
     const n = stack.pop()!
-    if (n.type === "type_parameter" || n.type === "constrained_type_parameter" || n.type === "where_predicate") {
+    if (n.type === "type_parameter" || n.type === "where_predicate") {
       const left: Node | null = n.namedChild(0)
       let isLeft = false
       if (left && (left.type === "type_identifier" || left.type === "identifier")) isLeft = left.text === name
@@ -1669,7 +1669,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
                 // Skip the per-field attribute (`#[from]`) exactly as the struct field loop does:
                 // an attribute is not a positional field (review 2026-12-26; the first-pass loop
                 // emitted an extra field named `1` for a one-field attributed variant).
-                if (!f || f.type === "comment" || f.type === "line_comment" || f.type === "block_comment" || f.type === "attribute_item") continue
+                if (!f || f.type === "line_comment" || f.type === "block_comment" || f.type === "attribute_item") continue
                 const fs = this.createSymbol(`${pos}`, ASTEngine.SymbolKind.Property, f, sym, { type: "field", tupleIndex: pos })
                 fs.visibility = pendingVisibility ? visibilitySpelling(String(pendingVisibility.text)) : "private"
                 pendingVisibility = null
@@ -4322,7 +4322,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       for (let i = 0; i < orderedFields.namedChildCount; i++) {
         const c = orderedFields.namedChild(i)
         if (c && c.type === "visibility_modifier") { pendingVisibility = c; continue }
-        if (!c || c.type === "comment" || c.type === "line_comment" || c.type === "block_comment" || c.type === "attribute_item") continue
+        if (!c || c.type === "line_comment" || c.type === "block_comment" || c.type === "attribute_item") continue
         const fieldSymbol = this.createSymbol(`${position}`, ASTEngine.SymbolKind.Property, c, symbol, {
           type: "field",
           tupleIndex: position,
@@ -6003,7 +6003,8 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         outer.parent && outer.parent.type === "scoped_identifier" &&
         outer.parent.childForFieldName("path")?.startIndex === outer.startIndex
       ) outer = outer.parent
-      if (outer !== p) return
+      // `.id`, not object identity: web-tree-sitter returns fresh wrappers (hygiene KAD2/TSD2).
+      if (outer.id !== p.id) return
       // The LEAF of a path that IS a call's callee (`E::io(e)`, `String::new()`) or a macro's name
       // is a callee, and the call/macro branch owns it — publishing `uses` beside `calls` states
       // the same occurrence twice and claims a namespaced function is a value read. Measured:
