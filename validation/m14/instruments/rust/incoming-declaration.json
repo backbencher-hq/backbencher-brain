@@ -45,25 +45,25 @@
       }
     },
     "uses": {
-      "edges": 23040,
-      "resolved": 17114,
+      "edges": 22946,
+      "resolved": 17073,
       "external": 0,
-      "ambiguous": 5142,
-      "otherUnresolved": 784,
+      "ambiguous": 5091,
+      "otherUnresolved": 782,
       "unclassed": 0,
-      "_ambKind": 3137,
+      "_ambKind": 3105,
       "_collRes": 0,
       "closure": {
-        "edges": 23040,
-        "resolved": 17114,
+        "edges": 22946,
+        "resolved": 17073,
         "collRes": 0,
-        "ambDecl": 5142,
-        "ambKind": 3137,
+        "ambDecl": 5091,
+        "ambKind": 3105,
         "unresolved": 413,
         "extOK": 0,
         "extUnk": 0,
         "extFAIL": 0,
-        "bindOK": 371,
+        "bindOK": 369,
         "bindUnk": 0,
         "bindFAIL": 0,
         "causeOK": 0,
@@ -395,7 +395,7 @@
     },
     "uses": {
       "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-      "count": 5555,
+      "count": 5504,
       "what": "a non-call field READ (`self.counter`) whose owning type this file may not declare, plus bare value reads a wildcard or foreign `use` binds — 27,717 edges",
       "falsifier": {
         "run": "bun run script/m14/incoming-gate.ts rust rs 0 --dump   # TABLE 1's uses row",
@@ -564,17 +564,17 @@
         }
       },
       "uses": {
-        "count": 23040,
+        "count": 22946,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
         "source": "validation/m14/measurements/rust-arm-2026-12-31.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
-          "wouldFail": "TABLE 1's \"uses\" row reports an edge count other than 23040 over this population, OR the analyzer's emission site for \"uses\" is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter. For this lane that site is measurable: script/m14/rust-declaration.ts refuses when the 14 kinds' rows do not close on the fleet TOTAL, so a count that drifted from its own arm cannot reach this file."
+          "wouldFail": "TABLE 1's \"uses\" row reports an edge count other than 22946 over this population, OR the analyzer's emission site for \"uses\" is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter. For this lane that site is measurable: script/m14/rust-declaration.ts refuses when the 14 kinds' rows do not close on the fleet TOTAL, so a count that drifted from its own arm cannot reach this file."
         },
         "expressibility": {
           "verdict": "produced",
-          "reason": "MEASURED 23040 edge(s) of this kind over the whole admitted population (TABLE 1, column \"edges\") — a NON-ZERO count, so the kernel question is settled by the number itself. A non-call field READ (`self.counter`, `cfg.value`) and a bare value read bound by a `use`. Assignment targets, call callees and call receivers are excluded, so a read is only ever a read.",
+          "reason": "MEASURED 22946 edge(s) of this kind over the whole admitted population (TABLE 1, column \"edges\") — a NON-ZERO count, so the kernel question is settled by the number itself. A non-call field READ (`self.counter`, `cfg.value`) and a bare value read bound by a `use`. Assignment targets, call callees and call receivers are excluded, so a read is only ever a read.",
           "refuterResult": "REFUTED",
           "grammarCandidateNodes": [
             "reference_expression",

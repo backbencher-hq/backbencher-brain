@@ -1,10 +1,12 @@
-  … 2000/2532 parsed (0 failed, 0 degraded) 93s — types.rs
-  qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 1 row(s) asked · namespace branch: 0 of 99734 row(s) asked
+  … 2000/2532 parsed (0 failed, 0 degraded) 111s — types.rs
+  qualified-name join: 0 row(s) resolved by the qualified-name join (the name model alone would not have resolved them) — slash branch: 0 of 1 row(s) asked · namespace branch: 0 of 99705 row(s) asked
   case fold (project key space): 0 row(s) moved from unresolved to a declaration whose spelling differs only in case (this language is not opt-in: the fold is inert)
   module-qualified resolution: 0 row(s) retargeted from '<Module>.<name>' to the leaf, because the claimed module's file is the ONE file in the repo declaring that name
   module channel: 0 row(s) resolved through it — the claimed module's file declares the name once, so the qualified spelling names that declaration even where the bare name is NOT unique project-wide
   module channel refusals: 0 row(s) where the module's file declares the name NOWHERE (a re-export, an unpublished record selector, or a class-instance name) and 0 where it declares it more than once
   importedFrom channel: 0 row(s) resolved by the analyzer's imported qualified name (production's r1-imported-from rule — the exact qualified name is declared in the project)
+  store-external channel: 0 row(s) declared external by the STORE's applyJavaExternalDeclaration pass (an import path outside the project's package/type space, or a primitive type keyword) — production holds them target_basis='external'
+  store by-design refusals: 177 Java row(s) the store records as refused (reserved-keyword receivers super/this, anonymous-class containers) — NOT external claims: the store's target_basis reads unresolved for them, so the gate's unresolved agrees
   implements class-like resolution: 0 row(s) resolved by the class-like rule (the key's CLASS declarations under the bare, then the parenthesised, spelling; a member of the same name is not a rival for an `implements` row)
 incoming gate — rust
 corpus root: /home/ishaq2321/bb_tests/repositories (OVERRIDDEN by BB_CORPUS_ROOT — a DIFFERENT population from the default <corpus-root>/bb_tests/repositories; a rate measured here is not comparable with a rate measured there)
@@ -28,7 +30,7 @@ TABLE 1 — PER PROJECT, the scope production resolves in (this is the verdict's
 type          edges    resolved  collRes  amb(decl)  amb(kind)  unresolved  extOK   ext?    extFAIL  bindOK   bind?   bindFAIL  causeOK  causeFAIL
 ----------------------------------------------------------------------------------------------------------------------------------------------------
 calls         180337   52731     0         85107      61039      26881       14077   0       0        1541     0       0         0        0
-uses          23040    17114     0         5142       3137       413         0       0       0        371      0       0         0        0
+uses          22946    17073     0         5091       3105       413         0       0       0        369      0       0         0        0
 contains      23461    23461     16524     0          0          0           0       0       0        0        0       0         0        0
 imports       13747    2301      0         300        89         1138        10008   0       0        0        0       0         0        0
 references    40384    17888     0         9721       4076       482         7648    0       0        4645     0       0         0        0
@@ -42,12 +44,12 @@ renders       0        0         0         0          0          0           0  
 mixes_in      11129    688       0         1023       328        1           6900    0       0        2517     0       0         0        0
 part_of       3        0         0         0          0          0           3       0       0        0        0       0         0        0
 ---------------------------------------------------------------------------------------------
-TOTAL         324246   130467    16524     109082     74925      29284       45859   0       0        9554     0       0         0        0
+TOTAL         324152   130426    16524     109031     74893      29284       45859   0       0        9552     0       0         0        0
 collRes = of `resolved`: the target had MORE THAN ONE declaration, so production's tie-break chose the row — the indexer measures 37,318 of 49,729 such picks as WRONG · extOK = external claim the PROJECT CONFIRMS · ext? = claim no check can reach (no identifier owner, and no project fact for it) · extFAIL = claim the project REFUTES, counted against the lane
 bindOK = a target SPELLED as a binding (`<callable>\u0000<binding>`), which no declaration can answer · bind? = a separator with nothing after it · bindFAIL = marked as a binding but spelled so it CAN name a declaration, counted against the lane
 causeOK = bucket 3: the target names nothing here and the edge DECLARED why (a base beyond the run's reach), so it is stated rather than claimed — NEVER folded into resolved · causeFAIL = a declared cause whose own reason does not check out, counted against the lane
 amb(kind) is a SUBSET of amb(decl), printed beside it for comparison: resolved + amb(decl) + unresolved + bindOK + bind? + bindFAIL + extOK + ext? + extFAIL + causeOK + causeFAIL = the edge count, exactly.
-separator tripwire: 0 published key(s) contain `\u0000` of 324246 edges measured (0 required: a declaration name carrying it would make a binding claim unfalsifiable)
+separator tripwire: 0 published key(s) contain `\u0000` of 324152 edges measured (0 required: a declaration name carrying it would make a binding claim unfalsifiable)
     of those 45859 verified: 39549 by owner lookup in the key space, 6310 against the project's own pubspec files + file list
 EDGES A MARKER SET EXPLAINS — NOT-RESOLVED, PLUS BINDINGS (diagnostic, PER PROJECT scope, up to 5 marker sets per type ordered by amb+unresolved, then any binding-bearing set):
 type          metadata KEYS on the edge                           resolved  amb      unres    extClaim  binding  cause
@@ -61,9 +63,9 @@ calls         importedName+macroInvocation                        101       1398
 calls         importedName+isAwait+qualified+rustSpecific         56        4        0        0         2        0
   ⋯ OMITTED   7 further marker set(s) NOT printed above           8805      1966     263      5232      0        0
                 ^ add these to the rows above or the type will not
-uses          accessedFrom+relationshipType                       7172      4614     413      0         0        0
+uses          accessedFrom+relationshipType                       7173      4614     413      0         0        0
 uses          importedName+macroArgument+nodeType+reasonCode+relationshipType  679       343      0        0         292      0
-uses          importedName+nodeType+relationshipType              3747      185      0        0         79       0
+uses          importedName+nodeType+relationshipType              3712      134      0        0         77       0
 imports       fileLevel+importScope+importedBindings+isImport+items+module+moduleKind+modulePath+relationshipType+rustSpecific  65        33       876      0         0        0
 imports       importScope+importedBindings+isImport+items+module+moduleKind+moduleMount+modulePath+relationshipType+rustSpecific  2         1        185      0         0        0
 imports       fileLevel+importScope+importedBindings+isImport+items+languageClaimSet+languageNamespace+languageNamespacePolicy+languageNamespaceWrittenRoot+module+moduleKind+modulePath+relationshipType+rustSpecific  44        171      0        73        0        0
@@ -105,7 +107,7 @@ TABLE 2 — PER CORPUS (one pooled key space; NOT the verdict's scope, shown bec
 type          edges    resolved  amb(decl)  unresolved  extFAIL
 -----------------------------------------------------------------
 calls         180337   36311     124481     13714       0
-uses          23040    5282      17106      333         0
+uses          22946    5264      17031      333         0
 contains      23461    23461     0          0           0
 imports       13747    1062      1654       1134        0
 references    40384    14924     14980      395         0
@@ -119,7 +121,7 @@ renders       0        0         0          0           0
 mixes_in      11129    2531      3045       0           0
 part_of       3        0         0          0           0
 -----------------------------------------------------------------
-TOTAL         324246   95505     175865     15888       0
+TOTAL         324152   95487     175790     15888       0
 
 BINDING INTENT — the EXACT test beside the count model's upper bound (resolvedAmongCollision):
   intended = a declaration in the edge's OWN FILE ON the edge's own line answers to the target
@@ -128,7 +130,7 @@ BINDING INTENT — the EXACT test beside the count model's upper bound (resolved
   not wrong and not right; arbitraryTwin is the file-crossing class in both cases.
   type          edges    intended  sameFileUnproven arbitraryTwin            nothingAnywhere  noTarget
   calls         180337   0         21764            139028                   19545            0
-  uses          23040    0         11755            10633                    652              0
+  uses          22946    0         11735            10560                    651              0
   contains      23461    23461     0                0                        0                0
   imports       13747    0         2178             538                      11031            0
   references    40384    0         7091             22813                    10480            0
@@ -140,7 +142,7 @@ BINDING INTENT — the EXACT test beside the count model's upper bound (resolved
   decorates     14912    0         601              9952                     4359             0
   mixes_in      11129    0         231              5345                     5553             0
   part_of       3        0         0                0                        3                0
-  TOTAL         324246   28126     49707            193537                   52876            0
+  TOTAL         324152   28126     49687            193464                   52875            0
   INTENT CLOSURE: every row closes — intended+sameFileUnproven+arbitraryTwin+nothingAnywhere+noTarget == edges.
   COLUMN NAMES SPELL THE MEANING, because a previous name cost a lane 45,967 edges of
   false alarm: sameFileUnproven = the OWN FILE declares it (line inconclusive here);
@@ -150,12 +152,12 @@ BINDING INTENT — the EXACT test beside the count model's upper bound (resolved
   validated against the STORE by validation/m14/fixtures/hcl/tools/store-binding-truth.mts — its
   own-file+own-line column is this class read off brain_relationship.target_symbol_id.
 CLAIM-CARRYING AMBIGUOUS EDGES — the amb(decl) column is NOT claim-aware. Its claim-carrying
-share, BY CLAIM KIND: 29099 of this lane's 109082 ambiguous edge(s) carry a claim — 17778 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 11321 OWN-FILE-SILENT · 0 n/a.
-    importedName     VERIFIED 0 · not verified 0 · REFUTED 0 · CONTRADICTED 0 · OWN-FILE-SILENT 11321 · n/a 0
+share, BY CLAIM KIND: 29048 of this lane's 109031 ambiguous edge(s) carry a claim — 17778 VERIFIED · 0 NOT verified · 0 REFUTED · 0 CONTRADICTED · 11270 OWN-FILE-SILENT · 0 n/a.
+    importedName     VERIFIED 0 · not verified 0 · REFUTED 0 · CONTRADICTED 0 · OWN-FILE-SILENT 11270 · n/a 0
     namespace        VERIFIED 10931 · not verified 0 · REFUTED 0 · CONTRADICTED 0 · OWN-FILE-SILENT 0 · n/a 0
     packageScope     VERIFIED 6802 · not verified 0 · REFUTED 0 · CONTRADICTED 0 · OWN-FILE-SILENT 0 · n/a 0
     projectFile      VERIFIED 45 · not verified 0 · REFUTED 0 · CONTRADICTED 0 · OWN-FILE-SILENT 0 · n/a 0
-  ^ 11321 OWN-FILE-SILENT: only ANOTHER file declares the target. **THIS IS NOT A
+  ^ 11270 OWN-FILE-SILENT: only ANOTHER file declares the target. **THIS IS NOT A
     REFUTATION.** css's marker means "THIS FILE declares no --x" (real-css-analyzer.ts:115), and a
     PER-FILE claim cannot be refuted by another file's declaration — yet the arbiter checked the
     PROJECT key space and called all 180 of css's ambiguous edges contradicted. Some generic markers
@@ -168,12 +170,12 @@ share, BY CLAIM KIND: 29099 of this lane's 109082 ambiguous edge(s) carry a clai
 
 CLAIM-CARRYING RESOLVED EDGES — the tie-break's DISCARDED claims, recorded because they were
 DROPPED. A claim that arrived on a row the OWN FILE already answered is now RECORDED, and it
-moved no count: 3925 of this lane's 130467 resolved edge(s) carry a claim the
-tie-break settled — 3479 VERIFIED · 0 NOT verified · 0 REFUTED · 446 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
+moved no count: 3911 of this lane's 130426 resolved edge(s) carry a claim the
+tie-break settled — 3479 VERIFIED · 0 NOT verified · 0 REFUTED · 432 CONTRADICTED · 0 OWN-FILE-SILENT · 0 n/a.
     namespace        VERIFIED 1539 · not verified 0 · REFUTED 0 · CONTRADICTED 0 · OWN-FILE-SILENT 0 · n/a 0
     packageScope     VERIFIED 1039 · not verified 0 · REFUTED 0 · CONTRADICTED 0 · OWN-FILE-SILENT 0 · n/a 0
     projectFile      VERIFIED 901 · not verified 0 · REFUTED 0 · CONTRADICTED 0 · OWN-FILE-SILENT 0 · n/a 0
-    importedName     VERIFIED 0 · not verified 0 · REFUTED 0 · CONTRADICTED 446 · OWN-FILE-SILENT 0 · n/a 0
+    importedName     VERIFIED 0 · not verified 0 · REFUTED 0 · CONTRADICTED 432 · OWN-FILE-SILENT 0 · n/a 0
   A CLAIM IS NOT A RESOLUTION, AND A DISCARDED CLAIM IS NOT A DEFECT: the tie-break IS production's
   own rule (the own file's declaration is the answer), so the claim is refuted rather than applied.
   It is counted here so that "how many claim-carrying edges did the name model settle" is READABLE.
@@ -198,7 +200,7 @@ AMBIGUOUS / UNRESOLVED TARGETS (worklist; counts sampled per type — don't read
     unres  op
     unres  ws_col
     unres  Right
-    ^ amb: showing 4 of 25 collected + **4701 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **337 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
+    ^ amb: showing 4 of 25 collected + **4605 omitted by the 25-name cap and never collected** · unres: showing 4 of 25 collected + **337 omitted by the cap**. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
   imports
     amb  url                                        3 declarations  [property]
     amb  std                                        2 declarations  [property]
@@ -261,18 +263,18 @@ AMBIGUOUS / UNRESOLVED TARGETS (worklist; counts sampled per type — don't read
     unres  Deserialize
     ^ amb: showing 3 of 3 collected · unres: showing 1 of 1 collected. THIS LIST IS A SAMPLE — read TABLE 1 for the full counts.
 
-VERDICT: FAIL — CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 138366 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)  ||  CLAUSE 3 (every ambiguous/unresolved edge is fixed or RULED over the SAME population, each ruling with a RUN FALSIFIER, over a run that did not DEGRADE) FAILS — 1 problem(s): zero rulings over a 138366-edge residual — the residual is 138366 edge(s) and NOT ONE is ruled — no cause is emitted by the analyzer and no ruling in validation/m14/instruments/rust/incoming-declaration.json was measured over this run's population; clause 3 requires every unresolved/ambiguous edge fixed or ruled  ||  CLAUSE 6 (every one of the 14 syntactic kinds is PRODUCED with a count, or declared NOT EXPRESSIBLE with a reason, a run falsifier, and survives the grammar refuter) FAILS — 2 problem(s) over 14 syntactic kind(s) (14 produced, 0 declared not-expressible, 0 REFUTED by grammar · refuter: grammar vocabulary READ, 327 node types (can refute an inexpressibility claim, never prove one)) — cause "exports" states count 6242, but this run MEASURED 6243 edge(s) — a kind count that disagrees with its own population is not a measurement | cause "contains" states count 24812, but this run MEASURED 23461 edge(s) — a kind count that disagrees with its own population is not a measurement  --  109082 ambiguous + 29284 unresolved of 324246 edges, resolved against the file's OWN PROJECT (production's scope)
+VERDICT: FAIL — CLAUSE 1 (every edge resolves, or carries a claim the project verifies) FAILS — 138315 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)  ||  CLAUSE 3 (every ambiguous/unresolved edge is fixed or RULED over the SAME population, each ruling with a RUN FALSIFIER, over a run that did not DEGRADE) FAILS — 1 problem(s): zero rulings over a 138315-edge residual — the residual is 138315 edge(s) and NOT ONE is ruled — no cause is emitted by the analyzer and no ruling in validation/m14/instruments/rust/incoming-declaration.json was measured over this run's population; clause 3 requires every unresolved/ambiguous edge fixed or ruled  ||  CLAUSE 6 (every one of the 14 syntactic kinds is PRODUCED with a count, or declared NOT EXPRESSIBLE with a reason, a run falsifier, and survives the grammar refuter) FAILS — 1 problem(s) over 14 syntactic kind(s) (14 produced, 0 declared not-expressible, 0 REFUTED by grammar · refuter: grammar vocabulary READ, 327 node types (can refute an inexpressibility claim, never prove one)) — cause "uses" states count 23040, but this run MEASURED 22946 edge(s) — a kind count that disagrees with its own population is not a measurement  --  109031 ambiguous + 29284 unresolved of 324152 edges, resolved against the file's OWN PROJECT (production's scope)
   clause 1 FAIL — every edge resolves, or carries a claim the project verifies
-           138366 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)
+           138315 ambiguous/unresolved + 0 refuted claim(s) + 0 claim(s) no check can reach (ext? 0, bind? 0)
   clause 2 ok   — no covered claim is REFUTED (extFAIL / bindFAIL / causeFAIL = 0)
            causeFAIL 0 · no cause is emitted by the analyzer; classification is clause 3's question, not this one
   clause 3 FAIL — every ambiguous/unresolved edge is fixed or RULED over the SAME population, each ruling with a RUN FALSIFIER, over a run that did not DEGRADE
-           1 problem(s): zero rulings over a 138366-edge residual — the residual is 138366 edge(s) and NOT ONE is ruled — no cause is emitted by the analyzer and no ruling in validation/m14/instruments/rust/incoming-declaration.json was measured over this run's population; clause 3 requires every unresolved/ambiguous edge fixed or ruled
+           1 problem(s): zero rulings over a 138315-edge residual — the residual is 138315 edge(s) and NOT ONE is ruled — no cause is emitted by the analyzer and no ruling in validation/m14/instruments/rust/incoming-declaration.json was measured over this run's population; clause 3 requires every unresolved/ambiguous edge fixed or ruled
   clause 4 ok   — extFAIL / bindFAIL / causeFAIL = 0
            extFAIL 0 · bindFAIL 0 · causeFAIL 0
   clause 6 FAIL — every one of the 14 syntactic kinds is PRODUCED with a count, or declared NOT EXPRESSIBLE with a reason, a run falsifier, and survives the grammar refuter
-           2 problem(s) over 14 syntactic kind(s) (14 produced, 0 declared not-expressible, 0 REFUTED by grammar · refuter: grammar vocabulary READ, 327 node types (can refute an inexpressibility claim, never prove one)) — cause "exports" states count 6242, but this run MEASURED 6243 edge(s) — a kind count that disagrees with its own population is not a measurement | cause "contains" states count 24812, but this run MEASURED 23461 edge(s) — a kind count that disagrees with its own population is not a measurement
-  (the same edges under the pooled corpus key space: 175865 ambiguous + 15888 unresolved — that number is about the CORPUS's name collisions, not about resolution as production performs it)
+           1 problem(s) over 14 syntactic kind(s) (14 produced, 0 declared not-expressible, 0 REFUTED by grammar · refuter: grammar vocabulary READ, 327 node types (can refute an inexpressibility claim, never prove one)) — cause "uses" states count 23040, but this run MEASURED 22946 edge(s) — a kind count that disagrees with its own population is not a measurement
+  (the same edges under the pooled corpus key space: 175790 ambiguous + 15888 unresolved — that number is about the CORPUS's name collisions, not about resolution as production performs it)
 instrument self-test: PASS (control fired)
 
 Scope of a PASS: this population, this analyzer digest, resolution only. It does NOT
