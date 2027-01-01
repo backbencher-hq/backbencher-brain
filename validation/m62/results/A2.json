@@ -2,18 +2,18 @@
   "issue": "M62.A2",
   "code": "A2",
   "milestone": "M62",
-  "status": "known-gap",
+  "status": "verified",
   "checks": 33,
-  "passed": 32,
-  "failed": 1,
+  "passed": 33,
+  "failed": 0,
   "realFailed": 0,
   "negativeCases": 8,
   "mutantsCaught": 8,
   "mutantsTotal": 8,
-  "currentCommit": "8e97319e01bfa9ca63d647082bb9ca3c3f2693e2",
+  "currentCommit": "cd980439fa910ba9f25daefa31a86aad455ee0da",
   "verifierCommand": "npx tsx script/m62/verify-consumers.ts",
   "evidenceFile": "A2.json",
-  "generatedAt": "2027-01-01T14:32:31.485Z",
+  "generatedAt": "2027-01-01T15:32:32.807Z",
   "schemaVersion": 1,
   "laws": [
     "P1 engine-derives-address",
@@ -431,12 +431,12 @@
     "5 of the 73 relationships the fixture index wrote had a dangling source symbol (the indexer's own warning) and are therefore absent from the source-side table; they are counted here rather than silently dropped.",
     "Rows whose source file is not in the fixture (none at this commit) would have no line-count bound for P8c and are excluded from the out-of-file count rather than assumed in range."
   ],
-  "inputFingerprint": "0a15d7a9916032ea987a9dcf3de7acbc6c029d5c622850476bc0f4b0468ef4bc",
+  "inputFingerprint": "8525af4ad403d79e474d673964daa308cfd2204286b4c6429d181caf7b84d644",
   "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 435,
+  "inputFingerprintCovers": 436,
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2027-01-01T14:32:31.485Z",
-    "contentSha256": "92d7f2051b2d4156298a2d97b11b83142bcea4660e02cb2244b304c0dde19662"
+    "sealedAt": "2027-01-01T15:32:32.808Z",
+    "contentSha256": "022d374335c6a7df82ca4699b374fc12b43a7b892b446051012abd105977d16d"
   }
 }

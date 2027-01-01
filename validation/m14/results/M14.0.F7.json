@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "contentSha256": "216f5e41b97f9bfce5e414a3a010f26689dbedb64ef03f7e335f822f1f83ef5f",
-    "sealedAt": "2027-01-01T10:56:13.000Z"
+    "contentSha256": "f4ee0f67d60fffa67bffc9ed3246c1dfcf0cf76e78e45df1cd075784256e0589",
+    "sealedAt": "2027-01-01T15:22:52.000Z"
   },
   "checks": [
     {
@@ -157,8 +157,8 @@
     }
   ],
   "claimLevel": "L1",
-  "commit": "8e97319e01bfa9ca63d647082bb9ca3c3f2693e2",
-  "committedAt": "2027-01-01T05:56:13-05:00",
+  "commit": "cd980439fa910ba9f25daefa31a86aad455ee0da",
+  "committedAt": "2027-01-01T10:22:52-05:00",
   "governance": "docs/M14-HONESTY-CONTRACT.md",
   "issueId": "M14.0.F7",
   "layers": [
@@ -169,8 +169,8 @@
       "description": "Regex-based detection over TypeScript source: multi-line identical-branch ternaries, alias-heavy this-patterns, cross-method write-only object props, and variable-to-variable node comparisons (dataflow needed — the TSD2 `nameField === n` shape) are out of scope (covered by review + F9 probes instead)"
     }
   ],
-  "regeneratedAt": "2027-01-01T05:56:13-05:00",
-  "regeneratedAtCommit": "8e97319e01bfa9ca63d647082bb9ca3c3f2693e2",
+  "regeneratedAt": "2027-01-01T10:22:52-05:00",
+  "regeneratedAtCommit": "cd980439fa910ba9f25daefa31a86aad455ee0da",
   "runtime": "node v24.24.0",
   "schemaVersion": 2,
   "title": "Analyzer-hygiene gate: dead code classes mechanically detected (no-op ternaries, duplicate branches, write-only flags)"
