@@ -2200,9 +2200,14 @@ export function classifyEdge(
   // type-import-on-demand. Verified against the file's own wildcard-import packages (the gate's
   // evidence map) — a claim whose package the file does not wildcard-import is REFUTED. Rides the
   // BINDING family (above `resolved`): the row is an external JDK type, never a project symbol.
-  // Only readable where the name model has nothing (decls === 0) so it can never displace a
-  // declaration answer.
-  if (claim !== null && claim.kind === "wildcardOwner" && decls === 0) {
+  //
+  // THE SOLE AUTHORITY FOR ITS EDGES, like `importedBinding` and for the same reason: the receiver
+  // is the JDK type from the wildcard import, so a PROJECT declaration sharing the TARGET's name
+  // (`size`, `add`, `put` are declared everywhere) is not the target of this row. The OWNER name
+  // is guarded on the analyzer side (no project declaration of that type name) and here the claim
+  // is verified against the file's own wildcard imports. Not gated on decls: gating it on
+  // `decls === 0` measured 3,668 claimed rows reading `unresolved` (every common member name).
+  if (claim !== null && claim.kind === "wildcardOwner") {
     const outcome = verifyWildcardOwnerClaim(claim, tgt, facts, edgeFile)
     return {
       outcome, decls, kinds: kindText,
