@@ -971,8 +971,14 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
     const bindings = index.importsByFile.get(row.sourceFileId) ?? []
     // A receiver is only recorded on `metadata.calleeExpression`; `w.get_prototype_of`
     // means the row targets the namespace member `get_prototype_of`.
-    const receiver = row.calleeExpression && row.calleeExpression.includes(".")
-      ? row.calleeExpression.slice(0, row.calleeExpression.indexOf("."))
+    // OPTIONAL CHAINING: `ns?.run()` arrives as `calleeExpression: "ns?.run"`, whose first-dot
+    // slice is `"ns?"` — never an import binding's local name, so the namespace route declined and
+    // the row stayed withdrawn (`withdrawn-unproven-receiver`). Normalise the `?.` spelling to `.`
+    // before deriving the receiver and the chain (a `?.` is a member access, not a different
+    // name). (wave-4, 2026-12-31)
+    const calleeExpr = String(row.calleeExpression ?? "").replace(/\?\./g, ".")
+    const receiver = calleeExpr.includes(".")
+      ? calleeExpr.slice(0, calleeExpr.indexOf("."))
       : null
 
     // ── NAMESPACE ────────────────────────────────────────────────────────────────
@@ -989,7 +995,7 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
             // symbol named `run` and misses; resolve `obj` in the module and then its member.
             // Unique evidence only: exactly one symbol for the middle segment and exactly one
             // member of that owner named `leaf`. (JS namespace chain, 2026-12-26)
-            const chainParts = String(row.calleeExpression ?? "").split(".")
+            const chainParts = calleeExpr.split(".")
             if (chainParts.length >= 3 && chainParts[0] === receiver) {
               const middle = chainParts[chainParts.length - 2]!
               const midHits = index.symbolsByFile.get(files[0])?.get(middle) ?? []
