@@ -1619,3 +1619,29 @@ same-language roots and wildcard/static imports are skipped (`X-11`). An OpenAPI
 Java Spring controller that serves it (`X-13`).
 
 Wave-5 ledger: `validation/java-lane/review-2026-12-31/JAVA-WAVE5-LEDGER.md`.
+
+---
+
+## 2027-01-01 — WAVE 6 (the wildcard-owner claim)
+
+The remaining owner class: a receiver whose declared type comes from a TYPE-IMPORT-ON-DEMAND
+(`import java.util.*;` → `Map`, `List`, `Writer`) has no single-type import naming the type, so the
+receiver-import claim has no `importedBindings` evidence to verify against. JLS 7.5.2 makes the
+wildcard import put every accessible TOP-LEVEL type of the package in scope — the only checkable
+fact — so the analyzer now emits `metadata.wildcardOwner = { owner, packages }` on the calls/uses
+row and the gate verifies it against the file's OWN wildcard `imports` edges plus a generated JDK
+type catalog (`src/ast/java-jdk-types.ts`: 168 `java.*`/`javax.*` packages, 3,915 public top-level
+types, from the installed OpenJDK 17 via `jimage`). Fail-closed guards: complete project index; the
+owner is a plain identifier not declared in the file (JLS 6.4.1 shadowing), not single-type
+imported, not declared anywhere in the project, no non-JDK wildcard competing; target a plain
+identifier distinct from the owner. The claim rides the binding family (`bindingVerified`) and is
+readable only where the name model has nothing (`decls === 0`).
+
+Conservative by design: JDK wildcards only. Third-party wildcards (`org.eclipse.swt.widgets.*`,
+`org.jkiss.dbeaver.*`, `org.eclipse.jface.*`) — the larger part of the class — need a per-project
+dependency/classpath catalog the index does not carry; `WILDCARD-OWNER-DESIGN.md` records that
+decision (D-001c) with the measured split (JDK-catalog rule covers ~19% of wildcard-owner rows;
+the rest are third-party). Fixture `java/wildcardownerproject/WildcardOwner` (suite 130).
+
+Wave-6 ledger: `validation/java-lane/review-2027-01-01/JAVA-WAVE6-LEDGER.md`; decision analysis:
+`validation/java-lane/review-2026-12-31/WILDCARD-OWNER-DESIGN.md`.
