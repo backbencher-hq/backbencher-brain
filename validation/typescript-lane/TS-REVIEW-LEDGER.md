@@ -1,6 +1,6 @@
 # TypeScript analyzer — full review ledger
 
-Status: **REVIEW ROUND 2026-12-26 — WAVES 1–12 + ROUND 2 COMPLETE** (46 rows: 42 FIXED, 3 WONTFIX, 0 OPEN, 1 BLOCKED)
+Status: **REVIEW ROUND 2026-12-26 — WAVES 1–12 + ROUNDS 2–5 COMPLETE** (55 rows: 42 FIXED, 4 WONTFIX, 0 OPEN, 0 BLOCKED; round-5 rows in the Round-5 section below)
 Scope: `src/ast/real-typescript-analyzer.ts`, the TypeScript store-side resolution passes,
 TypeScript cross-language bridges, fixtures, docs and lane evidence.
 This file is the durable tracking record. Every issue gets an id, a description, the issue
@@ -251,30 +251,26 @@ generated-code.
 Nothing is unmerged (all lane branches are in main, the four stale stashes were verified as
 already-in-main and dropped). What is left, in priority order:
 
-1. **TS-R-003 (BLOCKED, P1)** — criterion-7 wrong-rate re-measure. The alias nested-pick fix
-   landed (`2a751e755`); the re-measure needs the generated `.tmp-ts-lane` store, which is not in
-   this worktree. Rebuild that store, then re-measure: alias nested picks (was 32) and
-   index-signature overrides (was 1). See `TYPESCRIPT-CERTIFICATION-RECONCILIATION.md` §4.
-2. **TS ↔ GraphQL bridge fact (OPEN)** — the two-plane model has no TypeScript consumer fact for
-   GraphQL: `gql\`...\`` templates and Apollo client calls produce nothing, though `.graphql`
-   schema files are indexed. Needs a `schema-contract` / `generated-code` arm in
-   `src/ast/bridge-extract.ts` for TS GraphQL consumers; pair with schema operation names.
-3. **TS ↔ Java/Kotlin/Go/C#/Dart/Swift package-import bridge (OPEN)** — currently `http-contract`
-   only (plus `ffi` where the native side declares the boundary). No TS→Java package-import
-   bridge exists; decide if one is in contract, then implement (import-path pairs same-family
-   only, so this needs a real cross-language consumer fact).
-4. **Old/new bridge-plane retirement (DECISION)** — `deriveBridgeEdges` (old relationship-plane
-   synthetic rows) still runs alongside `brain_bridge_link`. Recommendation recorded: keep the
-   old plane one release, then delete its call from `applyCrossLanguageEvidence` with a ledger
-   entry. `bb_cross_language` and hover already read `brain_bridge_link`.
-5. **Stale bridge-fact delete guard (P3, main audit)** — in `parallel-indexer.ts` the stale-fact
-   delete sits inside `if (facts.length > 0)`; verify main's PY-R3-04 sweep covers the file
-   deletion / zero-fact case end-to-end.
-6. **Residual unmarked-gap classification (P3)** — TS-B3-011: stdlib calls without an owner
-   (`expect`, `requestAnimationFrame`) stay unmarked; would need the shared gap classifier.
-7. **TS↔X per-pair coverage table** — the current table (which mechanisms fire per language pair)
-   is in `review-2026-12-26/round-3/XL-CONTRACT-ROUND2.md` and `B.md`; extend it when new arms
-   land.
+1. **TS-R-003** — **WONTFIX (recorded, round 5)**: the `.tmp-ts-lane` 5.8 GB store the criterion-7
+   re-measure needs is unavailable and element-plus carries no `paths` aliases; a synthetic
+   tsconfig-paths project binds both alias calls via `ts-path-alias-import` with 0 unresolved
+   (`round-5/B.md`). Re-measure only if a tsconfig-paths corpus is added.
+2. **TS ↔ GraphQL bridge fact** — **FIXED round 4 (TS-C4-001)**: TS/JS `gql`/`graphql` tagged
+   templates and `graphql()` calls emit `schema-contract` requests keyed `<Root>.<field>`;
+   schema-contract is a define×request join so they pair with SDL `Query`/`Mutation`.
+3. **TS ↔ Java/Kotlin/Go/C#/Dart/Swift package-import bridge** — **DECLARED NOT-IN-CONTRACT**
+   (round-4/C.md): no shared contract key exists; a package-name join would be name-resolution.
+   Those pairs use `http-contract` (plus `ffi` where the native side declares the boundary).
+4. **Old/new bridge-plane retirement** — **DONE (0.3.1)**: `deriveBridgeEdges` is off by default
+   (`BB_XL_RETIRE_SYNTHETIC=0` opt-out); retirement audit round 4 measured LOST legacy-only pairs
+   **0**; `bb_cross_language` and hover read `brain_bridge_link`.
+5. **Stale bridge-fact delete guard** — **DONE (PY-R3-04)**: `pairStoredBridgeFacts` sweeps
+   project-scoped facts whose `source_file` no longer names a `brain_file` row (round-4/C.md).
+6. **Residual unmarked-gap classification** — **RECORDED round 5 (TS-R-057)**: 82 unmarked rows
+   (CascaderNode 10, K 9, JSX.IntrinsicAttributes 4, …), no store-decidable class; analyzer-side
+   owner/type information would be needed.
+7. **TS↔X per-pair coverage table** — in `review-2026-12-26/round-5/C.md` (per-mechanism truth
+   table and pair matrix); extend when new arms land.
 
 ## Round 4 — cross-language gem audit + unresolved buckets (2026-12-28/29)
 
@@ -309,7 +305,7 @@ shared contract key; a package-name join would be name-resolution).
 | TS-R-054/058 | lib-global receiver arm: `withdrawn-unproven-receiver` rows whose callee is `Head.member` with `Head` a TS-lib global (Math/Object/Array/Number/document/window/…) → `declared-external`, `externalReason lib-global-receiver` | withdrawn-unproven-receiver 2,770 → 2,189 (581 declared); declared-external 232 → 898 |
 | TS-R-056 | 1,394 `terminal-local-binding` rows: 0 have a leaf also imported by the file → genuine locals, no relabel |
 | TS-R-057 | residual unmarked gaps after both arms: 74 |
-| TS-R-060 | 506 unbound imports/exports; 290 relative, 261 target files have no `exports` row (vue SFC default exports) — analyzer-side, OPEN |
+| TS-R-060 | 506 unbound imports/exports; 290 relative, 261 target files had no `exports` row — round-4 verified `<script setup>` SFCs emit `exports->default` with `localName`; round-5 added vue to the import-bound resolution scope; remaining: locale/lang `export default {…}` objects with no analyzer symbols (recorded, analyzer-side) |
 
 ### Wiring (lead) — indexer
 
