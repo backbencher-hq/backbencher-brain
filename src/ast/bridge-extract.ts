@@ -609,9 +609,18 @@ function extractJsPlatformChannels(root: TSNode, filePath: string, out: BridgeFa
 function spawnScriptToken(lit: string): string {
   if (!lit) return ""
   if (!/\s/.test(lit)) return lit
-  const tokens = lit.trim().split(/\s+/)
-  // `sh -c "python3 x.py"` arrives as one literal in some call shapes; when the command
-  // carries a nested expression the last script-like token is still the script path.
+  // PY-R7-XL01: a shell command string often quotes the command after `-c`
+  // (`sh -c 'python3 tools/x.py'`, `exec('sh -c "python3 tools/x.py"')`). The quote belongs
+  // to the shell syntax, not the path: a token kept the trailing quote (`tools/x.py'`), so
+  // the script extension test failed and the spawn produced no fact. Strip straight/back
+  // quotes from both ends of each candidate token before returning it.
+  const stripQuotes = (t: string): string => {
+    let x = t
+    while (x.length > 0 && (x[0] === "'" || x[0] === '"' || x[0] === "`")) x = x.slice(1)
+    while (x.length > 0 && (x[x.length - 1] === "'" || x[x.length - 1] === '"' || x[x.length - 1] === "`")) x = x.slice(0, -1)
+    return x
+  }
+  const tokens = lit.trim().split(/\s+/).map(stripQuotes)
   for (const token of tokens) {
     if (token.includes(".") || token.includes("/")) return token
   }
@@ -639,6 +648,29 @@ function extractJsSubprocess(root: TSNode, filePath: string, out: BridgeFact[]):
     // command line as the target file and never gave it a targetLanguage. The script token
     // is the one with a path separator or script extension, and its language comes from the
     // extension so the self-pair can cross families.
+    // PY-R7-XL03: `spawn("python3", ["-m", "pkg.mod"])` — a module invocation, not a script
+    // path. The `-m` flag literal followed by the dotted module literal names `pkg/mod.py`
+    // (the same rule the Python subprocess arm applies to `sys.executable -m pkg.mod`), so
+    // the hand-off to the Python module can pair. Without this the module name was stored as
+    // a file target `pkg.mod` with no language and could never resolve.
+    for (let i = 0; i < lits.length - 1; i++) {
+      if (lits[i] !== "-m") continue
+      const mod = lits[i + 1] ?? ""
+      if (!PY_MODULE_NAME.test(mod)) continue
+      const caller = enclosingFunctionName(node) ?? "(module)"
+      out.push({
+        mechanism: "subprocess",
+        role: "spawns",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "symbol", name: caller, file: filePath, line: node.startPosition?.row + 1 },
+        to: { kind: "file", name: `${mod.replace(/\./g, "/")}.py`, file: `${mod.replace(/\./g, "/")}.py` },
+        witness: `${name}([..., "-m", ${JSON.stringify(mod)}])`,
+        line: node.startPosition?.row + 1,
+        targetLanguage: "python",
+      })
+      break
+    }
     for (const lit of lits) {
       const script = spawnScriptToken(lit)
       if (!script || (!script.includes(".") && !script.includes("/"))) continue
@@ -1307,9 +1339,30 @@ function extractPythonResidualRoutes(root: TSNode, filePath: string, out: Bridge
       if (!argList) return
       const first = childNodes(argList)[0]
       if (!first) return
-      // `include(...)` is a different URLconf file, not a route path: skip it.
+      // `include(...)` is a different URLconf file, not a route path: skip it as a ROUTE,
+      // but the literal module it names is an honest import-path dependency (`blog.urls` ->
+      // `blog/urls.py`), which is what `include("blog.urls")` / `include(("api.urls", "api"))`
+      // states statically. It stays file-level and same-family (no link).
       const second = childNodes(argList)[1]
-      if (second && second.type === "call" && String(childNodes(second)[0]?.text ?? "") === "include") return
+      if (second && second.type === "call" && String(childNodes(second)[0]?.text ?? "") === "include") {
+        const incArgs = childNodes(second)[1]
+        if (incArgs) {
+          const incLits = stringLiterals(incArgs)
+          const mod = incLits.find((l) => PY_MODULE_NAME.test(l) && !l.includes(".py") && !l.includes("/"))
+            ?? (incLits.length > 0 && PY_MODULE_NAME.test(incLits[0]!) ? incLits[0]! : "")
+          if (mod) {
+            out.push({
+              mechanism: "import-path", role: "imports", evidenceKind: "import-row", certainty: "declared",
+              from: { kind: "file", name: filePath, file: filePath },
+              to: { kind: "file", name: `${mod.replace(/\./g, "/")}.py`, file: `${mod.replace(/\./g, "/")}.py` },
+              witness: `django include(${JSON.stringify(mod)})`,
+              line: node.startPosition?.row + 1,
+              sourceLanguage: "python",
+            })
+          }
+        }
+        return
+      }
       const lit = pythonStaticPathArg(argList)
       if (lit === null) return
       // `re_path` is a REGEX: only a pattern made of plain path characters is a route path.
@@ -1455,7 +1508,13 @@ function inferLanguageOfScript(lit: string): string | undefined {
  * witness; no symbol endpoint is invented for the Python side (the bound name is the
  * endpoint, the native name is the contract key).
  */
-const PY_FFI_LIB_CTOR = /(?:ctypes\.(?:CDLL|WinDLL|cdll|windll|PyDLL|LoadLibrary)|CDLL|cffi\.FFI|ffi\.dlopen|dlopen)$/
+// PY-R7-XL04: `ctypes.cdll.LoadLibrary("x")` / `ctypes.windll.LoadLibrary("x")` (and the
+// dependents `LoadLibrary`) are library constructors; the old alternation only matched
+// `ctypes.LoadLibrary`/`ctypes.cdll` at the END of the callee, so the dotted-LoadLibrary
+// spellings (ansible user.py, display.py, ansible _crypt.py) produced no library variable and
+// therefore no FFI facts. The nested `ctypes.util.find_library('c')` literal is the library
+// name witness.
+const PY_FFI_LIB_CTOR = /(?:ctypes\.(?:CDLL|WinDLL|cdll|windll|PyDLL)|ctypes\.(?:cdll|windll)\.LoadLibrary|ctypes\.LoadLibrary|CDLL|cffi\.FFI|ffi\.dlopen|dlopen)$/
 
 function extractPythonFfi(root: TSNode, filePath: string, out: BridgeFact[]): void {
   // 1. library variables: `lib = ctypes.CDLL("native.so")`, `clib = ffi.dlopen("native.so")`.

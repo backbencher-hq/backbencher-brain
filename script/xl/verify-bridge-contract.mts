@@ -430,6 +430,52 @@ async function main(): Promise<void> {
   })())
   check("a non-stub receiver's .GetUser() is NOT a gRPC request", grpcBad.length === 0, JSON.stringify(grpcBad))
 
+  // PY-R7-XL01: a shell command string with quoted command after -c
+  // (`sh -c 'python3 tools/x.py'` / `exec('sh -c "python3 tools/x.py"')`) strips the quote
+  // and resolves the script token + language.
+  const shQuote = (await (async () => {
+    const t: any = await ASTEngine.parseTree("run.ts", `import { exec } from "node:child_process"\nexec("sh -c 'python3 tools/z.py'")\nexec('sh -c "python3 tools/y.py"')\n`)
+    return extractBridgeFacts({ language: "typescript", filePath: "run.ts", content: "", tree: t.tree.rootNode }).filter((f: any) => f.mechanism === "subprocess")
+  })())
+  check("quoted sh -c command resolves the script token without the quote and infers python",
+    shQuote.length === 2 && shQuote.every((f: any) => f.targetLanguage === "python") &&
+      shQuote.map((f: any) => f.to?.name).sort().join(",") === "tools/y.py,tools/z.py",
+    JSON.stringify(shQuote.map((f: any) => [f.to?.name, f.targetLanguage])))
+
+  // PY-R7-XL03: JS `spawn("python3", ["-m", "pkg.mod"])` — a module invocation, not a script.
+  const jsMod = (await (async () => {
+    const t: any = await ASTEngine.parseTree("run.ts", `import { spawn } from "node:child_process"\nspawn("python3", ["-m", "pkg.mod"])\n`)
+    return extractBridgeFacts({ language: "typescript", filePath: "run.ts", content: "", tree: t.tree.rootNode }).filter((f: any) => f.mechanism === "subprocess")
+  })())
+  check("JS spawn python -m pkg.mod resolves to pkg/mod.py with python language",
+    jsMod.some((f: any) => f.to?.name === "pkg/mod.py" && f.targetLanguage === "python"), JSON.stringify(jsMod.map((f: any) => [f.to?.name, f.targetLanguage])))
+
+  // PY-R7-XL04: ctypes `cdll.LoadLibrary` / `windll.LoadLibrary` dotted-LoadLibrary spellings.
+  const ctypesDots = (await (async () => {
+    const t: any = await ASTEngine.parseTree("ffi.py", `import ctypes\nlib = ctypes.cdll.LoadLibrary("libfoo.so")\nfn = lib.foo\nk = ctypes.windll.LoadLibrary("kernel32.dll")\nfn2 = k.GetProcAddress\n`)
+    return extractBridgeFacts({ language: "python", filePath: "ffi.py", content: "", tree: t.tree.rootNode }).filter((f: any) => f.mechanism === "ffi")
+  })())
+  check("ctypes.cdll.LoadLibrary / windll.LoadLibrary bind the native symbol",
+    ctypesDots.some((f: any) => f.contractKey === "foo") && ctypesDots.some((f: any) => f.contractKey === "GetProcAddress"),
+    JSON.stringify(ctypesDots.map((f: any) => f.contractKey)))
+  const ctypesFind = (await (async () => {
+    const t: any = await ASTEngine.parseTree("ffi.py", `import ctypes\n_LIBC = ctypes.cdll.LoadLibrary(ctypes.util.find_library('c'))\nval = _LIBC.getspnam(b"x")\n`)
+    return extractBridgeFacts({ language: "python", filePath: "ffi.py", content: "", tree: t.tree.rootNode }).filter((f: any) => f.mechanism === "ffi")
+  })())
+  check("ctypes.cdll.LoadLibrary(find_library('c')) binds getspnam",
+    ctypesFind.some((f: any) => f.contractKey === "getspnam"), JSON.stringify(ctypesFind.map((f: any) => f.contractKey)))
+
+  // PY-R7-XL02: Django include() literal module names are file-level import-path dependencies
+  // (blog.urls -> blog/urls.py) while include() itself is still not a route path; a plain
+  // non-module name is refused.
+  const djInc = (await (async () => {
+    const t: any = await ASTEngine.parseTree("urls.py", `from django.urls import path, include\nurlpatterns = [path("blog/", include("blog.urls")), path("api/", include(("api.urls", "api"), namespace="api")), path("x/", include("plainname"))]\n`)
+    return extractBridgeFacts({ language: "python", filePath: "urls.py", content: "", tree: t.tree.rootNode }).filter((f: any) => f.mechanism === "import-path").map((f: any) => f.to?.name)
+  })())
+  check("Django include('blog.urls') / include(('api.urls','api')) emit import-path module targets and refuse a bare name",
+    djInc.includes("blog/urls.py") && djInc.includes("api/urls.py") && !djInc.some((n: string) => n === "plainname.py"),
+    JSON.stringify(djInc))
+
   // Negative (TypeScript lane, TS-B3-001 class): a CLIENT call `api.get('/x')` is a request,
   // never a route DEFINITION — a definition needs a handler argument (`app.get('/x', h)`).
   // A definition fact here would register the client function as the server side and make a
