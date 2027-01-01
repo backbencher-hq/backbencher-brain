@@ -581,3 +581,18 @@ Work in worktree `js-wave4-2026-12-30`; merged to main (main at `b2a347c68` afte
   lost — verified by ancestry checks.
 - Remaining JS work: none OPEN in the ledger; the unresolved-class census (receiver-type-unknown,
   terminal-local-binding, vendor helpers) is a measured classification.
+
+### Measured limitation — `uses` member reads through an import binding (wave-4)
+
+A JS `uses` row for a member read (`mapping.aliasToReal`, `event.stopPropagation`, `ns.value`)
+carries `metadata.receiverRoot` (the chain's root identifier) but NO `calleeExpression`, so the
+planner's namespace/default/require routes never fire and the row stays
+`withdrawn-unproven-receiver` (even when the root IS an import binding). Measured on the lodash
+store: **2,137 withdrawn `uses` rows** with a `receiverRoot`, of which **30** have an import-bound
+root (`mapping.*`, `util.*`); svelte: **4,080** withdrawn, **76** import-bound.
+
+Not fixed here: a `uses` row records only the chain ROOT, not the segment's immediate receiver —
+`ns.obj.alpha` emits `alpha` with `receiverRoot: ns` (same as `obj`), so resolving the leaf
+against the module's top-level exports would bind a nested member to an unrelated same-named
+export. A safe fix needs the immediate receiver (or hop depth) recorded at emission. Recorded as
+a measured limitation, no speculative code.
