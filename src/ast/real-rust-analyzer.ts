@@ -1679,23 +1679,12 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
                   }
                 }
               }
-            } else if (c && c.type === "ordered_field_declaration_list") {
-              let pos = 0
-              let pendingVisibility: Node | null = null
-              for (let j = 0; j < c.namedChildCount; j++) {
-                const f = c.namedChild(j)
-                if (f && f.type === "visibility_modifier") { pendingVisibility = f; continue }
-                // Skip the per-field attribute (`#[from]`) exactly as the struct field loop does:
-                // an attribute is not a positional field (review 2026-12-26; the first-pass loop
-                // emitted an extra field named `1` for a one-field attributed variant).
-                if (!f || f.type === "comment" || f.type === "line_comment" || f.type === "block_comment" || f.type === "attribute_item") continue
-                const fs = this.createSymbol(`${pos}`, ASTEngine.SymbolKind.Property, f, sym, { type: "field", tupleIndex: pos })
-                fs.visibility = pendingVisibility ? visibilitySpelling(String(pendingVisibility.text)) : "private"
-                pendingVisibility = null
-                ctx.symbols.push(fs)
-                pos++
-              }
             }
+            // RUST-A-11 SUPERSEDED (wave 5, PASS-W5-C / W5-S-01): positional tuple payload
+            // fields are NOT published as symbols. A position (`0`, `1`) is not a Rust name
+            // (the F14 name-surface gate requires an identifier; docs/analyzers/rust.md says
+            // "tuple indices are not symbols"), and no other lane publishes positional fields;
+            // the field TYPES still emit `references` (R14). Named payload fields above stay.
           }
         }
       // 'type_alias_declaration' does not exist in this grammar - aliases
@@ -4340,30 +4329,9 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     // field_declaration, so their member surface was missing. Emit one property per position,
     // the deterministic name Rust itself gives the field (`0`, `1`, …), visibility from the
     // per-field `pub` modifier when written (tuple fields inherit nothing).
-    let orderedFields: Node | null = null
-    for (let i = 0; i < node.namedChildCount; i++) {
-      const c = node.namedChild(i)
-      if (c && c.type === "ordered_field_declaration_list") { orderedFields = c; break }
-    }
-    if (orderedFields) {
-      let position = 0
-      let pendingVisibility: Node | null = null
-      for (let i = 0; i < orderedFields.namedChildCount; i++) {
-        const c = orderedFields.namedChild(i)
-        if (c && c.type === "visibility_modifier") { pendingVisibility = c; continue }
-        if (!c || c.type === "comment" || c.type === "line_comment" || c.type === "block_comment" || c.type === "attribute_item") continue
-        const fieldSymbol = this.createSymbol(`${position}`, ASTEngine.SymbolKind.Property, c, symbol, {
-          type: "field",
-          tupleIndex: position,
-        })
-        // For a tuple field the `pub` modifier is the preceding SIBLING node, not a child of the
-        // type node, so map it directly (same three-spelling rule `visibilityOf` uses).
-        fieldSymbol.visibility = pendingVisibility ? visibilitySpelling(String(pendingVisibility.text)) : "private"
-        pendingVisibility = null
-        ctx.symbols.push(fieldSymbol)
-        position++
-      }
-    }
+    // RUST-A-11 SUPERSEDED (wave 5): tuple-struct positional fields are not published as
+    // symbols (`0` is not a Rust name; docs: "tuple indices are not symbols"); their TYPES still
+    // emit `references` (R14) from the declared-type pass.
 
     // D3: exports are externally importable units — unrestricted `pub`
     // at true file top level only (mirrors the fn/mod/variable !parent
