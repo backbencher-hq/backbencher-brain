@@ -7397,11 +7397,17 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       // `for` itself). A loop that rebinds its own variable (`x = make_other()` inside the body) is
       // two events and stays untyped, exactly like every other maybe.
       const elementOf = new Map<string, string>()
+      // PY-R7-A03: the mapping VALUE type of an annotated mapping (`d: dict[str, Widget]` ->
+      // Widget), for `for k, v in d.items():`. The KEY type is the first argument and is a
+      // separate fact (usually `str`, never a class); the loop's SECOND target gets the value.
+      const mappingValueOf = new Map<string, string>()
       const noteElement = (name: string, typeNode: Node | null): void => {
         // Alias-aware: `xs: OrderList` with `OrderList = list[Order]` is the same statement
         // as `xs: list[Order]` (PY-R4-01).
         const el = elementOfType(typeNode) ?? annotationElementOwner(typeNode)
         if (name !== "" && el !== undefined && classLike(el)) elementOf.set(name, el)
+        const mv = this.annotationMappingValueOwnerFn(typeNode)
+        if (name !== "" && mv !== undefined && classLike(mv)) mappingValueOf.set(name, mv)
       }
       if (parameters) {
         for (let i = 0; i < parameters.namedChildCount; i++) {
@@ -7428,7 +7434,7 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (body) noteElementsFromBody(body)
       // The loop-element pass runs whenever the body exists: a `for w in widgets()` loop needs
       // the call-return element map even when NO container-annotated name lives in this scope.
-      if ((elementOf.size > 0 || returnElementByKey.size > 0 || selfAttrElement.size > 0) && body) {
+      if ((elementOf.size > 0 || mappingValueOf.size > 0 || returnElementByKey.size > 0 || selfAttrElement.size > 0 || selfAttrIndexed.size > 0) && body) {
         const addLoopElements = (n: Node): void => {
           if (n.type === "function_definition" || n.type === "lambda" || n.type === "class_definition") return
           if (n.type === "for_statement") {
@@ -7450,6 +7456,47 @@ export class RealPythonAnalyzer implements ASTEngine.LanguageAnalyzer {
                 const attr = right.namedChild(right.namedChildCount - 1)
                 if (obj?.type === "identifier" && (obj.text === "self" || obj.text === "cls") && attr?.text) {
                   el = selfAttrElement.get(`${enclosingClass ?? ""}.${attr.text}`)
+                }
+              }
+              // PY-R7-A03 — `for k, v in d.items():` where `d: dict[K, Widget]`: `.items()`
+              // yields (key, value) pairs, so the SECOND target binds the mapping's VALUE type.
+              // Refused unless the receiver is a mapping NAME annotated in this scope (or an
+              // annotated self attribute), the call is exactly `.items()` with no arguments, and
+              // the pattern is a two-name tuple with no rebinding. The KEY target is NOT typed
+              // (the key type is `str` in practice and the annotation's first argument is not
+              // read here — a key-typed receiver would need its own proof).
+              if (el === undefined && right?.type === "call") {
+                const fn = right.childForFieldName("function") ?? right.namedChild(0)
+                if (fn?.type === "attribute" && fn.childForFieldName("attribute")?.text === "items") {
+                  const recv = fn.childForFieldName("object") ?? fn.namedChild(0)
+                  const args = right.childForFieldName("arguments") ?? right.namedChild(1)
+                  if (recv && args && args.namedChildCount === 0) {
+                    let mv: string | undefined
+                    if (recv.type === "identifier") mv = mappingValueOf.get(recv.text)
+                    else if (recv.type === "attribute") {
+                      const o = recv.namedChild(0)
+                      const a = recv.namedChild(recv.namedChildCount - 1)
+                      if (o?.type === "identifier" && (o.text === "self" || o.text === "cls") && a?.text) {
+                        // `selfAttrIndexed` carries the mapping VALUE or element type of an
+                        // annotated self attribute; for a dict annotation it is the value.
+                        mv = selfAttrIndexed.get(`${enclosingClass ?? ""}.${a.text}`)
+                      }
+                    }
+                    if (mv !== undefined && classLike(mv)) {
+                      const targets = this.patternTargetNodes(left)
+                      if (targets.length === 2) {
+                        // `patternTargetNodes` walks the pattern LIFO, so `k, v` comes back
+                        // ["v", "k"] — the VALUE is the first node it returns, not the second.
+                        // Pick by the SOURCE position (the later identifier is the value) rather
+                        // than by array order.
+                        const t1 = targets[0]!.startPosition.column > targets[1]!.startPosition.column ? targets[0]! : targets[1]!
+                        const known = seen.get(t1.text)
+                        if (t1.type === "identifier" && known !== undefined && known.count === 1 && known.owner === undefined) {
+                          hints.set(t1.text, { owner: mv, evidence: "annotation-element" })
+                        }
+                      }
+                    }
+                  }
                 }
               }
               if (el !== undefined) {
