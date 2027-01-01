@@ -600,3 +600,55 @@ a measured limitation, no speculative code.
 | JA-071 | P2 | core analyzer / store resolver | a `uses` MEMBER READ through an import binding (`ns.value`, `ns.obj.run`, `mapping.aliasToReal`) was always `withdrawn-unproven-receiver`: the analyzer recorded only `receiverRoot` (the chain's first identifier) and no `calleeExpression`, so the planner's namespace/default/require routes never fired — even when the root WAS an import binding. MEASURED: 2,137 withdrawn `uses` rows on lodash (30 import-bound), 4,080 on svelte (76 import-bound). Fixed: each `uses` segment now records `metadata.receiverPath` — the chain PRE (excluding the leaf): `ns.value` → "ns", `ns.obj.run` → "ns.obj" — and the planner synthesises `<receiverPath>.<leaf>` as its `calleeExpression`, so the existing namespace / default / require routes resolve the read (or chain) through the module. A non-import receiver is still withdrawn (the planner's `if (receiver) continue` guard). New gate checks B28 (simple read) + B29 (nested chain) | probes `.tmp-wave5/rp.mts`, `uroot.mts`, `nested2/3.mts`, `neg2.mts`; binding gate 56/56 → 58/58; JS 119/0, vue 66/0, svelte 58/0, TS 153/0; full 50-lane suite all pass; analyzer regex 0. Census after (lodash 55-file re-index): `uses` bound 96 → 103 (+7, all `import-require-member` on `util.pitch` → `pitch@lib/common/util.js`), `calls` bound 502 → 501 (the intended JA-069 `require.resolve` withdrawal), instantiates 3, references 4 unchanged; `receiverPath` emitted on 2,518 rows | FIXED (this commit) |
 
 | JA-072 | P2 | external claims | the **builtin-owner claim arm was file-wide**: `bound.has(ownerName)` refused every builtin-owner claim in a file that declares the builtin name anywhere — `lodash.js:1453` has `var Array = context.Array, Function = context.Function, Object = context.Object` inside ONE function (`runInContext`), which suppressed all **162** builtin-owner claims in the file (`Array.length` 86, `Function.apply/call` 18, `Object.*` 41). Fixed: both the calls and uses builtin-owner arms now use `boundAtSite` (the lexical scope at `claimSiteStartIndex`), like the host-global arms — a shadow inside the function still refuses at its own site, a site outside it claims. Also added the cited `Function` prototype entry (`Function.apply/call/bind`, ECMA-262 §20.2.3), which was missing from the builtin table. New fixture `builtin-owner-site-scoped` pins the positive (`array.length`, `Function.apply`) and the negative control (function-local `var Array` refuses `array.sort`). Lodash differential stays MISSING=0 unexplained=0 | probes `.tmp-wave6/scope.mts`, `scope3.mts`, `scope4.mts`, `shadowctl.mts`, `lodash-array.mts`; lodash.js claims 0 → 17 (`Array.length`, `Function.apply/call`, `Array.sort`); store re-index: `builtin-owner-member` claims 20 → 33 (+13), calls bound 501 and uses bound 103 unchanged; JS 120/0, TS 153/0, full suite all pass; tsc 0 | FIXED (this commit) |
+
+## Round 19 — JS wave 6 + cross-language hardening (2027-01-01)
+
+Work in worktree `js-wave6-2027-01-01`; merged to main (main at `089d1c153` after this round).
+
+**Closed this wave**
+
+- **JA-072 (FIXED 0f42cef23)** — the builtin-owner claim arm was FILE-WIDE (`bound.has(ownerName)`):
+  `lodash.js:1453` declares `var Array = context.Array, Function = …, Object = …` inside ONE function
+  (`runInContext`), which suppressed all 162 builtin-owner claims in the file. Both arms now use
+  `boundAtSite` (lexical scope at `claimSiteStartIndex`); a function-local shadow still refuses at its
+  own sites. Added the cited `Function` prototype table (ECMA-262 §20.2.3) — `Function.apply/call`
+  were the last 13 unclaimed rows. Fixture `builtin-owner-site-scoped` (positive + shadow control).
+  lodash.js claims 0 → 17; store `builtin-owner-member` claims 20 → 33. Docs external-claims table
+  updated with the builtin claim classes and the site-scoped rule.
+- **Cross-language D2 (FIXED 60390fbf4)** — `.pb.ts`/`.pb.js` generated-code conventions were skipped
+  for TS lanes (`!TS_LANES.has(lang)`), though documented. The convention arm now runs for every
+  lane; the schema module's BANNER arm stays non-TS (the TS lane's own banner extractor reads it);
+  a convention fact for an artifact that already carries a banner is dropped (keyed on the artifact
+  FILE — the banner stores `order.proto` while the convention resolves `/tmp/.../order.proto`), so
+  one fact per artifact.
+- **Cross-language D3 (FIXED a0ae8eef6)** — a generator banner naming its schema by bare basename
+  (`// source: b.proto` beside `proto/b.proto`) stored `to.file = "b.proto"` unresolved and linked
+  nothing. Bare-basename tokens are anchored to the artifact's directory in both banner extractors; a
+  token that already names a directory keeps its spelling (an unconditional anchor double-prefixed
+  `schema/schema/order.proto` and broke the project-relative link — caught by
+  `verify-bridge-contract` 94/94).
+- **New gate `script/xl/verify-bridge-corpus.mts` (39 checks)** — indexes a real polyglot corpus via
+  the CLI and compares facts vs links vs source truth across 8 mechanisms, with a wrong-claim
+  negative beside every positive. Wired into `test:xl`.
+- **Audit docs** — `BRIDGE-CORPUS-AUDIT.md` (verified truths, corrected expectations, defects) and
+  `WAVE6-UNRESOLVED-CENSUS.md` (fresh lodash store buckets, JA-071 effect, verdicts).
+
+**Verification (main `089d1c153`)**
+
+- Full 50-lane suite all pass — JavaScript **120/0**, TypeScript 153/0, vue 66/0, svelte 58/0.
+- `verify-js-binding-resolution` 58/58; `verify-bridge-corpus` 39/39; contract 94/94; langs 94/94;
+  schema 114/0; broker 49/49; graph 21/21; flow 47/47; web-assoc 28/28; `tsc` 0.
+
+**Still open / declared**
+
+- **D1** — `/openapi\.json$/` (and `swagger.json`, `schema.json`) is in the indexer skip list, so the
+  most common OpenAPI filename is never parsed and its schema-contract facts never emit. A shared
+  indexing-policy decision (the 5 MB size tier already bounds large files); recorded, not changed.
+- **Analyzer symbol gap** — `var Model = Backbone.Model = function(){}` (and Collection/View/Router
+  inside backbone's IIFE) publishes no function symbol; 1,466 of 1,526 unresolved owner-member rows name
+  an owner symbol that does not exist. Local `var`s are never symbols by the JS contract, so a fix is a
+  contract decision.
+- **Bare-basename spawn** (`near.py`) is CWD-relative and stays a declared limitation.
+- 19 bound rows still carry stale `javascriptUnresolvedReceiver` markers (import re-bind does not clear
+  them); the shipped pass order produces the right state, a converged `--post` reconcile could null them
+  — recorded for the binding-resolution owner.
