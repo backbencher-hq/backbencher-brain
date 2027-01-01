@@ -1,0 +1,14 @@
+{
+  "fixtureId": "python/mapping-items-value-owner",
+  "language": "python",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "R7-A03: `for k, v in d.items()` over `d: dict[str, Widget]` binds v to Widget - python's typing rule for `.items()` yields (key, value) pairs and the annotation writes the value type. Implemented only for an annotated mapping NAME (parameter/local) or annotated self attribute, a zero-arg `.items()` call, and a two-target pattern; the later identifier in source order is the value target, and the key target is never typed. Refused: unannotated mappings (`{}.items()`), one-target loops (`for k4 in d`), and any `.items()` receiver not provably a mapping.",
+  "expectRelationships": [
+    { "type": "calls", "from": "go", "target": "render", "line_number": 19, "meta.owner": "Widget", "meta.ownerEvidence": "annotation-element", "note": "for k, v in d.items() with d: dict[str, Widget]" },
+    { "type": "calls", "from": "go", "target": "render", "line_number": 21, "meta.owner": "Widget", "meta.ownerEvidence": "annotation-element", "note": "for k2, v2 in self.cache.items() where self.cache: dict[str, Widget]" }
+  ],
+  "forbidRelationships": [
+    { "type": "calls", "from": "go", "target": "render", "line_number": 23, "meta.owner": "Widget", "note": "unannotated {}.items() proves nothing" },
+    { "type": "calls", "from": "go", "target": "render", "line_number": 25, "meta.owner": "Widget", "note": "for k4 in d binds the KEY, not the value - no owner" }
+  ]
+}

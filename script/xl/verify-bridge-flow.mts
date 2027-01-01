@@ -282,7 +282,11 @@ async function main(): Promise<void> {
           (d: any) =>
             d.mechanism === "platform-channel" &&
             d.contractKey === "com.example.app/users|getUser" &&
-            d.cardinality === "1:1" &&
+            // RUST-W4-X-09 (wave 5): cardinality is per CONTRACT KEY over the complete cross-family
+            // pair set. This key has TWO defines (Kotlin + Swift) and ONE Dart request, so the
+            // honest label is M:N — the earlier 1:1 was a local bucket count that said 1:1 only
+            // while each pair was labelled in isolation.
+            d.cardinality === "M:N" &&
             d.direction === "define" &&
             d.symbol?.name === "configure" &&
             d.counterpart?.name === "(module)",

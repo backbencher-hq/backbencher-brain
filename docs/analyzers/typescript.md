@@ -1123,3 +1123,31 @@ typecheck (14 entries). This does not establish arbitrary iterable, generator,
 custom iterator, asynchronous value, mutator-call or interprocedural behavior.
 Loop execution is not predicted; possible origins conservatively invalidate
 inferred fields even when a particular invocation skips a branch.
+
+## 2026-12-31 — round 5: workspace packages, member-expression receivers, and the resolution ceiling
+
+- **Workspace-member imports are project code (TS-A5-005).** A monorepo imports its own
+  packages by name (`import { isArray } from '@element-plus/utils'`). `projectPackageNames`
+  now climbs to the workspace root that declares the workspace
+  (`package.json#workspaces` / `pnpm-workspace.yaml`), cached per root; the emission-time
+  external rule and the project-index pass consult that set, so an import of a workspace member
+  is project-local and no longer carries `externalReason: imported-from-external-module`.
+  (Previously the nearest `package.json` — the member itself, which declares no `workspaces` —
+  made every workspace import look external: 1,222 false-external rows on element-plus.)
+- **A name re-exported from an EXTERNAL package through a workspace barrel is declared
+  external (TS-A5-006).** `@element-plus/utils` re-exports `isArray` from `@vue/shared` via
+  `index.ts` (`export * from './types'`) → `types.ts` (`export { isArray } from '@vue/shared'`).
+  The barrel disposition now resolves a bare specifier to its workspace member directory and
+  descends **star** re-exports; the declared-external proof names the chain. Measured:
+  unmarked gaps 303 → 84 (219 declared; rerun acts 0).
+- **Member-expression constructor / instanceof carry receiver evidence (TS-A5-001).**
+  `new ns.Thing()` and `v instanceof ns.Thing` stamp `calleeExpression`,
+  `typescriptUnresolvedReceiver` and `bindReason: receiver-type-unknown`, so the name pass
+  no longer guesses a same-named local; a bare `new Thing()` / `v instanceof Thing` keeps no
+  marker. Binding-resolution re-attaches only import-proven receivers.
+- **Resolution ceiling on the clean element-plus store** (17,740 TS+tsx rows): 50.1% resolved,
+  48.7% correctly external-disposed, 1.2% undecided — the ceiling if every undecided row bound
+  is 51.3%. The remaining undecided rows are returned-object-literal members
+  (`useNamespace`), `props.*` without per-prop types, and interface member rows whose
+  production type is a type alias over a type query (`SelectProps`), recorded in the ledger
+  as decided limitations rather than gaps.

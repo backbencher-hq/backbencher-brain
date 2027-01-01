@@ -74,14 +74,33 @@ export function retargetCrossFileOverrides(rawDb: any, projectId: string): Overr
     }
     if (supertypes.size === 0) return out // no hierarchy persisted: nothing to do
 
+    // ── THE OWNER IS A SYMBOL IDENTITY, NOT ALWAYS A DOTTED STRING (PY-R7-02) ────────────────
+    //
+    // The original builder read the owner off `qualified_name` (`Owner.method`). PYTHON's
+    // method symbols publish a BARE `qualified_name` (`shared`, not `Base.shared`) and carry
+    // the class in `owner_symbol_id`, so on sqlalchemy 1 of 9,747 method symbols was dotted:
+    // `methodsByOwner` was empty for the lane, every Python override row failed the dot split
+    // below, and the name pass then bound the unspecified target to the same-file declaration
+    // (a self-edge). Measured on sqlalchemy: 3,266 self-edge override rows, of which 831 have
+    // an in-project ancestor that declares the method. Using `owner_symbol_id` -> owner NAME is
+    // the same fact the store already publishes for the ancestor walk; a symbol without an
+    // owner still falls back to the dotted spelling so every other lane is unchanged.
     const methodsByOwner = new Map<string, Set<string>>()
     for (const r of rawDb
-      .prepare(`SELECT name, qualified_name, symbol_type FROM brain_symbol WHERE project_id = ? AND symbol_type = 'method' AND qualified_name IS NOT NULL`)
+      .prepare(
+        `SELECT s.name AS name, s.qualified_name AS qualified_name, o.name AS owner_name
+           FROM brain_symbol s LEFT JOIN brain_symbol o ON o.id = s.owner_symbol_id
+          WHERE s.project_id = ? AND s.symbol_type = 'method'`,
+      )
       .all(projectId) as any[]) {
-      const qn = String(r.qualified_name)
       const nm = String(r.name ?? "")
-      if (!nm || !qn.endsWith(`.${nm}`)) continue
-      const owner = qn.slice(0, qn.length - nm.length - 1)
+      if (!nm) continue
+      let owner = String(r.owner_name ?? "")
+      if (!owner) {
+        const qn = String(r.qualified_name ?? "")
+        if (!qn.endsWith(`.${nm}`)) continue
+        owner = qn.slice(0, qn.length - nm.length - 1)
+      }
       if (!owner) continue
       let set = methodsByOwner.get(owner)
       if (!set) { set = new Set(); methodsByOwner.set(owner, set) }
@@ -111,9 +130,10 @@ export function retargetCrossFileOverrides(rawDb: any, projectId: string): Overr
     const rows = rawDb
       .prepare(
         `SELECT r.id, r.source_external, r.target_external,
-                s.qualified_name AS s_qualified, s.name AS s_name
+                s.qualified_name AS s_qualified, s.name AS s_name, o.name AS s_owner
          FROM brain_relationship r
          LEFT JOIN brain_symbol s ON s.id = r.source_symbol_id
+         LEFT JOIN brain_symbol o ON o.id = s.owner_symbol_id
          WHERE r.project_id = ? AND r.relationship_type = 'overrides' AND r.confidence < ?`,
       )
       .all(projectId, CONF_FLOOR) as any[]
@@ -130,10 +150,18 @@ export function retargetCrossFileOverrides(rawDb: any, projectId: string): Overr
       let source = String(row.source_external ?? "")
       if (!source) source = String(row.s_qualified ?? "")
       if (!source) source = String(row.s_name ?? "")
+      let owner = ""
+      let method = ""
       const dot = source.lastIndexOf(".")
-      if (dot <= 0) continue
-      const owner = source.slice(0, dot)
-      const method = source.slice(dot + 1)
+      if (dot > 0) {
+        owner = source.slice(0, dot)
+        method = source.slice(dot + 1)
+      } else if (row.s_owner) {
+        // A BARE method spelling whose source symbol carries its owner (python): the store's
+        // `owner_symbol_id` is the same fact, so the walk can ask the owner's hierarchy.
+        owner = String(row.s_owner)
+        method = source
+      }
       if (!owner || !method) continue
       const parents = parentsOf(owner)
       if (parents.length === 0) { out.noHierarchy++; continue }

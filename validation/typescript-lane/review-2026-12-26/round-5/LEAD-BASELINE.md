@@ -157,3 +157,20 @@ round-4 baseline was 15m 9s, round-3 33m 22s).
   only receivers typed as lib globals/param annotations).
 - `slots.default` (16): `slots` is a `Slots` object — the member is a render function, not a
   project symbol; genuinely external/generic.
+
+## Complete-store re-measure (2027-01-01, authoritative)
+
+Both runs are COMPLETE full-pipeline indexes of the same element-plus corpus (2,583 files):
+
+| store | TS+tsx rows | TS+tsx resolved | vue rows | vue resolved | links | xl rows |
+|---|---:|---:|---:|---:|---:|---:|
+| `.ts-store-r5` (round-4 code) | 18,105 | 9,039 (49.9%) | 25,180 | 12,029 (47.8%) | 458 | 2,319 |
+| `.ts-store-r5-final` (round-5 code) | 17,740 | 8,894 (50.1%) | 25,069 | 15,480 (61.7%) | 911 | 3,111 |
+
+TS unresolved buckets on `.ts-store-r5-final` before the TS-A5-006 disposition: declared-external-import
+2,983; withdrawn-unproven-receiver 2,058; terminal-local-binding 1,394; declared-external 1,122;
+external-marked-no-policy 848; unmarked-gap 303; withdrawn-owner-without-provable-member 110;
+refused-non-code-target-language 20; refused-external-claim 7; refused-cross-language-leaf 1.
+TS-A5-006 (workspace barrel re-exporting an external package) then declares 219 of the 303
+unmarked gaps external (303 → 84). The interrupted `.ts-store-r5-after` run (unmarked 4,489) is
+NOT a valid measurement and is superseded by this table.

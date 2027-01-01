@@ -383,3 +383,4 @@ validation/m14/measurements/fsharp-residual-dump-*.ndjson
 .ts-store-r5b/
 .ts-store-r5c/
 .ts-store-r5a/
+.ts-store-r5-final/

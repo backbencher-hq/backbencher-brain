@@ -1,0 +1,49 @@
+{
+  "fixtureId": "javascript/builtin-owner-site-scoped",
+  "language": "javascript",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "PINS JA-072 (2027-01-01): the builtin-owner claim is SITE-SCOPED. A function-local `var Array = context.Array` no longer suppresses a builtin-owner claim at a site outside that function; the same shadow still refuses at its own scope. `Function.apply` requires Function in the cited prototype table (ECMA-262 §20.2.3).",
+  "expectSymbols": [
+    {
+      "name": "arrayLength",
+      "kind": "function"
+    },
+    {
+      "name": "callThrough",
+      "kind": "function"
+    },
+    {
+      "name": "shadowedArray",
+      "kind": "function"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "uses",
+      "from": "arrayLength",
+      "target": "length",
+      "line_number": 16,
+      "meta.isExternalTarget": true,
+      "meta.externalReason": "builtin-owner-member",
+      "note": "outside the shadow: Array is a builtin at this site"
+    },
+    {
+      "type": "calls",
+      "from": "callThrough",
+      "target": "apply",
+      "line_number": 21,
+      "meta.isExternalTarget": true,
+      "meta.externalReason": "builtin-owner-member",
+      "note": "Function.apply — Function.prototype member, cited ECMA-262 §20.2.3"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "calls",
+      "from": "shadowedArray",
+      "target": "sort",
+      "meta.isExternalTarget": true,
+      "note": "NEGATIVE CONTROL: the function-local `var Array` is IN SCOPE here, so no builtin-owner claim"
+    }
+  ]
+}
