@@ -741,12 +741,29 @@ export function pairBridgeFacts(
         }
       }
     }
+    // RUST-W6-X-02 (wave 6): a C/C++ symbol carrying `__declspec(dllexport)` or
+    // `__attribute__((visibility("default")))` emits BOTH an `ffi/binds` fact (extractCFunctions)
+    // and an `abi-link/binds` fact (extractAbiC) for the same contract key and file, so one
+    // C++<->Rust hand-off produced TWO links. Dedupe the ABI class per (key, define language,
+    // request language), preferring the `ffi` mechanism. Restricted to ABI bind-pair groups: an
+    // http-contract group may legitimately hold two definitions of one route.
+    let deduped: Omit<BridgePairing, "cardinality">[] = groupPairs
+    if (isBindPair) {
+      const abiSeen = new Map<string, Omit<BridgePairing, "cardinality">>()
+      for (const pair of groupPairs) {
+        const abiKey = `${pair.defineLanguage ?? ""}|${pair.requestLanguage ?? ""}|${pair.contractKey}`
+        const prior = abiSeen.get(abiKey)
+        if (!prior) { abiSeen.set(abiKey, pair); continue }
+        if (prior.mechanism !== "ffi" && pair.mechanism === "ffi") abiSeen.set(abiKey, pair)
+      }
+      deduped = [...abiSeen.values()]
+    }
     const bucketCounts = new Map<string, number>()
-    for (const pair of groupPairs) {
+    for (const pair of deduped) {
       const bucket = pair.mechanism + "|" + pair.contractKey
       bucketCounts.set(bucket, (bucketCounts.get(bucket) ?? 0) + 1)
     }
-    for (const pair of groupPairs) {
+    for (const pair of deduped) {
       const count = bucketCounts.get(pair.mechanism + "|" + pair.contractKey) ?? 1
       out.push({ ...pair, cardinality: count <= 1 ? "1:1" : "M:N" })
     }
