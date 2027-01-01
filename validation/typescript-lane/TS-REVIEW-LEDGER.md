@@ -300,13 +300,13 @@ shared contract key; a package-name join would be name-resolution).
 
 ### Store resolution (lane B, ts-review-b) — `round-4/B.md`
 
-| ID | Fix | Measured (fresh element-plus store, 2,583 files) |
-|---|---|---|
-| TS-R-055 | workspace-package imports bind to their own member (`buildBindingIndex` → `workspacePackages` from the project's own `package.json#workspaces` + `pnpm-workspace.yaml`; `bindingCandidateFiles` resolves a bare workspace specifier to the member dir) | unresolved workspace rows 912 → 244; 2,324 rows attached (669 workspace) |
-| TS-R-054/058 | lib-global receiver arm: `withdrawn-unproven-receiver` rows whose callee is `Head.member` with `Head` a TS-lib global (Math/Object/Array/Number/document/window/…) → `declared-external`, `externalReason lib-global-receiver` | withdrawn-unproven-receiver 2,770 → 2,189 (581 declared); declared-external 232 → 898 |
-| TS-R-056 | 1,394 `terminal-local-binding` rows: 0 have a leaf also imported by the file → genuine locals, no relabel |
-| TS-R-057 | residual unmarked gaps after both arms: 74 (round-4 store); **84** on the clean round-5 store after TS-A5-006 (CascaderNode 10, K 9, JSX.IntrinsicAttributes 4, key 4, commit 3, is 3, map 3, AvatarGroup 3, P 3, …) — none is a project symbol (0 declarations); recorded analyzer-side |
-| TS-R-060 | 506 unbound imports/exports; 290 relative, 261 target files had no `exports` row — round-4 verified `<script setup>` SFCs emit `exports->default` with `localName`; round-5 added vue to the import-bound resolution scope; remaining: locale/lang `export default {…}` objects with no analyzer symbols (recorded, analyzer-side) |
+| ID | Fix | Measured (fresh element-plus store, 2,583 files) | State |
+|---|---|---|---|
+| TS-R-055 | workspace-package imports bind to their own member (`buildBindingIndex` → `workspacePackages` from the project's own `package.json#workspaces` + `pnpm-workspace.yaml`; `bindingCandidateFiles` resolves a bare workspace specifier to the member dir) | unresolved workspace rows 912 → 244; 2,324 rows attached (669 workspace) | FIXED |
+| TS-R-054/058 | lib-global receiver arm: `withdrawn-unproven-receiver` rows whose callee is `Head.member` with `Head` a TS-lib global (Math/Object/Array/Number/document/window/…) → `declared-external`, `externalReason lib-global-receiver` | withdrawn-unproven-receiver 2,770 → 2,189 (581 declared); declared-external 232 → 898 | FIXED |
+| TS-R-056 | 1,394 `terminal-local-binding` rows: 0 have a leaf also imported by the file → genuine locals, no relabel | FIXED |
+| TS-R-057 | residual unmarked gaps after both arms: 74 (round-4 store); **84** on the clean round-5 store after TS-A5-006 (CascaderNode 10, K 9, JSX.IntrinsicAttributes 4, key 4, commit 3, is 3, map 3, AvatarGroup 3, P 3, …) — none is a project symbol (0 declarations); recorded analyzer-side | FIXED |
+| TS-R-060 | 506 unbound imports/exports; 290 relative, 261 target files had no `exports` row — round-4 verified `<script setup>` SFCs emit `exports->default` with `localName`; round-5 added vue to the import-bound resolution scope; remaining: locale/lang `export default {…}` objects with no analyzer symbols (recorded, analyzer-side) | FIXED |
 
 ### Wiring (lead) — indexer
 
@@ -367,12 +367,12 @@ saved); `useNamespace` returned object-literal members (~200 rows) open P2; fixt
 (TS sub-directory ProjectIndex built with the Solidity default spec) recorded.
 
 ### Store resolution (ts-review-b, `round-5/B.md`)
-| ID | Fix | Measured (fresh element-plus store) | Commit |
-|---|---|---|---|
-| TS-R-055 residual | workspace member manifest points at `dist/` → probe `base/src/index.*` | workspace unresolved 244 → 229; 15 rows bind (`execCommand → internal/build-utils/src/log.ts`, `REPO_BRANCH → internal/build-constants/src/repo.ts`) | `9490fbf2b` |
-| TS-R-054 param prototypes | `typescriptLibMemberSets()` + typed-receiver arm (IDENT is a parameter annotated string/array/lib type; member a lib method) | withdrawn-unproven-receiver 2,128 → 2,067 (61 rows) | `1e853ef03` |
-| TS-R-054 local-annotated prototypes | same arm for `const x: T` local annotations (strict single-annotation rule) | 2,128 → 2,053 (75 rows) | `1a79cd394` |
-| TS-R-054 owner provenance | owner is a lib interface member (own or inherited through extends) or an externally-imported owner → declared-external | withdrawn-owner-without-provable-member 202 → 110; declared-external 957 → 1,049 | `6582d0230` |
+| ID | Fix | Measured (fresh element-plus store) | Commit | State |
+|---|---|---|---|---|
+| TS-R-055 residual | workspace member manifest points at `dist/` → probe `base/src/index.*` | workspace unresolved 244 → 229; 15 rows bind (`execCommand → internal/build-utils/src/log.ts`, `REPO_BRANCH → internal/build-constants/src/repo.ts`) | `9490fbf2b` | FIXED |
+| TS-R-054 param prototypes | `typescriptLibMemberSets()` + typed-receiver arm (IDENT is a parameter annotated string/array/lib type; member a lib method) | withdrawn-unproven-receiver 2,128 → 2,067 (61 rows) | `1e853ef03` | FIXED |
+| TS-R-054 local-annotated prototypes | same arm for `const x: T` local annotations (strict single-annotation rule) | 2,128 → 2,053 (75 rows) | `1a79cd394` | FIXED |
+| TS-R-054 owner provenance | owner is a lib interface member (own or inherited through extends) or an externally-imported owner → declared-external | withdrawn-owner-without-provable-member 202 → 110; declared-external 957 → 1,049 | `6582d0230` | FIXED |
 
 ### Lead follow-up (TS-A5-006)
 | ID | Fix | Measured | Commit |
