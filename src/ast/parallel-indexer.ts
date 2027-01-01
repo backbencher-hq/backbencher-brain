@@ -43,6 +43,7 @@ import { applySolidityMemberVsVariableRefusal } from "./solidity-member-vs-varia
 import { applyStrictAbsentContradictionRestore } from "./strict-absent-contradiction-restore"
 import { applyJavaSuperSelfBindingRefusal } from "./java-super-self-binding-refusal"
 import { applySuperSelfBindingRefusal } from "./super-self-binding-refusal"
+import { rebindOverridesToDeclaringAncestor } from "./override-ancestor-rebind"
 import { applyOverrideSelfEdgeRefusal } from "./override-self-edge-refusal"
 import { applyMultiLangTypeRefusals } from "./multi-lang-type-refusals"
 import { applyMemberCallNameOnlyRefusal } from "./member-call-name-only-refusal"
@@ -14410,6 +14411,27 @@ export async function runPostProcessing(
       } catch (jrErr: any) {
         log.warn("java override rebind failed", { error: jrErr?.message })
       }
+      // ── PYTHON VERIFIED-TIER OVERRIDES NAME THE DECLARING ANCESTOR (PY-R7-A02) ───────────────
+      //
+      // `retargetCrossFileOverrides` covers the GUESS tier (`confidence < 0.7`). A VERIFIED
+      // python override (0.95 `mro-base-declares-method`) carries the bare method name as its
+      // target, and the store's name resolution then binds it like a call target — preferring
+      // the row's OWN file. Measured on sqlalchemy: 1,342 verified python override rows, 1,006
+      // bound to a NON-ancestor (587 to a member of the row's own class, 419 to a sibling class
+      // in the same file; `DBAPIError.__init__ -> EmulatedDBAPIException.__init__`). This pass
+      // rebinds to the ancestor that provably declares the method; a verified row with no
+      // declaring ancestor in the hierarchy has its impossible binding withdrawn.
+      try {
+        const pyOverride = rebindOverridesToDeclaringAncestor(rawDb as any, projectId, ["python"])
+        if (pyOverride.rebound > 0 || pyOverride.withdrawn > 0) {
+          _log.log(
+            `        python override ancestor rebind: rebound ${pyOverride.rebound} of ${pyOverride.scanned} ` +
+              `(already-correct ${pyOverride.alreadyCorrect}, ambiguous ${pyOverride.ambiguous}, withdrawn ${pyOverride.withdrawn})`,
+          )
+        }
+      } catch (pyOverrideErr: any) {
+        log.warn("python override ancestor rebind failed", { error: pyOverrideErr?.message })
+      }
 
       // ── `Foo.bar()` — A CLASS NAME AS RECEIVER NAMES THAT TYPE'S OWN MEMBER ──────────────────
       //
@@ -16903,6 +16925,26 @@ export async function runBoundedPostProcessing(
       }
     } catch (e: any) {
       log.warn("bounded java guard passes failed", { error: e?.message })
+    }
+    // PYTHON VERIFIED-TIER OVERRIDE REBIND ON THE BOUNDED PATH (PY-R7-A02): the full pass runs it
+    // after resolution; a `--changed` refresh must reach the same answers or the store's honesty
+    // depends on which run wrote the last row. Guarded by a python-existence probe so a project
+    // without python pays nothing.
+    try {
+      const hasPython = rawDb
+        .prepare(`SELECT 1 AS x FROM brain_file WHERE project_id = ? AND language = 'python' LIMIT 1`)
+        .get(projectId)
+      if (hasPython) {
+        const pyOverride = rebindOverridesToDeclaringAncestor(rawDb as any, projectId, ["python"])
+        if (pyOverride.rebound > 0 || pyOverride.withdrawn > 0) {
+          _log.log(
+            `  bounded: python override ancestor rebind rebound ${pyOverride.rebound} of ${pyOverride.scanned} ` +
+              `(withdrawn ${pyOverride.withdrawn}, already-correct ${pyOverride.alreadyCorrect})`,
+          )
+        }
+      }
+    } catch (e: any) {
+      log.warn("bounded python override ancestor rebind failed", { error: e?.message })
     }
     // The analyzer-asserted-external pass runs on BOTH paths, for the reason every other arm in
     // this file records: a resolver wired to one index path is a correct answer nobody reaches.
