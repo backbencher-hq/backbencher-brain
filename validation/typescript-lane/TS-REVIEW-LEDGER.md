@@ -389,14 +389,23 @@ saved); `useNamespace` returned object-literal members (~200 rows) open P2; fixt
 - **TS-C5-007 (low)** gRPC Invoke-vs-proto pinned with 3 schema-gate checks (proto rpc → http
   route; Go `conn.Invoke` pairs protobuf→go).
 
-### Resolution numbers
-- Baseline `.ts-store-r5` (round-4 code): TS+tsx 17,740 rows / 8,879 resolved (50.1%); vue 25,180
-  / 12,029 (47.8%); links 458; xl rows 968.
-- Fresh `.ts-store-r5-after` (round-5 code): TS+tsx 17,740 / **9,331 (52.6%)**; vue 25,069 /
-  **18,622 (74.3%)**; links **911**; message-contract facts 315 → 0.
+### Resolution numbers (both stores COMPLETE full-pipeline runs, same corpus)
+
+| store | TS+tsx rows | TS+tsx resolved | vue rows | vue resolved | links | xl rows |
+|---|---:|---:|---:|---:|---:|---:|
+| `.ts-store-r5` (round-4 code) | 18,105 | 9,039 (49.9%) | 25,180 | 12,029 (47.8%) | 458 | 2,319 |
+| `.ts-store-r5-final` (round-5 code, before the TS-A5-006 disposition re-run) | 17,740 | 8,894 (50.1%) | 25,069 | 15,480 (61.7%) | 911 | 3,111 |
+
+- The TS-A5-006 disposition fix (workspace-barrel → external) then declares **219** unmarked
+  gaps external: unmarked gaps **303 → 84** on `.ts-store-r5-final` (rerun acts 0). The resolved
+  count is unchanged by a disposition (declared-external rows stay unresolved).
+- An earlier partially-derived store (`.ts-store-r5-after`) read TS 9,331/17,740 and vue
+  18,622/25,069 but its post-processing was interrupted (unmarked rows 4,489) — NOT a valid
+  measurement; the complete-run table above supersedes it.
 - Lead change: `vue` joins the import-bound resolution language scope (full + bounded,
-  `cb02a27ef`) — ~2,650 vue rows attach; store-wide gates then rebind/refuse per the cross-
-  language rule.
+  `cb02a27ef`); store-wide gates then rebind/refuse per the cross-language rule.
+- Cross-language: message-contract facts 315 → 0 on element-plus (in-process component events,
+  TS-C5-001); import-path links 458 → 911 (TS-C5-002).
 
 ### Gates at round-5 close (main @ `d9ad5e267`)
 TS fixtures **154 pass / 0 fail**; `npx tsc --noEmit` clean; analyzer regex **0**; all 50
