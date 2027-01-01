@@ -808,9 +808,11 @@ function extractGeneratedBannerFacts(root: TSNode, filePath: string, lang: strin
   // sides name one path; the unanchored token is not also stored (one contract key per
   // artifact, or the same generated file links to "a proto" every time).
   const dir = filePath.includes("/") ? filePath.slice(0, filePath.lastIndexOf("/") + 1) : ""
-  const anchored = schema.startsWith("/") || schema.startsWith("./") || schema.startsWith("../") || !dir
-    ? schema
-    : `${dir}${schema}`
+  // Only a BARE BASENAME is anchored to the generated file's directory: a token that already
+  // names a directory (`schema/order.proto`, `./x.proto`, an absolute path) is rooted as written —
+  // anchoring it again invented `schema/schema/order.proto` (found while fixing D3).
+  const isBareBasename = !schema.startsWith("/") && !schema.startsWith("./") && !schema.startsWith("../") && !schema.includes("/")
+  const anchored = isBareBasename && dir ? `${dir}${schema}` : schema
   const targetLang = inferLanguageFromFile(anchored)
   out.push({
     mechanism: "generated-code",
@@ -929,16 +931,30 @@ export function extractBridgeSchemaFacts(input: BridgeSchemaExtractInput): Bridg
   } catch {
     // A malformed tree yields no schema facts, not a failed index.
   }
-  if (!TS_LANES.has(lang)) {
-    // PY-R4-XL05: a file's generated-code fact is ONE contract per artifact. A generator
+  {
+    // A file's generated-code fact is ONE contract per artifact. A generator
     // banner is the exact source (`# source: x.proto`); the filename CONVENTION is only
     // the fallback when there is no banner. When both fire on the same file with the same
     // contract key (`gen:x.proto`) they used to emit two rows and two identical links.
+    //
+    // D2 (bridge-corpus audit, 2027-01-01): the convention arm used to be gated on
+    // `!TS_LANES.has(lang)`, so a banner-less `.pb.ts` / `.pb.js` emitted NO generated-code
+    // fact although the contract doc lists `.pb.go/.ts/.js/.cs` as conventions and `.pb.go`
+    // emits. The TS lane's own banner extractor (`extractTsGeneratedFacts`) is a marker
+    // comment, not a convention, so the `hadBanner` dedupe below is what keeps one fact per
+    // artifact for TS too. `extractGeneratedConventionFacts` is filename-only (no AST), so it
+    // is safe for every lane.
     const before = facts.length
-    try {
-      extractGeneratedBannerFacts(root, filePath, lang, facts)
-    } catch {
-      // ignore
+    // The schema module's BANNER arm stays non-TS: a TS/JS banner is read by
+    // `extractTsGeneratedFacts` (bridge-extract.ts) on the syntax's own comment nodes, and
+    // running this one too emitted a SECOND marker fact with the source path re-joined to the
+    // file's directory (`schema/schema/order.proto` — probe `.tmp-wave6/bannerdup.mts`).
+    if (!TS_LANES.has(lang)) {
+      try {
+        extractGeneratedBannerFacts(root, filePath, lang, facts)
+      } catch {
+        // ignore
+      }
     }
     const hadBanner = facts.length > before
     try {
