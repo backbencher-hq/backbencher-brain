@@ -1,6 +1,6 @@
 # TypeScript analyzer — full review ledger
 
-Status: **REVIEW ROUND 2026-12-26 — WAVES 1–12 + ROUNDS 2–5 COMPLETE** (55 rows: 42 FIXED, 4 WONTFIX, 0 OPEN, 0 BLOCKED; round-5 rows in the Round-5 section below)
+Status: **REVIEW ROUND 2026-12-26 — WAVES 1–12 + ROUNDS 2–5 COMPLETE** (55 TS-R rows: **51 FIXED, 4 WONTFIX, 0 OPEN, 0 BLOCKED**; + TS-A5/TS-C5 round-5 rows in the Round-5 section below)
 Scope: `src/ast/real-typescript-analyzer.ts`, the TypeScript store-side resolution passes,
 TypeScript cross-language bridges, fixtures, docs and lane evidence.
 This file is the durable tracking record. Every issue gets an id, a description, the issue
