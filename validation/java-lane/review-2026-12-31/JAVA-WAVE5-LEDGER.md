@@ -147,16 +147,19 @@ checks 0 failed · graph-bridges 18/18 · bridge-flow 46/46 · resolution-fixes 
   OWN package names (`org.jkiss.dbeaver.DBException`, `org.jkiss.dbeaver.model`) — the store's
   `isJavaProjectDeclared` refuses to claim them external because the project ships classes into
   those exact packages (correct), and the declaration `DBException` is not in the corpus tree.
-- **X-11 (JVM dotted imports new-plane fact)** — not implemented this wave: the new-plane
-  `import-path` fact is a FILE→FILE pairing, and the target file for `import com.acme.Service`
-  needs the source-root package rule (which the legacy evidence pass already owns and certifies);
-  adding it needs the extractor to resolve a package path to a path, which the shared extractor does
-  not hold (it sees one file at a time). Design note, no edge lost (legacy certifies the rows).
-- **X-13 (schema-contract ↔ http-contract implementer join)** — `pairBridgeFacts` already joins a
-  schema route `defines` with an `http-contract` `requests` fact (TS-C4-007). A schema route ↔ a
-  Java route `defines` (implementer join) is NOT implemented: the contract's pairing table has
-  defines×requests only; adding defines×defines needs a contract decision (would also pair two
-  independent servers on one path). Design question, recorded.
+- **X-11 (JVM dotted imports new-plane fact)** — **FIXED** `39529106d`: a JVM `import a.b.C`
+  emits `import-path` file→file facts resolved by the source-root package rule (the importing file's
+  own root, or a SIBLING language root under the same parent — `src/main/kotlin` importing
+  `src/main/java`); one candidate per sibling language extension, the pairing `knownFiles` census
+  keeps the one that exists; same-language roots and legacy wildcard/static imports are skipped.
+  Gate arms added (bridge-contract 65/65): a Kotlin import emits the `src/main/java/...java`
+  candidate and NO same-language candidate; a Java import emits the Kotlin candidate; a wildcard/
+  static import emits none.
+- **X-13 (schema-contract ↔ http-contract implementer join)** — **FIXED** `895de5f0b` (approx): a
+  schema route define now joins an `http-contract` `defines` on the same method+path, cross-family
+  (an OpenAPI spec and the Java Spring controller that serves it are one contract; the link's
+  mechanism stays `schema-contract`); same route predicate; schema gate 106 checks 0 failed with an
+  arm for the Java implementer + a negative (Java GET does not pair the POST schema define).
 
 ### Teammates
 
