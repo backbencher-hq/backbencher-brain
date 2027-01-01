@@ -57,3 +57,24 @@ strict JDK-catalog rule (with the guards) covers **414 of 2,171** wildcard-owner
 larger part of the class — third-party wildcards (`org.eclipse.swt.widgets.*`, `org.jkiss.dbeaver.*`,
 `org.eclipse.jface.*`) — needs a per-project dependency/classpath catalog, which is D-001c and not
 in this wave (a project has no such manifest in the index today).
+
+
+## The `decls === 0` guard was wrong (found by the first whole-population arm)
+
+The first full arm (`.tmp-java-w6/arm.txt`): 3,668 rows carried `wildcardOwner` but still read
+`unresolved`. Cause: my claim branch was gated on `decls === 0` (copied from `ownerMemberAbsent`),
+but the receiver-import claim it mirrors (`importedBinding`) is NOT gated on decls — the file-scoped
+binding occupies its name, so a project declaration sharing the TARGET's name (`size`, `add`, `put`
+are declared everywhere) is not the target of this row. Fixed in `519b032dc`: the `wildcardOwner`
+claim is the SOLE AUTHORITY for its edges (like `importedBinding`).
+
+Measured on the clojure repo arm after the fix: `bindingVerified` 1,100 → **1,322** (+229),
+`unresolved` 1,514 → **1,287** (−227), `wildcardOwner channel: 229 rows` (self-test PASS).
+The fresh whole-population after-arm (`.tmp-java-w6/arm-after.txt`) is running; numbers appended
+below when it lands.
+
+Confidence note on this claim (the honest limit): it proves the receiver is a JDK type from a
+wildcard import (JLS 7.5.2 + the JDK catalog + no local/shadowing declaration + no competing
+non-JDK wildcard). It does NOT prove the member EXISTS on that JDK type (the row is a `calls`/`uses`
+member leaf; the catalog has types, not members) — the claim states the RECEIVER's origin, not that
+the method exists. That is the same level of statement a `receiverImport` claim makes.
