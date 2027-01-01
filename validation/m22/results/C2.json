@@ -7,16 +7,13 @@
   "passed": 17,
   "failed": 0,
   "negativeCases": 2,
-  "currentCommit": "0d22af413878dac6c48835409a36664e037a7caa",
+  "currentCommit": "cd980439fa910ba9f25daefa31a86aad455ee0da",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m22/verify-c2-help.ts",
   "evidenceFile": "C2.json",
-  "generatedAt": "2026-12-21T07:01:11.873Z",
+  "generatedAt": "2027-01-01T15:31:47.875Z",
   "command": "bun run script/m22/verify-c2-help.ts",
   "limitations": [
     "Help examples verified structurally + behaviorally for index; post-processing control verified by a full index run with --skip-post-processing (files stored, heavy phases skipped)."
-  ],
-  "inputFingerprint": "3d74b883f5ef225a699343749d6b0bf32b65d0e6d15d334b66d7d7e24e4dcc1f",
-  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 12
+  ]
 }

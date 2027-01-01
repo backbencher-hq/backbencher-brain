@@ -3380,7 +3380,13 @@ function extractRustGrpc(root: TSNode, filePath: string, out: BridgeFact[]): voi
       if (node.type !== "call_expression") return
       const fld = node.childForFieldName?.("function")?.childForFieldName?.("field")?.text
       const calleeText = String(node.childForFieldName?.("function")?.text ?? "")
-      if (fld !== "compile_protos" && !calleeText.endsWith("compile_protos")) return
+      // RUST-W6-X-05 (wave 6): the tonic-build BUILDER form
+      // `tonic_build::configure().build_server(true).compile(&["proto/x.proto"], &["proto"])`
+      // also compiles protos; only `compile_protos(..)` was read. Accept a `.compile(..)` call
+      // whose receiver text names tonic (tonic_build / build_server / build_client).
+      const isCompileProto = fld === "compile_protos" || calleeText.endsWith("compile_protos")
+      const isTonicCompile = fld === "compile" && /tonic/i.test(calleeText)
+      if (!isCompileProto && !isTonicCompile) return
       const args = childNodes(node).find((c) => c.type === "arguments")
       for (const lit of stringLiterals(args ?? node)) {
         if (!lit.toLowerCase().endsWith(".proto")) continue
@@ -4177,6 +4183,120 @@ function extractImportFacts(root: TSNode, filePath: string, lang: string, out: B
     walk(root, (n) => {
       if (n.type !== "import_spec") return
       for (const l of stringLiterals(n)) if (l.includes("/") || l.includes(".")) specs.push(l)
+    })
+  } else if (lang === "rust") {
+    // RUST-W6-X-01 (wave 6): Rust has NO import-path bridge facts — `use crate::a::b;` and
+    // `mod a;` are the file graph, and every other lane emits an `import-path` fact for its
+    // import statements. The path arithmetic mirrors `rustModuleFileCandidates` at the
+    // PROJECT-RELATIVE level (the extractor has no project root / file list; the pairing's
+    // `knownFiles` census keeps the candidate that exists):
+    //   * `crate::a::b` (or `mod a;` / `use a::b`) in `src/lib.rs`/`src/main.rs` ->
+    //     `src/a/b.rs` and `src/a/b/mod.rs`; a crate-root item (`crate::Item`) -> the root file.
+    //   * `self::a::b` -> the module directory (`src/<mod>/a/b.rs` for `src/m.rs`).
+    //   * `super::a::b` -> the parent module directory.
+    //   * a `use` naming an ITEM (upper-case leaf) targets the module prefix, not the leaf.
+    // Explicit `[package]`-less paths and `std::`-rooted paths are refused (no project file).
+    const relPath = filePath.replace(/\\/g, "/")
+    // the crate source root: the deepest ancestor ending in `src` (or `src/bin`), else the dir.
+    const relSegs = relPath.split("/").filter((x) => x.length > 0)
+    let srcRoot = relSegs.slice(0, -1).join("/")
+    {
+      for (let i = relSegs.length - 2; i >= 0; i--) {
+        if (relSegs[i] === "src") { srcRoot = relSegs.slice(0, i + 1).join("/"); break }
+      }
+    }
+    const baseName = relSegs[relSegs.length - 1] ?? ""
+    const isRootFile = baseName === "lib.rs" || baseName === "main.rs"
+    const isModRs = baseName === "mod.rs"
+    const stem = baseName.endsWith(".rs") ? baseName.slice(0, -3) : baseName
+    const modDir = isModRs || isRootFile ? srcRoot : `${srcRoot}${stem ? "/" + stem : ""}`
+    // `self::` inside an INLINE module (`mod inner { use super::flags::Flag; }`) anchors on the
+    // inline module directory — the file's module dir plus the enclosing inline module names.
+    // Collect them per `use` node by walking its parent chain.
+    const inlineMount = (node: TSNode): string[] => {
+      const out: string[] = []
+      let cur: TSNode | null = node.parent
+      while (cur) {
+        if (cur.type === "mod_item" && childNodes(cur).some((c) => c.type === "declaration_list")) {
+          const nm = cur.childForFieldName?.("name")?.text
+          if (nm) out.unshift(String(nm))
+        }
+        cur = cur.parent
+      }
+      return out
+    }
+    const pushCand = (p: string): void => {
+      if (p && !p.startsWith("/") && !p.includes("..")) specs.push(p)
+    }
+    const emitUnder = (base: string, segs: string[]): void => {
+      if (segs.length === 0) return
+      const stemPath = base === "" ? segs.join("/") : `${base}/${segs.join("/")}`
+      pushCand(`${stemPath}.rs`)
+      pushCand(`${stemPath}/mod.rs`)
+    }
+    const splitPath = (raw: string): string[] => raw.split("::").map((x) => x.trim()).filter((x) => x.length > 0)
+    const isItemLeaf = (s: string): boolean => s.length > 0 && s.charCodeAt(0) >= 65 && s.charCodeAt(0) <= 90
+    const handleUseOrMod = (pathText: string, mount: string[] = []): void => {
+      const parts = splitPath(pathText)
+      if (parts.length === 0) return
+      const root = parts[0]!
+      if (root === "std" || root === "core" || root === "alloc") return
+      const last = parts[parts.length - 1]!
+      // a leaf that is an ITEM (upper-case) names the module PREFIX's file
+      const eff = parts.length >= 2 && isItemLeaf(last) ? parts.slice(0, -1) : parts
+      if (root === "crate") {
+        if (eff.length === 1) return
+        emitUnder(srcRoot, eff.slice(1))
+        return
+      }
+      const mountDir = mount.length > 0 ? `${modDir}/${mount.join("/")}` : modDir
+      if (root === "self") {
+        if (eff.length < 2) return
+        emitUnder(mountDir, eff.slice(1))
+        return
+      }
+      if (root === "super") {
+        let ups = 0
+        while (ups < eff.length - 1 && eff[ups + 1] === "super") ups++
+        let base = mountDir
+        for (let u = 0; u <= ups; u++) base = base.includes("/") ? base.slice(0, base.lastIndexOf("/")) : ""
+        emitUnder(base, eff.slice(1 + ups))
+        return
+      }
+      // a relative path (no leading crate/self/super): a sibling module of the crate root or the
+      // current module dir — the first segment is a module name.
+      emitUnder(srcRoot, eff)
+    }
+    walk(root, (n) => {
+      if (n.type === "mod_item") {
+        // `mod a;` (no body) or `mod a {..}`: a file module declaration names `a.rs`/`a/mod.rs`.
+        const name = n.childForFieldName?.("name")?.text ?? ""
+        if (!name) return
+        const body = childNodes(n).find((c) => c.type === "declaration_list")
+        const atFileScope = !body || body !== undefined
+        void atFileScope
+        // a file module declared inside an inline module lives under that module's dir
+        emitUnder(inlineMount(n).length > 0 ? `${modDir}/${inlineMount(n).join("/")}` : modDir, [String(name)])
+        return
+      }
+      if (n.type === "use_declaration") {
+        const txt = String(n.text ?? "")
+        // the path spelling after `use ` up to `;` (strip `pub`, `use`, braces)
+        let t = txt.replace(/^\s*(?:pub(?:\([^)]*\))?\s+)?use\s+/, "").replace(/;\s*$/, "").trim()
+        const brace = t.indexOf("{")
+        if (brace >= 0) {
+          // `use crate::a::{b, c}`: the module prefix is the file
+          t = t.slice(0, brace).trim()
+          if (t.endsWith("::")) t = t.slice(0, -2)
+          if (t.length > 0) handleUseOrMod(t, inlineMount(n))
+          return
+        }
+        // `use a::b::c;` / `use a::b as c;`
+        t = t.replace(/\s+as\s+[A-Za-z_][\w]*$/, "").trim()
+        if (t.length === 0) return
+        // the path may carry a nested `::self` (`use a::b::{self, c}`); drop a trailing ::self
+        handleUseOrMod(t, inlineMount(n))
+      }
     })
   }
   for (const spec of specs) {

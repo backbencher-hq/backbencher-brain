@@ -30,7 +30,7 @@ import { AnalysisExclusions } from "../../ast/analysis-exclusions"
 // raw handle) when a caller opts in with `includeBridges: true`.
 import { getBridgeLinkCounts } from "../../brain/bridge-links"
 import type { ProjectID } from "../../project/schema"
-import type { GraphEdge, GraphNode, GraphRootMatch, GraphTraversalOptions, GraphTraversalResult, RootResolutionStep } from "../contracts"
+import type { GraphEdge, GraphNode, GraphRootMatch, GraphTraversalOptions, GraphTraversalResult, RootResolutionStep, StoredBridgeLink } from "../contracts"
 import { makeProvenance } from "../evidence"
 import { deriveCallSiteAddress } from "./line-address"
 // GRPH-002: the relationship-kind vocabulary with its stored alias spellings.
@@ -846,13 +846,10 @@ type BridgeFactRow = {
   line: number | null
   certainty: string | null
 }
-type BridgeLinkRow = {
-  linkId: string
-  mechanism: string
-  contractKey: string | null
-  cardinality: string
-  defineLanguage: string | null
-  requestLanguage: string | null
+// The graph-facing projection (a `StoredBridgeLink` from the shared contract)
+// carrying the two resolved fact rows this module matches symbols against —
+// the local rows are a superset of the contract's `{fromKind, …}` endpoint shape.
+type BridgeLinkRow = Omit<StoredBridgeLink, "define" | "request"> & {
   define: BridgeFactRow
   request: BridgeFactRow
 }
@@ -894,6 +891,8 @@ function readBridgeLinksForSymbol(
       cardinality: String(r.cardinality ?? ""),
       defineLanguage: r.defineLanguage ?? null,
       requestLanguage: r.requestLanguage ?? null,
+      defineFactId: String(r.dfId ?? ""),
+      requestFactId: String(r.rfId ?? ""),
       define: {
         factId: r.dfId ?? null,
         fromKind: r.dfFromKind ?? null,
@@ -2163,6 +2162,12 @@ export async function traverseGraph(
   //                  no stored link
   //   bridgesNotEmitted  stored links not emitted by this answer
   const bridgeEdgesEmitted = bridgeEdges.length
+  // The page and the descriptor name `summary.edgesByType.bridge` as the bucket
+  // the plane is counted under. Publish the key whenever the plane was SEARCHED
+  // (even at 0), so a reader following the documentation never has to tell a
+  // missing key from an empty bucket — `summary.bridgeEdges` is its value by
+  // construction (both count links, one per link).
+  if (bridgesIncluded) edgesByType.bridge = bridgeEdgesEmitted
   const bridgeEdgesExcluded = {
     notSearched: !bridgesIncluded,
     noMatchingLink: bridgesIncluded && bridgeEdgesEmitted === 0,

@@ -3614,7 +3614,9 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
               n.type === "generator_function_declaration" || n.type === "generator_function") {
             // a NESTED function's own `return` is not the factory's — do not descend into it
             // (the body root itself was pushed as `body`, so skip only STRICT descendants).
-            if (n !== body) continue
+            // Compare `.id`: web-tree-sitter hands out fresh Node wrappers on every access, so
+            // bare object identity is not a stable comparison (hygiene KAD2/TSD2 class).
+            if (n.id !== body.id) continue
           }
           if (n.type === "return_statement") returns.push(n)
           for (let i = 0; i < n.namedChildCount; i++) { const c = n.namedChild(i); if (c) st.push(c) }
@@ -5880,7 +5882,7 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
           // (JA-A08, 2026-12-26)
           const isJsxName = p7?.type === "jsx_opening_element" || p7?.type === "jsx_self_closing_element" ||
             p7?.type === "jsx_closing_element" || p7?.type === "jsx_attribute" ||
-            p7?.type === "jsx_member_expression" || p7?.type === "jsx_namespace_name"
+            p7?.type === "jsx_namespace_name"
           const isLabel = p7?.type === "labeled_statement"
           const isShorthandProp = p7?.type === "shorthand_property_identifier"
           // M49 W1 (#768 binding-site wave): a BINDING site is a DEFINITION,

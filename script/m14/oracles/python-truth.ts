@@ -400,7 +400,7 @@ export function derivePythonTruth(rootNode: any, moduleName?: string): TruthEdge
         // reads; `baseRefs` keeps the leaf beside the dotted spelling so the `implements`
         // tier below can separate a marker this FILE imported (`abc.ABC`, bare `ABC` bound
         // by `from abc import ABC`) from a class this file declares.
-        const baseRefs: Array<{ leaf: string; dotted: string | null }> = []
+        const baseRefs: Array<{ leaf: string; dotted: string | null; line: number }> = []
         let namesAbcMeta = false
         if (supNode) {
           for (let i = 0; i < supNode.namedChildCount; i++) {

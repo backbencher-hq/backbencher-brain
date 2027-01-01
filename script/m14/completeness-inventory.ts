@@ -790,7 +790,9 @@ const LANG_CONFIGS: Record<string, LangConfig> = {
     docs: ["docs/analyzers/history/java-lane-notes.md", "docs/analyzers/java.md"],
     differentialCheck: "differential-java",
     perfKey: "grails-core:java",
-    requiredKinds: ["calls", "extends", "implements", "instantiates", "uses", "references", "contains", "overrides", "exports", "imports", "permits"],
+    // `decorates` joined in 2026-12-26 (c359bfd89): Java annotations now emit a `decorates`
+    // row (62,451 edges) and the fixture pins it — the row was still the pre-decorates list.
+    requiredKinds: ["calls", "extends", "implements", "instantiates", "uses", "references", "contains", "overrides", "exports", "imports", "permits", "decorates"],
     payloads: {
       qualified_calls: { key: "expectQualifiedCalls", pin: "java/qualified-call-path" },
       docstrings: { key: "expectComments", pin: "java/javadoc-payload" },

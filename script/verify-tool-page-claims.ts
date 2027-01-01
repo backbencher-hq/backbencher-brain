@@ -389,6 +389,10 @@ const PROBES: ReadonlyArray<{ tool: string; args: Record<string, unknown>; note:
   { tool: "bb_edit", args: { mode: "write", filePath: "src/page-claims-probe.ts", content: "export const pageClaimsProbe = true\n" }, note: "write into the fixture" },
   { tool: "bb_index", args: { path: "src/page-claims-probe.ts" }, note: "reindex that file" },
   { tool: "bb_graph", args: { symbol: "entry" }, note: "default traversal" },
+  // The page documents the OPT-IN bridge plane by name (`summary.edgesByType.bridge`,
+  // `summary.bridgesIncluded`, `summary.bridgeEdgesExcluded`). A default call never
+  // publishes those, so the claim is only checkable on the variant that does.
+  { tool: "bb_graph", args: { symbol: "entry", includeBridges: true }, note: "opt-in bridge plane variant" },
   { tool: "bb_impact", args: { symbol: "entry" }, note: "bounded impact" },
   { tool: "bb_cross_language", args: { symbol: "entry" }, note: "cross-language facts" },
   { tool: "bb_annotate", args: { symbol: "entry", body: "page-claims gate probe" }, note: "write a note" },

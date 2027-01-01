@@ -21570,6 +21570,15 @@ export function deriveRustBareUses(root: any): { label: string; from: string; ta
     if (o.has("")) return true
     if (useBoundIn(nm, mods, fnKey)) return true
     for (const m of mods) if (o.has(m)) return true
+    // RUST-W6-R-01 mirror (wave 6): a MODULE-QUALIFIED read (`m::MK`) names a const of module m
+    // written in this file; the owner map records module-scoped consts under "m".
+    if (fromNode?.parent?.type === "scoped_identifier") {
+      const ptext = String(fromNode.parent.text ?? "")
+      const parts = ptext.split("::").filter((x: string) => x.length > 0)
+      if (parts.length >= 2 && parts[parts.length - 1] === nm) {
+        if (o.has(parts.slice(0, -1).join("::"))) return true
+      }
+    }
     return false
   }
 

@@ -126,11 +126,18 @@ async function main(): Promise<void> {
       `producer.send(FutureRecord::to("orders").payload("x"), 0).await;`,
       `consumer.subscribe(&["orders", "billing"]).unwrap();`,
       `nc.publish("subject", "x".into()).await;`,
+      `use lapin::Channel;`,
+      `fn f(ch: &Channel) { ch.basic_publish("ex", "payments", opts, payload); ch.basic_consume("shipments", "tag", opts, consumer); }`,
+      `use amqprs::channel::Channel;`,
+      `fn g(ch: &Channel) { ch.basic_publish(BasicPublishArguments::new("", "invoices"), payload); }`,
     ].join("\n"),
   )
   check("Rust rdkafka FutureRecord send -> requests", hasMsg(rs, "requests", "orders"), JSON.stringify(rs))
   check("Rust subscribe([topics]) -> defines", hasMsg(rs, "defines", "orders") && hasMsg(rs, "defines", "billing"), JSON.stringify(rs))
   check("Rust NATS publish -> requests", hasMsg(rs, "requests", "subject"), JSON.stringify(rs))
+  check("Rust lapin basic_publish -> requests", hasMsg(rs, "requests", "payments"), JSON.stringify(rs))
+  check("Rust lapin basic_consume -> defines", hasMsg(rs, "defines", "shipments"), JSON.stringify(rs))
+  check("Rust amqprs BasicPublishArguments routing key -> requests", hasMsg(rs, "requests", "invoices"), JSON.stringify(rs))
 
   // ── C# ────────────────────────────────────────────────────────────────────
   const cs = await factsFor(

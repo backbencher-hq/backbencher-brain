@@ -1,10 +1,10 @@
 {
   "status": "verified",
-  "currentCommit": "6c17de580dcd2bede92dfe4cc562832efdfd3f9c",
+  "currentCommit": "cd980439fa910ba9f25daefa31a86aad455ee0da",
   "workingTreeRelevantChanges": [],
   "verifierCommand": "bun run script/m40/verify-a9-purge.ts",
   "evidenceFile": "A9.json",
-  "generatedAt": "2026-12-20T12:06:10.727Z",
+  "generatedAt": "2027-01-01T15:31:47.886Z",
   "passed": 93,
   "failed": 0,
   "negativeCases": 4,
@@ -19,8 +19,5 @@
   ],
   "quarantine": [
     "BB_M35_SKIP_FRESHNESS now requires BB_TEST_HOOKS=1"
-  ],
-  "inputFingerprint": "bf8d35d34f30281ddcf5b6f8a09282e5b93b708a5678a14a904cf338d24823aa",
-  "inputFingerprintAlgorithm": "sha256 over the gate command, NUL, then every input file matched by the registry's globs in sorted path order: <repo-relative path> NUL <64-hex sha256 of raw bytes> NUL",
-  "inputFingerprintCovers": 423
+  ]
 }

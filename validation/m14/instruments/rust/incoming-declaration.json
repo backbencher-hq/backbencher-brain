@@ -45,8 +45,8 @@
       }
     },
     "uses": {
-      "edges": 22946,
-      "resolved": 17073,
+      "edges": 22970,
+      "resolved": 17097,
       "external": 0,
       "ambiguous": 5091,
       "otherUnresolved": 782,
@@ -54,8 +54,8 @@
       "_ambKind": 3105,
       "_collRes": 0,
       "closure": {
-        "edges": 22946,
-        "resolved": 17073,
+        "edges": 22970,
+        "resolved": 17097,
         "collRes": 0,
         "ambDecl": 5091,
         "ambKind": 3105,
@@ -546,7 +546,7 @@
       "calls": {
         "count": 180337,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-12-31.log",
+        "source": "validation/m14/measurements/rust-arm-2027-01-01.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
@@ -564,17 +564,17 @@
         }
       },
       "uses": {
-        "count": 22946,
+        "count": 22970,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-12-31.log",
+        "source": "validation/m14/measurements/rust-arm-2027-01-01.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
-          "wouldFail": "TABLE 1's \"uses\" row reports an edge count other than 22946 over this population, OR the analyzer's emission site for \"uses\" is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter. For this lane that site is measurable: script/m14/rust-declaration.ts refuses when the 14 kinds' rows do not close on the fleet TOTAL, so a count that drifted from its own arm cannot reach this file."
+          "wouldFail": "TABLE 1's \"uses\" row reports an edge count other than 22970 over this population, OR the analyzer's emission site for \"uses\" is removed and the count does not fall — a count that survives its own emitter being deleted is not a measurement of that emitter. For this lane that site is measurable: script/m14/rust-declaration.ts refuses when the 14 kinds' rows do not close on the fleet TOTAL, so a count that drifted from its own arm cannot reach this file."
         },
         "expressibility": {
           "verdict": "produced",
-          "reason": "MEASURED 22946 edge(s) of this kind over the whole admitted population (TABLE 1, column \"edges\") — a NON-ZERO count, so the kernel question is settled by the number itself. A non-call field READ (`self.counter`, `cfg.value`) and a bare value read bound by a `use`. Assignment targets, call callees and call receivers are excluded, so a read is only ever a read.",
+          "reason": "MEASURED 22970 edge(s) of this kind over the whole admitted population (TABLE 1, column \"edges\") — a NON-ZERO count, so the kernel question is settled by the number itself. A non-call field READ (`self.counter`, `cfg.value`) and a bare value read bound by a `use`. Assignment targets, call callees and call receivers are excluded, so a read is only ever a read.",
           "refuterResult": "REFUTED",
           "grammarCandidateNodes": [
             "reference_expression",
@@ -589,7 +589,7 @@
       "contains": {
         "count": 23461,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-12-31.log",
+        "source": "validation/m14/measurements/rust-arm-2027-01-01.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
@@ -611,7 +611,7 @@
       "imports": {
         "count": 13747,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-12-31.log",
+        "source": "validation/m14/measurements/rust-arm-2027-01-01.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
@@ -628,7 +628,7 @@
       "references": {
         "count": 40384,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-12-31.log",
+        "source": "validation/m14/measurements/rust-arm-2027-01-01.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
@@ -651,7 +651,7 @@
       "exports": {
         "count": 6243,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-12-31.log",
+        "source": "validation/m14/measurements/rust-arm-2027-01-01.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
@@ -668,7 +668,7 @@
       "extends": {
         "count": 30,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-12-31.log",
+        "source": "validation/m14/measurements/rust-arm-2027-01-01.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
@@ -685,7 +685,7 @@
       "implements": {
         "count": 1901,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-12-31.log",
+        "source": "validation/m14/measurements/rust-arm-2027-01-01.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
@@ -702,7 +702,7 @@
       "overrides": {
         "count": 2910,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-12-31.log",
+        "source": "validation/m14/measurements/rust-arm-2027-01-01.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
@@ -722,7 +722,7 @@
       "instantiates": {
         "count": 6149,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-12-31.log",
+        "source": "validation/m14/measurements/rust-arm-2027-01-01.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
@@ -739,7 +739,7 @@
       "decorates": {
         "count": 14912,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-12-31.log",
+        "source": "validation/m14/measurements/rust-arm-2027-01-01.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
@@ -760,7 +760,7 @@
       "renders": {
         "count": 0,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-12-31.log",
+        "source": "validation/m14/measurements/rust-arm-2027-01-01.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
@@ -777,7 +777,7 @@
       "mixes_in": {
         "count": 11129,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-12-31.log",
+        "source": "validation/m14/measurements/rust-arm-2027-01-01.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",
@@ -798,7 +798,7 @@
       "part_of": {
         "count": 3,
         "population": "parsed=2532/2532 admitted=2532 exts=rs index=no",
-        "source": "validation/m14/measurements/rust-arm-2026-12-31.log",
+        "source": "validation/m14/measurements/rust-arm-2027-01-01.log",
         "degraded": 0,
         "falsifier": {
           "run": "BB_CORPUS_ROOT=<corpus-root>/bb_tests/repositories npx tsx script/m14/incoming-gate.ts rust 'rs' 0",

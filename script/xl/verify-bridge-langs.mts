@@ -516,7 +516,7 @@ class Plain { String s = "@GetMapping(\"/api/a\")"; }
   CASES.push({
     language: "rust",
     file: "src/main.rs",
-    positive: `#[route("/a", post)]\nfn a() {}\n#[route("/b", method = "DELETE")]\nfn b() {}\nfn f() { let c = reqwest::Client::new(); c.get("http://x/api/users"); c.request(reqwest::Method::POST, "http://x/api/c"); }\n#[no_mangle]\npub extern "C" fn add(a: i32) -> i32 { a }\nfn g() { std::process::Command::new("python3").arg("scripts/run.py"); }\n#[tonic::async_trait]\nimpl Greeter for GreeterService { async fn say_hello(&self, r: Request<Req>) -> Result<Response<Resp>, Status> { todo!() } }\nasync fn call(c: &mut HelloClient<Channel>) { c.say_hello(Request::new(Req{})).await; }\n`,
+    positive: `use crate::flags::Flag;\nmod flags;\n#[route("/a", post)]\nfn a() {}\n#[route("/b", method = "DELETE")]\nfn b() {}\nfn f() { let c = reqwest::Client::new(); c.get("http://x/api/users"); c.request(reqwest::Method::POST, "http://x/api/c"); }\n#[no_mangle]\npub extern "C" fn add(a: i32) -> i32 { a }\nfn g() { std::process::Command::new("python3").arg("scripts/run.py"); }\n#[tonic::async_trait]\nimpl Greeter for GreeterService { async fn say_hello(&self, r: Request<Req>) -> Result<Response<Resp>, Status> { todo!() } }\nasync fn call(c: &mut HelloClient<Channel>) { c.say_hello(Request::new(Req{})).await; }\n`,
     expects: [
       { mechanism: "http-contract", role: "defines", name: "/a", contractKey: "POST /a" },
       { mechanism: "http-contract", role: "defines", name: "/b", contractKey: "DELETE /b" },
@@ -526,6 +526,8 @@ class Plain { String s = "@GetMapping(\"/api/a\")"; }
       { mechanism: "subprocess", role: "spawns", name: "scripts/run.py" },
       { mechanism: "http-contract", role: "defines", name: "/Greeter/SayHello", contractKey: "POST /Greeter/SayHello" },
       { mechanism: "http-contract", role: "requests", name: "/Hello/SayHello", contractKey: "POST /Hello/SayHello" },
+      // RUST-W6-X-01 (wave 6): Rust mod/use file graph emits import-path facts.
+      { mechanism: "import-path", role: "imports", name: "src/flags.rs" },
     ],
     negative: `// #[route("/a", post)]\n// reqwest::get("http://x/api/users")\n// Command::new("python3").arg("scripts/run.py")\nfn none() { let s = "#[no_mangle] fn add() {}"; }\n// tonic\nimpl Display for Foo { fn fmt(&self) {} }\nfn db(c: &mut DbClient<Pool>) { c.query(); }\n`,
   })

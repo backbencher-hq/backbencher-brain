@@ -1,0 +1,76 @@
+verify: BB_DATA_DIR not set — using a private run root for this run (/tmp/bb-verify-HCl1zl)
+verify[deep]: 12 gate(s), 3 job(s)
+  ok   audit/cluster (27s elapsed, 25.4s)
+  ok   m13/verify-edit-docs (32s elapsed, 5.1s)
+  ok   m13/verify-search-docs (34s elapsed, 2.6s)
+  ok   verify-tool-page-claims (57s elapsed, 22.3s)
+  FAIL m15/verify-edit-e2e-docs (58s elapsed, 1.5s)
+  ok   audit/grammar (70s elapsed, 68.6s)
+  FAIL npm-run-docs-verify (87s elapsed, 16.6s)
+  ok   m35/verify-docs-staleness (89s elapsed, 2.5s)
+  ok   m15/verify-search-complete (116s elapsed, 57.4s)
+  FAIL audit/completeness (185s elapsed, 183.4s)
+  FAIL m28/verify-surface-parity (668s elapsed, 579.4s)
+  ok   audit/pipeline (serial, 700s elapsed, 31.1s)
+
+verify[deep]: WRITE NOTICE — 14 file(s) under validation/ were rewritten by gates and restored (verify is read-only):
+   validation/m13/results/e12.json  (running at the change: m13/verify-edit-docs, audit/grammar, audit/completeness)
+   validation/m13/results/s5.json  (running at the change: m13/verify-search-docs, audit/grammar, audit/completeness)
+   validation/m14/results/M14.0.F1.json  (running at the change: audit/grammar, m15/verify-search-complete, audit/completeness)
+   validation/m14/results/M14.0.PIPE.json  (running at the change: audit/pipeline)
+   validation/m14/results/M14.0.WC1.json  (running at the change: audit/cluster, audit/grammar, audit/completeness)
+   validation/m15/results/s1.json  (running at the change: audit/grammar, m15/verify-search-complete, audit/completeness)
+   validation/m15/results/s2.json  (running at the change: audit/grammar, m15/verify-search-complete, audit/completeness)
+   validation/m15/results/s3.json  (running at the change: audit/grammar, m15/verify-search-complete, audit/completeness)
+   validation/m15/results/s4.json  (running at the change: m35/verify-docs-staleness, m15/verify-search-complete, audit/completeness)
+   validation/m15/results/s5.json  (running at the change: m15/verify-search-complete, audit/completeness, m28/verify-surface-parity)
+   validation/m15/results/s6.json  (running at the change: m15/verify-search-complete, audit/completeness, m28/verify-surface-parity)
+   validation/m15/results/s7.json  (running at the change: m15/verify-search-complete, audit/completeness, m28/verify-surface-parity)
+   validation/m15/results/s8.json  (running at the change: m15/verify-search-complete, audit/completeness, m28/verify-surface-parity)
+   validation/m28/results/U2.json  (running at the change: m28/verify-surface-parity)
+   restored 14 tracked file(s) from git and removed 0 new file(s); run `npm run evidence:update` to write evidence intentionally.
+
+verify[deep]: 8/12 passed, 4 FAILED
+
+── FAIL m15/verify-edit-e2e-docs (exit 2) ──
+   bun run script/m15/verify-edit-e2e-docs.ts
+   BLOCKED: repositories is not present on this machine. Set BB_REPOSITORIES_REPO to its checkout. Searched: /home/ishaq2321/repositories, /home/ishaq2321/mcp/backbencher-brain/bb_tests/repositories, /home/ishaq2321/mcp/backbencher-brain/.worktrees/bb_tests/repositories, /home/ishaq2321/mcp/backbencher-brain/.worktrees/repositories, /home/ishaq2321/mcp/backbencher-brain/.worktrees/release-0.3.4/repositories
+     This gate's subject is the real repository corpus. Without it there is nothing
+     to measure, and reporting a verdict here would be inventing one.
+
+── FAIL npm-run-docs-verify (exit 1) ──
+   npm run docs:verify
+   > @backbencher/brain@0.3.3 docs:verify
+   > bun run script/verify-tool-doc-inventory.ts && bun run script/verify-tool-docs.ts && bun run script/verify-integration-docs.ts && bun run script/verify-doc-tool-surface.ts && bun run script/m31/verify-governance.ts && bun run script/m31/verify-gate-selftest.ts && bun run script/m31/tool-mode-corpus.ts --check && bun run script/m31/verify-tool-docs-deep.ts && bun run script/m31/verify-bb-docs-truth.ts && bun run script/m31/verify-tools-overview.ts && bun run script/m31/verify-closure.ts && bun run script/m31/wave2/verify-governance.ts
+   
+   FAIL: docs/data/tool-doc-inventory.json is stale or missing; run: npx tsx script/verify-tool-doc-inventory.ts --write --markdown
+   
+   TOOL DOC INVENTORY: FAIL (1 problem(s))
+
+── FAIL audit/completeness (exit 1) ──
+   bun run audit:completeness
+   :52] [ast-engine] language grammar allocated {"language":"clojure"}
+   [INFO] [10:39:52] [ast-engine] language parser loaded {"language":"clojure","wasmPath":"/tmp/bb-wasm_tree-sitter-clojure_tree-sitter-clojure.wasm_52_24r4lfpv"}
+   [INFO] [10:39:55] [ast-engine] language grammar allocated {"language":"erlang"}
+   [INFO] [10:39:55] [ast-engine] language parser loaded {"language":"erlang","wasmPath":"/tmp/bb-wasm_tree-sitter-erlang_tree-sitter-erlang.wasm_52_26b9e8h6"}
+   [INFO] [10:39:56] [ast-engine] language grammar allocated {"language":"html"}
+   [INFO] [10:39:56] [ast-engine] language parser loaded {"language":"html","wasmPath":"/tmp/bb-wasm_tree-sitter-html_tree-sitter-html.wasm_52_26vc04lw"}
+   [INFO] [10:39:56] [ast-engine] language grammar allocated {"language":"javascript"}
+   [INFO] [10:39:56] [ast-engine] language parser loaded {"language":"javascript","wasmPath":"/home/ishaq2321/mcp/backbencher-brain/node_modules/tree-sitter-javascript/tree-sitter-javascript.wasm"}
+   [INFO] [10:39:58] [ast-engine] language grammar allocated {"language":"fsharp"}
+   [INFO] [10:39:58] [ast-engine] language parser loaded {"language":"fsharp","wasmPath":"/tmp/bb-wasm_tree-sitter-fsharp_tree-sitter-fsharp.wasm_52_27nkhi7n"}
+   [INFO] [10:40:04] [ast-engine] language grammar allocated {"language":"elixir"}
+   [INFO] [10:40:04] [ast-engine] language parser loaded {"language":"elixir","wasmPath":"/tmp/bb-wasm_tree-sitter-elixir_tree-sitter-elixir.wasm_52_2afpqomh"}
+   error: script "audit:completeness" exited with code 1
+
+── FAIL m28/verify-surface-parity (exit 1) ──
+   npx tsx script/m28/verify-surface-parity.ts
+    DIFFERENTLY from the owner-anchored one (the gate is not CL5's 'two doors, one bug') — owner-anchored reports 0, clone-anchored reports 130 — a gate anchored on a copy of the surface's rule would report 130 instead
+     CAUGHT: U2 M3: a serialized stored parameter value rendered verbatim is OBSERVED as a raw-JSON leak in bb_doc's human line — real line: -  _(100%)_ method count(…): int is defined in src/main/java/com/demo/Inventory.java at lines 4-4; the index records no parameter  || mutated line: method count({"name":"names","type":"string[]"}): int is defined in src/main/java/com/demo/Inventory.java at lines 4-4.
+     CAUGHT: U2 M4: bb_impact stopping short of naming the member/owner substitution is OBSERVED as a silent relabel — {"through":"owning-declaration"}
+     CAUGHT: U2 M5: bb_graph naming a different symbol than it resolved is OBSERVED as a silent relabel — bb_graph resolved root.name=count (src/main/java/com/demo/Inventory.java:count:4) but published root.name=Inventory, and root.match still reads "exact" with no substitution declared
+   U2: KNOWN-GAP (36/39 passed, 5/5 mutants observed)
+     outstanding: U2 P2 (bb_graph on the fixture's own hub symbol): every edge's tier equals the owner's classification of its own stored row
+     outstanding: U2 P2: every bb_cross_language fact's tier equals the owner's classification of its own stored row
+     outstanding: U2 P2: the hover door's facts classify through the owner too (tierForCrossLanguageEdge delegates, and the fact's tier agrees)
+report: /home/ishaq2321/mcp/backbencher-brain/.worktrees/release-0.3.4/.plans-deep2.json
