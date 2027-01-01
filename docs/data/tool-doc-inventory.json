@@ -5,10 +5,10 @@
   "counts": {
     "product-map": 22,
     "shipped-reference": 23,
-    "internal-record": 248,
+    "internal-record": 249,
     "per-tool-evidence": 73
   },
-  "total": 366,
+  "total": 367,
   "entries": [
     {
       "path": "AGENTS.md",
@@ -1331,6 +1331,11 @@
       "reason": "unshipped repository documentation"
     },
     {
+      "path": "validation/cross-language/PYTHON-R7-MEASUREMENTS.md",
+      "cls": "internal-record",
+      "reason": "unshipped repository documentation"
+    },
+    {
       "path": "validation/go-lane/GO-PACKAGE-ENTITY-DESIGN.md",
       "cls": "internal-record",
       "reason": "unshipped repository documentation"
@@ -2010,7 +2015,7 @@
       ],
       "evidenceDir": "validation/tools/bb_cross_language",
       "evidenceDirExists": true,
-      "filesNaming": 64
+      "filesNaming": 65
     },
     {
       "tool": "bb_annotate",
