@@ -57,11 +57,15 @@ Corpus (built in a temp dir, indexed with `bb index --force`), one file per clau
    `/tmp/.../order.proto`), so one fact per artifact. Verified: a bannerless `proto/c.pb.ts` emits
    `generated-code` `ast|gen:proto/c.proto` and links `typescript → protobuf`; `.pb.ts` with a banner
    emits the banner fact only. Gate check 3 is now `FIXED D2` (39/39).
-3. **A generator banner naming its schema by BARE BASENAME does not link** —
-   `src/ast/bridge-extract.ts:860` stores `to.file = schema` (the literal `b.proto`, unresolved) and
-   `pairBridgeFacts`'s census (`bridge-contract.ts` `resolveTargetPath`) only resolves `./`/`../`-anchored
-   paths, so `gen:b.proto` links nothing. A project-relative spelling (`schema/order.proto`) links.
-   Probe `.tmp-wave6/ban*.mts`; gate known-gap check 5.
+3. **A generator banner naming its schema by BARE BASENAME does not link** — **FIXED 2027-01-01**:
+   a bare-basename source token is now anchored to the generated file's own directory in BOTH
+   banner extractors (`extractTsGeneratedFacts` in `bridge-extract.ts` and
+   `extractGeneratedBannerFacts` in `bridge-extract-schema.ts`), so `// source: b.proto` beside
+   `proto/b.proto` resolves to `proto/b.proto` and links its sibling `.proto`. A token that
+   ALREADY names a directory (`schema/order.proto`, `./x.proto`, an absolute path) keeps its
+   spelling — an unconditional anchor double-prefixed it (`schema/schema/order.proto`) and broke
+   the project-relative link (caught by `verify-bridge-contract` 94/94). Gate check 5 is now
+   `FIXED D3` (39/39); `verify-bridge-contract` 94/94; `verify-bridge-schema` 114/0.
 
 ### Declared limitation (not a defect)
 - **Bare-basename subprocess target** (`spawn('python3',['near.py'])` beside `near.py`): the spawn path
