@@ -387,6 +387,12 @@ export function inferLanguageFromFile(file: string | null | undefined): string {
     ts: "typescript", tsx: "typescript", mts: "typescript", cts: "typescript",
     js: "javascript", jsx: "javascript", mjs: "javascript", cjs: "javascript",
     py: "python", dart: "dart", kt: "kotlin", kts: "kotlin", java: "java",
+    // JVM family (JAVA-W5-X-15): `.scala`/`.groovy` were missing from this map, so a
+    // self-pair fact whose TARGET is a Scala/Groovy file (a JVM dotted import candidate
+    // `src/main/scala/...`, a `ProcessBuilder` spawning `tool.scala`, a generated
+    // artifact) resolved its target language to "" and `differentFamily()` refused it —
+    // every such link was silently dropped. The language labels match the analyzers.
+    scala: "scala", sc: "scala", groovy: "groovy", gradle: "groovy",
     swift: "swift", go: "go", rs: "rust", rb: "ruby", php: "php", cs: "csharp",
     c: "c", h: "c", cpp: "cpp", cc: "cpp", hpp: "cpp", sh: "bash", bash: "bash",
     proto: "protobuf", graphql: "graphql", gql: "graphql", sql: "sql", rb2: "ruby",

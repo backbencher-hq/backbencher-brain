@@ -1634,7 +1634,11 @@ function extractDecoratorRoutes(root: TSNode, filePath: string, lang: string, ou
     if (enclosing) {
       const clsAnns = javaAnnotations(enclosing)
       let classPrefix = ""
-      for (const a of clsAnns) if (a.name === "RequestMapping" && a.literals.length > 0) classPrefix = a.literals[0]!
+      for (const a of clsAnns) {
+        if (a.name !== "RequestMapping") continue
+        const v = a.args["value"]?.[0] ?? a.args["path"]?.[0] ?? a.positional[0] ?? a.literals[0]
+        if (v) classPrefix = v
+      }
       if (classPrefix !== "") return
     }
     // PY-R3-07 (finding 11): the handler is the DECLARATION the annotation/attribute is
@@ -1718,7 +1722,10 @@ function extractKotlinComposedRoutes(root: TSNode, filePath: string, lang: strin
     const classAnns = javaAnnotations(node)
     let prefix = ""
     for (const a of classAnns) {
-      if (a.name === "RequestMapping" && a.literals.length > 0) prefix = a.literals[0]!
+      if (a.name === "RequestMapping") {
+        const v = a.args["value"]?.[0] ?? a.args["path"]?.[0] ?? a.positional[0] ?? a.literals[0]
+        if (v) prefix = v
+      }
     }
     if (!prefix) return
     const body = childNodes(node).find((c) => c.type === "class_body")
@@ -1729,14 +1736,18 @@ function extractKotlinComposedRoutes(root: TSNode, filePath: string, lang: strin
       let method: string | null = null
       let path: string | null = null
       for (const a of mAnns) {
-        if (a.name in VERBS && a.literals.length > 0) {
+        if (a.name in VERBS) {
+          const v = a.args["value"]?.[0] ?? a.positional[0] ?? a.literals[0]
+          if (!v) continue
           method = VERBS[a.name]!
-          path = joinRoute(prefix, a.literals[0]!)
+          path = joinRoute(prefix, v)
           break
         }
-        if (a.name === "RequestMapping" && a.literals.length > 0) {
+        if (a.name === "RequestMapping") {
+          const v = a.args["value"]?.[0] ?? a.args["path"]?.[0] ?? a.positional[0] ?? a.literals[0]
+          if (!v) continue
           method = "GET"
-          path = joinRoute(prefix, a.literals[0]!)
+          path = joinRoute(prefix, v)
           break
         }
       }
@@ -1778,6 +1789,13 @@ interface JavaAnnotation {
    *  (an enum constant like `RequestMethod.POST`, an identifier, an array initializer's
    *  first non-literal value). */
   args: Record<string, string[]>
+  /** POSITIONAL arguments: a direct `string_literal` or `element_value_array_initializer`
+   *  child of the argument list (NOT inside an `element_value_pair`). An annotation with a
+   *  positional argument has an EMPTY `args` in the grammar; `literals` cannot stand in for
+   *  it because it scans EVERY string literal in the annotation — including non-path named
+   *  arguments. Measured JAVA-W5-X-17: `@GetMapping(produces = "application/json")` read
+   *  `application/json` as the ROUTE and emitted `GET /application/json`. */
+  positional: string[]
 }
 
 function javaAnnotations(decl: TSNode): JavaAnnotation[] {
@@ -1802,44 +1820,65 @@ function javaAnnotations(decl: TSNode): JavaAnnotation[] {
       }
       const simpleName = head.slice(0, i).split(".").pop() ?? ""
       const args: Record<string, string[]> = {}
+      const positional: string[] = []
       // Named arguments: `identifier = value` pairs inside the annotation's argument list.
       // The value is the pair's LAST named child: tree-sitter node wrappers are not
       // reference-stable, so `c !== keyNode` cannot identify the value node.
       for (const list of childNodes(a)) {
         if (list.type !== "annotation_argument_list") continue
         for (const pair of childNodes(list)) {
-          if (pair.type !== "element_value_pair") continue
-          const pk = childNodes(pair)
-          const keyNode = pk[0]
-          if (!keyNode) continue
-          const key = String(keyNode.text ?? "").split(".").pop() ?? ""
-          if (!key) continue
-          const valueNode = pk.length > 1 ? pk[pk.length - 1] : null
-          // String values first (`value = "/api"`), else the raw value text — an enum
-          // constant is not a string literal and `stringLiterals` returns [] for it.
-          // JAVA-W5-X-08/X-14 (2026-12-31): an ARRAY value (`method = {RequestMethod.GET,
-          // RequestMethod.POST}`) is ONE `element_value_array_initializer` node; the old code
-          // stored its WHOLE text as a single array entry, so `verbOf` saw one malformed string
-          // and only the first verb survived. Flatten the initializer's own children instead.
-          const arrChildren = valueNode && valueNode.type === "element_value_array_initializer"
-            ? childNodes(valueNode).filter((c) => c.type !== "}" && c.type !== "{")
-            : null
-          if (arrChildren !== null) {
-            const elems: string[] = []
-            for (const el of arrChildren) {
-              const lits = stringLiterals(el)
-              if (lits.length > 0) { elems.push(...lits); continue }
-              const t = String(el.text ?? "").trim()
-              if (t.length > 0) elems.push(t)
+          if (pair.type === "element_value_pair") {
+            const pk = childNodes(pair)
+            const keyNode = pk[0]
+            if (!keyNode) continue
+            const key = String(keyNode.text ?? "").split(".").pop() ?? ""
+            if (!key) continue
+            const valueNode = pk.length > 1 ? pk[pk.length - 1] : null
+            // String values first (`value = "/api"`), else the raw value text — an enum
+            // constant is not a string literal and `stringLiterals` returns [] for it.
+            // JAVA-W5-X-08/X-14 (2026-12-31): an ARRAY value (`method = {RequestMethod.GET,
+            // RequestMethod.POST}`) is ONE `element_value_array_initializer` node; the old code
+            // stored its WHOLE text as a single array entry, so `verbOf` saw one malformed string
+            // and only the first verb survived. Flatten the initializer's own children instead.
+            const arrChildren = valueNode && valueNode.type === "element_value_array_initializer"
+              ? childNodes(valueNode).filter((c) => c.type !== "}" && c.type !== "{")
+              : null
+            if (arrChildren !== null) {
+              const elems: string[] = []
+              for (const el of arrChildren) {
+                const lits = stringLiterals(el)
+                if (lits.length > 0) { elems.push(...lits); continue }
+                const t = String(el.text ?? "").trim()
+                if (t.length > 0) elems.push(t)
+              }
+              if (elems.length > 0) { args[key] = elems; continue }
             }
-            if (elems.length > 0) { args[key] = elems; continue }
+            const vals = valueNode ? stringLiterals(valueNode) : stringLiterals(pair)
+            if (vals.length > 0) { args[key] = vals; continue }
+            if (valueNode) args[key] = [String(valueNode.text ?? "").trim()]
+            continue
           }
-          const vals = valueNode ? stringLiterals(valueNode) : stringLiterals(pair)
-          if (vals.length > 0) { args[key] = vals; continue }
-          if (valueNode) args[key] = [String(valueNode.text ?? "").trim()]
+          // POSITIONAL argument: `@GetMapping("/x")`, `@GetMapping({"/a","/b"})`.
+          if (pair.type === "element_value_array_initializer") {
+            for (const el of childNodes(pair)) {
+              if (el.type === "}" || el.type === "{") continue
+              const lits = stringLiterals(el)
+              if (lits.length > 0) positional.push(...lits)
+            }
+          } else if (pair.type === "string_literal" || pair.type === "text_block") {
+            const lits = stringLiterals(pair)
+            if (lits.length > 0) positional.push(...lits)
+          }
         }
       }
-      out.push({ name: simpleName, literals: stringLiterals(a), args })
+      // Kotlin's grammar spells an annotation's arguments as `constructor_invocation` →
+      // `value_arguments` (no `annotation_argument_list` node), so the loop above collected
+      // nothing there. For those annotations the annotation's own string literals ARE its
+      // positional arguments (a named argument's literal also lands here, but the JVM
+      // route arms read `args` first and only fall back to `positional`).
+      const lits = stringLiterals(a)
+      if (positional.length === 0 && Object.keys(args).length === 0) positional.push(...lits)
+      out.push({ name: simpleName, literals: lits, args, positional })
     }
   }
   return out
@@ -1877,9 +1916,11 @@ function extractMessageContracts(root: TSNode, filePath: string, lang: string, o
         for (const key of TOPIC_ARGS[a.name] ?? []) {
           if (a.args[key] && a.args[key]!.length > 0) { topics = a.args[key]!.slice(); break }
         }
-      } else if (a.literals.length > 0) {
-        // Positional form: `@KafkaListener("orders")` / `@JmsListener(destination = …)`.
-        topics = a.literals.slice()
+      } else if (a.positional.length > 0) {
+        // Positional form: `@KafkaListener("orders")` (Kotlin: the value_arguments form
+        // lands in `positional` via the literals fallback). Named non-topic arguments
+        // (`@KafkaListener(groupId = "g")` with no positional topic) reach neither arm.
+        topics = a.positional.slice()
       }
       if (topics.length === 0) continue
       // handler name: the declaration's identifier child (Java) or after `fun` (Kotlin)
@@ -2022,17 +2063,26 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
     const t = String(node.type ?? "")
     if (t === "class_declaration" || t === "interface_declaration" || t === "enum_declaration" || t === "record_declaration" || t === "annotation_type_declaration") {
       const classAnns = javaAnnotations(node)
-      let springPrefix = ""
-      let jaxrsPrefix = ""
+      // JAVA-W5-X-18: a class-level mapping may be an ARRAY (`@RequestMapping({"/api","/v2"})`),
+      // and Spring mounts every method mapping under EACH prefix — the old single-string
+      // prefix kept only the first and dropped `/v2/x`. Kept as a LIST; method paths are
+      // composed against every prefix (cartesian product).
+      let springPrefixes: string[] = [""]
+      let jaxrsPrefixes: string[] = [""]
       let feignPrefix = ""
       for (const a of classAnns) {
         // `@RequestMapping(value = "/api")` / `@RequestMapping("/api")` — the value is the
         // route prefix; the alternative `path = "/api"` spelling is read too.
         if (a.name === "RequestMapping") {
-          const v = a.args["value"]?.[0] ?? a.args["path"]?.[0] ?? a.literals[0]
-          if (v) springPrefix = v
+          // JAVA-W5-X-17: `positional` (not `literals`) — a named non-path argument
+          // (`produces = "application/json"`) must never be read as a route path.
+          const vs = a.args["value"] ?? a.args["path"] ?? a.positional
+          if (vs.length > 0) springPrefixes = vs
         }
-        if (a.name === "Path" && a.literals.length > 0) jaxrsPrefix = a.literals[0]!
+        if (a.name === "Path") {
+          const vs = a.args["value"] ?? a.positional
+          if (vs.length > 0) jaxrsPrefixes = vs
+        }
         // JAVA-W4-X-04: a `@FeignClient(name = "orders", path = "/api")` declares the
         // class-level URL prefix; the method annotation carries only the suffix. The
         // old code read `literals[0]` as the prefix and LOST `path = "/api"`, so
@@ -2040,8 +2090,20 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
         // emitted `GET /orders/{}` — a request for a route that does not exist on the
         // server (`/api/orders/{}`). Read the `path` argument (Spring Cloud OpenFeign's
         // documented prefix) for the client classes.
+        //
+        // JAVA-W5-X-16 (2026-12-31): `value` is NOT a prefix on `@FeignClient` — it is the
+        // alias for `name` (the service name), so `@FeignClient(value = "orders")` set
+        // feignPrefix = "orders", composed `orders/orders/{id}` without a leading slash and
+        // `normalizeBridgeRoutePath` refused it — the whole route was LOST (measured: probe
+        // r5-feign-value-probe). `@FeignClient("orders")` positional already worked because
+        // positional args are not in `args`. A prefix is only accepted when it is URL/path
+        // shaped (`/…` or `http(s)://…`); `@HttpExchange`'s `value`/`url` IS the path
+        // (Spring 6 aliases `value` to `url`), so it is still read there.
         if (a.name === "FeignClient" || a.name === "HttpExchange") {
-          const p = a.args["path"]?.[0] ?? a.args["url"]?.[0] ?? a.args["value"]?.[0]
+          const cands = a.name === "FeignClient"
+            ? [a.args["path"]?.[0], a.args["url"]?.[0]]
+            : [a.args["url"]?.[0], a.args["value"]?.[0], a.args["path"]?.[0]]
+          const p = cands.find((x): x is string => typeof x === "string" && (x.startsWith("/") || x.startsWith("http://") || x.startsWith("https://")))
           if (p) feignPrefix = p
         }
       }
@@ -2072,36 +2134,38 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
         let isJaxRs = false
         for (const a of mAnns) {
           if (a.name === "RequestMapping") {
-            const mps = a.args["value"] ?? a.args["path"] ?? (a.literals.length > 0 ? [a.literals[0]!] : [])
+            const mps = a.args["value"] ?? a.args["path"] ?? a.positional
             if (mps.length > 0) {
-              paths = mps.map((mp) => joinRoute(springPrefix, mp))
+              paths = mps
               const vs = (a.args["method"] ?? []).map(verbOf).filter((v): v is string => v !== null)
               methods = vs.length > 0 ? [...new Set(vs)] : ["GET"]
               break
             }
           }
           if (a.name in PREFIX_MAPPING) {
-            const lits = a.args["value"] ?? a.args["path"] ?? a.literals
+            const lits = a.args["value"] ?? a.args["path"] ?? a.positional
             if (lits.length > 0) {
               methods = [PREFIX_MAPPING[a.name]!]
-              paths = lits.map((p) => joinRoute(springPrefix, p))
+              paths = lits
               break
             }
           }
           if (a.name in HTTP_EXCHANGE_METHODS) {
-            const lits = a.args["value"] ?? a.args["path"] ?? a.literals
+            // `@GetExchange(url = "/x")` / `@GetExchange("/x")` / `value =` — `url` is an
+            // explicit alias on the exchange annotations (probe r5-ann-edge-probe).
+            const lits = a.args["url"] ?? a.args["value"] ?? a.args["path"] ?? a.positional
             if (lits.length > 0) {
               methods = [HTTP_EXCHANGE_METHODS[a.name]!]
-              paths = lits.map((p) => joinRoute(springPrefix, p))
+              paths = lits
               break
             }
           }
           if (a.name === "HttpExchange") {
-            const eps = a.args["url"] ?? a.args["value"] ?? (a.literals.length > 0 ? [a.literals[0]!] : [])
+            const eps = a.args["url"] ?? a.args["value"] ?? a.positional
             if (eps.length > 0) {
               const vs = (a.args["method"] ?? []).map(verbOf).filter((v): v is string => v !== null)
               methods = vs.length > 0 ? [...new Set(vs)] : ["GET"]
-              paths = eps.map((ep) => joinRoute(springPrefix, ep))
+              paths = eps
             }
           }
         }
@@ -2113,20 +2177,20 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
           if (methods.length > 0) {
             let mps: string[] = []
             for (const a of mAnns) {
-              if (a.name === "Path" && a.literals.length > 0) { mps = a.literals; break }
+              if (a.name === "Path") { const v = a.args["value"]; mps = v ?? a.positional; if (mps.length > 0) break }
             }
-            paths = (mps.length > 0 ? mps : [""]).map((mp) => joinRoute(jaxrsPrefix, mp))
+            paths = mps.length > 0 ? mps : [""]
           }
         }
-        for (const path of paths) for (const method of methods) {
+        // JAVA-W5-X-18: every method route is mounted under EVERY class-level prefix
+        // (cartesian product). JAX-RS composes its own `@Path` prefix; a Spring route
+        // composes the `@RequestMapping` prefixes (and a Feign/HttpExchange client its own
+        // `path`/`url`). `isClient` prefixes only the client interfaces.
+        const isClient = classAnns.some((a) => a.name === "FeignClient" || a.name === "HttpExchange")
+        for (const path of paths) for (const method of methods) for (const classPrefix of isJaxRs ? jaxrsPrefixes : springPrefixes) {
           {
-          // JAVA-W4-X-04: a Feign/HttpExchange client composes its own `path` prefix with
-          // the method's path. Java client interfaces never reach the legacy composer's
-          // Spring prefix; the new plane has the prefix in `this` class's annotation. The
-          // prefix applies only to the client classes (a Spring controller has no
-          // `path` arg).
-          const isClient = classAnns.some((a) => a.name === "FeignClient" || a.name === "HttpExchange")
           let fullPath = path
+          if (classPrefix) fullPath = joinRoute(classPrefix, path)
           if (isClient && feignPrefix) fullPath = joinRoute(feignPrefix, path)
           const norm = normalizeBridgeRoutePath(fullPath)
           if (norm) {
