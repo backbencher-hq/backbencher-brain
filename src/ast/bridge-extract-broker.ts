@@ -611,6 +611,26 @@ function extractRustMessages(root: TSNode, filePath: string, lang: string, emit:
       if (s) add("requests", s, "produce(topic)")
       return
     }
+    // RUST-W6-X-04 (wave 6): lapin/amqprs (RabbitMQ) — `basic_publish(exchange, routing_key, ..)`
+    // carries the routing key as the SECOND argument; `basic_consume(queue, ..)` the queue name
+    // as the first. Evidence is still the broker import/receiver gate above.
+    if (name === "basic_publish" || name === "basicPublish") {
+      const a = argChildren(args)
+      // amqprs: `basic_publish(BasicPublishArguments::new(exchange, routing_key), payload)` —
+      // the routing key is the SECOND literal inside the arguments constructor.
+      if (a[0]) {
+        const innerLits = stringLiterals(a[0])
+        if (innerLits.length >= 2) { add("requests", innerLits[1]!, "basic_publish(BasicPublishArguments::new(exchange, routing_key))"); return }
+      }
+      const rk = a[1] ? firstDirectStringArg(a[1]) || (a[1] ? stringLiterals(a[1])[0] : undefined) : undefined
+      if (rk) add("requests", rk, "basic_publish(exchange, routing_key)")
+      return
+    }
+    if (name === "basic_consume" || name === "basicConsume") {
+      const s = firstDirectStringArg(args)
+      if (s) add("defines", s, "basic_consume(queue)")
+      return
+    }
   })
 }
 
