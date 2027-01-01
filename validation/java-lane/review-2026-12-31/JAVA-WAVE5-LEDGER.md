@@ -155,7 +155,7 @@ checks 0 failed · graph-bridges 18/18 · bridge-flow 46/46 · resolution-fixes 
   Gate arms added (bridge-contract 65/65): a Kotlin import emits the `src/main/java/...java`
   candidate and NO same-language candidate; a Java import emits the Kotlin candidate; a wildcard/
   static import emits none.
-- **X-13 (schema-contract ↔ http-contract implementer join)** — **FIXED** `895de5f0b` (approx): a
+- **X-13 (schema-contract ↔ http-contract implementer join)** — **FIXED** `b18a7dbdd`: a
   schema route define now joins an `http-contract` `defines` on the same method+path, cross-family
   (an OpenAPI spec and the Java Spring controller that serves it are one contract; the link's
   mechanism stays `schema-contract`); same route predicate; schema gate 106 checks 0 failed with an
