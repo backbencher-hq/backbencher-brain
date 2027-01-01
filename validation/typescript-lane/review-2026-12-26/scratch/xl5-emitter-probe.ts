@@ -1,5 +1,5 @@
-import { ASTEngine } from "../src/ast/engine"
-import { extractBridgeBrokerFacts } from "../src/ast/bridge-extract-broker"
+import { ASTEngine } from "../../../../src/ast/engine"
+import { extractBridgeBrokerFacts } from "../../../../src/ast/bridge-extract-broker"
 const cases: Array<[string, string]> = [
   ["vue_defineemits", `import { defineEmits } from 'vue'\nconst emit = defineEmits(['click'])\nfunction h(){ emit('click') }\n`,],
   ["vue_component_instance", `export default { setup(props, { emit }) { emit('close') } }\n`,],

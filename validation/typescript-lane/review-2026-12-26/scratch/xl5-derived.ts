@@ -2,11 +2,11 @@
 // fresh .ts-store-r5-after store (parsed under current code) so links/xl rows can be measured
 // without a 30+ min full --post.
 import { resolve } from "node:path"
-process.env.BB_DATA_DIR = resolve(import.meta.dirname, "..", ".ts-store-r5-after")
+process.env.BB_DATA_DIR = resolve(import.meta.dirname, "../../../..", ".ts-store-r5-after")
 process.env.BB_NO_AUTO_REFRESH = "1"
-const { BrainDatabase } = await import("../src/brain/database.ts")
-const { pairStoredBridgeFacts } = await import("../src/ast/bridge-pairing.ts")
-const { applyCrossLanguageEvidence, writeCrossLanguagePhaseOutcome } = await import("../src/ast/cross-language-evidence.ts")
+const { BrainDatabase } = await import("../../../../src/brain/database.ts")
+const { pairStoredBridgeFacts } = await import("../../../../src/ast/bridge-pairing.ts")
+const { applyCrossLanguageEvidence, writeCrossLanguagePhaseOutcome } = await import("../../../../src/ast/cross-language-evidence.ts")
 const pid = "839b8bf3567d6d209e59b0a0555b0d7f82eaa0e9"
 const raw: any = await (BrainDatabase as any).getRawInstance(pid)
 const t0 = Date.now()

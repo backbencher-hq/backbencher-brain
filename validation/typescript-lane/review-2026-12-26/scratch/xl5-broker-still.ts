@@ -1,5 +1,5 @@
-import { ASTEngine } from "../src/ast/engine"
-import { extractBridgeBrokerFacts } from "../src/ast/bridge-extract-broker"
+import { ASTEngine } from "../../../../src/ast/engine"
+import { extractBridgeBrokerFacts } from "../../../../src/ast/bridge-extract-broker"
 const shapes: Array<[string, string]> = [
   ["kafka producer.send({topic})", `producer.send({ topic: 'orders.created', messages: [] })`],
   ["kafka producer.send('topic')", `producer.send('orders', payload)\nkafkaProducer.send('payments', payload)`],

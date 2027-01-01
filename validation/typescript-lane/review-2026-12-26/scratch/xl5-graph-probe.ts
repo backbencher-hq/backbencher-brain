@@ -3,7 +3,7 @@ const db = new Database(".ts-store-r5/projects/839b8bf3567d6d209e59b0a0555b0d7f8
 process.env.BB_DATA_DIR = ".ts-store-r5"
 process.env.BB_NO_AUTO_REFRESH = "1"
 const pid = "839b8bf3567d6d209e59b0a0555b0d7f82eaa0e9"
-const { graphTraversal } = await import("../src/intelligence/graph/graph-engine.ts")
+const { graphTraversal } = await import("../../../../src/intelligence/graph/graph-engine.ts")
 // A symbol in a TS file with an import-path link to a .vue
 const sym = db.prepare(`select s.name, f.relative_path from brain_symbol s join brain_file f on f.id=s.file_id where f.relative_path='packages/components/affix/index.ts' limit 3`).all() as any[]
 console.log("symbols in affix/index.ts", sym)

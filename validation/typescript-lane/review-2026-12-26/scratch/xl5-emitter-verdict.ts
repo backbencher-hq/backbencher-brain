@@ -2,7 +2,7 @@
 // BEFORE and AFTER the emitter-receiver restriction, using the real engine path.
 import Database from "better-sqlite3"
 import { readFileSync } from "node:fs"
-import { ASTEngine } from "../src/ast/engine"
+import { ASTEngine } from "../../../../src/ast/engine"
 const PID = "839b8bf3567d6d209e59b0a0555b0d7f82eaa0e9"
 const BASE = "/home/ishaq2321/bb_tests/repositories/element-plus"
 const db = new Database(`.ts-store-r5/projects/${PID}/brain.db`, { readonly: true })

@@ -3,8 +3,8 @@
 // (pre-fix) broker extractor. After the fix, re-run to compare.
 import Database from "better-sqlite3"
 import { readFileSync } from "node:fs"
-import { ASTEngine } from "../src/ast/engine"
-import { extractBridgeBrokerFacts } from "../src/ast/bridge-extract-broker"
+import { ASTEngine } from "../../../../src/ast/engine"
+import { extractBridgeBrokerFacts } from "../../../../src/ast/bridge-extract-broker"
 const PID = "839b8bf3567d6d209e59b0a0555b0d7f82eaa0e9"
 const BASE = "/home/ishaq2321/bb_tests/repositories/element-plus"
 const db = new Database(`.ts-store-r5/projects/${PID}/brain.db`, { readonly: true })
@@ -15,7 +15,7 @@ for (const f of files) {
   const content = readFileSync(`${BASE}/${f.sf}`, "utf8")
   const lang = f.sf.endsWith(".vue") ? "vue" : f.sf.endsWith(".tsx") ? "tsx" : "typescript"
   // parse embedded SFC script trees the way engine.ts does
-  const { extractBridgeFacts } = await import("../src/ast/bridge-extract")
+  const { extractBridgeFacts } = await import("../../../../src/ast/bridge-extract")
   const res: any = await ASTEngine.parseFile(`${BASE}/${f.sf}`, content)
   const facts = (res.bridgeFacts ?? []).filter((x: any) => x.mechanism === "message-contract")
   total += facts.length

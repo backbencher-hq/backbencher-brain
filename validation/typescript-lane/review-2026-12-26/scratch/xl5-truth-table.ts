@@ -6,7 +6,7 @@ import { join, resolve } from "node:path"
 import { execFileSync } from "node:child_process"
 import Database from "better-sqlite3"
 
-const ROOT = resolve(import.meta.dirname, "..")
+const ROOT = resolve(import.meta.dirname, "../../../..")
 const FIXTURE = join(ROOT, "validation/cross-language-fixtures/bridge-contract")
 const ROOT5 = join(ROOT, ".ts-store-r5")
 const PID = "839b8bf3567d6d209e59b0a0555b0d7f82eaa0e9"
@@ -20,7 +20,7 @@ async function main() {
   process.env.BB_DATA_DIR = ROOT5
   process.env.BB_NO_AUTO_REFRESH = "1"
   const db = new Database(cp)
-  const { pairStoredBridgeFacts } = await import("../src/ast/bridge-pairing.ts")
+  const { pairStoredBridgeFacts } = await import("../../../../src/ast/bridge-pairing.ts")
   const rawDb = { prepare: (s: string) => db.prepare(s), run: (s: string) => db.prepare(s).run(), transaction: (f: any) => db.transaction(f) }
   const out = pairStoredBridgeFacts(rawDb as any, PID)
   console.log("== element-plus store (work copy): re-paired under current code ==")

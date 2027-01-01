@@ -1,4 +1,4 @@
-import { ASTEngine } from "../src/ast/engine"
+import { ASTEngine } from "../../../../src/ast/engine"
 const src = `table?.emit('pick')
 tree.ctx.emit('check')
 emit?.('blur')

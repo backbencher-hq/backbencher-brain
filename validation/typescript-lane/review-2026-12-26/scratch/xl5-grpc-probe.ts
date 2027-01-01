@@ -1,6 +1,6 @@
-import { ASTEngine } from "../src/ast/engine"
-import { extractBridgeFacts } from "../src/ast/bridge-extract"
-import { pairBridgeFacts } from "../src/ast/bridge-contract"
+import { ASTEngine } from "../../../../src/ast/engine"
+import { extractBridgeFacts } from "../../../../src/ast/bridge-extract"
+import { pairBridgeFacts } from "../../../../src/ast/bridge-contract"
 const proto = `syntax = "proto3";
 package users;
 service UserService {

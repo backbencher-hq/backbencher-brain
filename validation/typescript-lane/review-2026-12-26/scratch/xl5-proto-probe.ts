@@ -1,5 +1,5 @@
-import { ASTEngine } from "../src/ast/engine"
-import { extractBridgeFacts } from "../src/ast/bridge-extract"
+import { ASTEngine } from "../../../../src/ast/engine"
+import { extractBridgeFacts } from "../../../../src/ast/bridge-extract"
 const proto = `syntax = "proto3";
 service UserService {
   rpc GetUser (GetUserRequest) returns (User);

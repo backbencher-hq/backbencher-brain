@@ -2,7 +2,7 @@ import Database from "better-sqlite3"
 const db = new Database(".ts-store-r5/projects/839b8bf3567d6d209e59b0a0555b0d7f82eaa0e9/brain.db", { readonly: true })
 process.env.BB_DATA_DIR = ".ts-store-r5"
 process.env.BB_NO_AUTO_REFRESH = "1"
-const { pairBridgeFacts } = await import("../src/ast/bridge-contract.ts")
+const { pairBridgeFacts } = await import("../../../../src/ast/bridge-contract.ts")
 const rows = db.prepare(`SELECT id, mechanism, role, evidence_kind, certainty, contract_key, from_kind, from_name, from_file, from_line, from_method, to_kind, to_name, to_file, to_line, to_method, witness, line, source_file, source_language, target_language FROM brain_bridge_fact WHERE project_id=?`).all("839b8bf3567d6d209e59b0a0555b0d7f82eaa0e9") as any[]
 const census = new Set((db.prepare("SELECT relative_path p FROM brain_file WHERE project_id=?").all("839b8bf3567d6d209e59b0a0555b0d7f82eaa0e9") as any[]).map(r => r.p as string))
 const mapped = rows.map(r => ({ id: r.id, language: r.source_language ?? null, fact: { mechanism: r.mechanism, role: r.role, evidenceKind: r.evidence_kind, certainty: r.certainty, contractKey: r.contract_key ?? undefined, from: { kind: r.from_kind, name: r.from_name, file: r.from_file ?? undefined, line: r.from_line ?? undefined, method: r.from_method ?? undefined }, to: { kind: r.to_kind, name: r.to_name, file: r.to_file ?? undefined, line: r.to_line ?? undefined, method: r.to_method ?? undefined }, witness: r.witness ?? undefined, line: r.line ?? undefined, sourceLanguage: r.source_language ?? undefined, targetLanguage: r.target_language ?? undefined } as any }))

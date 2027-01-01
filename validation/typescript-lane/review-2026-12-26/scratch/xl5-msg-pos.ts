@@ -1,6 +1,6 @@
 // After TS-C5-001: broker shapes still emit (event-bus names + constructors).
-import { ASTEngine } from "../src/ast/engine"
-import { extractBridgeBrokerFacts } from "../src/ast/bridge-extract-broker"
+import { ASTEngine } from "../../../../src/ast/engine"
+import { extractBridgeBrokerFacts } from "../../../../src/ast/bridge-extract-broker"
 const cases: Array<[string, string, string[]]> = [
   ["eventBus emit/on", `eventBus.emit('user.created')\neventBus.on('user.created', h)`, ["requests:user.created", "defines:user.created"]],
   ["bus emit/on", `bus.emit('order.created')\nbus.on('order.created', h)`, ["requests:order.created", "defines:order.created"]],

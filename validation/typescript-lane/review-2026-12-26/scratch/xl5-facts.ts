@@ -1,5 +1,5 @@
-import { ASTEngine } from "../src/ast/engine"
-import { extractBridgeFacts } from "../src/ast/bridge-extract"
+import { ASTEngine } from "../../../../src/ast/engine"
+import { extractBridgeFacts } from "../../../../src/ast/bridge-extract"
 const root = "/home/ishaq2321/bb_tests/repositories/element-plus"
 for (const rel of [
   "packages/components/anchor/src/anchor-link.vue",

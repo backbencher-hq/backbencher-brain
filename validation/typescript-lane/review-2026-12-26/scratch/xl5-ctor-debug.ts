@@ -1,4 +1,4 @@
-import { ASTEngine } from "../src/ast/engine"
+import { ASTEngine } from "../../../../src/ast/engine"
 const t: any = await ASTEngine.parseTree("x.ts", `const p = new EventEmitter()\nconst events = kafka.producer()\n`)
 const walk = (n: any) => {
   if (n.type === "variable_declarator") {

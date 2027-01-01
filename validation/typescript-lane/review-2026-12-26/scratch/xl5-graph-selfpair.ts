@@ -6,7 +6,7 @@ process.env.BB_DATA_DIR = resolve(import.meta.dirname, "xl5-tiny/data")
 process.env.BB_NO_AUTO_REFRESH = "1"
 const fs = await import("node:fs")
 const pid = fs.readdirSync(resolve(import.meta.dirname, "xl5-tiny/data/projects"))[0]!
-const { graphTraversal } = await import("../src/intelligence/graph/graph-engine.ts")
+const { graphTraversal } = await import("../../../../src/intelligence/graph/graph-engine.ts")
 const res: any = await graphTraversal(pid, "x", { direction: "both", maxDepth: 1, includeBridges: true })
 const edges = [...(res.callers ?? []), ...(res.callees ?? [])].filter((e: any) => e.relationshipType === "bridge")
 console.log(JSON.stringify(edges.map((e: any) => ({
