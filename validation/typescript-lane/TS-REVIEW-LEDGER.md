@@ -429,9 +429,22 @@ TS fixtures **154 pass / 0 fail**; `npx tsc --noEmit` clean; analyzer regex **0*
 language suites green; xl gates: contract 82/82, langs 81/81, schema 108/0, broker 46/46,
 graph-bridges 21/21, flow 47/47, cli 19.
 
-### Still open after round 5
-- `useNamespace` returned object-literal members (~200 rows) — analyzer-side (no member symbols
-  for a returned literal); `props.*` (91) — no per-prop types.
+### Recorded limitations after round 5 (each decided, none an unexamined gap)
+
+The ledger rows above are all FIXED or WONTFIX. The items below are the measured remainder on the
+clean element-plus store, each with its decided status and reason:
+
+- **`useNamespace` returned object-literal members (~200 rows, withdrawn-unproven-receiver) —
+  DECLINED (analyzer-side shape limitation)**: `useNamespace` returns an unannotated object
+  literal whose members are local arrow bindings; the analyzer publishes no member symbols for a
+  returned literal (probe `r5-ns-file-probe.ts`), so `ns.is(...)` has no owner. Needs returned-
+  literal shape materialization, the same family as the `SelectProps` type-alias case below.
+- **`props.*` (91, withdrawn-unproven-receiver) — DECLINED**: the destructured/props local has no
+  per-prop type in `brain_symbol.parameters` and no `metadata.owner`.
+- **`SelectProps.*` / interface member rows (110 withdrawn-owner-without-provable-member) —
+  DECLINED (correct behaviour)**: production `SelectProps` is a type alias over a type query
+  (`ExtractPropTypes<typeof selectProps>`) with no materialized member symbols; the same-named
+  interface member lives in a test file. Binding to the test interface would be wrong.
 - **Residual 110 owner-without-provable-member rows — root cause found (round-5 close)**: the
   production `SelectProps` is a type alias over a type query (`export type SelectProps =
   ExtractPropTypes<typeof selectProps>`, select.ts:339) with NO materialized member symbols; the
