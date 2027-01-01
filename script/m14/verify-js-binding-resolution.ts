@@ -477,6 +477,24 @@ fs.writeFileSync(path.join(projDir, "deepns.js"), [
   "",
 ].join("\n"))
 
+// B28/B29 (wave-5): a `uses` MEMBER READ through an import binding (`ns.value`, `ns.obj.run`)
+// records `receiverPath` at emission; the planner synthesises `receiver.leaf` from it and the
+// namespace route resolves the read — or the chain — through the module. Without this the read
+// stayed `withdrawn-unproven-receiver` even though the member call resolved.
+// Reachable shapes only: the object-literal METHOD (`run(){}`) is a symbolized owned member, so
+// the chain route can resolve it. A property VALUE (`alpha: 3`) publishes no symbol at all.
+fs.writeFileSync(path.join(projDir, "lib", "readmod.js"), [
+  "export const value = 1",
+  "export const obj = { run() { return 2 } }",
+  "",
+].join("\n"))
+fs.writeFileSync(path.join(projDir, "useread.js"), [
+  "import * as ns from './lib/readmod.js'",
+  "export function readValue() { return ns.value }",
+  "export function readNested() { return ns.obj.run }",
+  "",
+].join("\n"))
+
 const { getProjectId } = await import(path.join(process.cwd(), "src/cli/index.ts"))
 const { indexProjectParallel } = await import(path.join(process.cwd(), "src/ast/parallel-indexer.ts"))
 const { BrainDatabase } = await import(path.join(process.cwd(), "src/brain/database.ts"))
@@ -670,6 +688,14 @@ check("B26. a NAMED-import receiver resolves its member on the imported object (
   [["lib/objmod.js", "Inner"], ["lib/objmod.js", "Bar"]])
 check("B27. a MULTI-SEGMENT namespace path resolves through the module (`top.ns.Inner`)",
   where(namedRow("ByDeep", "top.ns.Inner")), ["lib/objmod.js", "Inner"])
+
+// B28/B29 (wave-5): uses member reads through an import binding.
+const usesRow = (src: string, tgt: string) =>
+  landed.find((r: any) => String(r.t) === "uses" && String(r.sourceSymbol) === src && String(r.tgt) === tgt)
+check("B28. a uses member READ through a namespace import resolves (`readValue` -> ns.value)",
+  where(usesRow("readValue", "value")), ["lib/readmod.js", "value"])
+check("B29. a NESTED uses member read resolves through the chain (`readNested` -> ns.obj.run)",
+  where(usesRow("readNested", "run")), ["lib/readmod.js", "run"])
 
 console.log(`\n${failed === 0 ? "PASS" : "FAIL"}  ${total - failed} of ${total} checks (${failed} failing)`)
 console.log(`temp project: ${projDir}`)

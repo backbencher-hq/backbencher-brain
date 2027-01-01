@@ -1,4 +1,5 @@
 import { typescriptLibInterfaceMembers, typescriptLibMemberSets, typescriptLibVocabulary } from "./typescript-lib-external-declaration"
+import { loadWorkspacePackages } from "./workspace-packages"
 
 /**
  * TYPESCRIPT — AN UNBOUND CALL ON AN EXTERNALLY-TYPED RECEIVER, OR THROUGH A BARREL THAT
@@ -155,8 +156,51 @@ export function applyTypeScriptExternalReceiverDisposition(
     .all(projectId) as Array<{ id: string; relative_path: string }>) {
     fileByPath.set(String(r.relative_path), String(r.id))
   }
+  // WORKSPACE PACKAGES (TS-A5-005 / round 5): a monorepo imports its own members by name
+  // (`@element-plus/utils` -> `packages/utils`). After the workspace fix those specifiers are
+  // project-local, so a name re-exported from an EXTERNAL package through a workspace member
+  // (`import { isArray } from '@element-plus/utils'`, whose `types.ts` re-exports it from
+  // `@vue/shared`) is otherwise left an unmarked gap. Resolve a bare specifier to its workspace
+  // member directory from the project's OWN manifest, and follow the same re-export chain.
+  const workspaceDirByName = new Map<string, string>()
+  try {
+    const rootRow = rawDb
+      .prepare(`SELECT path, relative_path FROM brain_file WHERE project_id = ? AND path IS NOT NULL LIMIT 1`)
+      .get(projectId) as { path?: string | null; relative_path?: string | null } | undefined
+    const abs = String(rootRow?.path ?? "")
+    const rel = String(rootRow?.relative_path ?? "")
+    if (abs.length > 0 && rel.length > 0 && abs.endsWith(rel)) {
+      const root = abs.slice(0, abs.length - rel.length).replace(/\/+$/, "")
+      if (root.length > 0) {
+        for (const m of loadWorkspacePackages(root)) {
+          if (m.name && m.directory) workspaceDirByName.set(m.name, m.directory.split("\\").join("/"))
+        }
+      }
+    }
+  } catch {
+    /* no readable manifest = no workspace claim; historical behaviour */
+  }
+  const workspaceFile = (spec: string): string | null => {
+    if (spec === "" || spec.startsWith(".") || spec.startsWith("/") || spec.startsWith("#")) return null
+    let best = ""
+    for (const name of workspaceDirByName.keys()) {
+      if ((spec === name || spec.startsWith(`${name}/`)) && name.length > best.length) best = name
+    }
+    if (!best) return null
+    const dir = workspaceDirByName.get(best)!
+    const sub = spec.slice(best.length).replace(/^\//, "")
+    const base = sub ? `${dir}/${sub}` : dir
+    for (const cand of [base, `${base}.ts`, `${base}.tsx`, `${base}.mts`, `${base}.cts`, `${base}.d.ts`, `${base}/index.ts`, `${base}/index.tsx`, `${base}/index.d.ts`, `${base}/src/index.ts`, `${base}/src/index.tsx`]) {
+      if (fileByPath.has(cand)) return cand
+    }
+    return null
+  }
   const relPath = (spec: string, fromRel: string): string | null => {
-    if (!spec.startsWith(".")) return null
+    if (!spec.startsWith(".")) {
+      // A BARE specifier: only a WORKSPACE member resolves to a project file (above); any other
+      // bare specifier is a package and stays unresolved (external).
+      return workspaceFile(spec)
+    }
     const dir = fromRel.includes("/") ? fromRel.slice(0, fromRel.lastIndexOf("/")) : ""
     const parts = dir ? dir.split("/") : []
     for (const seg of spec.split("/")) {
@@ -176,19 +220,31 @@ export function applyTypeScriptExternalReceiverDisposition(
   const barrelExternalSpec = (fromRel: string, spec: string, leaf: string, depth = 0): string | null => {
     if (depth > 6) return null
     if (!spec.startsWith(".")) {
-      // A bare specifier: external only if the same file's import row for the leaf says so.
-      return spec.length > 0 ? spec : null
+      // A WORKSPACE member is project code: follow its re-export chain (below). Any other bare
+      // specifier names a package, i.e. outside the project.
+      const wsFile = workspaceFile(spec)
+      if (!wsFile) return spec.length > 0 ? spec : null
+      // follow the workspace member's barrel like any project file
+      return followBarrel(wsFile, leaf, depth)
     }
     const file = relPath(spec, fromRel)
     if (!file) return null
+    return followBarrel(file, leaf, depth)
+  }
+  /** The clause for `leaf` in project barrel `file`: an imports row (isReExport) naming the
+   *  module it came from; an external target ends the chain, a project module recurses. */
+  const followBarrel = (file: string, leaf: string, depth: number): string | null => {
+    if (depth > 6) return null
     // The clause for `leaf` in that barrel: an imports row (isReExport) naming the module it
     // came from. The analyzer records the target file under source_external.
-    for (const r of rawDb
+    const rows = rawDb
       .prepare(
         `SELECT target_external AS tgt, metadata AS md FROM brain_relationship
           WHERE project_id = ? AND relationship_type = 'imports' AND source_external = ?`,
       )
-      .all(projectId, file) as Array<{ tgt: string | null; md: string | null }>) {
+      .all(projectId, file) as Array<{ tgt: string | null; md: string | null }>
+    // Pass 1: a NAMED clause that names this leaf.
+    for (const r of rows) {
       let md: Record<string, any> = {}
       try { md = JSON.parse(String(r.md ?? "{}")) ?? {} } catch { md = {} }
       const declared = typeof md.declaredName === "string" ? md.declaredName : ""
@@ -205,6 +261,21 @@ export function applyTypeScriptExternalReceiverDisposition(
         const hit = barrelExternalSpec(file, nextSpec, declared || leaf, depth + 1)
         if (hit) return hit
       }
+    }
+    // Pass 2: a STAR re-export (`export * from './types'`) carries every name of the target, so
+    // the leaf may travel through it. `packages/utils/index.ts` is all star clauses: the
+    // consumer's `import { isArray } from '@element-plus/utils'` reaches `./types`, which
+    // re-exports `isArray` from `@vue/shared`. The named pass finds nothing in the star form, so
+    // without this descent a workspace barrel was never followed.
+    for (const r of rows) {
+      let md: Record<string, any> = {}
+      try { md = JSON.parse(String(r.md ?? "{}")) ?? {} } catch { md = {} }
+      if (md.isReExport !== true && md.isReExport !== 1) continue
+      if (md.starForm !== "all" && md.starForm !== "namespace") continue
+      const nextSpec = typeof md.module === "string" ? md.module : ""
+      if (!nextSpec) continue
+      const hit = barrelExternalSpec(file, nextSpec, leaf, depth + 1)
+      if (hit) return hit
     }
     return null
   }
@@ -244,7 +315,9 @@ export function applyTypeScriptExternalReceiverDisposition(
       const leaf = String(g.leaf ?? "").includes(":") ? String(g.leaf).split(":").pop()! : String(g.leaf ?? "")
       if (!srcDecls.has(leaf)) {
         const imp = facts.find((f) => f.local === leaf || f.declared === leaf)
-        if (imp && imp.spec.startsWith(".")) {
+        // A RELATIVE import or a WORKSPACE-package import (project-local after TS-A5-005) can
+        // both be a re-export barrel; a genuinely EXTERNAL specifier is not followed here.
+        if (imp && (imp.spec.startsWith(".") || workspaceFile(imp.spec) !== null)) {
           const hit = barrelExternalSpec(srcPath, imp.spec, imp.declared || leaf)
           if (hit) {
             reason = TS_EXTERNAL_BARREL_REASON

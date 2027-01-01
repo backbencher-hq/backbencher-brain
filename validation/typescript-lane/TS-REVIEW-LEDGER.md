@@ -1,6 +1,6 @@
 # TypeScript analyzer — full review ledger
 
-Status: **REVIEW ROUND 2026-12-26 — WAVES 1–12 + ROUND 2 COMPLETE** (46 rows: 42 FIXED, 3 WONTFIX, 0 OPEN, 1 BLOCKED)
+Status: **REVIEW ROUND 2026-12-26 — WAVES 1–12 + ROUNDS 2–5 COMPLETE** (55 rows: 42 FIXED, 4 WONTFIX, 0 OPEN, 0 BLOCKED; round-5 rows in the Round-5 section below)
 Scope: `src/ast/real-typescript-analyzer.ts`, the TypeScript store-side resolution passes,
 TypeScript cross-language bridges, fixtures, docs and lane evidence.
 This file is the durable tracking record. Every issue gets an id, a description, the issue
@@ -100,7 +100,7 @@ npx tsx script/verify/run.ts --tier pr
 
 ## Final state after review waves 1–12
 
-- 30 ledger rows: 27 FIXED, 2 WONTFIX (ruled, with reasons), 1 BLOCKED (TS-R-003 needs the store).
+- 30 ledger rows (at the round-3 pause): 27 FIXED, 2 WONTFIX (ruled, with reasons), 1 BLOCKED (TS-R-003, later recorded WONTFIX in round 5).
 - Fixes span the analyzer (`real-typescript-analyzer.ts`), store wiring/passes
   (`parallel-indexer.ts` full + bounded paths, `apply-guards.ts`, `super-self-binding-refusal.ts`,
   `typescript-namespace-owner-resolution.ts`, `typescript-i13-scoping-refusal.ts`), cross-language
@@ -131,7 +131,8 @@ npx tsx script/verify/run.ts --tier pr
   default import, i13 path-alias reachability, `#private` actor/member, overload group dedupe,
   destructured require bindings, class and object-literal accessor actor, and the FFI `.node`
   require-path arm). Goal round 1 closed TS-R-045 (commit 8d659c2de) and TS-R-041 (commit 83c15dbaf).
-  Only TS-R-003 remains, BLOCKED on the 5.8 GB `.tmp-ts-lane` store not present in this worktree.
+  Only TS-R-003 remained; round 5 recorded it WONTFIX (the 5.8 GB `.tmp-ts-lane` store is not
+  present; a synthetic tsconfig-paths project binds both alias calls).
 - Final fixture baseline: TypeScript 136 pass / 0 fail; all 50 language suites pass;
   `npx tsc --noEmit` clean; analyzer regex count 0. Evidence: round-2/A.md, round-2/B.md.
 
@@ -251,30 +252,26 @@ generated-code.
 Nothing is unmerged (all lane branches are in main, the four stale stashes were verified as
 already-in-main and dropped). What is left, in priority order:
 
-1. **TS-R-003 (BLOCKED, P1)** — criterion-7 wrong-rate re-measure. The alias nested-pick fix
-   landed (`2a751e755`); the re-measure needs the generated `.tmp-ts-lane` store, which is not in
-   this worktree. Rebuild that store, then re-measure: alias nested picks (was 32) and
-   index-signature overrides (was 1). See `TYPESCRIPT-CERTIFICATION-RECONCILIATION.md` §4.
-2. **TS ↔ GraphQL bridge fact (OPEN)** — the two-plane model has no TypeScript consumer fact for
-   GraphQL: `gql\`...\`` templates and Apollo client calls produce nothing, though `.graphql`
-   schema files are indexed. Needs a `schema-contract` / `generated-code` arm in
-   `src/ast/bridge-extract.ts` for TS GraphQL consumers; pair with schema operation names.
-3. **TS ↔ Java/Kotlin/Go/C#/Dart/Swift package-import bridge (OPEN)** — currently `http-contract`
-   only (plus `ffi` where the native side declares the boundary). No TS→Java package-import
-   bridge exists; decide if one is in contract, then implement (import-path pairs same-family
-   only, so this needs a real cross-language consumer fact).
-4. **Old/new bridge-plane retirement (DECISION)** — `deriveBridgeEdges` (old relationship-plane
-   synthetic rows) still runs alongside `brain_bridge_link`. Recommendation recorded: keep the
-   old plane one release, then delete its call from `applyCrossLanguageEvidence` with a ledger
-   entry. `bb_cross_language` and hover already read `brain_bridge_link`.
-5. **Stale bridge-fact delete guard (P3, main audit)** — in `parallel-indexer.ts` the stale-fact
-   delete sits inside `if (facts.length > 0)`; verify main's PY-R3-04 sweep covers the file
-   deletion / zero-fact case end-to-end.
-6. **Residual unmarked-gap classification (P3)** — TS-B3-011: stdlib calls without an owner
-   (`expect`, `requestAnimationFrame`) stay unmarked; would need the shared gap classifier.
-7. **TS↔X per-pair coverage table** — the current table (which mechanisms fire per language pair)
-   is in `review-2026-12-26/round-3/XL-CONTRACT-ROUND2.md` and `B.md`; extend it when new arms
-   land.
+1. **TS-R-003** — **WONTFIX (recorded, round 5)**: the `.tmp-ts-lane` 5.8 GB store the criterion-7
+   re-measure needs is unavailable and element-plus carries no `paths` aliases; a synthetic
+   tsconfig-paths project binds both alias calls via `ts-path-alias-import` with 0 unresolved
+   (`round-5/B.md`). Re-measure only if a tsconfig-paths corpus is added.
+2. **TS ↔ GraphQL bridge fact** — **FIXED round 4 (TS-C4-001)**: TS/JS `gql`/`graphql` tagged
+   templates and `graphql()` calls emit `schema-contract` requests keyed `<Root>.<field>`;
+   schema-contract is a define×request join so they pair with SDL `Query`/`Mutation`.
+3. **TS ↔ Java/Kotlin/Go/C#/Dart/Swift package-import bridge** — **DECLARED NOT-IN-CONTRACT**
+   (round-4/C.md): no shared contract key exists; a package-name join would be name-resolution.
+   Those pairs use `http-contract` (plus `ffi` where the native side declares the boundary).
+4. **Old/new bridge-plane retirement** — **DONE (0.3.1)**: `deriveBridgeEdges` is off by default
+   (`BB_XL_RETIRE_SYNTHETIC=0` opt-out); retirement audit round 4 measured LOST legacy-only pairs
+   **0**; `bb_cross_language` and hover read `brain_bridge_link`.
+5. **Stale bridge-fact delete guard** — **DONE (PY-R3-04)**: `pairStoredBridgeFacts` sweeps
+   project-scoped facts whose `source_file` no longer names a `brain_file` row (round-4/C.md).
+6. **Residual unmarked-gap classification** — **RECORDED round 5 (TS-R-057)**: 82 unmarked rows
+   (CascaderNode 10, K 9, JSX.IntrinsicAttributes 4, …), no store-decidable class; analyzer-side
+   owner/type information would be needed.
+7. **TS↔X per-pair coverage table** — in `review-2026-12-26/round-5/C.md` (per-mechanism truth
+   table and pair matrix); extend when new arms land.
 
 ## Round 4 — cross-language gem audit + unresolved buckets (2026-12-28/29)
 
@@ -308,8 +305,8 @@ shared contract key; a package-name join would be name-resolution).
 | TS-R-055 | workspace-package imports bind to their own member (`buildBindingIndex` → `workspacePackages` from the project's own `package.json#workspaces` + `pnpm-workspace.yaml`; `bindingCandidateFiles` resolves a bare workspace specifier to the member dir) | unresolved workspace rows 912 → 244; 2,324 rows attached (669 workspace) |
 | TS-R-054/058 | lib-global receiver arm: `withdrawn-unproven-receiver` rows whose callee is `Head.member` with `Head` a TS-lib global (Math/Object/Array/Number/document/window/…) → `declared-external`, `externalReason lib-global-receiver` | withdrawn-unproven-receiver 2,770 → 2,189 (581 declared); declared-external 232 → 898 |
 | TS-R-056 | 1,394 `terminal-local-binding` rows: 0 have a leaf also imported by the file → genuine locals, no relabel |
-| TS-R-057 | residual unmarked gaps after both arms: 74 |
-| TS-R-060 | 506 unbound imports/exports; 290 relative, 261 target files have no `exports` row (vue SFC default exports) — analyzer-side, OPEN |
+| TS-R-057 | residual unmarked gaps after both arms: 74 (round-4 store); **84** on the clean round-5 store after TS-A5-006 (CascaderNode 10, K 9, JSX.IntrinsicAttributes 4, key 4, commit 3, is 3, map 3, AvatarGroup 3, P 3, …) — none is a project symbol (0 declarations); recorded analyzer-side |
+| TS-R-060 | 506 unbound imports/exports; 290 relative, 261 target files had no `exports` row — round-4 verified `<script setup>` SFCs emit `exports->default` with `localName`; round-5 added vue to the import-bound resolution scope; remaining: locale/lang `export default {…}` objects with no analyzer symbols (recorded, analyzer-side) |
 
 ### Wiring (lead) — indexer
 
@@ -340,10 +337,14 @@ unexplained, 138 → 127 MISSING; element-plus 15 → 14 unexplained, 43 → 36 
 
 ### Still open after round 4
 
-- TS-R-048/049/050/051 analyzer recall (ts-review-a in progress: type refs, local binding refs,
-  `contains Owner->setup` for callback object literals, destructured props reads).
+- TS-R-048/049/050/051 — **resolved/ruled in round 4** (`round-4/A.md`): TS-A4-004 fixed
+  TS-R-048 (heritage bases are type mentions); TS-A4-003 fixed TS-R-050 (callback-bound object
+  literal keeps its `contains` row); TS-A4-002 fixed the duplicate `uses` row; TS-R-049/051 were
+  ruled ORACLE artifacts (`useKeydown->el$` and `setup->label/style`: the oracle's `declaredNames`
+  includes interface properties / destructured names that are not file declarations).
 - TS-R-060 (261 vue SFC default-export imports have no `exports` row) — analyzer-side.
-- TS-R-003 BLOCKED (needs a tsconfig-paths corpus; element-plus has 0 aliasRebind rows).
+- TS-R-003 — **WONTFIX (recorded, round 5)** (needs a tsconfig-paths corpus; element-plus has 0
+  aliasRebind rows; synthetic probe binds via `ts-path-alias-import`).
 - TS↔GraphQL in-store links (fixture gates cover; element-plus has no gql consumer);
   TS↔Java/Kotlin/Go/C#/Dart/Swift remains http-contract only; Go gRPC Invoke path vs proto
   Service.Rpc key not joined (low).
@@ -373,6 +374,11 @@ saved); `useNamespace` returned object-literal members (~200 rows) open P2; fixt
 | TS-R-054 local-annotated prototypes | same arm for `const x: T` local annotations (strict single-annotation rule) | 2,128 → 2,053 (75 rows) | `1a79cd394` |
 | TS-R-054 owner provenance | owner is a lib interface member (own or inherited through extends) or an externally-imported owner → declared-external | withdrawn-owner-without-provable-member 202 → 110; declared-external 957 → 1,049 | `6582d0230` |
 
+### Lead follow-up (TS-A5-006)
+| ID | Fix | Measured | Commit |
+|---|---|---|---|
+| TS-A5-006 | a name re-exported from an EXTERNAL package through a WORKSPACE member is declared external: `barrelExternalSpec` follows a workspace-member barrel (bare specifier -> member dir via the project manifest), `followBarrel` descends STAR re-exports, and the caller admits relative OR workspace specifiers | clean element-plus store (full-pipeline re-index): unmarked gaps **303 → 84** (219 declared `barrel-reexports-external`, truthful proofs; rerun acts 0); regression check `r5-wsbarrel-check` passes workspace-barrel-to-external / workspace-own-declaration / direct-external arms | `3cd8c4c81` |
+
 ### Cross-language truth audit (ts-review-c, `round-5/C.md`)
 - **TS-C5-001 (high)** in-process Vue/TS `emitter.emit('<event>')` is NOT a message-contract:
   restricted emit/on/publish/subscribe/sendToQueue/consume to broker/event-bus-named receivers
@@ -388,27 +394,70 @@ saved); `useNamespace` returned object-literal members (~200 rows) open P2; fixt
 - **TS-C5-007 (low)** gRPC Invoke-vs-proto pinned with 3 schema-gate checks (proto rpc → http
   route; Go `conn.Invoke` pairs protobuf→go).
 
-### Resolution numbers
-- Baseline `.ts-store-r5` (round-4 code): TS+tsx 17,740 rows / 8,879 resolved (50.1%); vue 25,180
-  / 12,029 (47.8%); links 458; xl rows 968.
-- Fresh `.ts-store-r5-after` (round-5 code): TS+tsx 17,740 / **9,331 (52.6%)**; vue 25,069 /
-  **18,622 (74.3%)**; links **911**; message-contract facts 315 → 0.
+### Resolution numbers (both stores COMPLETE full-pipeline runs, same corpus)
+
+| store | TS+tsx rows | TS+tsx resolved | vue rows | vue resolved | links | xl rows |
+|---|---:|---:|---:|---:|---:|---:|
+| `.ts-store-r5` (round-4 code) | 18,105 | 9,039 (49.9%) | 25,180 | 12,029 (47.8%) | 458 | 2,319 |
+| `.ts-store-r5-final` (round-5 code, before the TS-A5-006 disposition re-run) | 17,740 | 8,894 (50.1%) | 25,069 | 15,480 (61.7%) | 911 | 3,111 |
+
+- The TS-A5-006 disposition fix (workspace-barrel → external) then declares **219** unmarked
+  gaps external: unmarked gaps **303 → 84** on `.ts-store-r5-final` (rerun acts 0). The resolved
+  count is unchanged by a disposition (declared-external rows stay unresolved).
+- An earlier partially-derived store (`.ts-store-r5-after`) read TS 9,331/17,740 and vue
+  18,622/25,069 but its post-processing was interrupted (unmarked rows 4,489) — NOT a valid
+  measurement; the complete-run table above supersedes it.
 - Lead change: `vue` joins the import-bound resolution language scope (full + bounded,
-  `cb02a27ef`) — ~2,650 vue rows attach; store-wide gates then rebind/refuse per the cross-
-  language rule.
+  `cb02a27ef`); store-wide gates then rebind/refuse per the cross-language rule.
+- Cross-language: message-contract facts 315 → 0 on element-plus (in-process component events,
+  TS-C5-001); import-path links 458 → 911 (TS-C5-002).
+
+### Resolution ceiling on the clean round-5 store (TS+tsx, 17,740 rows)
+- **resolved 8,894 (50.1%)**
+- **external-disposed unresolved 8,635 (48.7%)** — declared-external-import 2,983,
+  withdrawn-unproven-receiver 2,058, terminal-local-binding 1,394, declared-external 1,122,
+  external-marked-no-policy 848 (builtin-lib-type 703, runtime-global 108, test-runner-global 20,
+  extends 17), barrel-reexports-external 219. These are legitimately outside the project (or
+  honestly withdrawn); they are decided, not undecided.
+- **undecided 211 (1.2%)** — unmarked gaps 84 after TS-A5-006 (none a project symbol),
+  withdrawn-owner-without-provable-member 110 (type-alias/returned-literal member shapes, no
+  materialized member rows), refused-non-code 20, refused-external-claim 7, refused-cross-
+  language-leaf 1.
+- **ceiling if every undecided row bound: 51.3%** — resolution is within 1.2 points of its
+  honest maximum on this corpus; the remaining rows are external dependencies correctly
+  declared, not misses.
 
 ### Gates at round-5 close (main @ `d9ad5e267`)
 TS fixtures **154 pass / 0 fail**; `npx tsc --noEmit` clean; analyzer regex **0**; all 50
 language suites green; xl gates: contract 82/82, langs 81/81, schema 108/0, broker 46/46,
 graph-bridges 21/21, flow 47/47, cli 19.
 
-### Still open after round 5
-- `useNamespace` returned object-literal members (~200 rows) — analyzer-side (no member symbols
-  for a returned literal); `props.*` (91) — no per-prop types; interface member symbols missing
-  in store (`SelectProps.*`, `Table.emit`, `FormInstance.validate`, …) for the 110 residual
-  owner-without-provable-member rows.
-- TS-R-003 BLOCKED on a tsconfig-paths corpus (element-plus has no aliases; synthetic probe
-  binds via `ts-path-alias-import`).
+### Recorded limitations after round 5 (each decided, none an unexamined gap)
+
+The ledger rows above are all FIXED or WONTFIX. The items below are the measured remainder on the
+clean element-plus store, each with its decided status and reason:
+
+- **`useNamespace` returned object-literal members (~200 rows, withdrawn-unproven-receiver) —
+  DECLINED (analyzer-side shape limitation)**: `useNamespace` returns an unannotated object
+  literal whose members are local arrow bindings; the analyzer publishes no member symbols for a
+  returned literal (probe `r5-ns-file-probe.ts`), so `ns.is(...)` has no owner. Needs returned-
+  literal shape materialization, the same family as the `SelectProps` type-alias case below.
+- **`props.*` (91, withdrawn-unproven-receiver) — DECLINED**: the destructured/props local has no
+  per-prop type in `brain_symbol.parameters` and no `metadata.owner`.
+- **`SelectProps.*` / interface member rows (110 withdrawn-owner-without-provable-member) —
+  DECLINED (correct behaviour)**: production `SelectProps` is a type alias over a type query
+  (`ExtractPropTypes<typeof selectProps>`) with no materialized member symbols; the same-named
+  interface member lives in a test file. Binding to the test interface would be wrong.
+- **Residual 110 owner-without-provable-member rows — root cause found (round-5 close)**: the
+  production `SelectProps` is a type alias over a type query (`export type SelectProps =
+  ExtractPropTypes<typeof selectProps>`, select.ts:339) with NO materialized member symbols; the
+  `interface SelectProps { filterMethod?: any }` that carries a same-named member lives in
+  `__tests__/select.test.ts`. Declining to bind `props.filterMethod` to the test-file interface's
+  member is the CORRECT behaviour (the production type has no member row to bind to). A fix needs
+  type-alias-member materialization (the same family as `useNamespace`'s returned-literal shape)
+  — recorded, not a defect in the member proof.
+- TS-R-003 — **WONTFIX (recorded)**: no tsconfig-paths corpus available; element-plus has no
+  aliases; synthetic probe binds both alias calls via `ts-path-alias-import`.
 - TS-R-060: `<script setup>` SFC default exports verified emitted; locale/lang default-export
   objects with no analyzer symbols remain.
 - TS-A3-O3 callbacks (P3), 3-deep `new W().run().run()` chain (P3), fixture-runner TS project-

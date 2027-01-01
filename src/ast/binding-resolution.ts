@@ -1810,7 +1810,18 @@ export function resolveImportBoundTargets(
       sourceFileId: r.sourceFileId ? String(r.sourceFileId) : null,
       sourceParams: r.sourceParams ?? null,
       calleeExpression: (() => {
-        try { return String(JSON.parse(r.md ?? "{}")?.calleeExpression ?? "") || null } catch { return null }
+        try {
+          const md = JSON.parse(r.md ?? "{}")
+          const callee = String(md?.calleeExpression ?? "")
+          if (callee) return callee
+          // A `uses` MEMBER READ records the receiver CHAIN (`receiverPath`, wave-5) instead of a
+          // callee: `ns.value` -> receiverPath "ns", `ns.obj.alpha` -> "ns.obj". A synthetic
+          // `receiver.leaf` callee lets the existing namespace / default / require routes resolve
+          // it exactly as a member CALL, and the planner's `if (receiver) continue` guard still
+          // refuses a bare-name guess for a non-import receiver. (wave-5, 2027-01-01)
+          const rp = String(md?.receiverPath ?? "")
+          return rp ? `${rp}.${String(r.target_external ?? "")}` : null
+        } catch { return null }
       })(),
       localName: (() => {
         try { return String(JSON.parse(r.md ?? "{}")?.localName ?? "") || null } catch { return null }

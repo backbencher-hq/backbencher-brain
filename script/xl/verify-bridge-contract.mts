@@ -117,6 +117,29 @@ async function main(): Promise<void> {
   check("Rust ↔ TypeScript HTTP link", has("http-contract", "rust", "typescript"), JSON.stringify(links))
   check("Rust ↔ C FFI link", has("ffi", "c", "rust") || has("ffi", "rust", "c"), JSON.stringify(links))
   check("Rust → Python subprocess link", has("subprocess", "rust", "python"), JSON.stringify(links))
+
+  // Wave 5 (RUST-W5-X-02): a proto gRPC route definition pairs a Rust tonic request through the
+  // bounded qualified-vs-bare grpcKeyMatches fallback.
+  {
+    const { pairBridgeFacts } = await import(join(ROOT, "src/ast/bridge-contract.ts"))
+    const mk = (id: string, lang: string, role: string, key: string, file: string) => ({ id, language: lang, fact: {
+      mechanism: "http-contract", role, evidenceKind: "ast", certainty: "declared",
+      from: { kind: role === "defines" ? "file" : "symbol", name: id, file },
+      to: { kind: "route", name: key.split(" ")[1], method: key.split(" ")[0], file },
+      contractKey: key, sourceLanguage: lang } })
+    const grpcPairs = pairBridgeFacts([
+      mk("proto", "protobuf", "defines", "POST /acme.v1.Hello/SayHello", "hello.proto"),
+      mk("srv", "rust", "defines", "POST /Hello/SayHello", "server.rs"),
+      mk("cli", "rust", "requests", "POST /Hello/SayHello", "client.rs"),
+    ] as any)
+    check("Rust tonic client ↔ proto gRPC link", grpcPairs.some((p: any) => p.defineLanguage === "protobuf" && p.requestLanguage === "rust" && p.contractKey === "POST /acme.v1.Hello/SayHello"), JSON.stringify(grpcPairs))
+    // Stored path: the fixture carries proto/hello.proto (package acme.hello.v1) and a Rust tonic
+    // server+client; the indexed store must hold the protobuf->rust link (RUST-W5-X-04).
+    check("Rust tonic client ↔ proto gRPC link (stored)", links.some((l: any) => l.mechanism === "http-contract" && l.define_language === "protobuf" && l.request_language === "rust" && l.contract_key === "POST /acme.hello.v1.Greeter/SayHello"), JSON.stringify(links))
+    // A server define and the proto define are both `defines` — defines×defines does not pair
+    // (the client request is the pairing side), so the only Rust↔proto pair is the client.
+    check("Rust tonic server define does not pair a proto define", grpcPairs.every((p: any) => !(p.defineLanguage === "rust" && p.requestLanguage === "protobuf")), JSON.stringify(grpcPairs))
+  }
   // Java Kafka consumer ↔ Kotlin producer on the same topic key (message-contract).
   check("Java ↔ Kotlin message-contract link (Kafka topic)", has("message-contract", "java", "kotlin") || has("message-contract", "kotlin", "java"), JSON.stringify(links))
   // JAVA-W3-X-004: the Kotlin Spring controller composes its class-level @RequestMapping
@@ -277,6 +300,42 @@ async function main(): Promise<void> {
   const jvmWild = await jvmImportFacts("src/main/java/com/acme/W.java", "java",
     "package com.acme;\nimport com.acme.util.*;\nimport static com.acme.U.help;\nclass W {}\n")
   check("a wildcard import emits NO import-path fact", jvmWild.length === 0, JSON.stringify(jvmWild))
+  // JAVA-W5-X-19: a test source root imports MAIN classes (Gradle/Maven put main on the
+  // test classpath), and a shared `src/com/acme` root is a real JVM layout.
+  const jvmTest = await jvmImportFacts("src/test/kotlin/com/acme/MainTest.kt", "kotlin",
+    "package com.acme\nimport com.acme.Service\nclass MainTest {}\n")
+  check("a test-root Kotlin import emits a main-root candidate for the class it names",
+    jvmTest.includes("src/main/java/com/acme/Service.java"), JSON.stringify(jvmTest))
+  const jvmShared = await jvmImportFacts("src/com/acme/Use.kt", "kotlin",
+    "package com.acme\nimport com.acme.Helper\nfun use() {}\n")
+  check("a shared src/com/acme root import emits a cross-language candidate",
+    jvmShared.includes("src/com/acme/Helper.java"), JSON.stringify(jvmShared))
+  // JAVA-W5-X-15: `.scala`/`.groovy` targets must infer their language so a self-pair
+  // import-path fact to a Scala/Groovy file LINKS (inferLanguageFromFile had no entry and
+  // the target resolved to "" — every such link was silently dropped).
+  {
+    const { pairBridgeFacts } = await import(join(ROOT, "src/ast/bridge-contract.ts"))
+    const scalaLink = pairBridgeFacts([{
+      id: "kl", language: "kotlin",
+      fact: {
+        mechanism: "import-path", role: "imports", evidenceKind: "import-row", certainty: "declared",
+        from: { kind: "file", name: "src/main/kotlin/com/acme/Main.kt", file: "src/main/kotlin/com/acme/Main.kt" },
+        to: { kind: "file", name: "src/main/scala/com/acme/Helper.scala", file: "src/main/scala/com/acme/Helper.scala" },
+      },
+    }] as any)
+    check("an import-path fact to a Scala target links (target language inferred)",
+      scalaLink.length === 1 && scalaLink[0]!.requestLanguage === "scala", JSON.stringify(scalaLink))
+    const groovyLink = pairBridgeFacts([{
+      id: "kg", language: "java",
+      fact: {
+        mechanism: "import-path", role: "imports", evidenceKind: "import-row", certainty: "declared",
+        from: { kind: "file", name: "src/main/java/com/acme/Main.java", file: "src/main/java/com/acme/Main.java" },
+        to: { kind: "file", name: "src/main/groovy/com/acme/Helper.groovy", file: "src/main/groovy/com/acme/Helper.groovy" },
+      },
+    }] as any)
+    check("an import-path fact to a Groovy target links (target language inferred)",
+      groovyLink.length === 1 && groovyLink[0]!.requestLanguage === "groovy", JSON.stringify(groovyLink))
+  }
 
   const absMulti = await pyImportFacts("from pkg import a, b\n")
   check("from pkg import a, b emits the module pkg.py and NOT pkg/a.py (members are not provably submodules)",
@@ -370,6 +429,52 @@ async function main(): Promise<void> {
     return extractBridgeFacts({ language: "python", filePath: "c.py", content: "", tree: t.tree.rootNode }).filter((f: any) => f.mechanism === "http-contract")
   })())
   check("a non-stub receiver's .GetUser() is NOT a gRPC request", grpcBad.length === 0, JSON.stringify(grpcBad))
+
+  // PY-R7-XL01: a shell command string with quoted command after -c
+  // (`sh -c 'python3 tools/x.py'` / `exec('sh -c "python3 tools/x.py"')`) strips the quote
+  // and resolves the script token + language.
+  const shQuote = (await (async () => {
+    const t: any = await ASTEngine.parseTree("run.ts", `import { exec } from "node:child_process"\nexec("sh -c 'python3 tools/z.py'")\nexec('sh -c "python3 tools/y.py"')\n`)
+    return extractBridgeFacts({ language: "typescript", filePath: "run.ts", content: "", tree: t.tree.rootNode }).filter((f: any) => f.mechanism === "subprocess")
+  })())
+  check("quoted sh -c command resolves the script token without the quote and infers python",
+    shQuote.length === 2 && shQuote.every((f: any) => f.targetLanguage === "python") &&
+      shQuote.map((f: any) => f.to?.name).sort().join(",") === "tools/y.py,tools/z.py",
+    JSON.stringify(shQuote.map((f: any) => [f.to?.name, f.targetLanguage])))
+
+  // PY-R7-XL03: JS `spawn("python3", ["-m", "pkg.mod"])` — a module invocation, not a script.
+  const jsMod = (await (async () => {
+    const t: any = await ASTEngine.parseTree("run.ts", `import { spawn } from "node:child_process"\nspawn("python3", ["-m", "pkg.mod"])\n`)
+    return extractBridgeFacts({ language: "typescript", filePath: "run.ts", content: "", tree: t.tree.rootNode }).filter((f: any) => f.mechanism === "subprocess")
+  })())
+  check("JS spawn python -m pkg.mod resolves to pkg/mod.py with python language",
+    jsMod.some((f: any) => f.to?.name === "pkg/mod.py" && f.targetLanguage === "python"), JSON.stringify(jsMod.map((f: any) => [f.to?.name, f.targetLanguage])))
+
+  // PY-R7-XL04: ctypes `cdll.LoadLibrary` / `windll.LoadLibrary` dotted-LoadLibrary spellings.
+  const ctypesDots = (await (async () => {
+    const t: any = await ASTEngine.parseTree("ffi.py", `import ctypes\nlib = ctypes.cdll.LoadLibrary("libfoo.so")\nfn = lib.foo\nk = ctypes.windll.LoadLibrary("kernel32.dll")\nfn2 = k.GetProcAddress\n`)
+    return extractBridgeFacts({ language: "python", filePath: "ffi.py", content: "", tree: t.tree.rootNode }).filter((f: any) => f.mechanism === "ffi")
+  })())
+  check("ctypes.cdll.LoadLibrary / windll.LoadLibrary bind the native symbol",
+    ctypesDots.some((f: any) => f.contractKey === "foo") && ctypesDots.some((f: any) => f.contractKey === "GetProcAddress"),
+    JSON.stringify(ctypesDots.map((f: any) => f.contractKey)))
+  const ctypesFind = (await (async () => {
+    const t: any = await ASTEngine.parseTree("ffi.py", `import ctypes\n_LIBC = ctypes.cdll.LoadLibrary(ctypes.util.find_library('c'))\nval = _LIBC.getspnam(b"x")\n`)
+    return extractBridgeFacts({ language: "python", filePath: "ffi.py", content: "", tree: t.tree.rootNode }).filter((f: any) => f.mechanism === "ffi")
+  })())
+  check("ctypes.cdll.LoadLibrary(find_library('c')) binds getspnam",
+    ctypesFind.some((f: any) => f.contractKey === "getspnam"), JSON.stringify(ctypesFind.map((f: any) => f.contractKey)))
+
+  // PY-R7-XL02: Django include() literal module names are file-level import-path dependencies
+  // (blog.urls -> blog/urls.py) while include() itself is still not a route path; a plain
+  // non-module name is refused.
+  const djInc = (await (async () => {
+    const t: any = await ASTEngine.parseTree("urls.py", `from django.urls import path, include\nurlpatterns = [path("blog/", include("blog.urls")), path("api/", include(("api.urls", "api"), namespace="api")), path("x/", include("plainname"))]\n`)
+    return extractBridgeFacts({ language: "python", filePath: "urls.py", content: "", tree: t.tree.rootNode }).filter((f: any) => f.mechanism === "import-path").map((f: any) => f.to?.name)
+  })())
+  check("Django include('blog.urls') / include(('api.urls','api')) emit import-path module targets and refuse a bare name",
+    djInc.includes("blog/urls.py") && djInc.includes("api/urls.py") && !djInc.some((n: string) => n === "plainname.py"),
+    JSON.stringify(djInc))
 
   // Negative (TypeScript lane, TS-B3-001 class): a CLIENT call `api.get('/x')` is a request,
   // never a route DEFINITION — a definition needs a handler argument (`app.get('/x', h)`).

@@ -89,7 +89,14 @@ export function applyOverrideSelfEdgeRefusal(
    * rows and nothing else — kotlin: 15 added, 0 overlap with ID self-edges; java: 0; scala: 0. A
    * language not listed keeps the pure ID test, so this cannot quietly widen the guard elsewhere.
    */
-  const SAME_LINE_SELF_EDGE_LANGUAGES = new Set(["kotlin"])
+  // A PYTHON `overrides` row bound by `r2-bare-name-same-file` names the nearest same-named
+  // declaration in the same file — which is the overriding member ITSELF (id self-edge, caught
+  // by the ID test) or, where the analyzer recorded the SOURCE as the enclosing constructor,
+  // the member on the row's own line (line self-edge, caught only by the disjunct). Measured
+  // on requests (2026-12-31): 50 ID self-edges + 0 additional line/owner rows on the top-level
+  // store, so python's blast radius is 0 beyond the ID test; it is listed here so the
+  // line/owner spellings are covered for the same shape kotlin needed.
+  const SAME_LINE_SELF_EDGE_LANGUAGES = new Set(["kotlin", "python"])
   const sameLineLangs = languages.filter((l) => SAME_LINE_SELF_EDGE_LANGUAGES.has(String(l).toLowerCase()))
 
   /**

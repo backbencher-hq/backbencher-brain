@@ -5702,7 +5702,8 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                   })
                 }
               }
-              for (const { seg, node: segNode, receiver } of parts) {
+              for (const part of parts) {
+                const { seg, node: segNode, receiver } = part
                 // M49 W15 #814 (owner rule: converge on METHOD source). JSD2
                 // used to source `this.x`/`super.x` to the enclosing TYPE
                 // (citing a java/swift precedent that no longer holds — both
@@ -5773,6 +5774,17 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
                     metadata: {
                       isFieldAccess: true,
                       ...(cur?.type === "identifier" && head ? { receiverRoot: head, claimSiteStartIndex: cur.startIndex } : {}),
+                      // THE IMMEDIATE RECEIVER CHAIN OF THIS SEGMENT (wave-5, 2027-01-01). `parts` is
+                      // built outside-in, so the receiver of the segment at index i is `head` for i=0
+                      // and `head.<segs[0..i-1]>` otherwise — the chain PRE (not including) `seg`.
+                      // `receiverRoot` alone cannot express a nested member: `ns.obj.alpha` and
+                      // `ns.alpha` both carry `receiverRoot: ns`, so resolving the leaf against the
+                      // module's top-level exports would bind a nested member to an unrelated export.
+                      // Recording the chain lets the planner resolve a member READ through an import
+                      // binding (the same fact the member CALL routes use via `calleeExpression`).
+                      ...(cur?.type === "identifier" && head
+                        ? { receiverPath: [head, ...parts.slice(0, parts.indexOf(part)).map((pp) => pp.seg)].join(".") }
+                        : {}),
                       ...(recvOwner ? { owner: recvOwner.type, ownerEvidence: recvOwner.evidence } : {}),
                       // A REASON THAT SAYS "NOT TYPABLE" MUST ALSO CARRY THE WITHDRAWAL MARKER.
                       //
