@@ -171,6 +171,15 @@ function genericParamIsFnBounded(node: Node, name: string): boolean {
   return false
 }
 
+/** The Rust KEYWORDS: a bare (non-raw) spelling is not a legal identifier. */
+const RUST_KEYWORD_SET = new Set([
+  "as", "async", "await", "break", "const", "continue", "crate", "dyn", "else", "enum", "extern",
+  "false", "fn", "for", "if", "impl", "in", "let", "loop", "match", "mod", "move", "mut", "pub",
+  "ref", "return", "self", "Self", "static", "struct", "super", "trait", "true", "type", "unsafe",
+  "use", "where", "while", "try", "abstract", "become", "box", "do", "final", "macro", "override",
+  "priv", "typeof", "unsized", "virtual", "yield",
+])
+
 function startsUpperAscii(s: string): boolean {
   if (s.length === 0) return false
   const c = s.charCodeAt(0)
@@ -1250,6 +1259,9 @@ interface RustContext {
    * name is bound twice with different or unknown types inside one body), and a conflict refuses.
    */
   localReceiverTypes: Map<number, Map<string, string | null>>
+  /** File-visible VALUE owners, set so the call-shadow check can tell whether an identifier
+   *  initializer names a file function (callable) or a plain value (not callable) — RUST-W5-R-03. */
+  valueOwners?: Map<string, Set<string>>
   /** Review 2026-12-27 (RUST-E-12): the SAME-FILE field types — `Type -> fieldName -> written leaf type`
    *  for struct/union field_declarations. Every step is an annotation written in this file, which is
    *  what lets `self.field.m()` and `x.field.m()` resolve the receiver member. */
@@ -1279,6 +1291,10 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
   // `impl Foo` blocks previously produced THREE symbols all id "Foo"; 2,852
   // duplicates across cargo+ripgrep). Reset per analyze() call.
   private usedIds = new Set<string>()
+  /** Per-function callable-binding set (RUST-W5-P-02): computed once per enclosing function and
+   *  reused by every shadowed bare call in it, instead of re-walking the function subtree twice
+   *  per call site. Flow-insensitive, same as the shadow rule itself. Reset in analyze(). */
+  private callableBindingCache = new Map<number, Set<string>>()
 
   /**
    * M59.A7 (#825): the 1-based line of a syntax node, or `undefined` when the
@@ -1395,6 +1411,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
     this.collectUseBindings(rootNode, ctx.useBindings, ctx.fnUseBindings)
     this.usedIds = new Set<string>()
+    this.callableBindingCache = new Map<number, Set<string>>()
 
     // R1 (rust review): order-independent resolution sets (CGD26 class):
     // file-visible VALUE names mapped to their owners ("" = file scope),
@@ -1402,6 +1419,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     // main walk so reads before declarations still resolve.
     const valueOwners = new Map<string, Set<string>>()
     this.collectValueOwners(rootNode, valueOwners)
+    ctx.valueOwners = valueOwners
 
     // R1: per-function bound-name sets (flow-insensitive, C-family
     // contract). Residuals (documented): use-before-decl and cross-arm
@@ -1573,11 +1591,12 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
           const source = this.edgeSource(parent)
           if (!source) {
             this.noOwner(ctx, "uses:field_expression")
-          } else if (!ctx.emittedUses.has(`${source}::uses::${field.text}`)) {
-            ctx.emittedUses.add(`${source}::uses::${field.text}`)
+          } else if (!ctx.emittedUses.has(`${source}::uses::${this.canonicalIdent(field.text)}`)) {
+            const fieldName = this.canonicalIdent(field.text)
+            ctx.emittedUses.add(`${source}::uses::${fieldName}`)
             ctx.relationships.push({
               source,
-              target: field.text,
+              target: fieldName,
               type: ASTEngine.RelationshipType.Uses,
               confidence: 0.9,
               // M59.A7 (#825): the FIELD identifier's line, not the receiver's —
@@ -1660,23 +1679,12 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
                   }
                 }
               }
-            } else if (c && c.type === "ordered_field_declaration_list") {
-              let pos = 0
-              let pendingVisibility: Node | null = null
-              for (let j = 0; j < c.namedChildCount; j++) {
-                const f = c.namedChild(j)
-                if (f && f.type === "visibility_modifier") { pendingVisibility = f; continue }
-                // Skip the per-field attribute (`#[from]`) exactly as the struct field loop does:
-                // an attribute is not a positional field (review 2026-12-26; the first-pass loop
-                // emitted an extra field named `1` for a one-field attributed variant).
-                if (!f || f.type === "comment" || f.type === "line_comment" || f.type === "block_comment" || f.type === "attribute_item") continue
-                const fs = this.createSymbol(`${pos}`, ASTEngine.SymbolKind.Property, f, sym, { type: "field", tupleIndex: pos })
-                fs.visibility = pendingVisibility ? visibilitySpelling(String(pendingVisibility.text)) : "private"
-                pendingVisibility = null
-                ctx.symbols.push(fs)
-                pos++
-              }
             }
+            // RUST-A-11 SUPERSEDED (wave 5, PASS-W5-C / W5-S-01): positional tuple payload
+            // fields are NOT published as symbols. A position (`0`, `1`) is not a Rust name
+            // (the F14 name-surface gate requires an identifier; docs/analyzers/rust.md says
+            // "tuple indices are not symbols"), and no other lane publishes positional fields;
+            // the field TYPES still emit `references` (R14). Named payload fields above stay.
           }
         }
       // 'type_alias_declaration' does not exist in this grammar - aliases
@@ -1972,9 +1980,10 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
                 if (!leaf.text || genericParams.has(leaf.text)) continue
                 if (leaf.text === "Self" || leaf.text === "self" || leaf.text === "crate" || leaf.text === "super") continue
                 if (!boundSource) { this.noOwner(ctx, "references"); continue }
+                const leafCanon = this.canonicalIdent(leaf.text)
                 ctx.relationships.push({
                   source: boundSource,
-                  target: leaf.text,
+                  target: leafCanon,
                   type: ASTEngine.RelationshipType.References,
                   ...(this.nodeLine(leaf) ? { line_number: this.nodeLine(leaf)! } : {}),
                   metadata: {
@@ -3700,23 +3709,32 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     }
   }
 
-  /** The CANONICAL spelling of a raw identifier (`r#foo` -> `foo`). A raw identifier and its
-   *  plain spelling name the SAME item in Rust; the tree keeps the `r#` prefix, so a symbol
-   *  declared `fn r#foo()` and a call written `foo()` disagreed (RUST-W4-S-01). The prefix is
-   *  dropped for every name that crosses an edge/symbol boundary; the source spelling stays in
-   *  the node text. */
+  /** The CANONICAL spelling of a raw identifier. A raw identifier and a plain identifier are
+   *  the same item (`r#foo` and `foo`), so the `r#` prefix is dropped — EXCEPT when the tail is a
+   *  Rust KEYWORD (`r#type`, `r#async`, `r#struct`): the bare spelling is not a legal identifier
+   *  at all, and the name-surface gate (F14 R2) refuses a bare keyword segment, so `r#type` must
+   *  stay `r#type` on both the symbol and its targets (RUST-W5-S-01). */
   private canonicalIdent(name: string): string {
-    return name.startsWith("r#") ? name.slice(2) : name
+    if (!name.startsWith("r#")) return name
+    const tail = name.slice(2)
+    let i = 0
+    while (i < tail.length) {
+      const c = tail.charCodeAt(i)
+      const isWord = (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95
+      if (!isWord) break
+      i++
+    }
+    return RUST_KEYWORD_SET.has(tail.slice(0, i)) && i === tail.length ? name : tail
   }
 
   private extractIdentifier(node: Node, field: string): string | null {
     const child = node.childForFieldName(field)
-    if (child) return child.text
+    if (child) return this.canonicalIdent(child.text)
 
     for (let i = 0; i < node.namedChildCount; i++) {
       const c = node.namedChild(i)
       if (c && (c.type === "identifier" || c.type === "type_identifier" || c.type === "scoped_identifier")) {
-        return c.text
+        return this.canonicalIdent(c.text)
       }
     }
     return null
@@ -4107,7 +4125,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
   private implTypeSymbolName(typeNode: Node | null): string | null {
     const n = this.nominalTypeNode(typeNode)
     if (!n) return null
-    return this.stripGenerics(n.text) || null
+    return this.canonicalIdent(this.stripGenerics(n.text)) || null
   }
 
   /** The name `Self` resolves to inside the impl: the unwrapped type's LEAF
@@ -4116,7 +4134,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
   private implSelfTypeName(typeNode: Node | null): string | null {
     const n = this.nominalTypeNode(typeNode)
     if (!n) return null
-    return this.stripGenerics(n.text).split("::").filter(Boolean).pop() || null
+    return this.canonicalIdent(this.stripGenerics(n.text).split("::").filter(Boolean).pop() ?? "") || null
   }
 
   private createSymbol(
@@ -4311,30 +4329,9 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     // field_declaration, so their member surface was missing. Emit one property per position,
     // the deterministic name Rust itself gives the field (`0`, `1`, …), visibility from the
     // per-field `pub` modifier when written (tuple fields inherit nothing).
-    let orderedFields: Node | null = null
-    for (let i = 0; i < node.namedChildCount; i++) {
-      const c = node.namedChild(i)
-      if (c && c.type === "ordered_field_declaration_list") { orderedFields = c; break }
-    }
-    if (orderedFields) {
-      let position = 0
-      let pendingVisibility: Node | null = null
-      for (let i = 0; i < orderedFields.namedChildCount; i++) {
-        const c = orderedFields.namedChild(i)
-        if (c && c.type === "visibility_modifier") { pendingVisibility = c; continue }
-        if (!c || c.type === "comment" || c.type === "line_comment" || c.type === "block_comment" || c.type === "attribute_item") continue
-        const fieldSymbol = this.createSymbol(`${position}`, ASTEngine.SymbolKind.Property, c, symbol, {
-          type: "field",
-          tupleIndex: position,
-        })
-        // For a tuple field the `pub` modifier is the preceding SIBLING node, not a child of the
-        // type node, so map it directly (same three-spelling rule `visibilityOf` uses).
-        fieldSymbol.visibility = pendingVisibility ? visibilitySpelling(String(pendingVisibility.text)) : "private"
-        pendingVisibility = null
-        ctx.symbols.push(fieldSymbol)
-        position++
-      }
-    }
+    // RUST-A-11 SUPERSEDED (wave 5): tuple-struct positional fields are not published as
+    // symbols (`0` is not a Rust name; docs: "tuple indices are not symbols"); their TYPES still
+    // emit `references` (R14) from the declared-type pass.
 
     // D3: exports are externally importable units — unrestricted `pub`
     // at true file top level only (mirrors the fn/mod/variable !parent
@@ -4585,13 +4582,13 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
   /** Leaf type name of a trait reference: `super::Repository<User>` → `Repository`. */
   private extractTraitName(node: Node): string {
     const nameField = node.childForFieldName("name") || node.namedChild(0)
-    if (nameField && nameField.type === "type_identifier") return nameField.text
+    if (nameField && nameField.type === "type_identifier") return this.canonicalIdent(nameField.text)
     if (nameField && nameField.type === "scoped_type_identifier") {
       const last = nameField.namedChild(nameField.namedChildCount - 1)
-      if (last && last.type === "type_identifier") return last.text
+      if (last && last.type === "type_identifier") return this.canonicalIdent(last.text)
     }
-    if (node.type === "type_identifier") return node.text
-    return this.stripGenerics(node.text).split("::").pop() || node.text
+    if (node.type === "type_identifier") return this.canonicalIdent(node.text)
+    return this.canonicalIdent(this.stripGenerics(node.text).split("::").pop() ?? "") || node.text
   }
 
   private handleMod(
@@ -5695,6 +5692,17 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
 
   /** The written type of the local binding `ident` at `node`, or null (absent / conflicted / a
    *  generic parameter). The INNERMOST enclosing `function_item` owns the binding. */
+  /** True when a function-scope binding of `ident` exists at `node` (the map has the key, even
+   *  with a null type). Used to let a local binding shadow a module-scope static/const of the
+   *  same name (RUST-W5-R-04). */
+  private localBindingExists(ctx: RustContext, node: Node, ident: string): boolean {
+    let fn: Node | null = node.parent
+    while (fn && fn.type !== "function_item") fn = fn.parent
+    if (!fn) return false
+    const map = ctx.localReceiverTypes.get(fn.startIndex)
+    return !!map && map.has(ident)
+  }
+
   private localReceiverTypeOf(ctx: RustContext, node: Node, ident: string): string | null {
     let fn: Node | null = node.parent
     while (fn && fn.type !== "function_item") fn = fn.parent
@@ -6004,6 +6012,14 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         outer.parent.childForFieldName("path")?.startIndex === outer.startIndex
       ) outer = outer.parent
       if (outer !== p) return
+      // RUST-W5-R-06 (wave 5): a segment that is part of a TYPE path is a type-namespace segment,
+      // never a value read. In a nested type path the grammar puts the prefix in a
+      // `scoped_identifier` child of the outer `scoped_type_identifier`
+      // (`std::fmt::Error` -> scoped_type_identifier -> scoped_identifier(std::fmt) -> fmt), so the
+      // `scoped_type_identifier` guard below never saw it and the module segment published a
+      // `uses` row (`use std::fmt;` made `Result<(), std::fmt::Error>` emit `uses f->fmt`).
+      // Any scoped_identifier that IS a child of a scoped_type_identifier is such a prefix.
+      if (outer.parent && outer.parent.type === "scoped_type_identifier") return
       // The LEAF of a path that IS a call's callee (`E::io(e)`, `String::new()`) or a macro's name
       // is a callee, and the call/macro branch owns it — publishing `uses` beside `calls` states
       // the same occurrence twice and claims a namespaced function is a value read. Measured:
@@ -6472,6 +6488,61 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
     void modulePath
   }
 
+  /** The CALLABLE VALUE bindings of one enclosing function (RUST-W5-P-02): parameters whose
+   *  written type is callable (`fn(..)`, `dyn`/`impl Fn`, an `Fn`-bounded generic), closure
+   *  parameters with a callable type, and `let` bindings initialized with a closure or a file
+   *  function. Cached per function startIndex for the analyze() run. */
+  private callableBindingsOf(ctx: RustContext, fn: Node): Set<string> {
+    const hit = this.callableBindingCache.get(fn.startIndex)
+    if (hit) return hit
+    const out = new Set<string>()
+    // parameters
+    const params = fn.childForFieldName("parameters")
+    if (params) {
+      for (let i = 0; i < params.namedChildCount; i++) {
+        const p = params.namedChild(i)
+        if (!p || p.type !== "parameter") continue
+        const pat = p.childForFieldName("pattern")
+        if (!pat) continue
+        const patId = pat.type === "identifier" ? pat : pat.type === "mut_pattern" ? (pat.namedChild(0) ?? null) : null
+        if (!patId) continue
+        const ty = p.childForFieldName("type")
+        const tyText = ty ? String(ty.text) : String(p.text)
+        let callable = isCallableTypeSpelling(tyText)
+        if (!callable && isIdentifierAscii(tyText.trim())) {
+          if (genericParamIsFnBounded(fn, tyText.trim())) callable = true
+        }
+        if (callable) out.add(String(patId.text))
+      }
+    }
+    // closures + let bindings + nested fn params, one DFS
+    const stack: Node[] = [fn]
+    while (stack.length > 0) {
+      const m = stack.pop()!
+      if (m.type === "closure_parameters" || (m.type === "parameters" && m !== params)) {
+        for (let i = 0; i < m.namedChildCount; i++) {
+          const cp = m.namedChild(i)
+          if (!cp) continue
+          const cpat = cp.childForFieldName("pattern") ?? (cp.type === "identifier" ? cp : cp.namedChild(0))
+          const cty = cp.childForFieldName("type")
+          const ct = cty ? String(cty.text) : String(cp.text ?? "")
+          if (cpat && cpat.type === "identifier" && isCallableTypeSpelling(ct)) out.add(String(cpat.text))
+          else if (cpat && cpat.type === "identifier" && isIdentifierAscii(ct.trim()) && genericParamIsFnBounded(fn, ct.trim())) out.add(String(cpat.text))
+        }
+      } else if (m.type === "let_declaration") {
+        const pat = m.childForFieldName("pattern")
+        if (pat && pat.type === "identifier") {
+          const init = m.namedChild(m.namedChildCount - 1)
+          if (init && init.type === "closure_expression") out.add(String(pat.text))
+          else if (init && init.type === "identifier" && ctx.valueOwners?.get(String(init.text))?.has("")) out.add(String(pat.text))
+        }
+      }
+      for (let i = m.namedChildCount - 1; i >= 0; i--) { const c = m.namedChild(i); if (c) stack.push(c) }
+    }
+    this.callableBindingCache.set(fn.startIndex, out)
+    return out
+  }
+
   // Extract function calls at any scope (not just inside function bodies)
   private handleCallExpression(
     node: Node,
@@ -6481,6 +6552,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
   ): void {
     const functionNode = node.childForFieldName("function")
     if (!functionNode) return
+    const valueOwnersAtCall = ctx.valueOwners
     // Set when the bare callee is a local callable VALUE (parameter/closure binding): the call
     // goes through the binding, so the item-name resolution claim must not be attached (R-02).
     let shadowedValueCall = false
@@ -6526,67 +6598,12 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         }
         let callableParam = false
         if (!initOfOwnBinding) {
-          // A CLOSURE parameter that holds a callable value (`|cb: &dyn Fn(..)| cb(x)`) is in
-          // `fnBindings` too; its written type says it is callable, so the call is through the
-          // binding. Search the closure parameters of the enclosing function for this name.
-          if (ownerFn) {
-            const cstack: Node[] = [ownerFn]
-            while (cstack.length > 0 && !callableParam) {
-              const m = cstack.pop()!
-              if (m.type === "closure_parameters") {
-                for (let i = 0; i < m.namedChildCount; i++) {
-                  const cp = m.namedChild(i)
-                  if (!cp) continue
-                  const cpat = cp.childForFieldName("pattern") ?? (cp.type === "identifier" ? cp : cp.namedChild(0))
-                  const cty = cp.childForFieldName("type")
-                  const ct = cty ? String(cty.text) : String(cp.text ?? "")
-                  if (cpat && cpat.type === "identifier" && cpat.text === name && isCallableTypeSpelling(ct)) callableParam = true
-                }
-              }
-              for (let i = m.namedChildCount - 1; i >= 0; i--) { const c = m.namedChild(i); if (c) cstack.push(c) }
-            }
-          }
-          const params = ownerFn?.childForFieldName("parameters")
-          if (!callableParam && params) {
-            for (let i = 0; i < params.namedChildCount; i++) {
-              const p = params.namedChild(i)
-              if (!p || p.type !== "parameter") continue
-              const pat = p.childForFieldName("pattern")
-              if (!pat) continue
-              // `mut replacement: impl FnMut(..)` parses the pattern as mut_pattern -> identifier.
-              const patId = pat.type === "identifier" ? pat : pat.type === "mut_pattern" ? (pat.namedChild(0) ?? null) : null
-              if (!patId || patId.text !== name) continue
-              const ty = p.childForFieldName("type")
-              const tyText = ty ? String(ty.text) : String(p.text)
-              if (isCallableTypeSpelling(tyText)) callableParam = true
-              // A generic type parameter bounded by Fn/FnMut (`fn f<F: FnMut(..)>(matched: F)`,
-              // `where F: FnMut(..)`) is a callable value too. Read the bound from the AST
-              // (type_parameters / where_predicate) — a text scan over the signature mis-reads the
-              // `,` inside a generic return type (`Result<(), Self::Error>`) as the end of the bound.
-              if (!callableParam && ownerFn && isIdentifierAscii(tyText.trim())) {
-                if (genericParamIsFnBounded(ownerFn, tyText.trim())) callableParam = true
-              }
-            }
-          }
-          // A `let f = |…|` closure or `let f = some_fn` binder is a callable value.
-          if (!callableParam) {
-            let fnNode2: Node | null = node.parent
-            while (fnNode2 && fnNode2.type !== "function_item") fnNode2 = fnNode2.parent
-            if (fnNode2) {
-              const st: Node[] = [fnNode2]
-              while (st.length > 0) {
-                const m = st.pop()!
-                if (m.type === "let_declaration") {
-                  const pat = m.childForFieldName("pattern")
-                  if (pat && pat.type === "identifier" && pat.text === name) {
-                    const init = m.namedChild(m.namedChildCount - 1)
-                    if (init && (init.type === "closure_expression" || init.type === "identifier" || init.type === "field_expression")) callableParam = true
-                  }
-                }
-                for (let i = m.namedChildCount - 1; i >= 0; i--) { const c = m.namedChild(i); if (c) st.push(c) }
-              }
-            }
-          }
+          // RUST-W5-P-02 (wave 5): the callable-binding set of the enclosing function is computed
+          // ONCE per function (callableBindingsOf) and reused here, instead of walking the function
+          // subtree twice for every shadowed bare call. Equivalent to the old per-call walks:
+          // a callable parameter (fn pointer, dyn/impl Fn, Fn-bounded generic), a closure
+          // parameter with a callable type, or a `let` initialized with a closure / file function.
+          callableParam = ownerFn ? this.callableBindingsOf(ctx, ownerFn).has(name) : false
           if (!callableParam) return
           shadowedValueCall = true
         } else {
@@ -6613,7 +6630,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       const fieldNode = functionNode.childForFieldName("field")
       const valueNode = functionNode.childForFieldName("value")
       if (fieldNode) {
-        target = fieldNode.text
+        target = this.canonicalIdent(fieldNode.text)
         qualified = valueNode ? `${valueNode.text}.${fieldNode.text}` : fieldNode.text
         calleeNameNode = fieldNode
       }
@@ -6621,7 +6638,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       // std::fs::read() or crate::foo::bar()
       const nameNode = functionNode.childForFieldName("name") || functionNode.namedChild(functionNode.namedChildCount - 1)
       if (nameNode) {
-        target = nameNode.text
+        target = this.canonicalIdent(nameNode.text)
         qualified = functionNode.text
         calleeNameNode = nameNode
       }
@@ -6643,7 +6660,7 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         } else if (baseNode.type === "scoped_identifier") {
           const nameNode = baseNode.childForFieldName("name") || baseNode.namedChild(baseNode.namedChildCount - 1)
           if (nameNode) {
-            target = nameNode.text
+            target = this.canonicalIdent(nameNode.text)
             qualified = baseNode.text
             calleeNameNode = nameNode
           }
@@ -6827,11 +6844,16 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
       if (recvIdent !== null) {
         // RUST-W4-R-06: the local binding first, then the module-scope const/static item of the
         // same name (`static X: Foo;` ... `X.m()`), both written-type evidence (receiverExprType).
+        // RUST-W5-R-04 (wave 5): a LOCAL binding of the name (even an untyped `let X = Bar`, whose
+        // recorded type is null) SHADOWS the module-scope static/const `X` — do not fall through
+        // to the static's written type. Only when the function has no local binding of that name
+        // does the static map answer.
+        const localBound = this.localBindingExists(ctx, node, recvIdent)
         const writtenType = this.localReceiverTypeOf(ctx, node, recvIdent)
-          ?? ((): string | null => {
+          ?? (localBound ? null : ((): string | null => {
             const named = ctx.namedItemReceiverTypes.get(recvIdent)
             return named && !this.isGenericParamOfEnclosing(node, named) ? named : null
-          })()
+          })())
         if (writtenType) {
           const candidates = ctx.qualifiedCallCandidates ?? (ctx.qualifiedCallCandidates = new Map())
           candidates.set(callRel, `${writtenType}::${target}`)

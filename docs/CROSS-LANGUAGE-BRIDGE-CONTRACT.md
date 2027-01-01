@@ -83,7 +83,9 @@ Pairing rules per mechanism: `http-contract` and `platform-channel` match
 define/request by route predicate or channel key; `ffi` / `abi-link` pair
 symmetric `binds` facts on the ABI name; `message-contract` pairs
 define × request on the topic key; `subprocess`, `import-path`, `include-chain`,
-`generated-code` and `schema-contract` self-pair from → to.
+`generated-code` self-pairs from → to. `schema-contract` is a JOIN: a schema `defines` fact and
+a consumer `requests` fact share the contract key (and schema route definitions join
+http-contract requests through the route predicate).
 
 ## Language clusters — the must-not-miss rule
 
@@ -131,8 +133,8 @@ numbers shifted to the host file).
   `_pb2` generated artifacts), Dart (platform channels), Java (Spring/JAX-RS routes, JNI,
   HTTP clients, message contracts), Kotlin (platform channels, decorator routes,
   message contracts), Swift (platform channels), Go (routes), C/C++ (`extern "C"`
-  functions), C# (DllImport, decorator routes), Rust (routes, requests,
-  subprocess, FFI).
+  functions), C# (DllImport keyed on EntryPoint, decorator routes), Rust (routes, requests,
+  subprocess, FFI, gRPC, message-contract, generated-code).
 - **`bridge-extract-langs.ts`**: Go (routes, HTTP, cgo FFI, subprocess, gRPC),
   Swift (`@_cdecl`/`@_silgen_name`/`@objc` FFI, URLSession, Process),
   Objective-C (C FFI, NSURLSession), Julia (`ccall`, `run`), PHP (curl/Guzzle/

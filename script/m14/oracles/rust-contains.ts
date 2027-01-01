@@ -95,9 +95,13 @@ export function deriveRustContainsTruth(root: any): RustContainsEdge[] {
 
   // RUST-W4-S-01 (wave 4): the analyzer publishes the CANONICAL name for a raw identifier
   // (`fn r#async` -> `async`); the oracle must publish the same spelling or the pair reads MISSING.
+  const RUST_KW = new Set(["as","async","await","break","const","continue","crate","dyn","else","enum","extern","false","fn","for","if","impl","in","let","loop","match","mod","move","mut","pub","ref","return","self","Self","static","struct","super","trait","true","type","unsafe","use","where","while","try","abstract","become","box","do","final","macro","override","priv","typeof","unsized","virtual","yield"])
   const canon = (s: string): string => {
     const t = s.trim()
-    return t.startsWith("r#") && t !== "r#impl" ? t.slice(2) : t
+    if (!t.startsWith("r#") || t === "r#impl") return t
+    const tail = t.slice(2)
+    // RUST-W5-S-01: a raw identifier keeps `r#` when the tail is a keyword (r#type, r#async).
+    return RUST_KW.has(tail) && tail.length > 0 ? t : tail
   }
   const add = (from: string, target: string): void => {
     const o = canon(String(from ?? ""))
@@ -208,32 +212,12 @@ export function deriveRustContainsTruth(root: any): RustContainsEdge[] {
   /** the members declared directly inside a container's body list */
   const membersOf = (list: any, owner: string, kind: "decl" | "field" | "variant"): void => {
     if (!list || !owner) return
-    // A TUPLE struct's field list IS the `ordered_field_declaration_list` (review 2026-12-26,
-    // RUST-A-11): the analyzer publishes one property per position (`0`, `1`, …). Mirror it.
-    if (kind === "field" && list.type === "ordered_field_declaration_list") {
-      let pos = 0
-      for (const f of named(list)) {
-        if (f.type === "visibility_modifier" || f.type === "attribute_item") continue
-        add(owner, String(pos))
-        pos++
-      }
-      return
-    }
+    // WAVE 5 (RUST-A-11 superseded): positional tuple fields are NOT symbols in the analyzer,
+    // so the oracle emits no `contains owner -> "0"` rows either (a position is not a Rust name).
     for (const c of named(list)) {
       if (kind === "field") {
-        // Review 2026-12-26 (RUST-A-11): tuple struct fields are members too — the analyzer
-        // publishes one property per position, named `0`, `1`, … (`pair.0` is the field's real
-        // name in Rust). Mirror that rule so the differential does not read those rows as
-        // analyzer-only.
-        if (c.type === "ordered_field_declaration_list") {
-          let pos = 0
-          for (const f of named(c)) {
-            if (f.type === "visibility_modifier" || f.type === "attribute_item") continue
-            add(owner, String(pos))
-            pos++
-          }
-          continue
-        }
+        // WAVE 5 (RUST-A-11 superseded): tuple struct fields are not symbols in the analyzer, so
+        // the oracle emits no positional `contains owner -> "0"` rows.
         if (c.type !== "field_declaration") continue
         const id = firstOfType(c, "field_identifier") ?? firstOfType(c, "identifier")
         if (id?.text) add(owner, id.text)
@@ -285,14 +269,8 @@ export function deriveRustContainsTruth(root: any): RustContainsEdge[] {
           const fid = firstOfType(f, "field_identifier") ?? firstOfType(f, "identifier")
           if (fid?.text) add(vname, fid.text)
         }
-      } else if (c.type === "ordered_field_declaration_list") {
-        let pos = 0
-        for (const f of named(c)) {
-          if (f.type === "visibility_modifier" || f.type === "attribute_item") continue
-          add(vname, String(pos))
-          pos++
-        }
       }
+      // WAVE 5 (RUST-A-11 superseded): positional variant payload fields are not symbols.
     }
   }
   const walk = (n: any): void => {

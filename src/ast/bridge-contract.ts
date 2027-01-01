@@ -662,7 +662,12 @@ export function pairBridgeFacts(
     const defs = g.defs
     const reqs = isBindPair ? g.defs : g.reqs
     if (defs.length === 0 || reqs.length === 0) continue
-    let pairCount = 0
+    // RUST-W4-X-09 (wave 5): cardinality is a property of the COMPLETE cross-family pair set
+    // for a CONTRACT KEY, never of the order facts arrived in. The old `pairCount` was
+    // local to the (mechanism) group, so two unrelated route keys (`GET /a` and `GET /b`) in
+    // the http-contract group gave the second key `M:N` although it has exactly one pair.
+    // Count every key first, then label all pairings of a key consistently.
+    const groupPairs: Omit<BridgePairing, "cardinality">[] = []
     for (let di = 0; di < defs.length; di++) {
       for (let ri = 0; ri < reqs.length; ri++) {
         const d = defs[di]!
@@ -680,6 +685,38 @@ export function pairBridgeFacts(
           // fallback (`/<pkg>.<Service>/<Rpc>` from the .proto vs `/<Service>/<Rpc>` from
           // hand-written Rust tonic source, RUST-W3-X-04).
           matches = dk !== null && rk !== null && (routeKeyMatches(dk, rk) || grpcKeyMatches(dk, rk) || grpcKeyMatches(rk, dk))
+          // RUST-W4-X-03 follow-up (wave 5): a BARE gRPC key (`/Hello/SayHello`, no package) may
+          // pair with a qualified proto definition (`/a.Hello/SayHello`) only when that service
+          // leaf is unambiguous. Two qualified definitions with the same leaf (two packages) are
+          // both candidates for one bare request — the contract refuses ambiguity rather than
+          // guessing one, so the leaf fallback is withheld when >1 qualified def shares the leaf.
+          if (matches && grpcKeyMatches(dk!, rk!)) {
+            // The key is `<METHOD> <path>`; the SERVICE segment is the first path segment.
+            const pathOf = (k: string): string => k.slice(k.indexOf(" ") + 1)
+            const isQualified = (k: string): boolean => {
+              const p = pathOf(k)
+              const svc = p.slice(1).split("/")[0] ?? ""
+              return svc.includes(".")
+            }
+            const qualKey = isQualified(dk!) ? dk! : isQualified(rk!) ? rk! : null
+            const bareKey = isQualified(dk!) ? rk! : isQualified(rk!) ? dk! : null
+            if (qualKey !== null && bareKey !== null) {
+              // The LEAF is the service's last dotted component plus the rpc — the same pair
+              // `grpcKeyMatches` compares when one side is bare.
+              const leafOf = (k: string): string => {
+                const parts = pathOf(k).slice(1).split("/")
+                const svc = parts[0] ?? ""
+                const svcLeaf = svc.slice(svc.lastIndexOf(".") + 1)
+                return svcLeaf + "/" + (parts[1] ?? "")
+              }
+              const targetLeaf = leafOf(qualKey)
+              const candidates = defs.filter((df) => {
+                const xk = routeContractKey(df.fact.to.method ?? df.fact.from.method, df.fact.to.kind === "route" ? df.fact.to.name : df.fact.from.name)
+                return xk !== null && xk !== bareKey && grpcKeyMatches(xk, bareKey) && leafOf(xk) === targetLeaf
+              })
+              if (candidates.length > 1) matches = false
+            }
+          }
         } else if (mech === "platform-channel") {
           matches = (d.fact.contractKey ?? "") === (r.fact.contractKey ?? "")
         } else if (mech === "ffi" || mech === "abi-link") {
@@ -690,22 +727,28 @@ export function pairBridgeFacts(
           matches = (d.fact.contractKey ?? "") !== "" && (d.fact.contractKey ?? "") === (r.fact.contractKey ?? "")
         }
         if (matches) {
-          pairCount++
-          // Cardinality is measured from the ACTUAL cross-family pairs this key
-          // produces, not from the raw define/request counts (a same-language
-          // define does not make a contract "many").
-          const card = pairCount <= 1 ? "1:1" : "M:N"
-          out.push({
+          // The bucket key is the DEFINE side's contract key (`GET /users/{}`), so a pattern
+          // route with two concrete requests (`GET /users/1`, `GET /users/2`) is ONE contract
+          // key with two pairs -> M:N; two unrelated keys (`GET /a`, `GET /b`) stay 1:1.
+          groupPairs.push({
             mechanism: mech,
             contractKey: d.fact.contractKey ?? "",
             defineFactId: d.id,
             requestFactId: r.id,
             defineLanguage: d.language,
             requestLanguage: r.language,
-            cardinality: card,
           })
         }
       }
+    }
+    const bucketCounts = new Map<string, number>()
+    for (const pair of groupPairs) {
+      const bucket = pair.mechanism + "|" + pair.contractKey
+      bucketCounts.set(bucket, (bucketCounts.get(bucket) ?? 0) + 1)
+    }
+    for (const pair of groupPairs) {
+      const count = bucketCounts.get(pair.mechanism + "|" + pair.contractKey) ?? 1
+      out.push({ ...pair, cardinality: count <= 1 ? "1:1" : "M:N" })
     }
   }
   // schema-contract route defines × http-contract requests, joined by the route

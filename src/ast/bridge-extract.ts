@@ -156,6 +156,7 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
       extractGoRoutes(root, input.filePath, facts)
     } else if (lang === "c" || lang === "cpp") {
       extractCFunctions(root, input.filePath, lang, facts)
+      extractCVariables(root, input.filePath, lang, facts)
     } else if (lang === "csharp") {
       extractCSharpDllImport(root, input.filePath, facts)
       extractDecoratorRoutes(root, input.filePath, "csharp", facts)
@@ -1781,6 +1782,58 @@ function extractCFunctions(root: TSNode, filePath: string, lang: string, out: Br
   })
 }
 
+/** C/C++ file-scope VARIABLE definitions with external linkage (RUST-W5-X-08): `int
+ *  GLOBAL_VAR = 1;` is an exported ABI symbol a Rust `#[no_mangle] pub static GLOBAL_VAR` /
+ *  `extern "C" { static C_KEY; }` can pair with. `static` (internal linkage) and `extern`
+ *  (declaration, not definition) are refused; function prototypes and locals are excluded. */
+function extractCVariables(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
+  walk(root, (node) => {
+    if (node.type !== "declaration") return
+    // File scope only (a local declaration's parent is a compound_statement); C++ `extern "C" {
+    // int X = 1; }` puts the declaration in a declaration_list under linkage_specification.
+    const parentType = String(node.parent?.type ?? "")
+    const inLinkage = parentType === "declaration_list" && String(node.parent?.parent?.type ?? "") === "linkage_specification"
+    if (parentType !== "translation_unit" && !inLinkage) return
+    const storage = childNodes(node).filter((c) => c.type === "storage_class_specifier").map((c) => String(c.text ?? "").trim())
+    if (storage.includes("static") || storage.includes("extern")) return
+    const nameOfDeclarator = (d: TSNode): string => {
+      let n: TSNode | null = d
+      for (let guard = 0; n && guard < 10; guard++) {
+        const t = String(n.type ?? "")
+        if (t === "identifier") return String(n.text ?? "")
+        if (t === "function_declarator") return ""
+        const next = n.childForFieldName?.("declarator") ?? null
+        if (next && next !== n) { n = next; continue }
+        const inner = childNodes(n).find((c) => c.type === "identifier" || c.type === "pointer_declarator" || c.type === "array_declarator" || c.type === "parenthesized_declarator")
+        if (inner && inner !== n) { n = inner; continue }
+        return ""
+      }
+      return ""
+    }
+    for (const c of childNodes(node)) {
+      if (c.type === "function_declarator") continue
+      let d: TSNode | null = null
+      if (c.type === "init_declarator") d = c.childForFieldName?.("declarator") ?? childNodes(c)[0] ?? null
+      else if (c.type === "identifier" || c.type === "pointer_declarator" || c.type === "array_declarator") d = c
+      if (!d) continue
+      const name = nameOfDeclarator(d)
+      if (!name || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) continue
+      out.push({
+        mechanism: "ffi",
+        role: "binds",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "symbol", name, file: filePath, line: node.startPosition?.row + 1 },
+        to: { kind: "external", name, file: filePath },
+        contractKey: name,
+        witness: `${lang} exported file-scope variable ${name}`,
+        line: node.startPosition?.row + 1,
+        sourceLanguage: lang,
+      })
+    }
+  })
+}
+
 function extractCSharpDllImport(root: TSNode, filePath: string, out: BridgeFact[]): void {
   walk(root, (node) => {
     if (node.type !== "method_declaration") return
@@ -1791,8 +1844,26 @@ function extractCSharpDllImport(root: TSNode, filePath: string, out: BridgeFact[
       if (!txt.includes("DllImport") && !txt.includes("LibraryImport")) continue
       const lits = stringLiterals(attr)
       const library = lits[0] ?? ""
-      const name = String(methodName ?? "")
-      if (!name) continue
+      const methodNameText = String(methodName ?? "")
+      if (!methodNameText) continue
+      // RUST-W5-X-01 (wave 5): the ABI symbol a P/Invoke binds is its `EntryPoint`, not the
+      // managed method name. `[DllImport("native", EntryPoint="c_hash")] public static extern
+      // int Hash(..)` exports the C symbol `c_hash`; keying the fact on `Hash` meant a Rust
+      // `extern "C" { fn c_hash; }` (key `c_hash`) could never pair. Read the EntryPoint
+      // literal when present (it is the string after `EntryPoint =`), else the method name.
+      let abiName = methodNameText
+      const attrText = String(attr.text ?? "")
+      const epAt = attrText.indexOf("EntryPoint")
+      if (epAt >= 0) {
+        const eq = attrText.indexOf("=", epAt)
+        if (eq >= 0) {
+          const q1 = attrText.indexOf('"', eq)
+          const q2 = q1 >= 0 ? attrText.indexOf('"', q1 + 1) : -1
+          const ep = q1 >= 0 && q2 > q1 + 1 ? attrText.slice(q1 + 1, q2) : ""
+          if (ep.length > 0) abiName = ep
+        }
+      }
+      const name = methodNameText
       out.push({
         mechanism: "ffi",
         role: "binds",
@@ -1800,8 +1871,8 @@ function extractCSharpDllImport(root: TSNode, filePath: string, out: BridgeFact[
         certainty: "declared",
         from: { kind: "symbol", name, file: filePath, line: node.startPosition?.row + 1 },
         to: { kind: "external", name: library, file: filePath },
-        contractKey: name,
-        witness: `[DllImport(${JSON.stringify(library)})] on ${name}`,
+        contractKey: abiName,
+        witness: `[DllImport(${JSON.stringify(library)})] on ${name}${abiName !== name ? ` (EntryPoint ${JSON.stringify(abiName)})` : ""}`,
         line: node.startPosition?.row + 1,
         sourceLanguage: "csharp",
       })
@@ -3370,6 +3441,18 @@ function extractRustRequests(root: TSNode, filePath: string, out: BridgeFact[]):
       }
       return
     }
+    // RUST-W5-X-07 (wave 5): an assignment to a client variable invalidates (or re-establishes)
+    // its client-ness — `c = other();` must stop `c.get("…")` from reading as an HTTP request.
+    if (node.type === "assignment_expression") {
+      const left = node.childForFieldName?.("left") ?? childNodes(node)[0]
+      const right = node.childForFieldName?.("right") ?? childNodes(node)[childNodes(node).length - 1]
+      if (left && left.type === "identifier" && right) {
+        const set = clientVarsOf(node)
+        if (isClientInit(String(right.text ?? ""))) set.add(String(left.text))
+        else set.delete(String(left.text))
+      }
+      return
+    }
     if (node.type !== "call_expression") return
     const kids = childNodes(node)
     const fn = kids[0]
@@ -3454,6 +3537,17 @@ function extractRustSubprocess(root: TSNode, filePath: string, out: BridgeFact[]
     // `.arg("…")` chained call, which is a call_expression over this one. Collect the
     // literals in the parent chain's argument list.
     if (!/(?:^|::)Command::new$/.test(fnText) && !/(?:^|::)Command::new$/.test(fnText.replace(/\s+/g, ""))) return
+    // RUST-W5-X-06 (wave 5): the program ALSO has to be able to RUN a script. `Command::new("echo")
+    // .arg("hello.py")` is an echo of a filename, not a spawn of that script. Accept an
+    // interpreter/shell/runner program (python*, node, sh/bash/zsh, ruby, perl, php, lua,
+    // deno, bun, go, java, dotnet, powershell, cmd) OR a direct executable path (`./tool.sh`).
+    const progKids = childNodes(node)
+    const progArg = progKids[progKids.length - 1]
+    const progLit = progArg ? (stringLiterals(progArg)[0] ?? "") : ""
+    const progText = progLit || String((progArg ? childNodes(progArg)[0]?.text : "") ?? "")
+    const RUNNER = /(?:^|\/)(?:python[0-9.]*|node|deno|bun|sh|bash|zsh|ruby|perl|php|lua[0-9.]*|go|java|dotnet|pwsh|powershell|cmd|raku|swift|Rscript)$/i
+    const directScript = /\.(?:sh|bash|zsh|py|rb|pl|js|mjs|cjs|ts|tsx|go|lua|php|ps1|bat|cmd)$/i.test(progText)
+    if (!RUNNER.test(progText) && !directScript) return
     let outer: TSNode | null = node
     let lits: string[] = []
     for (let guard = 0; outer && guard < 8; guard++) {
