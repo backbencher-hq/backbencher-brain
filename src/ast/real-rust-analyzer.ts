@@ -6079,6 +6079,19 @@ export class RealRustAnalyzer implements ASTEngine.LanguageAnalyzer {
         for (const m of mods) {
           if (owners.has(m)) { ok = true; break }
         }
+        // RUST-W6-R-01 (wave 6): a MODULE-QUALIFIED read (`m::MK`) names a const of module `m`
+        // written IN THIS FILE. `valueOwners` already records a module-scoped const under its
+        // module ("m"); the check above only asks the READER's enclosing modules, so a read from
+        // file scope resolved nothing. Read the written prefix of the path and accept an owner
+        // recorded under that module. (Only consts/statics land in `valueOwners` with a module
+        // prefix — associated items are not in the map, so `S::K` stays refused, WONTFIX wave 5.)
+        if (!ok && p && p.type === "scoped_identifier") {
+          const parts = String(p.text ?? "").split("::").filter((x) => x.length > 0)
+          if (parts.length >= 2 && parts[parts.length - 1] === name) {
+            const prefix = parts.slice(0, -1).join("::")
+            if (owners.has(prefix)) ok = true
+          }
+        }
       }
     } else if (this.useBoundInScope(ctx, node, name)) {
       ok = true
