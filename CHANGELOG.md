@@ -1,5 +1,93 @@
 # Changelog
 
+## 0.3.4 — TypeScript round 5, Python round 7, Rust wave 5, Java waves 5-6, JS waves 4-5
+
+171 commits since 0.3.3 (145 non-merge) across the merged lanes: TypeScript round 5 (16),
+Rust wave 5 (33), Python round 7 (22), Java wave 5 (21) + wave 6 (7), JavaScript waves 4-5
+(9), cross-language bridge work (10), plus the integration fixes that make the merged tree
+pass its deep gates again. The still-active branches are untouched and stay open.
+
+### TypeScript — round 5 (the Vue jump)
+
+- **Vue files join the import-bound resolution scope** (`TS-R-060`): fresh-store TS+tsx resolved
+  **49.9% / 52.6%** (was 50.1% before; 18,105 rows after the round-5 code), **vue 74.3%**
+  resolved (was 47.8%), cross-language links **911** (was 458), message-contract facts 315 → 0.
+- A name re-exported from an external package through a workspace member is declared external
+  (`TS-A5-006`); owner provenance — a lib-interface owner or an externally-imported owner is
+  declared external; workspace-member imports are project-local, not external; prototype member
+  of a locally-annotated lib receiver declared external; member-expression constructor /
+  `instanceof` carry receiver evidence; `receiverPath` on `uses` reads (JA-071 side); round-5C
+  cross-language truth audit (`TS-C5-001..007`: self-pair bridge targets, refused rows'
+  `bridge_mechanism`, json/yaml import language, gRPC Invoke-vs-proto).
+- `TS-R-003` recorded WONTFIX (no tsconfig-paths corpus; the synthetic probe binds); TS
+  fixtures 154/154.
+
+### Python — round 7 (overrides correctness and the last open row)
+
+- **`PY-R-027` — the last OPEN ledger row — decided and FIXED** (`be2421c55`): the `overrides`
+  pass consults the complete project index (inheritance-closed, fail-closed without an index);
+  on sqlalchemy the guess tier drops **3,972 → 983 (−75%)**.
+- R7 keeps the R6 verdict totals unchanged (0 UNEXPLAINED, 0 outgoing unresolved; 1,371,568
+  edges): its changes are about whether edges are TRUE — override confidence/binding, a
+  `.items()` value-target owner evidence class, cross-language extraction.
+- Also in this release (R6, in main since 0.3.3): the residual closure and the R6 fixes.
+
+### Rust — wave 5
+
+- Canonical raw identifiers at every emission site (`RUST-W5-R-01/02/06/07/08`); Rust
+  subprocess requires an interpreter/shell or a direct script program; broker evidence comes
+  from a use declaration, not any file text (`RUST-W5-X-05`); a module segment inside a nested
+  type path is not a value read (`RUST-W5-R-06`); differential uses oracle mirrors the
+  nested-type-path refusal (`RUST-W5-R-01`); wave-5 arm: **324,152 edges**, uses 22,946,
+  residual 138,315. `RUST-W4-P-01` remains OPEN-EXTERNAL (per-tree parent caching).
+
+### Java — waves 5-6
+
+- **Wave 5**: the gate models the store's external-declaration pass (`W5-L-001`) — whole-population
+  unresolved **98,718 → 55,099 (−43,619)**; annotation ARRAY routes and `@HttpExchange`
+  verbs (`W5-X-08/X-14`, bridge-contract 60/60); JVM dotted imports emit new-plane import-path
+  facts (`X-11`); an OpenAPI schema route define pairs the server route implementing it (`X-13`);
+  JVM test→main and shared-root import candidates (`X-19`); `super`/`this` keyword refusals
+  disclosed by design (7,221).
+- **Wave 6 — the wildcard-import owner decision** (`JAVA-W6-D-001`): a JDK type catalog
+  (`src/ast/java-jdk-types.ts`: 168 packages, 3,915 public top-level types from OpenJDK 17);
+  `import java.util.*` + `Map` resolves the owner to the JDK type under fail-closed guards
+  (complete project index, plain identifier, not declared in-file, not single-type imported,
+  no competing non-JDK wildcard).
+
+### JavaScript — waves 4-5
+
+- **JA-071** — a `uses` member read records its immediate receiver chain (`receiverPath`); a
+  bare host-global constructor is claimed host-global-type (`JA-070`); an unclaimable host
+  receiver member is withdrawn with its named reason instead of leaf-bound (`JA-069`);
+  **JA-067** extensions: named-import receiver, optional-chain receiver, dotted `mixes_in`
+  target and member decorator; builtin-owner-member claim covers the `uses` arm and
+  jsdoc/assignment evidence (`JA-068`).
+
+### Repository integration fixes (making the merged tree pass its deep gates)
+
+The merged waves left nine deep gates red; this release fixes them:
+- `script/m14/oracles/python-truth.ts` — `baseRefs` type carries the `line` the R6-A05 change
+  reads (5 script-typecheck errors → 0).
+- Analyzer hygiene — bare web-tree-sitter node identity comparisons replaced with `.id`
+  (JS `n !== body`, Rust `outer !== p`).
+- Fixture coverage — dead grammar literals removed (TS `module_declaration` /
+  `namespace_declaration`, JS `jsx_member_expression`, Rust `comment` / `constrained_type_parameter`).
+- `StoredBridgeLink` wired into the graph-facing bridge row (`src/intelligence/graph/graph-engine.ts`).
+- `summary.edgesByType.bridge` published whenever the bridge plane is searched (page + a new
+  `includeBridges` probe in `verify-tool-page-claims`).
+- `BB_XL_RETIRE_SYNTHETIC` documented; `decorates` added to the Java `requiredKinds`
+  (emitted since 2026-12-26); `public-tools.json`, the tool-doc inventory and the M48
+  param-matrix regenerated.
+
+### Verification
+
+`tsc --noEmit` (both tsconfigs) clean; the previously failing deep gates all pass on the
+merged tree: `audit/completeness`, `audit/fixture-coverage`, `audit/hygiene`,
+`audit/script-typecheck`, `m15/verify-contracts`, `verify-tool-page-claims`,
+`m40/verify-a9-purge`, `m48/verify-p4-param-matrix`, `m62/verify-consumers`. CI green on the
+release commit.
+
 ## 0.3.3 — Python round 6 closes the unexplained residual, JS round 17 (JA-067), Java wave 4 close
 
 47 commits since 0.3.2 (37 non-merge) from the merged lanes: Python round 6 (20), Java wave 4

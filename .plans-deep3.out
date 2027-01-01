@@ -1,0 +1,26 @@
+verify: BB_DATA_DIR not set — using a private run root for this run (/tmp/bb-verify-TXA9WD)
+verify[deep]: 9 gate(s), 3 job(s)
+  ok   verify-tool-page-claims (17s elapsed, 15.1s)
+  ok   m15/verify-contracts (21s elapsed, 3.6s)
+  ok   audit/hygiene (38s elapsed, 17.3s)
+  ok   audit/fixture-coverage (61s elapsed, 22.9s)
+  ok   m40/verify-a9-purge (142s elapsed, 81.6s)
+  ok   m48/verify-p4-param-matrix (143s elapsed, 0.9s)
+  ok   audit/completeness (181s elapsed, 179.1s)
+  ok   m62/verify-consumers (284s elapsed, 140.7s)
+  ok   audit/script-typecheck (451s elapsed, 449.5s)
+
+verify[deep]: WRITE NOTICE — 9 file(s) under validation/ were rewritten by gates and restored (verify is read-only):
+   validation/m14/results/M14.0.F6.json  (running at the change: audit/fixture-coverage, audit/completeness, audit/script-typecheck)
+   validation/m14/results/M14.0.F7.json  (running at the change: audit/hygiene, audit/completeness, audit/script-typecheck)
+   validation/m14/results/M14.0.SPEC.json  (running at the change: audit/completeness, m62/verify-consumers, audit/script-typecheck)
+   validation/m15/results/c1.json  (running at the change: m15/verify-contracts, audit/completeness, audit/script-typecheck)
+   validation/m22/results/C2.json  (running at the change: m40/verify-a9-purge, audit/completeness, audit/script-typecheck)
+   validation/m40/results/A9.json  (running at the change: m40/verify-a9-purge, audit/completeness, audit/script-typecheck)
+   validation/m48/param-matrix.json  (running at the change: m48/verify-p4-param-matrix, audit/completeness, audit/script-typecheck)
+   validation/m48/results/P4.json  (running at the change: m48/verify-p4-param-matrix, audit/completeness, audit/script-typecheck)
+   validation/m62/results/A2.json  (running at the change: m62/verify-consumers, audit/script-typecheck)
+   restored 9 tracked file(s) from git and removed 0 new file(s); run `npm run evidence:update` to write evidence intentionally.
+
+verify[deep]: 9/9 passed in 454s (9 gate-written file(s) restored)
+report: /home/ishaq2321/mcp/backbencher-brain/.worktrees/release-0.3.4/.plans-deep3.json

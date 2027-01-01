@@ -1,0 +1,24 @@
+verify: BB_DATA_DIR not set — using a private run root for this run (/tmp/bb-verify-iLXv41)
+verify[deep]: 8 gate(s), 3 job(s)
+  ok   m15/verify-contracts (3s elapsed, 2.3s)
+  ok   verify-tool-page-claims (10s elapsed, 9.7s)
+  ok   audit/hygiene (17s elapsed, 14.5s)
+  ok   audit/fixture-coverage (28s elapsed, 18.2s)
+  ok   m48/verify-p4-param-matrix (29s elapsed, 0.7s)
+  ok   m40/verify-a9-purge (61s elapsed, 44.1s)
+  ok   m62/verify-consumers (92s elapsed, 63.4s)
+  ok   audit/script-typecheck (214s elapsed, 213.4s)
+
+verify[deep]: WRITE NOTICE — 8 file(s) under validation/ were rewritten by gates and restored (verify is read-only):
+   validation/m14/results/M14.0.F6.json  (running at the change: audit/fixture-coverage, m40/verify-a9-purge, audit/script-typecheck)
+   validation/m14/results/M14.0.F7.json  (running at the change: audit/hygiene, audit/fixture-coverage, audit/script-typecheck)
+   validation/m15/results/c1.json  (running at the change: m15/verify-contracts, verify-tool-page-claims, audit/script-typecheck)
+   validation/m22/results/C2.json  (running at the change: m40/verify-a9-purge, m62/verify-consumers, audit/script-typecheck)
+   validation/m40/results/A9.json  (running at the change: m40/verify-a9-purge, m62/verify-consumers, audit/script-typecheck)
+   validation/m48/param-matrix.json  (running at the change: m48/verify-p4-param-matrix, m40/verify-a9-purge, audit/script-typecheck)
+   validation/m48/results/P4.json  (running at the change: m48/verify-p4-param-matrix, m40/verify-a9-purge, audit/script-typecheck)
+   validation/m62/results/A2.json  (running at the change: m62/verify-consumers, audit/script-typecheck)
+   restored 8 tracked file(s) from git and removed 0 new file(s); run `npm run evidence:update` to write evidence intentionally.
+
+verify[deep]: 8/8 passed in 218s (8 gate-written file(s) restored)
+report: /home/ishaq2321/mcp/backbencher-brain/.worktrees/release-0.3.4/.plans-deep.json
