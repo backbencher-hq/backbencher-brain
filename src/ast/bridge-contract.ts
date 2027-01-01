@@ -493,6 +493,16 @@ export function pairBridgeFacts(
   facts: ReadonlyArray<{ id: string; fact: BridgeFact; language: string | null }>,
   opts: { knownFiles?: ReadonlySet<string> } = {},
 ): BridgePairing[] {
+  // DETERMINISM (2027-01-01): the facts arrive in the store's INSERTION order (the pairing
+  // pass reads `brain_bridge_fact` without an ORDER BY, and workers insert in completion
+  // order). For a SYMMETRIC `binds` pair the orientation (which side is define, which is
+  // request) came from that order, so a full index and a `--post` re-pair of the SAME facts
+  // could write different link sets — measured on the bridge-flow fixture: full index 28
+  // links, `--post` 27 (the ABI dedupe keeps one orientation per (key, define, request)).
+  // Sort by fact id here so the join is a pure function of the fact SET, not of arrival
+  // order: one deterministic output for the same facts, on every path.
+  const ordered = [...facts].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  facts = ordered
   const knownFiles = opts.knownFiles
   /** The census paths a self-pair fact's target may name, in RESOLUTION ORDER.
    *  TS-C4-006 required the target to exist in the project; TS-C5-002 adds the
