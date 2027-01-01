@@ -3235,7 +3235,13 @@ function extractRustGrpc(root: TSNode, filePath: string, out: BridgeFact[]): voi
       if (node.type !== "call_expression") return
       const fld = node.childForFieldName?.("function")?.childForFieldName?.("field")?.text
       const calleeText = String(node.childForFieldName?.("function")?.text ?? "")
-      if (fld !== "compile_protos" && !calleeText.endsWith("compile_protos")) return
+      // RUST-W6-X-05 (wave 6): the tonic-build BUILDER form
+      // `tonic_build::configure().build_server(true).compile(&["proto/x.proto"], &["proto"])`
+      // also compiles protos; only `compile_protos(..)` was read. Accept a `.compile(..)` call
+      // whose receiver text names tonic (tonic_build / build_server / build_client).
+      const isCompileProto = fld === "compile_protos" || calleeText.endsWith("compile_protos")
+      const isTonicCompile = fld === "compile" && /tonic/i.test(calleeText)
+      if (!isCompileProto && !isTonicCompile) return
       const args = childNodes(node).find((c) => c.type === "arguments")
       for (const lit of stringLiterals(args ?? node)) {
         if (!lit.toLowerCase().endsWith(".proto")) continue
