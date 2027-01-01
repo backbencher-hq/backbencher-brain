@@ -1656,7 +1656,7 @@ export type Classified = {
   kinds: string
   /** WHICH evidence confirmed a verified external claim — reported so a lane can audit the
    *  mechanism that produced the number, not only the number. */
-  verifiedBy?: "owner" | "target" | "projectFacts" | "binding" | "spelling" | "namespace" | "sourcePath" | "ownerChannel" | "moduleChannel" | "importedFrom" | "importEvidence" | "exportSurface" | "packageScope" | "ownerMembers"
+  verifiedBy?: "owner" | "target" | "projectFacts" | "binding" | "spelling" | "namespace" | "sourcePath" | "ownerChannel" | "moduleChannel" | "importedFrom" | "storeDeclaration" | "importEvidence" | "exportSurface" | "packageScope" | "ownerMembers"
   /**
    * WHAT A CLAIM SAYS ABOUT A TARGET THAT NAMES TWO OR MORE DECLARATIONS — recorded WITH ITS KIND,
    * and deliberately NOT allowed to move the outcome. See `claimDispositionOnAmbiguous`.
@@ -2030,6 +2030,17 @@ export function classifyEdge(
    * answer to that qualified name; every branch below then behaves exactly as before.
    */
   importedFromChannel?: { outcome: "resolved" },
+  /**
+   * THE STORE-EXTERNAL CHANNEL (JAVA-W5-L-001, 2026-12-31): `applyJavaExternalDeclaration`
+   * (src/ast/java-external-declaration.ts) runs in the STORE and declares an unbound Java row
+   * EXTERNAL when its own evidence proves the target names a dependency (an import path outside
+   * the project's package/type space, or a primitive type keyword). The gate has no model of
+   * that store pass, so those rows read `unresolved` here although production holds them
+   * `target_basis='external'`. The caller computes the verdict from the same evidence the store
+   * uses (admitted file paths + the project key space); the gate must not re-derive it.
+   * `undefined` means the row is not a Java-source row, or the store would not declare it.
+   */
+  storeExternalChannel?: { outcome: "externalVerified" },
 ): Classified {
   const decls = declCount.get(tgt) ?? 0
   if (containsLike === true && decls >= 1) {
@@ -2075,6 +2086,13 @@ export function classifyEdge(
   // by its imported qualified name must not be reported unresolved/ambiguous here.
   if (importedFromChannel !== undefined && importedFromChannel.outcome === "resolved") {
     return { outcome: "resolved", decls, kinds: kindText, verifiedBy: "importedFrom" }
+  }
+  // THE STORE-EXTERNAL CHANNEL (JAVA-W5-L-001): the store's `applyJavaExternalDeclaration` pass
+  // declared this row EXTERNAL (import path outside the project's package/type space, or a
+  // primitive type keyword). Production holds it `target_basis='external'`; report it here, and
+  // NAME the mechanism so a reader can tell the store's declaration from an analyzer claim.
+  if (storeExternalChannel !== undefined && storeExternalChannel.outcome === "externalVerified") {
+    return { outcome: "externalVerified", decls, kinds: kindText, verifiedBy: "storeDeclaration" }
   }
   // ── THE MODULE CHANNEL (PSD22/HSA12, 2026-10-29). Checked with the owner channel and before the
   // claims, for the same reason: the row's own qualifier names the module, and the module's file
