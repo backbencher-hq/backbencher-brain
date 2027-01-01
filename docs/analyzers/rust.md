@@ -373,7 +373,7 @@ terminal state from "nothing" into a CHECKED statement.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `calls` | 180,337 | 52,731 | 85,107 | **26,881** | 14,077 | 1,541 |
 | `references` | 40,384 | 17,888 | 9,721 | **482** | 7,648 | 4,645 |
-| `uses` | 23,040 | 17,114 | 5,142 | **413** | 0 | 371 |
+| `uses` | 22,946 | 17,073 | 5,091 | **413** | 0 | 369 |
 | `contains` | 23,461 | 23,461 | 0 | **0** | 0 | 0 |
 | `decorates` | 14,912 | 2,282 | 6,162 | **358** | 6,054 | 56 |
 | `imports` | 13,747 | 2,301 | 300 | **1,138** | 10,008 | 0 |
@@ -385,10 +385,10 @@ terminal state from "nothing" into a CHECKED statement.
 | `extends` | 30 | 1 | 1 | **0** | 24 | 4 |
 | `part_of` | 3 | 0 | 0 | **0** | 3 | 0 |
 | `renders` | 0 | 0 | 0 | **0** | 0 | 0 |
-| **TOTAL** | **324,246** | **130,467** | **109,082** | **29,284** | **45,859** | **9,554** |
+| **TOTAL** | **324,152** | **130,426** | **109,031** | **29,284** | **45,859** | **9,552** |
 
 **What the arm says, in the two numbers that matter.** Edges with a CHECKED answer — resolved, or a
-claim the project verifies — went from **137,868 of 326,092 (42.3%)** to **185,880 of 324,246
+claim the project verifies — went from **137,868 of 326,092 (42.3%)** to **185,837 of 324,152
 (57.3%)**; unresolved fell from **77,897 (23.9%)** to **29,284 (9.0%)**, a 62% cut, with **0
 refuted and 0 unverifiable claims** in either family.
 
@@ -568,7 +568,7 @@ and its decoys (a local `mymod::Thing`, a `crate::` path) silent.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `calls` | 180,337 | 52,731 | 85,107 | **26,881** | 14,077 | 1,541 |
 | `references` | 40,384 | 17,888 | 9,721 | **482** | 7,648 | 4,645 |
-| `uses` | 23,040 | 17,114 | 5,142 | **413** | 0 | 371 |
+| `uses` | 22,946 | 17,073 | 5,091 | **413** | 0 | 369 |
 | `contains` | 23,461 | 23,461 | 0 | **0** | 0 | 0 |
 | `decorates` | 14,912 | 2,282 | 6,162 | **358** | 6,054 | 56 |
 | `imports` | 13,747 | 2,301 | 300 | **1,138** | 10,008 | 0 |
@@ -580,9 +580,9 @@ and its decoys (a local `mymod::Thing`, a `crate::` path) silent.
 | `extends` | 30 | 1 | 1 | **0** | 24 | 4 |
 | `part_of` | 3 | 0 | 0 | **0** | 3 | 0 |
 | `renders` | 0 | 0 | 0 | **0** | 0 | 0 |
-| **TOTAL** | **324,246** | **130,467** | **109,082** | **29,284** | **45,859** | **9,554** |
+| **TOTAL** | **324,152** | **130,426** | **109,031** | **29,284** | **45,859** | **9,552** |
 
-**Edges with a CHECKED answer: 185,880 of 324,246 = 57.3%** (resolved + extOK + bindOK; wave-5 arm, 2026-12-31); unresolved 29,284
+**Edges with a CHECKED answer: 185,837 of 324,152 = 57.3%** (resolved + extOK + bindOK; wave-5 arm, 2026-12-31); unresolved 29,284
 and extOK 45,091 → 45,859 — the two move together because every row this pass moved went from
 "nothing" to "a claim the arbiter VERIFIES", with `extFAIL 0` and `ext? 0` throughout. Per type:
 `references` −381, `implements` −175, `imports` −92, `instantiates` −41, `extends` −1.
@@ -1465,8 +1465,8 @@ different-class one.
 complete, derived from the arm's TABLE 1 by `script/m14/rust-declaration.ts` rather than typed.
 
 **The two blocks in this declaration carry DIFFERENT quantities and that is the point.** `causeRulings`
-is keyed by CAUSE and its counts are the RESIDUAL (sums to 138,366). `__byKind` is keyed by KIND and
-its counts are the EDGE TOTALS (sums to 324,246). `clause6Check` compares a kind's count against the
+is keyed by CAUSE and its counts are the RESIDUAL (sums to 138,315). `__byKind` is keyed by KIND and
+its counts are the EDGE TOTALS (sums to 324,152). `clause6Check` compares a kind's count against the
 measured edges for that kind (`incoming-gate.ts:3846`), so a residual written into `__byKind` would be
 refused — and a population written into the cause block would over-price clause 3 by 185,880.
 
@@ -1518,22 +1518,22 @@ permission, and the `KIND_CANDIDATES` table is shared machinery a lane may not w
 
 | quantity | value |
 | --- | ---: |
-| `Σ closure.ambDecl` | 109,082 |
+| `Σ closure.ambDecl` | 109,031 |
 | `Σ closure.unresolved` | 29,284 |
-| **`ambDecl + unresolved`** (gate's target, `:4208`) | **138,366** |
-| declared cause counts over the matching population | **138,366** |
+| **`ambDecl + unresolved`** (gate's target, `:4208`) | **138,315** |
+| declared cause counts over the matching population | **138,315** |
 | **over-price** | **0** |
 
-R157 found c and cpp over-pricing by exactly their `bindOK`. **Rust's `bindOK` is 9,554** — had any of
-it been folded into a cause the over-price would be 9,554, not 0. `bindOK` stays in the closure as a
+R157 found c and cpp over-pricing by exactly their `bindOK`. **Rust's `bindOK` is 9,552** — had any of
+it been folded into a cause the over-price would be 9,552, not 0. `bindOK` stays in the closure as a
 verified OUTCOME; it is never a cause.
 
 ### Before and after
 
 | clause | before | after (two identical runs) |
 | --- | --- | --- |
-| 1 | FAIL — 138,366 | FAIL — 138,366 (unchanged, correctly) |
-| 3 | ok — **"no declared cause carries a count, so there is nothing to rule"** | ok — **14 rulings cover 138,366 of 138,366** |
+| 1 | FAIL — 138,315 | FAIL — 138,315 (unchanged, correctly) |
+| 3 | ok — **"no declared cause carries a count, so there is nothing to rule"** | ok — **14 rulings cover 138,315 of 138,315** |
 | 6 | **ABSENT** | **ok — 14 of 14: 13 non-zero, 1 measured zero, 0 not-expressible** |
 
 Clause 1 still FAILS and this lane does not claim otherwise. Clauses 3 and 6 are the honesty clauses:
