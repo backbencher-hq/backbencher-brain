@@ -3468,6 +3468,61 @@ function extractStylesheetImportFacts(root: TSNode, filePath: string, lang: stri
 function extractImportFacts(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
   const extOk = (spec: string): boolean => /\.(py|js|jsx|ts|tsx|mjs|cjs|dart|kt|java|swift|c|cc|cpp|h|hpp|go|rs|rb|php|cs)$/.test(spec) || spec.startsWith("./") || spec.startsWith("../")
   const specs: string[] = []
+  // JAVA-W5-X-11 (2026-12-31): JVM DOTTED IMPORTS have no new-plane fact — `import com.acme.Service`
+  // (Kotlin/Scala/Java/Groovy) names a TYPE, not a file path, so the extractor (one file at a time)
+  // emitted nothing and `brain_bridge_link` could not carry a JVM import (the legacy evidence pass
+  // still certifies those rows). The FILE target is derivable from the importing file's OWN
+  // source-root: under `src/main/kotlin`, `import com.acme.util.Helper` is
+  // `src/main/kotlin/com/acme/util/Helper.<ext>`; under a shared root, `src/main/java/...`. We
+  // emit one `import-path` fact per PLAUSIBLE extension (java/kt/scala/groovy); the pairing's
+  // `knownFiles` census keeps the one that exists (a direct `pairBridgeFacts` without a census
+  // would pair speculatively — `pairStoredBridgeFacts` always passes the census).
+  const jvmImportSpecs: Array<{ spec: string; line: number }> = []
+  if (lang === "java" || lang === "kotlin" || lang === "scala" || lang === "groovy") {
+    const JVM_ROOTS: ReadonlyArray<ReadonlyArray<string>> = [
+      ["src", "main", "java"], ["src", "main", "kotlin"], ["src", "main", "scala"], ["src", "main", "groovy"],
+      ["src", "test", "java"], ["src", "test", "kotlin"], ["src", "test", "scala"], ["src", "test", "groovy"],
+      ["src", "integrationTest", "java"], ["src", "it", "java"],
+      ["java"], ["kotlin"], ["scala"], ["groovy"],
+    ]
+    const segs = filePath.replace(/\\/g, "/").split("/").filter((x) => x.length > 0)
+    // the DEEPEST recognised source root (a module prefix may precede it); the segments below it
+    // are the package. `rootPrefix` is the path up to and including that root.
+    let rootAt = -1
+    let rootLen = 0
+    for (let p = 0; p < segs.length; p++) {
+      for (const root of JVM_ROOTS) {
+        if (root.length > segs.length - p) continue
+        let ok = true
+        for (let i = 0; i < root.length; i++) if (segs[p + i] !== root[i]) { ok = false; break }
+        if (ok && p + root.length > rootLen) { rootAt = p; rootLen = p + root.length }
+      }
+    }
+    const rootPrefix = rootAt >= 0 ? segs.slice(0, rootAt + rootLen).join("/") : ""
+    if (rootPrefix !== "") {
+      const collect = (text: string, line: number): void => {
+        // strip trailing `;`, a wildcard `*` (a package, not a type) and an alias `as X`.
+        // A STATIC import names a MEMBER (field/method), not a type file — no file target.
+        let t = text.replace(/^import\s+/, "").replace(/;\s*$/, "").trim()
+        if (t.startsWith("static ")) return
+        t = t.replace(/\s+as\s+[A-Za-z_$][\w$]*$/, "").trim()
+        if (t.endsWith(".*") || t.endsWith(".*;")) return
+        if (!/^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)+$/.test(t)) return
+        jvmImportSpecs.push({ spec: t, line })
+      }
+      if (lang === "java") {
+        walk(root, (n) => {
+          if (n.type !== "import_declaration") return
+          collect(String(n.text ?? ""), (n.startPosition?.row ?? 0) + 1)
+        })
+      } else {
+        walk(root, (n) => {
+          if (n.type !== "import_header") return
+          collect(String(n.text ?? ""), (n.startPosition?.row ?? 0) + 1)
+        })
+      }
+    }
+  }
   if (lang === "typescript" || lang === "tsx" || lang === "javascript" || lang === "jsx") {
     walk(root, (n) => {
       if (n.type !== "import_statement") return
@@ -3672,5 +3727,66 @@ function extractImportFacts(root: TSNode, filePath: string, lang: string, out: B
       witness: `${lang} import ${JSON.stringify(spec)}`,
       sourceLanguage: lang,
     })
+  }
+  // JAVA-W5-X-11: one fact per plausible target extension; the pairing census keeps the real one.
+  if (jvmImportSpecs.length > 0) {
+    const segs = filePath.replace(/\\/g, "/").split("/").filter((x) => x.length > 0)
+    const JVM_ROOTS: ReadonlyArray<ReadonlyArray<string>> = [
+      ["src", "main", "java"], ["src", "main", "kotlin"], ["src", "main", "scala"], ["src", "main", "groovy"],
+      ["src", "test", "java"], ["src", "test", "kotlin"], ["src", "test", "scala"], ["src", "test", "groovy"],
+      ["src", "integrationTest", "java"], ["src", "it", "java"],
+      ["java"], ["kotlin"], ["scala"], ["groovy"],
+    ]
+    let rootAt = -1
+    let rootLen = 0
+    for (let p = 0; p < segs.length; p++) {
+      for (const root of JVM_ROOTS) {
+        if (root.length > segs.length - p) continue
+        let ok = true
+        for (let i = 0; i < root.length; i++) if (segs[p + i] !== root[i]) { ok = false; break }
+        if (ok && p + root.length > rootLen) { rootAt = p; rootLen = p + root.length }
+      }
+    }
+    const rootPrefix = rootAt >= 0 ? segs.slice(0, rootAt + rootLen).join("/") : ""
+    if (rootPrefix !== "") {
+      // A JVM import's class may live under a SIBLING language root (`src/main/kotlin` importing
+      // `src/main/java`); each candidate root names its OWN language extension, and the SOURCE
+      // language's own root is skipped (a same-family fact never links, so emitting its candidates
+      // is dead weight). The pairing census keeps the one candidate that exists.
+      const ROOT_LANG_EXT: Record<string, string> = { java: "java", kotlin: "kt", scala: "scala", groovy: "groovy" }
+      const srcLangDir: Record<string, string> = { java: "java", kotlin: "kotlin", scala: "scala", groovy: "groovy" }
+      const rootParts = rootPrefix.split("/")
+      const lastSeg = rootParts[rootParts.length - 1] ?? ""
+      const parentPrefix = rootParts.length > 1 && ROOT_LANG_EXT[lastSeg] !== undefined
+        ? rootParts.slice(0, -1).join("/")
+        : ""
+      const candidates: Array<{ root: string; ext: string }> = []
+      if (ROOT_LANG_EXT[lastSeg] !== undefined) {
+        // the source's own root and its sibling language roots (skipping the source's own language)
+        for (const [langDir, ext] of Object.entries(ROOT_LANG_EXT)) {
+          if (langDir === srcLangDir[lang] ) continue
+          if (parentPrefix !== "") candidates.push({ root: `${parentPrefix}/${langDir}`, ext })
+        }
+      } else {
+        candidates.push({ root: rootPrefix, ext: ROOT_LANG_EXT[srcLangDir[lang]!] ?? "java" })
+      }
+      for (const { spec, line } of jvmImportSpecs) {
+        const rel = spec.split(".").join("/")
+        for (const { root, ext } of candidates) {
+          const target = `${root}/${rel}.${ext}`
+          out.push({
+            mechanism: "import-path",
+            role: "imports",
+            evidenceKind: "import-row",
+            certainty: "declared",
+            from: { kind: "file", name: filePath, file: filePath, line },
+            to: { kind: "file", name: target, file: target },
+            witness: `${lang} import ${JSON.stringify(spec)} -> ${target} (source-root package rule)`,
+            line,
+            sourceLanguage: lang,
+          })
+        }
+      }
+    }
   }
 }

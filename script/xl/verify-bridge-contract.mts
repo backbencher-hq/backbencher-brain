@@ -240,6 +240,30 @@ async function main(): Promise<void> {
   check("from . import a, b emits both submodules and does not guess members off an absolute package",
     (await pyImportFacts("from . import a, b\n")).includes("./a.py") && (await pyImportFacts("from . import a, b\n")).includes("./b.py"),
     JSON.stringify(await pyImportFacts("from . import a, b\n")))
+  // JAVA-W5-X-11: a JVM dotted import names a TYPE; the source-root package rule resolves it to
+  // the target file under the sibling language root. Same-language roots are skipped (a
+  // same-family fact never links) and the pairing census keeps the candidate that exists.
+  const jvmImportFacts = async (filePath: string, lang: string, src: string): Promise<any[]> => {
+    const t: any = await ASTEngine.parseTree(filePath, src)
+    return extractBridgeFacts({ language: lang, filePath, content: src, tree: t.tree.rootNode })
+      .filter((f: any) => f.mechanism === "import-path").map((f: any) => f.to?.name)
+  }
+  const jvmKt = await jvmImportFacts("src/main/kotlin/com/acme/Main.kt", "kotlin",
+    "package com.acme\nimport com.acme.util.Helper\nfun main() {}\n")
+  check("a Kotlin import emits a src/main/java candidate for the class it names",
+    jvmKt.includes("src/main/java/com/acme/util/Helper.java"), JSON.stringify(jvmKt))
+  check("a Kotlin import does NOT emit a same-language (kotlin) candidate",
+    !jvmKt.some((t) => t.startsWith("src/main/kotlin/")), JSON.stringify(jvmKt))
+  const jvmJava = await jvmImportFacts("src/main/java/com/acme/Use.java", "java",
+    "package com.acme;\nimport com.acme.util.Helper;\nclass Use {}\n")
+  check("a Java import emits a sibling-root candidate for a Kotlin class it names",
+    jvmJava.includes("src/main/kotlin/com/acme/util/Helper.kt"), JSON.stringify(jvmJava))
+  check("a Java import does NOT emit a same-language (java) candidate",
+    !jvmJava.some((t) => t.startsWith("src/main/java/")), JSON.stringify(jvmJava))
+  const jvmWild = await jvmImportFacts("src/main/java/com/acme/W.java", "java",
+    "package com.acme;\nimport com.acme.util.*;\nimport static com.acme.U.help;\nclass W {}\n")
+  check("a wildcard import emits NO import-path fact", jvmWild.length === 0, JSON.stringify(jvmWild))
+
   const absMulti = await pyImportFacts("from pkg import a, b\n")
   check("from pkg import a, b emits the module pkg.py and NOT pkg/a.py (members are not provably submodules)",
     absMulti.length === 1 && absMulti[0] === "pkg.py",
