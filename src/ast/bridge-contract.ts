@@ -549,6 +549,12 @@ export function pairBridgeFacts(
   // same route predicate. `schema-contract` stays its own mechanism in the output link.
   const schemaRouteDefs: FactRow[] = []
   const httpRequests: FactRow[] = []
+  // JAVA-W5-X-13 (2026-12-31): a schema route define ALSO joins the server route that IMPLEMENTS
+  // it (an http-contract `defines` on the same method+path, cross-family) — an OpenAPI spec and
+  // the Java Spring controller that serves it are one contract, and until now a schema define
+  // only joined a CLIENT `requests` fact. Same route predicate; the link's mechanism stays
+  // `schema-contract` (the schema is the contract, the server is one implementer).
+  const httpDefines: FactRow[] = []
   for (const f of facts) {
     if (isCandidate(f)) continue
     const mechanism = f.fact.mechanism
@@ -558,6 +564,7 @@ export function pairBridgeFacts(
     }
     if (mechanism === "schema-contract" && f.fact.role === "defines" && f.fact.contractKey) schemaRouteDefs.push(f)
     if (mechanism === "http-contract" && f.fact.role === "requests") httpRequests.push(f)
+    if (mechanism === "http-contract" && f.fact.role === "defines") httpDefines.push(f)
     // `schema-contract` is a JOIN: a schema `defines` fact and a consumer `requests`
     // fact share the contract key (`Query.user`, `GET /api/users`, ...). It used to
     // self-pair, which meant a GraphQL consumer request could never link the schema
@@ -662,7 +669,7 @@ export function pairBridgeFacts(
     const dk = routeContractKey(d.fact.to.method ?? d.fact.from.method, d.fact.to.kind === "route" ? d.fact.to.name : d.fact.from.name)
     if (dk === null) continue
     let pairCount = 0
-    for (const r of httpRequests) {
+    for (const r of [...httpRequests, ...httpDefines]) {
       if (r.id === d.id) continue
       if (!differentFamily(d.language, r.language)) continue
       const rk = routeContractKey(r.fact.to.method ?? r.fact.from.method, r.fact.to.kind === "route" ? r.fact.to.name : r.fact.from.name)

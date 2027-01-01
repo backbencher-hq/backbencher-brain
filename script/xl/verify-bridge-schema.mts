@@ -264,6 +264,30 @@ async function main(): Promise<void> {
     ] as any).length === 0,
   )
 
+  // ── JAVA-W5-X-13: OpenAPI schema define ↔ Java Spring route IMPLEMENTER ──
+  console.log("OpenAPI implementer (Java)")
+  {
+    const javaTree: any = await ASTEngine.parseTree(
+      "src/main/java/com/acme/UserController.java",
+      `package com.acme;\n@RestController\n@RequestMapping("/api")\npublic class UserController {\n` +
+        `  @GetMapping("/users/{id}")\n  public String getUser() { return "x"; }\n}\n`,
+    )
+    const javaFacts = extractBridgeFacts({ language: "java", filePath: "src/main/java/com/acme/UserController.java", content: "", tree: javaTree.tree.rootNode }) as any[]
+    const implPairs = pairBridgeFacts([
+      ...openApiPair.map((f, i) => ({ id: `o${i}`, language: "json", fact: f })),
+      ...javaFacts.map((f, i) => ({ id: `j${i}`, language: "java", fact: f })),
+    ])
+    check(
+      "openapi: the schema GET /api/users/{} define pairs the Java Spring route that implements it (yaml->java)",
+      implPairs.some((p) => p.mechanism === "schema-contract" && p.contractKey === "GET /api/users/{}" && p.defineLanguage === "json" && p.requestLanguage === "java"),
+      JSON.stringify(implPairs),
+    )
+    check("openapi: a Java GET does not pair the POST /api/orders schema define",
+      !implPairs.some((p) => p.contractKey === "POST /api/orders" && p.requestLanguage === "java"),
+      JSON.stringify(implPairs),
+    )
+  }
+
   // ── protobuf ────────────────────────────────────────────────────────────
   console.log("protobuf")
   const protoFacts = await factsFor(

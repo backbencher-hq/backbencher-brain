@@ -1,0 +1,42 @@
+{
+  "fixtureId": "java/array-mapping-routes",
+  "language": "java",
+  "authoredBeforeAnalyzerRun": false,
+  "rationale": "JAVA-W5-C-002 (wave-5 review, 2026-12-31): a mapping annotation's route value may be an ARRAY (@GetMapping({\"/a\",\"/b\"}), @RequestMapping(value = {...}, method = RequestMethod.POST)). The analyzer read only the FIRST element, so the other routes had no endpoint edge, and the named `value = {...}` form leaked raw initializer text. Every literal is now its own api_endpoint edge, composed with the class @RequestMapping prefix (/api), and the declared verb is read (POST, not GET).",
+  "expectSymbols": [
+    {
+      "name": "ArrayRouting",
+      "kind": "class"
+    },
+    {
+      "name": "both",
+      "kind": "method"
+    },
+    {
+      "name": "posted",
+      "kind": "method"
+    }
+  ],
+  "expectRelationships": [
+    {
+      "type": "exports",
+      "target": "/api/a",
+      "meta.isApiEndpoint": true
+    },
+    {
+      "type": "exports",
+      "target": "/api/b",
+      "meta.isApiEndpoint": true
+    },
+    {
+      "type": "exports",
+      "target": "/api/c",
+      "meta.isApiEndpoint": true
+    },
+    {
+      "type": "exports",
+      "target": "/api/d",
+      "meta.httpMethod": "POST"
+    }
+  ]
+}
