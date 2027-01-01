@@ -20,16 +20,19 @@ Store-level `brain_bridge_fact` grouped by `(mechanism, source_language)`; compl
 | sqlalchemy | import-path 5,947 (python) | import-path 5,947 | 5,947 | 5,947 |
 | ansible | import-path 8,018 py + 2 go; ffi 93 csharp + 5 py | import-path 8,018; ffi 5 | same | same |
 
-All R5/R6 counts reproduce at this head. R7's shape changes affect only the entries they
-target:
-- `ctypes.cdll.LoadLibrary(...)` / `ctypes.windll.LoadLibrary(...)` (PY-R7-XL04), measured
-  with the extractor on the ansible files: `user.py` gains `getspnam`, `display.py` gains
-  `wcwidth` + `wcswidth`, on top of the 5 `selinux.py` binds. `rpm_key.py`
-  (`ctypes.CDLL(lib_path)` — library from a variable) and `_crypt.py` (`LoadLibrary(lib_so)`)
-  correctly stay fact-less: no static library name.
-- `sh -c 'python3 tools/x.py'`, `spawn("python3", ["-m", "pkg.mod"])`, Django
-  `include("blog.urls")` are fixture-proven (gate 72/72) and add **0** facts on these four
-  corpora (no such shapes in them).
+R5/R6 import-path counts reproduce exactly at this head (284 / 5,947 / 1,715 / 8,018).
+
+**Post-R7 re-index (R7 extractor in the dist build, ansible 4,734/4,734):** Python `ffi`
+**5 → 8**: `user.py` `getspnam` (from `ctypes.cdll.LoadLibrary(t.cast(str, ctypes.util.find_library('c')))`)
+and `display.py` `wcwidth` + `wcswidth` (from `ctypes.cdll.LoadLibrary(ctypes.util.find_library('c'))`),
+on top of the 5 `selinux.py` binds. Extract-level scans on requests/cython/sqlalchemy with the
+R7 rule find 0 additional Python ffi facts. `rpm_key.py` (`ctypes.CDLL(lib_path)` — library from
+a variable) and `_crypt.py` (`LoadLibrary(lib_so)`) correctly stay fact-less: no static library
+name.
+
+The other R7 shapes — `sh -c 'python3 tools/x.py'`, `spawn("python3", ["-m", "pkg.mod"])`,
+Django `include("blog.urls")` — are fixture-proven (gate 72/72) and add **0** stored facts on
+these four corpora (the shapes do not occur in them).
 
 ## 2. R7 shape changes (commit `5023fc31a`, contract gate 67 → 72)
 
