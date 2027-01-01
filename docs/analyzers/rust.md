@@ -381,7 +381,7 @@ terminal state from "nothing" into a CHECKED statement.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `calls` | 180,337 | 52,731 | 85,107 | **26,881** | 14,077 | 1,541 |
 | `references` | 40,384 | 17,888 | 9,721 | **482** | 7,648 | 4,645 |
-| `uses` | 22,946 | 17,073 | 5,091 | **413** | 0 | 369 |
+| `uses` | 22,970 | 17,097 | 5,091 | **413** | 0 | 369 |
 | `contains` | 23,461 | 23,461 | 0 | **0** | 0 | 0 |
 | `decorates` | 14,912 | 2,282 | 6,162 | **358** | 6,054 | 56 |
 | `imports` | 13,747 | 2,301 | 300 | **1,138** | 10,008 | 0 |
@@ -393,10 +393,10 @@ terminal state from "nothing" into a CHECKED statement.
 | `extends` | 30 | 1 | 1 | **0** | 24 | 4 |
 | `part_of` | 3 | 0 | 0 | **0** | 3 | 0 |
 | `renders` | 0 | 0 | 0 | **0** | 0 | 0 |
-| **TOTAL** | **324,152** | **130,426** | **109,031** | **29,284** | **45,859** | **9,552** |
+| **TOTAL** | **324,176** | **130,450** | **109,031** | **29,284** | **45,859** | **9,552** |
 
 **What the arm says, in the two numbers that matter.** Edges with a CHECKED answer — resolved, or a
-claim the project verifies — went from **137,868 of 326,092 (42.3%)** to **185,837 of 324,152
+claim the project verifies — went from **137,868 of 326,092 (42.3%)** to **185,861 of 324,176
 (57.3%)**; unresolved fell from **77,897 (23.9%)** to **29,284 (9.0%)**, a 62% cut, with **0
 refuted and 0 unverifiable claims** in either family.
 
@@ -576,7 +576,7 @@ and its decoys (a local `mymod::Thing`, a `crate::` path) silent.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `calls` | 180,337 | 52,731 | 85,107 | **26,881** | 14,077 | 1,541 |
 | `references` | 40,384 | 17,888 | 9,721 | **482** | 7,648 | 4,645 |
-| `uses` | 22,946 | 17,073 | 5,091 | **413** | 0 | 369 |
+| `uses` | 22,970 | 17,097 | 5,091 | **413** | 0 | 369 |
 | `contains` | 23,461 | 23,461 | 0 | **0** | 0 | 0 |
 | `decorates` | 14,912 | 2,282 | 6,162 | **358** | 6,054 | 56 |
 | `imports` | 13,747 | 2,301 | 300 | **1,138** | 10,008 | 0 |
@@ -588,9 +588,9 @@ and its decoys (a local `mymod::Thing`, a `crate::` path) silent.
 | `extends` | 30 | 1 | 1 | **0** | 24 | 4 |
 | `part_of` | 3 | 0 | 0 | **0** | 3 | 0 |
 | `renders` | 0 | 0 | 0 | **0** | 0 | 0 |
-| **TOTAL** | **324,152** | **130,426** | **109,031** | **29,284** | **45,859** | **9,552** |
+| **TOTAL** | **324,176** | **130,450** | **109,031** | **29,284** | **45,859** | **9,552** |
 
-**Edges with a CHECKED answer: 185,837 of 324,152 = 57.3%** (resolved + extOK + bindOK; wave-5 arm, 2026-12-31); unresolved 29,284
+**Edges with a CHECKED answer: 185,861 of 324,176 = 57.3%** (resolved + extOK + bindOK; wave-6 arm, 2027-01-01); unresolved 29,284
 and extOK 45,091 → 45,859 — the two move together because every row this pass moved went from
 "nothing" to "a claim the arbiter VERIFIES", with `extFAIL 0` and `ext? 0` throughout. Per type:
 `references` −381, `implements` −175, `imports` −92, `instantiates` −41, `extends` −1.
@@ -1474,7 +1474,7 @@ complete, derived from the arm's TABLE 1 by `script/m14/rust-declaration.ts` rat
 
 **The two blocks in this declaration carry DIFFERENT quantities and that is the point.** `causeRulings`
 is keyed by CAUSE and its counts are the RESIDUAL (sums to 138,315). `__byKind` is keyed by KIND and
-its counts are the EDGE TOTALS (sums to 324,152). `clause6Check` compares a kind's count against the
+its counts are the EDGE TOTALS (sums to 324,176). `clause6Check` compares a kind's count against the
 measured edges for that kind (`incoming-gate.ts:3846`), so a residual written into `__byKind` would be
 refused — and a population written into the cause block would over-price clause 3 by 185,880.
 
