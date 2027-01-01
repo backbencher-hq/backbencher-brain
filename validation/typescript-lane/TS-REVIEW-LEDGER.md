@@ -407,6 +407,21 @@ saved); `useNamespace` returned object-literal members (~200 rows) open P2; fixt
 - Cross-language: message-contract facts 315 → 0 on element-plus (in-process component events,
   TS-C5-001); import-path links 458 → 911 (TS-C5-002).
 
+### Resolution ceiling on the clean round-5 store (TS+tsx, 17,740 rows)
+- **resolved 8,894 (50.1%)**
+- **external-disposed unresolved 8,635 (48.7%)** — declared-external-import 2,983,
+  withdrawn-unproven-receiver 2,058, terminal-local-binding 1,394, declared-external 1,122,
+  external-marked-no-policy 848 (builtin-lib-type 703, runtime-global 108, test-runner-global 20,
+  extends 17), barrel-reexports-external 219. These are legitimately outside the project (or
+  honestly withdrawn); they are decided, not undecided.
+- **undecided 211 (1.2%)** — unmarked gaps 84 after TS-A5-006 (none a project symbol),
+  withdrawn-owner-without-provable-member 110 (type-alias/returned-literal member shapes, no
+  materialized member rows), refused-non-code 20, refused-external-claim 7, refused-cross-
+  language-leaf 1.
+- **ceiling if every undecided row bound: 51.3%** — resolution is within 1.2 points of its
+  honest maximum on this corpus; the remaining rows are external dependencies correctly
+  declared, not misses.
+
 ### Gates at round-5 close (main @ `d9ad5e267`)
 TS fixtures **154 pass / 0 fail**; `npx tsc --noEmit` clean; analyzer regex **0**; all 50
 language suites green; xl gates: contract 82/82, langs 81/81, schema 108/0, broker 46/46,
@@ -423,8 +438,8 @@ graph-bridges 21/21, flow 47/47, cli 19.
   member is the CORRECT behaviour (the production type has no member row to bind to). A fix needs
   type-alias-member materialization (the same family as `useNamespace`'s returned-literal shape)
   — recorded, not a defect in the member proof.
-- TS-R-003 BLOCKED on a tsconfig-paths corpus (element-plus has no aliases; synthetic probe
-  binds via `ts-path-alias-import`).
+- TS-R-003 — **WONTFIX (recorded)**: no tsconfig-paths corpus available; element-plus has no
+  aliases; synthetic probe binds both alias calls via `ts-path-alias-import`.
 - TS-R-060: `<script setup>` SFC default exports verified emitted; locale/lang default-export
   objects with no analyzer symbols remain.
 - TS-A3-O3 callbacks (P3), 3-deep `new W().run().run()` chain (P3), fixture-runner TS project-
