@@ -2284,6 +2284,28 @@ resolution becomes a CLAIM instead of a guess. Every class has a fixture row tha
 red, and every count in the D7 disposition table (`validation/m14/verification/PYTHON-DEPTH-D7.md`)
 comes from a printed command.
 
+### Round 7 (2026-12-31) — overrides proven through the project index (PY-R-027)
+
+The `overrides` first-parent-guess tier (0.5, `reasonCode: first-parent-guess`) is the family
+contract's third tier: it exists for a base the analyzer has NOT read. A per-file parse reads only
+this file, so every cross-file base looked unread — measured on sqlalchemy at the R7 head:
+**4,654 overrides = 682 verified (`mro-base-declares-method`) + 3,972 guesses (0.5)**.
+
+When the run carries a COMPLETE project index (`projectIndex.complete === true`, built by the
+indexer over the admitted files with `PYTHON_DECLARATION_SPEC`), the analyzer now proves a
+cross-file base instead of guessing:
+
+- `typeKinds`/`typeMembers`/`typeBases` (inheritance-closed; unresolved ancestor = unknown; a name
+  declared more than once = ambiguous = unknown) decide `declares` / `absent` / `unknown`:
+  - **declares** → the override is verified at 0.95 `mro-base-declares-method`;
+  - **absent** → the guess is SUPPRESSED (a base we have read through the index cannot be
+    overridden; the guess does not move to the next base — `companion-index/comp-child` pins that
+    `Redirect.__init__` over a resolved `Mixin` that lacks it publishes NO edge);
+  - **unknown** (external, ambiguous, unresolved ancestor, `object`) → the 0.5 guess stays.
+- Whole-corpus sqlalchemy effect with a complete index: **3,972 → 983 guesses (−75%), 682 → 1,518
+  verified (+836)**.
+- Fail-closed: without a complete index the behaviour is byte-identical to before.
+
 ### Round 6 (2026-12-30) — residual review
 
 - **`decorates` over a module-level value** (`@app.route`, `@register.simple_tag`) carries
