@@ -808,9 +808,11 @@ function extractGeneratedBannerFacts(root: TSNode, filePath: string, lang: strin
   // sides name one path; the unanchored token is not also stored (one contract key per
   // artifact, or the same generated file links to "a proto" every time).
   const dir = filePath.includes("/") ? filePath.slice(0, filePath.lastIndexOf("/") + 1) : ""
-  const anchored = schema.startsWith("/") || schema.startsWith("./") || schema.startsWith("../") || !dir
-    ? schema
-    : `${dir}${schema}`
+  // Only a BARE BASENAME is anchored to the generated file's directory: a token that already
+  // names a directory (`schema/order.proto`, `./x.proto`, an absolute path) is rooted as written —
+  // anchoring it again invented `schema/schema/order.proto` (found while fixing D3).
+  const isBareBasename = !schema.startsWith("/") && !schema.startsWith("./") && !schema.startsWith("../") && !schema.includes("/")
+  const anchored = isBareBasename && dir ? `${dir}${schema}` : schema
   const targetLang = inferLanguageFromFile(anchored)
   out.push({
     mechanism: "generated-code",

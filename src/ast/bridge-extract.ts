@@ -873,17 +873,32 @@ function extractTsGeneratedFacts(root: TSNode, filePath: string, out: BridgeFact
     if (schema) break
   }
   if (!marked || !schema) return
+  // D3 (bridge-corpus audit, 2027-01-01): a banner naming a RELATIVE source token is
+  // anchored to the GENERATED FILE's own directory, the same rule `extractGeneratedBannerFacts`
+  // (bridge-extract-schema.ts) applies: protoc writes `// source: order.proto` beside the
+  // artifact while the schema ships as `schema/order.proto`. Storing the bare basename
+  // (`order.proto`) made the pairing census (`resolveTargetPath`, bridge-contract.ts) miss it —
+  // it resolves `./`/`../` anchors only — so the fact existed and linked NOTHING. An absolute or
+  // `./`-anchored token is kept as written. (Probe `.tmp-wave6/ban*.mts`; corpus gate check 5.)
+  // A token with a directory component is already rooted (project-relative or `./`/`../` or
+  // absolute); anchoring it again invented `schema/schema/order.proto` and broke the link that
+  // `schema/order.proto` had. Only a BARE BASENAME (`b.proto` beside the artifact) is anchored
+  // to the generated file's directory.
+  const srcDir = filePath.includes("/") ? filePath.slice(0, filePath.lastIndexOf("/") + 1) : ""
+  const isBareBasename = !schema.startsWith("/") && !schema.startsWith("./") && !schema.startsWith("../") && !schema.includes("/")
+  const anchored = isBareBasename && srcDir ? `${srcDir}${schema}` : schema
   out.push({
     mechanism: "generated-code",
     role: "generates",
     evidenceKind: "marker-comment",
     certainty: "declared",
     from: { kind: "file", name: filePath, file: filePath },
-    to: { kind: "file", name: schema, file: schema },
-    contractKey: `gen:${schema}`,
+    to: { kind: "file", name: anchored, file: anchored },
+    contractKey: `gen:${anchored}`,
     witness: `generated banner names source ${JSON.stringify(schema)}`,
     line: 1,
     sourceLanguage: "typescript",
+    ...(inferLanguageFromFile(anchored) !== "" ? { targetLanguage: inferLanguageFromFile(anchored) } : {}),
   })
 }
 /** Python keyword argument values read as AST children: `url_prefix="/api"` and

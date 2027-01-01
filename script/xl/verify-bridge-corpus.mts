@@ -497,12 +497,16 @@ const main = async (): Promise<void> => {
         && !linkKeys("subprocess").some((k) => k.includes("near.py")),
       JSON.stringify({ facts: facts.filter((f) => f.mechanism === "subprocess").map((f) => ({ f: f.source_file, to: f.to_file })), keys: linkKeys("subprocess") }))
 
-    // (4) A generated banner naming its schema by BARE BASENAME (`// source: b.proto` beside
-    // `b.proto`) emits a fact whose `to.file` is `b.proto`, which the census cannot resolve;
-    // a project-relative spelling (`schema/order.proto`) links. Fact, no link.
-    check("known-gap: a banner naming the schema by bare basename has a fact but no link",
-      facts.some((f) => f.mechanism === "generated-code" && f.contract_key === "gen:b.proto")
-        && !linkKeys("generated-code").includes("gen:b.proto"),
+    // (4) FIXED (2027-01-01, D3): a generated banner naming its schema by BARE BASENAME
+    // (`// source: b.proto` beside `proto/b.proto`) is anchored to the generated file's own
+    // directory, so it resolves and links its sibling `.proto` (`b.pb.ts` ↔ `b.proto`). Before,
+    // the bare token was stored unresolved and the fact linked nothing. A token that already
+    // names a directory (`schema/order.proto`, `./x.proto`, absolute) keeps its spelling — an
+    // unconditional anchor double-prefixed it (`schema/schema/order.proto`) and broke the
+    // project-relative link (caught by verify-bridge-contract 94/94).
+    check("FIXED D3: a banner naming the schema by bare basename anchors to the artifact's directory and links",
+      links.some((l) => l.mechanism === "generated-code" && l.define_language === "typescript" && l.request_language === "protobuf"
+        && String(l.contract_key ?? "").endsWith("/proto/b.proto")),
       JSON.stringify({ keys: linkKeys("generated-code"), facts: facts.filter((f) => f.mechanism === "generated-code").map((f) => f.contract_key) }))
   }
 
