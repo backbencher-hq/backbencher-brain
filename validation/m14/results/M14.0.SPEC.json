@@ -1,8 +1,8 @@
 {
   "bbSeal": {
     "alg": "sha256",
-    "sealedAt": "2026-12-22T09:20:18.623Z",
-    "contentSha256": "b822104de25a84e60fb88886fd083cd14c8b4c155fc88d0f9222698f9938b145"
+    "contentSha256": "d73fcde10d1424bb48d3a2f3559535f93e5a64da61af79aa62f73751ac7ea244",
+    "sealedAt": "2027-01-01T16:05:08.000Z"
   },
   "checks": [
     {
@@ -105,8 +105,8 @@
       "status": "pass"
     },
     {
-      "description": "11 relationship kinds pinned by java fixtures; 10 emitted and all accounted for",
-      "detail": "pinned: annotation, array_creation, calls, cast_target, class_literal, config_property, constructor_invocation, contains, declared_type, exports, extends, implements, import_declaration, imports, instantiates, java_exportable_unit, mapped_column, mapped_table, method_reference_receiver, module_exports, module_exports_mention, module_exports_package_to, module_opens_package, module_opens_package_to, module_provides_service, module_provides_service_with, module_requires, module_requires_mention, module_uses_provided_type, overrides, permits, record_pattern, references, single_type_import, static_member_import, switch_pattern, throws_type, type_on_demand_import, type_parameter_bound, uses; emitted: calls, contains, exports, extends, implements, imports, instantiates, overrides, references, uses",
+      "description": "12 relationship kinds pinned by java fixtures; 11 emitted and all accounted for",
+      "detail": "pinned: annotation, annotation_application, array_creation, calls, cast_target, class_literal, config_property, constructor_invocation, contains, declared_type, decorates, exports, extends, implements, import_declaration, imports, instanceof_check, instantiates, java_exportable_unit, mapped_column, mapped_table, method_reference_receiver, module_exports, module_exports_mention, module_exports_package_to, module_opens_package, module_opens_package_to, module_provides_service, module_provides_service_with, module_requires, module_requires_mention, module_uses_provided_type, overrides, permits, record_pattern, references, single_type_import, static_member_import, switch_pattern, throws_type, type_on_demand_import, type_parameter_bound, uses; emitted: calls, contains, decorates, exports, extends, implements, imports, instantiates, overrides, references, uses",
       "id": "section-b-relationship-kinds",
       "language": "java",
       "status": "pass"
@@ -402,7 +402,7 @@
     },
     {
       "description": "14 relationship kinds pinned by typescript fixtures; 14 emitted and all accounted for",
-      "detail": "pinned: calls, cast_target, contains, declared_type, decorates, exports, extends, implements, imports, instanceof_check, instantiates, mixes_in, overrides, part_of, reference_directive, references, renders, return_type, satisfies_target, type_alias, type_argument, type_parameter_constraint, type_predicate_target, uses; emitted: calls, contains, decorates, exports, extends, implements, imports, instantiates, mixes_in, overrides, part_of, references, renders, uses",
+      "detail": "pinned: calls, cast_target, contains, declared_type, decorates, exports, extends, heritage_type, implements, imports, instanceof_check, instantiates, mixes_in, overrides, part_of, reference_directive, references, renders, return_type, satisfies_target, type_alias, type_argument, type_parameter_constraint, type_predicate_target, uses; emitted: calls, contains, decorates, exports, extends, implements, imports, instantiates, mixes_in, overrides, part_of, references, renders, uses",
       "id": "section-b-relationship-kinds",
       "language": "typescript",
       "status": "pass"
@@ -2819,8 +2819,8 @@
     }
   ],
   "claimLevel": "L2",
-  "commit": "018c9f48b6828cc0cde5c75351546ecfdf13213c",
-  "committedAt": "2026-12-20T02:51:50-05:00",
+  "commit": "a3f5b104cd523218c06cfd198b570be200e50c2f",
+  "committedAt": "2027-01-01T11:05:08-05:00",
   "data": {
     "languages": {
       "bash": {
@@ -3963,7 +3963,7 @@
             "status": "pass"
           },
           "section-b-relationship-kinds": {
-            "detail": "pinned: annotation, array_creation, calls, cast_target, class_literal, config_property, constructor_invocation, contains, declared_type, exports, extends, implements, import_declaration, imports, instantiates, java_exportable_unit, mapped_column, mapped_table, method_reference_receiver, module_exports, module_exports_mention, module_exports_package_to, module_opens_package, module_opens_package_to, module_provides_service, module_provides_service_with, module_requires, module_requires_mention, module_uses_provided_type, overrides, permits, record_pattern, references, single_type_import, static_member_import, switch_pattern, throws_type, type_on_demand_import, type_parameter_bound, uses; emitted: calls, contains, exports, extends, implements, imports, instantiates, overrides, references, uses",
+            "detail": "pinned: annotation, annotation_application, array_creation, calls, cast_target, class_literal, config_property, constructor_invocation, contains, declared_type, decorates, exports, extends, implements, import_declaration, imports, instanceof_check, instantiates, java_exportable_unit, mapped_column, mapped_table, method_reference_receiver, module_exports, module_exports_mention, module_exports_package_to, module_opens_package, module_opens_package_to, module_provides_service, module_provides_service_with, module_requires, module_requires_mention, module_uses_provided_type, overrides, permits, record_pattern, references, single_type_import, static_member_import, switch_pattern, throws_type, type_on_demand_import, type_parameter_bound, uses; emitted: calls, contains, decorates, exports, extends, implements, imports, instantiates, overrides, references, uses",
             "status": "pass"
           },
           "section-c-payload-matrix": {
@@ -5292,7 +5292,7 @@
             "status": "pass"
           },
           "section-b-relationship-kinds": {
-            "detail": "pinned: calls, cast_target, contains, declared_type, decorates, exports, extends, implements, imports, instanceof_check, instantiates, mixes_in, overrides, part_of, reference_directive, references, renders, return_type, satisfies_target, type_alias, type_argument, type_parameter_constraint, type_predicate_target, uses; emitted: calls, contains, decorates, exports, extends, implements, imports, instantiates, mixes_in, overrides, part_of, references, renders, uses",
+            "detail": "pinned: calls, cast_target, contains, declared_type, decorates, exports, extends, heritage_type, implements, imports, instanceof_check, instantiates, mixes_in, overrides, part_of, reference_directive, references, renders, return_type, satisfies_target, type_alias, type_argument, type_parameter_constraint, type_predicate_target, uses; emitted: calls, contains, decorates, exports, extends, implements, imports, instantiates, mixes_in, overrides, part_of, references, renders, uses",
             "status": "pass"
           },
           "section-c-payload-matrix": {
@@ -5683,8 +5683,8 @@
       "description": "rust rulings RUST-D1/D2/D3 (2026-08-28): trait supertraits -> extends, impl -> implements, no class-based overrides edge; macro_rules! bodies opaque token trees (invocations call the macro NAME only, no expansion); scope tied to pinned tree-sitter-rust. 185/185 types classified A-H 8/8; ripgrep:rust differential 1948/1948 0 missing 0 unexplained; 122/122 mutants incl. 7 rust; union_item + trait associated_type gaps closed fixture-first; use-list import contract pinned (module/items, alias-aware, wildcards, extern crate) — CORRECTED 2026-11-19: RUST-D1's 'no overrides edge exists by design' is SUPERSEDED. The analyzer emits 2,910 overrides rows (impl Trait for Type method -> trait method leaf, 1.0 local / 0.85 cross-file) and deriveRustOverridesTruth audits them; the 2026-11-19 differential returns 0 missing / 0 unexplained on both ripgrep (6,690 truth) and cargo (3,885 truth). The ruling was never enforced by any gate — coverage.excluded is [] and all 14 canonical types are implemented. The counts above are the 2026-08-28 arm's and are kept as history; current whole-population counts are in validation/m14/verification/RUST-STATE.md"
     }
   ],
-  "regeneratedAt": "2026-12-20T02:51:50-05:00",
-  "regeneratedAtCommit": "018c9f48b6828cc0cde5c75351546ecfdf13213c",
+  "regeneratedAt": "2027-01-01T11:05:08-05:00",
+  "regeneratedAtCommit": "a3f5b104cd523218c06cfd198b570be200e50c2f",
   "runtime": "node v24.3.0",
   "schemaVersion": 2,
   "title": "Completeness spec (#419) — A–H sections per language"
