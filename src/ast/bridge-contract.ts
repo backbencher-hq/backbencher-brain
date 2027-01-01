@@ -493,14 +493,14 @@ export function pairBridgeFacts(
   facts: ReadonlyArray<{ id: string; fact: BridgeFact; language: string | null }>,
   opts: { knownFiles?: ReadonlySet<string> } = {},
 ): BridgePairing[] {
-  // DETERMINISM (2027-01-01): the facts arrive in the store's INSERTION order (the pairing
-  // pass reads `brain_bridge_fact` without an ORDER BY, and workers insert in completion
-  // order). For a SYMMETRIC `binds` pair the orientation (which side is define, which is
-  // request) came from that order, so a full index and a `--post` re-pair of the SAME facts
-  // could write different link sets — measured on the bridge-flow fixture: full index 28
-  // links, `--post` 27 (the ABI dedupe keeps one orientation per (key, define, request)).
-  // Sort by fact id here so the join is a pure function of the fact SET, not of arrival
-  // order: one deterministic output for the same facts, on every path.
+  // ORDER-INDEPENDENT BY CONSTRUCTION (verified-bridge-flow gate, 2027-01-01).
+  // A `binds` group pairs symmetric facts as unordered pairs and then dedupes by
+  // (key, define language, request language) — both steps read the INPUT order,
+  // and the stored-fact SELECT has no ORDER BY, so a re-run (`--post`) that
+  // returned the same rows in another order produced a different link set
+  // (measured: 2 links + M:N after `--force`, 1 link + 1:1 after `--post` for
+  // the same three `addon` facts). Sorting by the stable fact id makes the
+  // pairing a pure function of the fact SET.
   const ordered = [...facts].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
   facts = ordered
   const knownFiles = opts.knownFiles
