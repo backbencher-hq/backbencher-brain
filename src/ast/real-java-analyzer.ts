@@ -1472,21 +1472,24 @@ export class RealJavaAnalyzer implements ASTEngine.LanguageAnalyzer {
               } else httpMethod = "ANY"
             }
 
-            // Route composition. Array-valued routes (@RequestMapping({"/a","/b"}))
-            // previously leaked the RAW initializer text (probe: route
-            // `/{"/a","/b"}`) — getAnnotationValue now returns the FIRST
-            // string element for array initializers, matching the single-route
-            // model. A mapping with NO route component at all (bare
-            // @GetMapping on a class with no @RequestMapping base) previously
-            // fabricated a root endpoint ("/") for every arg-less mapping —
-            // the honest output is NO endpoint edge when no route exists.
+            // Route composition. JAVA-W5-C-002 (wave-5 review, 2026-12-31): a mapping
+            // whose path is an ARRAY (`@GetMapping({"/a","/b"})`, `@RequestMapping(value =
+            // {"/c","/d"})`, JAX-RS `@Path({"/g","/h"})`) declares ONE ENDPOINT PER ROUTE.
+            // The pre-fix code read only the FIRST element (and for the `value = {...}`
+            // spelling leaked the raw initializer text, which the pool-worker garbage filter
+            // then deleted — so `@PostMapping(value = {"/c","/d"})` produced NO endpoint at
+            // all). `getAnnotationValues` returns every string literal of the key, both the
+            // positional `{"/a","/b"}` and the named `value = {"/a","/b"}` shapes; the
+            // class-level base is read the same way and composed with each method route
+            // (Spring's cartesian product of class paths x method paths).
             const routeAnnotation = boundMapping ?? boundJaxPath
-            const methodRoute = routeAnnotation
-              ? (this.getAnnotationValue(node, routeAnnotation.name, "value", routeAnnotation.node) ||
-                  this.getAnnotationValue(node, routeAnnotation.name, "path", routeAnnotation.node) || "")
-              : ""
-
-            let basePath = ""
+            const methodRoutes = routeAnnotation
+              ? this.getAnnotationValues(node, routeAnnotation.name, "value", routeAnnotation.node)
+              : []
+            const pathRoutes = methodRoutes.length > 0
+              ? methodRoutes
+              : (routeAnnotation ? this.getAnnotationValues(node, routeAnnotation.name, "path", routeAnnotation.node) : [])
+            let basePaths: string[] = [""]
             if (parentContext) {
               const classMapping = this.findJavaBoundAnnotation(parentContext.node,
                 boundMapping
@@ -1494,51 +1497,67 @@ export class RealJavaAnalyzer implements ASTEngine.LanguageAnalyzer {
                   : { Path: ["jakarta.ws.rs.Path", "javax.ws.rs.Path"] },
                 receiverTypes)
               if (classMapping) {
-                basePath = this.getAnnotationValue(parentContext.node, classMapping.name, "value", classMapping.node) ||
-                  this.getAnnotationValue(parentContext.node, classMapping.name, "path", classMapping.node) || ""
+                const classRoutes = this.getAnnotationValues(parentContext.node, classMapping.name, "value", classMapping.node)
+                const classPathRoutes = classRoutes.length > 0
+                  ? classRoutes
+                  : this.getAnnotationValues(parentContext.node, classMapping.name, "path", classMapping.node)
+                if (classPathRoutes.length > 0) basePaths = classPathRoutes
+              }
+            }
+            const bases = basePaths.some((b) => b.length > 0) ? basePaths : [""]
+            const routes = pathRoutes.length > 0 ? pathRoutes : [""]
+            // JAVA-R2-C-001 (round-2 review 2026-12-27): a RELATIVE method path written
+            // without a leading slash (`@GetMapping("health")` under `@RequestMapping("/api")`)
+            // was concatenated verbatim into `/apihealth`. Spring treats a mapping value as a
+            // path RELATIVE to the class prefix, so the separator must be inserted — the
+            // cross-language composer already did this (`deriveSpringRoutesInText`) and the
+            // analyzer's own `api_contract_path` disagreed with it for the same source.
+            fullRoute = ""
+            const composedRoutes: string[] = []
+            for (const basePath of bases) {
+              for (const methodRoute of routes) {
+                if (basePath.length === 0 && methodRoute.length === 0) continue
+                const composedParts: string[] = []
+                if (basePath.length > 0) composedParts.push(basePath)
+                if (methodRoute.length > 0) {
+                  if (basePath.length > 0 && !methodRoute.startsWith("/")) composedParts.push("/" + methodRoute)
+                  else composedParts.push(methodRoute)
+                }
+                const joinedRoute = composedParts.join("")
+                // Collapse repeated slashes in the composed route (pure string normalization).
+                let normalized = ""
+                for (let i = 0; i < joinedRoute.length; i++) {
+                  const ch = joinedRoute[i]
+                  if (ch === "/" && normalized.length > 0 && normalized[normalized.length - 1] === "/") continue
+                  normalized += ch
+                }
+                if (!normalized.startsWith("/")) normalized = "/" + normalized
+                if (!composedRoutes.includes(normalized)) composedRoutes.push(normalized)
               }
             }
 
-            if ((basePath || methodRoute) && isApiEndpoint) {
-              // Collapse repeated slashes in the composed route (pure string normalization).
-              // Assigns to the method-scoped fullRoute declared above — redeclaring
-              // here shadowed it and left apiContractPath permanently "".
-              fullRoute = ""
-              // JAVA-R2-C-001 (round-2 review 2026-12-27): a RELATIVE method path written
-              // without a leading slash (`@GetMapping("health")` under `@RequestMapping("/api")`)
-              // was concatenated verbatim into `/apihealth`. Spring treats a mapping value as a
-              // path RELATIVE to the class prefix, so the separator must be inserted — the
-              // cross-language composer already did this (`deriveSpringRoutesInText`) and the
-              // analyzer's own `api_contract_path` disagreed with it for the same source.
-              const composedParts: string[] = []
-              if (basePath.length > 0) composedParts.push(basePath)
-              if (methodRoute.length > 0) {
-                if (basePath.length > 0 && !methodRoute.startsWith("/")) composedParts.push("/" + methodRoute)
-                else composedParts.push(methodRoute)
+            if (composedRoutes.length > 0 && isApiEndpoint) {
+              // apiContractPath is a single field: the FIRST declared route, stable with the
+              // single-route fixtures; every route has its own exports edge.
+              fullRoute = composedRoutes[0]!
+              for (const route of composedRoutes) {
+                relationships.push({
+                  source: localOwnerPrefix,
+                  target: route,
+                  type: ASTEngine.RelationshipType.Exports,
+                  confidence: 1.0,
+                  // M59 (#825): the route text is written inside the mapping
+                  // annotation, so that is the line that carries the name.
+                  ...(this.annotationLine(node, mappingAnnotation) ? { line_number: this.annotationLine(node, mappingAnnotation)! } : {}),
+                  metadata: { isApiEndpoint: true, httpMethod, route, relationshipType: "api_endpoint" },
+                })
               }
-              const joinedRoute = composedParts.join("")
-              for (let i = 0; i < joinedRoute.length; i++) {
-                const ch = joinedRoute[i]
-                if (ch === "/" && fullRoute.length > 0 && fullRoute[fullRoute.length - 1] === "/") continue
-                fullRoute += ch
-              }
-              if (!fullRoute.startsWith("/")) fullRoute = "/" + fullRoute
-
-              relationships.push({
-                source: localOwnerPrefix,
-                target: fullRoute,
-                type: ASTEngine.RelationshipType.Exports,
-                confidence: 1.0,
-                // M59 (#825): the route text is written inside the mapping
-                // annotation, so that is the line that carries the name.
-                ...(this.annotationLine(node, mappingAnnotation) ? { line_number: this.annotationLine(node, mappingAnnotation)! } : {}),
-                metadata: { isApiEndpoint: true, httpMethod, route: fullRoute, relationshipType: "api_endpoint" },
-              })
             } else {
               // Mapping annotation present, no route component: the method IS
               // an endpoint but its path is undeclared at parse level — record
               // the fact without fabricating a route value.
               isApiEndpoint = false
+              fullRoute = ""
             }
             if (isApiEndpoint) frameworks[boundMapping ? "spring_mvc" : "jax_rs"] = true
           }
@@ -7295,6 +7314,70 @@ currentPackage,
       }
     }
     return undefined
+  }
+
+  /**
+   * JAVA-W5-C-002: EVERY string literal a mapping annotation states for `key` — an
+   * array-valued route (`@GetMapping({"/a","/b"})`, `@RequestMapping(value = {"/c","/d"})`,
+   * JAX-RS `@Path({"/g","/h"})`) declares one endpoint per element (Spring: the set of
+   * paths a handler maps). Both the positional form (`key === "value"`, an
+   * `element_value_array_initializer` or a single value) and the named
+   * `element_value_pair` form (`value = ...`, `path = ...`) are read, and an array returns
+   * ALL its elements instead of the first. Returns [] when the key is absent or holds no
+   * resolvable literal (a constant/variable path stays unresolved — never folded from names).
+   */
+  private getAnnotationValues(node: any, annotationName: string, key: string, exactAnnotation?: Node): string[] {
+    const findAllAnnotations = (n: Node) => {
+      const results: Node[] = []
+      for (let i = 0; i < n.namedChildCount; i++) {
+        const child = n.namedChild(i)
+        if (child && (child.type === "annotation" || child.type === "marker_annotation")) results.push(child)
+      }
+      return results
+    }
+    let annotations = exactAnnotation ? [exactAnnotation] : findAllAnnotations(node)
+    const modifiersNode = (() => {
+      for (let i = 0; i < node.namedChildCount; i++) {
+        const child = node.namedChild(i)
+        if (child && child.type === "modifiers") return child
+      }
+      return null
+    })()
+    if (modifiersNode && !exactAnnotation) annotations = annotations.concat(findAllAnnotations(modifiersNode))
+    const collect = (valNode: Node | null | undefined): string[] => {
+      if (!valNode) return []
+      if (valNode.type === "element_value_array_initializer") {
+        const out: string[] = []
+        for (let k = 0; k < valNode.namedChildCount; k++) {
+          const el = valNode.namedChild(k)
+          if (!el) continue
+          const v = this.extractStringValue(el)
+          if (v !== undefined && v.length > 0) out.push(v)
+        }
+        return out
+      }
+      const v = this.extractStringValue(valNode)
+      return v !== undefined && v.length > 0 ? [v] : []
+    }
+    for (const ann of annotations) {
+      if (this.getJavaAnnotationShortName(ann) !== annotationName) continue
+      const argsNode = this.findChildByType(ann, "annotation_argument_list")
+      if (!argsNode) return []
+      for (let i = 0; i < argsNode.namedChildCount; i++) {
+        const arg = argsNode.namedChild(i)
+        if (!arg) continue
+        if (arg.type === "element_value_pair") {
+          const keyNode = this.findChildByType(arg, "identifier")
+          if (keyNode && keyNode.text === key) {
+            const valNode = arg.namedChild(arg.namedChildCount - 1)
+            return collect(valNode)
+          }
+        } else if (key === "value") {
+          return collect(arg)
+        }
+      }
+    }
+    return []
   }
 
   /** Accept alpha-equivalence only for structurally unbounded method variables. */

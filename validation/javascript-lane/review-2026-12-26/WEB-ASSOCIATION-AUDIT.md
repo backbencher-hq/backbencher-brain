@@ -49,8 +49,12 @@ the analyzer's embedded-polyglot path still covers their internal imports.
 - Inline `<script setup>` / `<style scoped>` bodies are raw_text in the vue/svelte grammars, so their
   imports remain the embedded-polyglot path (not re-parsed by `extractBridgeFacts`); the analyzer's
   own dependency edges still cover them.
-- HTML `<link rel=preload as=font>` and `<source srcset>` are not emitted (only the six carriers
-  above); a corpus measurement would decide whether they earn a row.
+- ~~HTML `<link rel=preload as=font>` and `<source srcset>` are not emitted~~ — **FIXED** (wave-3,
+  `4dc21ea34`): the carrier expansion covers `srcset` on `<img>`/`<source>`, `poster`, and
+  `<object data>`, and `preload` is in `RESOURCE_RELS`. Re-verified 2027-01-01 (probe
+  `.tmp-wave5/htmlprobe.mts`): `<link rel=preload as=font href=./f.woff2>`, `<link rel=stylesheet>`,
+  `<source srcset=./s1.webp 1x, ./s2.webp 2x>` and `<img src=./i.png>` emit facts for `./f.woff2`,
+  `./a.css`, `./s1.webp`, `./s2.webp`, `./i.png`.
 - The two-plane link layer pairs only DIFFERENT families, so a css `@import "./reset.css"` stays a
   fact without a link (same family) — that is the shared pairing rule, not a gap.
 

@@ -264,6 +264,30 @@ async function main(): Promise<void> {
     ] as any).length === 0,
   )
 
+  // ── JAVA-W5-X-13: OpenAPI schema define ↔ Java Spring route IMPLEMENTER ──
+  console.log("OpenAPI implementer (Java)")
+  {
+    const javaTree: any = await ASTEngine.parseTree(
+      "src/main/java/com/acme/UserController.java",
+      `package com.acme;\n@RestController\n@RequestMapping("/api")\npublic class UserController {\n` +
+        `  @GetMapping("/users/{id}")\n  public String getUser() { return "x"; }\n}\n`,
+    )
+    const javaFacts = extractBridgeFacts({ language: "java", filePath: "src/main/java/com/acme/UserController.java", content: "", tree: javaTree.tree.rootNode }) as any[]
+    const implPairs = pairBridgeFacts([
+      ...openApiPair.map((f, i) => ({ id: `o${i}`, language: "json", fact: f })),
+      ...javaFacts.map((f, i) => ({ id: `j${i}`, language: "java", fact: f })),
+    ])
+    check(
+      "openapi: the schema GET /api/users/{} define pairs the Java Spring route that implements it (yaml->java)",
+      implPairs.some((p) => p.mechanism === "schema-contract" && p.contractKey === "GET /api/users/{}" && p.defineLanguage === "json" && p.requestLanguage === "java"),
+      JSON.stringify(implPairs),
+    )
+    check("openapi: a Java GET does not pair the POST /api/orders schema define",
+      !implPairs.some((p) => p.contractKey === "POST /api/orders" && p.requestLanguage === "java"),
+      JSON.stringify(implPairs),
+    )
+  }
+
   // ── protobuf ────────────────────────────────────────────────────────────
   console.log("protobuf")
   const protoFacts = await factsFor(
@@ -282,6 +306,49 @@ async function main(): Promise<void> {
   check("protobuf: rpc route is an http-contract defines", protoFacts.some((f) => f.mechanism === "http-contract" && f.role === "defines" && f.contractKey === "POST /UserService/GetUser"))
   const protoPkgFacts = await factsFor("protobuf", "hello.proto", 'syntax = "proto3";\npackage hello.v1;\nservice Hello { rpc SayHello (Req) returns (Resp); }\nmessage Req { string a = 1; }\n')
   check("protobuf: package prefix in the rpc route", protoPkgFacts.some((f) => f.mechanism === "http-contract" && f.contractKey === "POST /hello.v1.Hello/SayHello"))
+  // RUST-W4-X-03 negative (wave 5): two different packages with the same service leaf must NOT
+  // match each other, and a bare request must not pair when both qualified definitions exist.
+  {
+    const { grpcKeyMatches, pairBridgeFacts } = await import(join(ROOT, "src/ast/bridge-contract.ts"))
+    check("gRPC: different packages with the same service leaf do not match", !grpcKeyMatches("POST /a.Hello/SayHello", "POST /b.Hello/SayHello"))
+    check("gRPC: qualified vs bare matches the service leaf", grpcKeyMatches("POST /a.Hello/SayHello", "POST /Hello/SayHello"))
+    const mk = (id: string, lang: string, role: string, key: string, file: string) => ({ id, language: lang, fact: {
+      mechanism: "http-contract", role, evidenceKind: "ast", certainty: "declared",
+      from: { kind: role === "defines" ? "file" : "symbol", name: id, file },
+      to: { kind: role === "defines" ? "route" : "route", name: key.split(" ")[1], method: key.split(" ")[0], file },
+      contractKey: key, sourceLanguage: lang } })
+    const pairs = pairBridgeFacts([
+      mk("p1", "protobuf", "defines", "POST /a.Hello/SayHello", "a.proto"),
+      mk("p2", "protobuf", "defines", "POST /b.Hello/SayHello", "b.proto"),
+      mk("r1", "rust", "requests", "POST /Hello/SayHello", "main.rs"),
+    ] as any)
+    // a bare request with two candidate qualified definitions is ambiguous: the contract refuses
+    // ambiguity rather than guessing one of them.
+    check("gRPC: bare request pairs at most one of two same-leaf qualified definitions", pairs.length <= 1, JSON.stringify(pairs))
+  }
+
+  // gRPC clients send the wire path `/<pkg>.<Service>/<Rpc>`: Go `conn.Invoke(ctx, path, ...)` and
+  // Rust tonic both emit http-contract requests on that path. The proto's rpc route define
+  // must pair with them (round-4C gap, now covered — pinned here so it cannot regress).
+  const goGrpcTree: any = await ASTEngine.parseTree(
+    "client.go",
+    `package main\nfunc main() {\n  conn.Invoke(ctx, "/hello.v1.Hello/SayHello", req, rep)\n}\n`,
+  )
+  const goGrpcFacts = extractBridgeFacts({ language: "go", filePath: "client.go", content: "", tree: goGrpcTree.tree.rootNode }) as any[]
+  check(
+    "go: gRPC conn.Invoke emits an http-contract request on the wire path",
+    goGrpcFacts.some((f: any) => f.mechanism === "http-contract" && f.role === "requests" && f.contractKey === "POST /hello.v1.Hello/SayHello"),
+    JSON.stringify(goGrpcFacts.map((f: any) => [f.mechanism, f.role, f.contractKey])),
+  )
+  const grpcPairs = pairBridgeFacts([
+    ...protoPkgFacts.map((f, i) => ({ id: `p${i}`, language: "protobuf", fact: f })),
+    ...goGrpcFacts.map((f, i) => ({ id: `g${i}`, language: "go", fact: f })),
+  ])
+  check(
+    "protobuf rpc route pairs with the Go gRPC Invoke request (protobuf -> go)",
+    grpcPairs.some((p) => p.mechanism === "http-contract" && p.contractKey === "POST /hello.v1.Hello/SayHello" && p.defineLanguage === "protobuf" && p.requestLanguage === "go"),
+    JSON.stringify(grpcPairs),
+  )
 
   // ── protobuf `import` ───────────────────────────────────────────────────
   console.log("protobuf imports")

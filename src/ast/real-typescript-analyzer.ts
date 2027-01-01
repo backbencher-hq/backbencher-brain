@@ -54,6 +54,7 @@ import { BINDING_SEP } from "./types"
 import * as path from "path"
 import * as fs from "fs"
 import { treeContainsNodeType } from "./node-walk"
+import { loadWorkspacePackages } from "./workspace-packages"
 
 /**
  * THE FILE-LEVEL SENTINEL — the SOURCE of a relationship whose actor is the MODULE, not a symbol.
@@ -3737,19 +3738,37 @@ class TypeScriptAnalysisRunner {
       const item = target.slice(at + 1).trim()
       if (!isPlainIdentifier(item)) continue
       if (this.isProjectLocalSpecifier(module, projectPackages)) {
+        // A PROJECT-LOCAL ROW IS NOT EXTERNAL (TS-A5-003), whatever resolution outcome follows.
+        // The emission-time `isExternalItem` rule stamps every bare specifier `isExternalTarget:
+        // true`; when the project index proves the specifier is the project's OWN workspace
+        // package, that claim is stale. Clear it in all three branches — resolved, ambiguous,
+        // and item-not-declared — so no project-local row carries an external claim beside its
+        // project-index outcome.
+        const clearStaleExternal = () => {
+          if (md.isExternalTarget === true) {
+            delete md.isExternalTarget
+            if (md.externalReason !== undefined) delete md.externalReason
+            if (md.externalSpecifier !== undefined) delete md.externalSpecifier
+            if (md.externalProof !== undefined) delete md.externalProof
+            if (md.isStdlib !== undefined) delete md.isStdlib
+          }
+        }
         if (declaredOnce(item)) {
           // RESOLUTION: a name the resolver can join, and only under the "exactly once" rule.
           rel.target = item
           md.resolvedViaProjectIndex = true
           md.projectIndexEvidence = `project-local module; symbolCounts[${JSON.stringify(item)}] === 1`
+          clearStaleExternal()
         } else if ((counts.get(item) ?? 0) > 1) {
           // The project declares the name more than once: re-spelling would pick a stranger, so
           // the binding spelling stays and the ambiguity is recorded rather than gambled.
           md.projectIndexAmbiguous = true
+          clearStaleExternal()
         } else {
           // The module is the project's, the name is not in the index. NOT a claim: an index
           // whose spec does not record this kind of declaration cannot prove externality.
           md.projectIndexItemNotDeclared = true
+          clearStaleExternal()
         }
         continue
       }
@@ -3843,6 +3862,48 @@ class TypeScriptAnalysisRunner {
         }
       } else if (pattern.length > 0) {
         readManifest(path.join(projectRoot, pattern, "package.json"))
+      }
+    }
+    // CLIMB TO THE WORKSPACE ROOT (TS-A5-003, round 5). `findProjectRoot(currentFile)` stops
+    // at the NEAREST package.json, which in a monorepo is the member package dir
+    // (`packages/hooks/package.json` — no `workspaces` field), so the read above saw ZERO
+    // workspace members and `isProjectLocalSpecifier` claimed every `@element-plus/*` import
+    // external. MEASURED on element-plus: 1,243 declared-external-import rows named the
+    // project's OWN packages (@element-plus/utils 647, element-plus 341, @element-plus/hooks
+    // 235, …). Walk UP to the nearest ancestor whose manifest (or pnpm-workspace.yaml)
+    // declares the workspace and merge its members — `loadWorkspacePackages` reads both
+    // spellings and caches by root. The member's own package.json was already added above.
+    let wsRoot: string | null = null
+    let dir = path.dirname(projectRoot)
+    while (dir !== path.dirname(dir)) {
+      let declaresWorkspace = false
+      try {
+        if (fs.existsSync(path.join(dir, "pnpm-workspace.yaml"))) declaresWorkspace = true
+      } catch {
+        /* unreadable is not evidence */
+      }
+      if (!declaresWorkspace) {
+        try {
+          const pkg = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8"))
+          const ws = pkg?.workspaces
+          if (Array.isArray(ws) || Array.isArray(ws?.packages)) declaresWorkspace = true
+        } catch {
+          /* no/unreadable manifest at this level */
+        }
+      }
+      if (declaresWorkspace) {
+        wsRoot = dir
+        break
+      }
+      dir = path.dirname(dir)
+    }
+    if (wsRoot) {
+      try {
+        for (const m of loadWorkspacePackages(wsRoot)) {
+          if (m.name.length > 0) names.add(m.name)
+        }
+      } catch {
+        /* an unreadable workspace declaration contributes nothing (fail-closed) */
       }
     }
     TypeScriptAnalysisRunner.projectPackageCache.set(projectRoot, names)
@@ -6160,7 +6221,48 @@ class TypeScriptAnalysisRunner {
             const right = n.namedChild(n.namedChildCount - 1)
             // Expression position: the target lexes as identifier, not
             // type_identifier — emit() handles both shapes.
-            if (right) emit(resolveOwner(n), [right], "instanceof_check")
+            if (right) {
+              // TS PARITY WITH JS JA-066 (2026-12-29): a MEMBER-EXPRESSION `instanceof` type
+              // (`v instanceof ns.Thing`) is a RECEIVER reference, not a bare name — the same
+              // defect JA-065 fixed for `new ns.Thing()`. emit() walks only TYPE nodes, so a
+              // `member_expression` RHS published NOTHING at all; earlier the leaf was never a
+              // type_identifier. Publish the LEAF as the row target with the receiver evidence
+              // (`calleeExpression` + `typescriptUnresolvedReceiver` + `bindReason`), exactly
+              // like a member call and the JS twin's JA-066 row: the owner withdrawal NULLs
+              // the name-pass guess and binding-resolution re-attaches only an IMPORT-proven
+              // receiver. A BARE `v instanceof Thing` is unchanged (emit() below).
+              if (
+                right.type === "member_expression" ||
+                right.type === "nested_identifier"
+              ) {
+                const prop =
+                  right.childForFieldName("property") ??
+                  right.namedChild(right.namedChildCount - 1)
+                const leaf = prop ? prop.text : ""
+                const owner = resolveOwner(n)
+                if (owner && leaf.length > 0 && !PRIMITIVES.has(leaf)) {
+                  const key = `${owner.name}|${leaf}|instanceof_check|member`
+                  if (!emitted.has(key)) {
+                    emitted.add(key)
+                    relationships.push({
+                      source: owner.name,
+                      target: leaf,
+                      type: ASTEngine.RelationshipType.References,
+                      confidence: 0.95,
+                      ...this.lineField(prop ?? right),
+                      metadata: {
+                        relationshipType: "instanceof_check",
+                        calleeExpression: String(right.text ?? ""),
+                        typescriptUnresolvedReceiver: true,
+                        bindReason: "receiver-type-unknown",
+                      },
+                    })
+                  }
+                }
+                break
+              }
+              emit(resolveOwner(n), [right], "instanceof_check")
+            }
           }
           break
         }
@@ -11817,6 +11919,18 @@ class TypeScriptAnalysisRunner {
     // filters (family parity with JS).
     if (JS_GLOBAL_CONSTRUCTORS.has(className)) return
 
+    // TS PARITY WITH JS JA-065 (2026-12-29): a MEMBER-EXPRESSION CONSTRUCTOR
+    // (`new ns.Thing()`, `new this.Thing()`) is a RECEIVER reference, not a bare name. The edge
+    // target is the LEAF (TSD3 leaf identity), but the leaf alone cannot identify WHICH `Thing`
+    // is constructed; publishing it with no receiver evidence let the store's name pass bind
+    // `new ns.Thing()` to an unrelated same-named local. Stamp the same unresolved-receiver
+    // evidence a member CALL carries (`typescriptUnresolvedReceiver` + `calleeExpression` +
+    // `bindReason`) so the owner withdrawal NULLs the name-pass guess and binding-resolution
+    // re-attaches only the import-proven ones (namespace / default / require). A BARE
+    // `new Thing()` keeps no marker and is unchanged.
+    const memberCtor =
+      constructor.type === "member_expression" ||
+      constructor.type === "nested_identifier"
     relationships.push({
       source: sourceName,
       target: className,
@@ -11838,6 +11952,13 @@ class TypeScriptAnalysisRunner {
             ? (constructor.childForFieldName("property") ?? constructor)
             : constructor
           ).startPosition.row + 1,
+        ...(memberCtor
+          ? {
+              calleeExpression: String(constructor.text ?? ""),
+              typescriptUnresolvedReceiver: true,
+              bindReason: "receiver-type-unknown",
+            }
+          : {}),
       } as any,
     })
   }
@@ -12522,8 +12643,17 @@ class TypeScriptAnalysisRunner {
         // table, not the runtime's own list, so classification cannot vary by Node version.
         // Only a bound row needs the marker to be refusable; leaving it off the local half
         // keeps `metadata` unchanged for every specifier whose binding is legitimate.
+        // A WORKSPACE-MEMBER IMPORT IS NOT EXTERNAL (TS-A5-003, round 5): the emission-time rule
+        // used to mark EVERY bare specifier external, so an import of the project's OWN workspace
+        // package (`@element-plus/utils` inside the element-plus monorepo) was claimed external
+        // even when `projectPackageNames` could see the workspace member — and in a monorepo it
+        // could not, because `findProjectRoot` stops at the member package dir. `_projectPackages`
+        // now carries the workspace members (climbed to the root that declares them), so the
+        // project's own package names are excluded here as well as in `applyProjectIndexClaims`.
         const isExternalItem =
-          !modulePath.startsWith(".") && !modulePath.startsWith("/")
+          !modulePath.startsWith(".") &&
+          !modulePath.startsWith("/") &&
+          !this.isProjectLocalSpecifier(modulePath, this._projectPackages)
         const externalClaim = isExternalItem
           ? isBuiltinModule(modulePath)
             ? { isStdlib: true, isExternalTarget: true }

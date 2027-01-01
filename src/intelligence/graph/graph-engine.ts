@@ -941,7 +941,58 @@ function resolveBridgeEndpointNode(
   side: "define" | "request",
   fallbackName: string,
   fallbackFile: string | null,
+  /** When the link is a SELF-PAIR (`defineFactId === requestFactId`) the other side
+   *  of the hand-off is the fact's TARGET (`to_kind`/`to_name`/`to_file`), not a
+   *  second fact. `toFile` names the imported/spawned/generated file the edge
+   *  should reach (TS-C5-003). */
+  target?: { kind: string | null; name: string | null; file: string | null } | null,
 ): GraphNode {
+  // A self-pair: resolve the TARGET endpoint. Prefer a stored symbol in the target
+  // file; otherwise synthesize a file-level node named by the target path. Never
+  // resolve the matched fact's own `from_name` (the importer) as its own counterpart.
+  if (target && (target.file || target.name)) {
+    const tfile = target.file ?? ""
+    try {
+      if (tfile) {
+        const row = (prepared(
+          db,
+          "SELECT s.id AS id, s.name AS name, s.symbol_type AS symbolType, s.line_start AS line, " +
+            "s.line_end AS lineEnd, s.complexity AS complexity, f.relative_path AS file, f.path AS filePath, " +
+            "COALESCE(f.language,'unknown') AS language FROM brain_symbol s JOIN brain_file f ON f.id = s.file_id " +
+            "WHERE s.project_id = ? AND (f.relative_path = ? OR f.path = ?) " +
+            "ORDER BY s.gravity_score DESC, s.id ASC LIMIT 1",
+        ).all(projectId, tfile, tfile))[0] as any
+        if (row?.id) {
+          return {
+            id: String(row.id),
+            name: String(row.name ?? target.name ?? ""),
+            symbolType: String(row.symbolType ?? "symbol"),
+            file: String(row.file ?? tfile),
+            filePath: String(row.filePath ?? ""),
+            line: Number(row.line ?? 0),
+            lineEnd: Number(row.lineEnd ?? 0),
+            language: String(row.language ?? "unknown"),
+            complexity: Number(row.complexity ?? 0),
+            isExternal: false,
+          }
+        }
+      }
+    } catch {
+      // fall through to the external target node
+    }
+    return {
+      id: `bridge:${side}:file:${target.file ?? target.name ?? "unknown"}`,
+      name: target.file ?? target.name ?? "unknown",
+      symbolType: target.kind ?? "external",
+      file: target.file ?? "",
+      filePath: target.file ?? "",
+      line: fact?.line ?? 0,
+      lineEnd: fact?.line ?? 0,
+      language: "unknown",
+      complexity: 0,
+      isExternal: true,
+    }
+  }
   const name = fact?.fromName ?? fallbackName
   const file = fact?.fromFile ?? fact?.sourceFile ?? fallbackFile ?? ""
   try {
@@ -1994,14 +2045,26 @@ export async function traverseGraph(
         const matchedFact = match.side === "define" ? link.define : link.request
         const otherFact = match.side === "define" ? link.request : link.define
         const otherSide = match.side === "define" ? "request" : "define"
-        const otherNode = resolveBridgeEndpointNode(
-          raw,
-          projectId,
-          otherFact,
-          otherSide,
-          otherFact?.fromName ?? "",
-          otherFact?.fromFile ?? otherFact?.sourceFile ?? null,
-        )
+        // TS-C5-003: a SELF-PAIR link (import-path / subprocess / generated-code /
+        // include-chain) has ONE fact for both sides (`defineFactId === requestFactId`).
+        // The other endpoint is that fact's TARGET file (`to_file`), not `from_name`
+        // again — resolving the matched fact's own from_name put the IMPORTER on both
+        // ends of the edge and named the counterpart with the importer's absolute path.
+        const isSelfPair = link.define.factId !== null && link.define.factId === link.request.factId
+        const otherNode = isSelfPair
+          ? resolveBridgeEndpointNode(raw, projectId, matchedFact, otherSide, matchedFact?.toName ?? "", matchedFact?.toFile ?? null, {
+              kind: matchedFact?.toKind ?? null,
+              name: matchedFact?.toName ?? null,
+              file: matchedFact?.toFile ?? null,
+            })
+          : resolveBridgeEndpointNode(
+              raw,
+              projectId,
+              otherFact,
+              otherSide,
+              otherFact?.fromName ?? "",
+              otherFact?.fromFile ?? otherFact?.sourceFile ?? null,
+            )
         registerNode(otherNode)
         // The matched side's fact is the PROOF of the hand-off (witness + line).
         const proof = matchedFact
@@ -2026,8 +2089,8 @@ export async function traverseGraph(
             toKind: proof?.toKind ?? "",
             toName: proof?.toName ?? "",
             toFile: proof?.toFile ?? null,
-            counterpartName: otherFact?.fromName ?? null,
-            counterpartFile: otherFact?.fromFile ?? otherFact?.sourceFile ?? null,
+            counterpartName: isSelfPair ? (matchedFact?.toFile ?? matchedFact?.toName ?? null) : (otherFact?.fromName ?? null),
+            counterpartFile: isSelfPair ? (matchedFact?.toFile ?? matchedFact?.toName ?? null) : (otherFact?.fromFile ?? otherFact?.sourceFile ?? null),
             counterpartFactId: otherFact?.factId ?? null,
           },
           bridgeFactId: proof?.factId ?? undefined,

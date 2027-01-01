@@ -231,3 +231,14 @@ Reuses the M11 corpus inventory plus per-language targets:
   intelligence, and MCP + CLI completeness across all 41 languages.
 - M12.43 final audit closed with an explicit release and advertised-language
   decision.
+
+## TypeScript lane — round-5 perf note (2026-12-31)
+
+Full element-plus index (2,583 files) timings observed across the round: round-3 33m 22s
+(parse 680s, derive 1,233s); round-4 15m 9s (parse 251s, derive 645s); round-5 9m 35s
+(parse 247s, derive 323s) on the same machine (load varies with other lanes running). One
+round-5 run under heavy concurrent lane load showed resolution taking ~58m — that was CPU
+contention from concurrent re-indexes (load average ~20), not a single-thread regression; a
+clean re-run returned to the 9-15m band. Analyzer hot paths reviewed in round 5 (A.md): symbol
+lookups indexed (`_symbolIndex`), loops per-file linear, extends depth-capped, workspace
+manifest walk cached per root; no new O(n²) site in touched code.

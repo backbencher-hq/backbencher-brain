@@ -1,0 +1,13 @@
+{
+  "fixtureId": "typescript/workspace-package-imports/utils",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Round-5 review fixture (TS-A5-003) — the workspace member's own declaration file in the monorepo sub-project.",
+  "rationale": "The workspace member file that the consumer imports; it declares helperUtil, the symbol the project index resolves the workspace-package import against.",
+  "realPath": true,
+  "expectSymbols": [
+    { "name": "helperUtil", "kind": "function" }
+  ],
+  "expectRelationships": [],
+  "forbidRelationships": []
+}

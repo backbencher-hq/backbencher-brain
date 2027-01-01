@@ -68,7 +68,7 @@ classifier (`classifyEvidenceTier`) writes onto the edge.
 | uses | ✅ | Two sites. (a) non-call `field_expression` field reads (`self.counter`, `u.id`; tuple indices are not symbols) → `uses(owner -> field)`, one edge per pair (no claim: a field is a member of a type this file may not declare). (b) bare `identifier` reads that resolve to a file-visible VALUE owner (fn/const/static/local binding) → `uses(owner -> name)`, with the `importedName` claim when the name is one this file's own `use` binds; declaration positions are never reads (macro names, trait-method signatures, fn-pointer parameters, attributes, `use` paths, where-bounds), and a name bound inside an UNEXPANDED macro argument is published at 0.6 with `reasonCode: "unexpanded-macro-argument"`. | 0.9 field reads · 1.0 identifier reads · 0.6 macro-argument reads (`usage_contextual`) |
 | imports | ✅ | Two sites. (a) `use_declaration` at file, module or function scope → `imports(scope symbol -> written module PATH)`: the path is the import's dependency (`use std::io::{Read, W}` → `std::io`), the bindings ride `metadata.items` AND `metadata.importedBindings` (the evidence map the arbiter checks an `importedName` claim against); file scope sources the edge as `(file)` (`fileLevel: true`), and `metadata.module` carries the specifier under the key the arbiter prefers (a `::` path otherwise got split at its last colon, which made every claim unciteable — measured 2,959 refuted claims before the fix). (b) `mod x;` — a FILE MODULE, `metadata.relationshipType: module_declaration`, `moduleKind: file_module` (RUST-D33). Claims: `importProjectFile` (a project-relative file statted before it is written), `languageNamespace` (`std`/`core`/`alloc`) and `packageScope` (the path's root is a dependency of the file's governing `Cargo.toml`, read in every shape Cargo defines — a key, a DOTTED key's first segment, a sub-table, a target section; RUST-D35). **(c) `extern crate foo;`** → `imports(scope -> crate)` with `relationshipType: extern_crate`, the bound name (alias-aware) on `items`/`importedBindings` and the same `packageScope` claim (RUST-D34; 22 measured sites, 0 published before 2026-11-27). A `use … as _` row binds NOTHING (RUST-D36), and a `self::`/`super::` path written inside an inline `mod` resolves through the module mount (RUST-D39). | 1.0 (`import_based`, declared in metadata) |
 | exports | ✅ | Two sites. (a) `publishExport`: every file-scope `pub` item, `pub use` re-export and `#[macro_export]` macro → `exports(module -> name)`, one row per published unit, file-scope source = `(file)` (`fileLevel: true`); a RE-EXPORT of a foreign item carries the `importedName` claim (the file's own `use` binds it). (b) an actix/axum route attribute (`#[get("/path")]`) → `exports(handler fn -> route path)`. Payload channel: `export-site: ExportInfo[]` is populated too (`ctx.exports`). | (a) 1.0 (`structural`); (b) no confidence written (tier classifier reads 1.0; `structural`) |
-| contains | ✅ | Post-loop over the symbol table: REAL container ownership only, from `ownerName`/`scope` — trait → method, struct/union → field (`property`), the IMPLEMENTED TYPE → its methods (methods are never owned by the impl container), enum → variant, enclosing module → its members including the impl container `<Type>::r#impl`. No `global`/`root` synthetic source: a file-scope declaration publishes no contains edge. A member whose NAME equals its owner's is not a containment edge — `enum Packages { Packages(Vec<Package>) }` published `Packages -> Packages`, a row indistinguishable from a cycle; refused and counted as `contains:self_named_member` (3 measured rows). | 1.0 (`structural`) |
+| contains | ✅ | Post-loop over the symbol table: REAL container ownership only, from `ownerName`/`scope` — trait → method, struct/union → field (`property`), the IMPLEMENTED TYPE → its methods (methods are never owned by the impl container), enum → variant, enclosing module → its members including the impl container `<Type>::r#impl`. No `global`/`root` synthetic source: a file-scope declaration publishes no contains edge. A member whose NAME equals its owner's is not a containment edge — `enum Packages { Packages(Vec<Package>) }` published `Packages -> Packages`, a row indistinguishable from a cycle; refused and counted as `contains:self_named_member` (3 measured rows). Positional tuple fields are NOT symbols (wave 5): `struct Pair(u32)` publishes no `contains -> "0"` row; the TYPES still emit `references`. | 1.0 (`structural`) |
 | references | ✅ | Three sites. (a) declared-type surface — fn params/returns, struct/union field types, enum-variant field types, type-alias right-hand sides, const/static types → `references(declaration -> type leaf)`, `metadata.relationshipType: "declared_type"`, generic params and primitives skipped, `Self` resolves to the enclosing impl type. (b) where-clause bounds (`where T: Trait`) → `references(declaration -> bound leaf)`, `metadata.whereBound`. (c) GENERIC PARAMETER BOUNDS (`<T: Repository<User>>`) → `references(declaration -> every named type in the bound)`, `metadata.genericBound` (RUST-D33); the locally-bound set is the PARAMETER NAMES only, so a bound's own trait and its arguments both publish. A predicate whose SUBJECT is `Self` publishes the enclosing impl type, or nothing in a trait body (a keyword is never a target; RUST-D37). Claims on (a) and (b): `importedName`, `packageScope`, `languageNamespace` (see "Resolution claims"). | (a) 0.9 (`import_based` per the classifier's references branch) · (b) no confidence written (`reference_qualified`) |
 | overrides | ✅ | `impl Trait for Type` methods → `overrides("Type.m" -> "m")`, target the MEMBER LEAF. For a trait declared IN THIS FILE, only methods the trait declares emit (`reasonCode: "local-trait-signature"`, 1.0); when the trait is declared outside the file, the impl's methods emit for the named trait (`"cross-file-trait-signature"`, 0.85). No signature comparison: a same-named method is paired. | 1.0 local · 0.85 cross-file (`structural` at 1.0, `usage_contextual` at 0.85) |
 | instantiates | ✅ | Three sites, all `metadata.isConstructor: true`. (a) `struct_expression` `User { … }` → `instantiates(owner -> type leaf)` (scoped enum-variant literal targets the VARIANT leaf; `Self` resolves to the enclosing impl type), with the `importedName`/`packageScope` claim when the type's name is use-bound or its written path names a declared crate. (b) constructor calls naming the RECEIVER TYPE (`MemoryStorage::new()`) → `instantiates(owner -> receiver type)`, deferred until the file declares that type (the `inFile` filter). (c) a BARE tuple-shape constructor `Unit()` only when the file declares a tuple-shape struct of that name visible at the call site. Nothing std/foreign is fabricated. | 0.8 (`usage_contextual`) |
@@ -266,18 +266,20 @@ paired into `brain_bridge_link`):
 - **generated-code:** a generated `.rs` whose leading banner names its source and a generator
   marker (`// This file is @generated by prost-build.` + `// source: users.proto`) — the schema
   lane emits it with `contractKey: gen:<source>`; a `.pb.rs` file links its sibling `.proto`
-  by filename convention.
+  by filename convention; a `build.rs` `tonic_build`/`prost_build` `compile_protos("x.proto")`
+  call emits a generated-code fact naming that proto.
 - **gRPC (http-contract):** a `#[tonic::async_trait] impl Service for …` publishes
-  `defines POST /<Service>/<Rpc>` per method (snake→Pascal), and a call on a
-  `*Client<Channel>` receiver publishes `requests POST /<Service>/<Rpc>`. The `.proto`
-  service emits the wire route `POST /<pkg>.<Service>/<Rpc>`; the pairing accepts a
-  qualified-vs-bare match only for two-segment gRPC-shaped keys (`grpcKeyMatches`), so a
-  Rust client/server pairs with the proto definition even though hand-written Rust cannot
-  spell the package.
+  `defines POST /<Service>/<Rpc>` per method (snake→Pascal) — the attribute sibling is the
+  tonic marker, so a plain `impl Trait for T` without `#[tonic::…]` produces nothing; a call on a
+  `*Client<Channel>` receiver (or a `*Client` built with `::connect` in a tonic context)
+  publishes `requests POST /<Service>/<Rpc>`. The `.proto` service emits the wire route
+  `POST /<pkg>.<Service>/<Rpc>`; the pairing accepts a qualified-vs-bare match only for
+  two-segment gRPC-shaped keys (`grpcKeyMatches`), so a Rust client/server pairs with the proto
+  definition even though hand-written Rust cannot spell the package.
 
 Rust is in the `web-backend`, `native-bridge` and `idl-codegen` clusters. Not covered today:
-`build.rs`/`include!(env!("OUT_DIR"))` generated-code, bare `x.rs` generated names without a
-banner, and `#[link(name = "…")]` library facts.
+`include!(env!("OUT_DIR"))` generated-code and bare `x.rs` generated names without a banner,
+and `#[link(name = "…")]` library facts.
 
 ## Complexity envelope
 
@@ -355,7 +357,7 @@ M12 / full-extent sweeps, which predate the admitted-population rule (the disk
 sweeps counted every `.rs` present, the arm counts the git-tracked ≤ 1 MiB set).
 Each block names its own scope and artifact.
 
-### CURRENT — the 2026-11-27 final-review arm (2,532 `.rs` files, closure exact)
+### CURRENT — wave-5 arm (2,532 `.rs` files, closure exact; 2026-12-31)
 
 `BB_CORPUS_ROOT=… bun script/m14/incoming-gate.ts rust rs 0`, committed verbatim as
 `validation/m14/measurements/rust-arm-final-2026-11-27.log`. Same population as the arm it
@@ -369,28 +371,28 @@ terminal state from "nothing" into a CHECKED statement.
 
 | type | edges | resolved | amb(decl) | unresolved | extOK | bindOK |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `calls` | 180,486 | 52,703 | 85,094 | **28,813** | 12,385 | 1,491 |
-| `references` | 39,283 | 17,674 | 9,475 | **1,048** | 6,638 | 4,448 |
-| `uses` | 28,323 | 20,301 | 6,302 | **764** | 0 | 956 |
-| `contains` | 22,503 | 22,503 | 0 | 0 | 0 | 0 |
-| `decorates` | 15,930 | 1,968 | 6,567 | **417** | 6,922 | 56 |
-| `imports` | 13,480 | 2,070 | 296 | **1,648** | 9,466 | 0 |
-| `mixes_in` | 11,176 | 695 | 1,030 | **11** | 6,916 | 2,524 |
-| `exports` | 6,185 | 5,809 | 338 | **0** | 0 | 38 |
-| `instantiates` | 6,149 | 4,524 | 1,097 | **49** | 415 | 64 |
-| `overrides` | 2,910 | 2,910 | 0 | 0 | 0 | 0 |
-| `implements` | 1,901 | 698 | 191 | **214** | 478 | 320 |
-| `extends` | 29 | 1 | 1 | **2** | 21 | 4 |
-| `part_of` | 3 | 0 | 0 | 0 | 3 | 0 |
-| `renders` | 0 | 0 | 0 | 0 | 0 | 0 |
-| **TOTAL** | **328,362** | **131,860** | **110,391** | **32,966** | **43,244** | **9,901** |
+| `calls` | 180,337 | 52,731 | 85,107 | **26,881** | 14,077 | 1,541 |
+| `references` | 40,384 | 17,888 | 9,721 | **482** | 7,648 | 4,645 |
+| `uses` | 22,946 | 17,073 | 5,091 | **413** | 0 | 369 |
+| `contains` | 23,461 | 23,461 | 0 | **0** | 0 | 0 |
+| `decorates` | 14,912 | 2,282 | 6,162 | **358** | 6,054 | 56 |
+| `imports` | 13,747 | 2,301 | 300 | **1,138** | 10,008 | 0 |
+| `mixes_in` | 11,129 | 688 | 1,023 | **1** | 6,900 | 2,517 |
+| `exports` | 6,243 | 5,869 | 338 | **0** | 0 | 36 |
+| `instantiates` | 6,149 | 4,524 | 1,097 | **0** | 464 | 64 |
+| `overrides` | 2,910 | 2,910 | 0 | **0** | 0 | 0 |
+| `implements` | 1,901 | 698 | 191 | **11** | 681 | 320 |
+| `extends` | 30 | 1 | 1 | **0** | 24 | 4 |
+| `part_of` | 3 | 0 | 0 | **0** | 3 | 0 |
+| `renders` | 0 | 0 | 0 | **0** | 0 | 0 |
+| **TOTAL** | **324,152** | **130,426** | **109,031** | **29,284** | **45,859** | **9,552** |
 
 **What the arm says, in the two numbers that matter.** Edges with a CHECKED answer — resolved, or a
-claim the project verifies — went from **137,868 of 326,092 (42.3%)** to **185,005 of 328,362
-(56.3%)**; unresolved fell from **77,897 (23.9%)** to **32,966 (10.0%)**, a 58% cut, with **0
+claim the project verifies — went from **137,868 of 326,092 (42.3%)** to **185,837 of 324,152
+(57.3%)**; unresolved fell from **77,897 (23.9%)** to **29,284 (9.0%)**, a 62% cut, with **0
 refuted and 0 unverifiable claims** in either family.
 
-**The 28,813 unresolved `calls` rows that remain are one class, and it is the language's.**
+**The 26,881 unresolved `calls` rows that remain are one class, and it is the language's.**
 `v.clone()`, `cmd.run()`, `builder.header(..)` — a method's leaf names a member of a receiver whose
 type no one-file analyzer can know, and `metadata.qualified` carries the receiver EXPRESSION, not a
 path. Fabricating a receiver type is the `arbitraryTwin` failure the indexer measures ~75% wrong, so
@@ -529,6 +531,8 @@ and the self-circular `self::`/`super::` one-segment case. Each needs either a r
 
 ### The 2026-11-28 deep pass — the wall the lane had declared unreachable
 
+_Note (2026-12-31): the table below was updated to the wave-5 arm; the 2026-11-28 narrative around it is the historical pass that closed the wall._
+
 The two passes above closed statements that said the OPPOSITE of the source. This one attacks the
 classes both of them wrote off as needing "a claim kind the arbiter does not have": the `calls` leaf
 (27,597 unresolved) and the `std`-rooted leaf (`std::fmt::Formatter` → `Formatter`). Both are closed
@@ -562,24 +566,24 @@ and its decoys (a local `mymod::Thing`, a `crate::` path) silent.
 
 | type | edges | resolved | amb(decl) | unresolved | extOK | bindOK |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `calls` | 180,307 | 52,725 | 85,091 | **26,873** | 14,077 | 1,541 |
+| `calls` | 180,337 | 52,731 | 85,107 | **26,881** | 14,077 | 1,541 |
 | `references` | 40,384 | 17,888 | 9,721 | **482** | 7,648 | 4,645 |
-| `uses` | 23,040 | 17,114 | 5,130 | **786** | 0 | 371 |
-| `contains` | 24,812 | 24,812 | 0 | **0** | 0 | 0 |
+| `uses` | 22,946 | 17,073 | 5,091 | **413** | 0 | 369 |
+| `contains` | 23,461 | 23,461 | 0 | **0** | 0 | 0 |
 | `decorates` | 14,912 | 2,282 | 6,162 | **358** | 6,054 | 56 |
-| `imports` | 13,747 | 2,300 | 300 | **1,139** | 10,008 | 0 |
+| `imports` | 13,747 | 2,301 | 300 | **1,138** | 10,008 | 0 |
 | `mixes_in` | 11,129 | 688 | 1,023 | **1** | 6,900 | 2,517 |
-| `exports` | 6,209 | 5,835 | 338 | **0** | 0 | 36 |
+| `exports` | 6,243 | 5,869 | 338 | **0** | 0 | 36 |
 | `instantiates` | 6,149 | 4,524 | 1,097 | **0** | 464 | 64 |
 | `overrides` | 2,910 | 2,910 | 0 | **0** | 0 | 0 |
 | `implements` | 1,901 | 698 | 191 | **11** | 681 | 320 |
 | `extends` | 30 | 1 | 1 | **0** | 24 | 4 |
 | `part_of` | 3 | 0 | 0 | **0** | 3 | 0 |
 | `renders` | 0 | 0 | 0 | **0** | 0 | 0 |
-| **TOTAL** | **325,533** | **131,777** | **109,054** | **29,289** | **45,859** | **9,554** |
+| **TOTAL** | **324,152** | **130,426** | **109,031** | **29,284** | **45,859** | **9,552** |
 
-**Edges with a CHECKED answer: 187,190 of 325,533 = 57.5%** (resolved + extOK + bindOK; wave-4 arm, 2026-12-29); unresolved 29,289
-and extOK 45,091 → 45,605 — the two move together because every row this pass moved went from
+**Edges with a CHECKED answer: 185,837 of 324,152 = 57.3%** (resolved + extOK + bindOK; wave-5 arm, 2026-12-31); unresolved 29,284
+and extOK 45,091 → 45,859 — the two move together because every row this pass moved went from
 "nothing" to "a claim the arbiter VERIFIES", with `extFAIL 0` and `ext? 0` throughout. Per type:
 `references` −381, `implements` −175, `imports` −92, `instantiates` −41, `extends` −1.
 
@@ -1461,10 +1465,10 @@ different-class one.
 complete, derived from the arm's TABLE 1 by `script/m14/rust-declaration.ts` rather than typed.
 
 **The two blocks in this declaration carry DIFFERENT quantities and that is the point.** `causeRulings`
-is keyed by CAUSE and its counts are the RESIDUAL (sums to 138,343). `__byKind` is keyed by KIND and
-its counts are the EDGE TOTALS (sums to 325,533). `clause6Check` compares a kind's count against the
+is keyed by CAUSE and its counts are the RESIDUAL (sums to 138,315). `__byKind` is keyed by KIND and
+its counts are the EDGE TOTALS (sums to 324,152). `clause6Check` compares a kind's count against the
 measured edges for that kind (`incoming-gate.ts:3846`), so a residual written into `__byKind` would be
-refused — and a population written into the cause block would over-price clause 3 by 187,272.
+refused — and a population written into the cause block would over-price clause 3 by 185,880.
 
 | kind | count | verdict | grammar refuter | witness nodes |
 | --- | ---: | --- | --- | --- |
@@ -1514,22 +1518,22 @@ permission, and the `KIND_CANDIDATES` table is shared machinery a lane may not w
 
 | quantity | value |
 | --- | ---: |
-| `Σ closure.ambDecl` | 109,054 |
-| `Σ closure.unresolved` | 29,289 |
-| **`ambDecl + unresolved`** (gate's target, `:4208`) | **138,343** |
-| declared cause counts over the matching population | **138,343** |
+| `Σ closure.ambDecl` | 109,031 |
+| `Σ closure.unresolved` | 29,284 |
+| **`ambDecl + unresolved`** (gate's target, `:4208`) | **138,315** |
+| declared cause counts over the matching population | **138,315** |
 | **over-price** | **0** |
 
-R157 found c and cpp over-pricing by exactly their `bindOK`. **Rust's `bindOK` is 9,899** — had any of
-it been folded into a cause the over-price would be 9,899, not 0. `bindOK` stays in the closure as a
+R157 found c and cpp over-pricing by exactly their `bindOK`. **Rust's `bindOK` is 9,552** — had any of
+it been folded into a cause the over-price would be 9,552, not 0. `bindOK` stays in the closure as a
 verified OUTCOME; it is never a cause.
 
 ### Before and after
 
 | clause | before | after (two identical runs) |
 | --- | --- | --- |
-| 1 | FAIL — 138,343 | FAIL — 138,343 (unchanged, correctly) |
-| 3 | ok — **"no declared cause carries a count, so there is nothing to rule"** | ok — **14 rulings cover 138,343 of 138,343** |
+| 1 | FAIL — 138,315 | FAIL — 138,315 (unchanged, correctly) |
+| 3 | ok — **"no declared cause carries a count, so there is nothing to rule"** | ok — **14 rulings cover 138,315 of 138,315** |
 | 6 | **ABSENT** | **ok — 14 of 14: 13 non-zero, 1 measured zero, 0 not-expressible** |
 
 Clause 1 still FAILS and this lane does not claim otherwise. Clauses 3 and 6 are the honesty clauses:

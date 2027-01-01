@@ -387,6 +387,12 @@ export function inferLanguageFromFile(file: string | null | undefined): string {
     ts: "typescript", tsx: "typescript", mts: "typescript", cts: "typescript",
     js: "javascript", jsx: "javascript", mjs: "javascript", cjs: "javascript",
     py: "python", dart: "dart", kt: "kotlin", kts: "kotlin", java: "java",
+    // JVM family (JAVA-W5-X-15): `.scala`/`.groovy` were missing from this map, so a
+    // self-pair fact whose TARGET is a Scala/Groovy file (a JVM dotted import candidate
+    // `src/main/scala/...`, a `ProcessBuilder` spawning `tool.scala`, a generated
+    // artifact) resolved its target language to "" and `differentFamily()` refused it —
+    // every such link was silently dropped. The language labels match the analyzers.
+    scala: "scala", sc: "scala", groovy: "groovy", gradle: "groovy",
     swift: "swift", go: "go", rs: "rust", rb: "ruby", php: "php", cs: "csharp",
     c: "c", h: "c", cpp: "cpp", cc: "cpp", hpp: "cpp", sh: "bash", bash: "bash",
     proto: "protobuf", graphql: "graphql", gql: "graphql", sql: "sql", rb2: "ruby",
@@ -394,6 +400,12 @@ export function inferLanguageFromFile(file: string | null | undefined): string {
     // self-pairing import-path facts link across families (html -> css, html -> js, css -> scss).
     html: "html", htm: "html", css: "css", scss: "scss", sass: "scss",
     vue: "vue", svelte: "svelte",
+    // TS-C5-006: a code file importing a JSON/YAML data file (`import pkg from
+    // '../package.json'`, `import IconCategories from './icons-categories.json'`) is a
+    // real import row naming a real project file; without the mapping the target's
+    // language inferred as "" and the self-pair never formed (measured on element-plus:
+    // 2 such imports, `scripts/gen-version.ts` and `icons.vue`).
+    json: "json", yaml: "yaml", yml: "yaml",
   }
   return map[ext] ?? ""
 }
@@ -482,17 +494,32 @@ export function pairBridgeFacts(
   opts: { knownFiles?: ReadonlySet<string> } = {},
 ): BridgePairing[] {
   const knownFiles = opts.knownFiles
-  /** A self-pair names a target FILE; if the project's file census is supplied, the
-   *  target must be one of those files. Without this an external package specifier
-   *  like `dayjs/plugin/localeData.js` or an unresolved glob string in a config
-   *  produced a cross-language link to a file the project does not contain (TS-C4-006). */
-  const targetExists = (f: { fact: BridgeFact; language: string | null }): boolean => {
-    if (!knownFiles) return true
+  /** The census paths a self-pair fact's target may name, in RESOLUTION ORDER.
+   *  TS-C4-006 required the target to exist in the project; TS-C5-002 adds the
+   *  ordinary extension/index resolution an import specifier uses, because an
+   *  extensionless specifier (`./constants`, `./affix`, `../../composables/lang`)
+   *  names a real project file (`constants.ts`, `affix.ts`) that the exact-path
+   *  check never saw. Measured on element-plus: 2,221 of 2,951 import-path facts
+   *  are extensionless, and only 2 of the 597 vue→typescript imports linked — a
+   *  Vue SFC importing a TS composable without writing `.ts` is the normal shape.
+   *  The order is the TS/Vite resolution order (`.ts` before `.vue`; directory
+   *  `index.*` after the file forms), so an ambiguous stem (`alert.ts` and
+   *  `alert.vue`) resolves the way the compiler resolves it — a declared order,
+   *  not a guess, and the FIRST existing candidate is the one the specifier names. */
+  const TARGET_PROBE_EXT = [
+    "", ".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs",
+    ".d.ts", ".vue", ".svelte", ".json", ".scss", ".css", ".sass", ".less",
+    ".py", ".go", ".rs", ".java", ".kt", ".scala", ".cs", ".c", ".cc", ".cpp", ".h", ".hpp",
+    ".rb", ".php", ".swift", ".dart", ".lua",
+  ]
+  const TARGET_INDEX = [
+    "index.ts", "index.tsx", "index.js", "index.jsx", "index.mjs", "index.cjs",
+    "index.vue", "index.d.ts", "__init__.py",
+  ]
+  const resolveTargetPath = (f: { fact: BridgeFact; language: string | null }): string | null => {
     const raw = String(f.fact.to.file ?? f.fact.to.name ?? "").trim().replace(/\\/g, "/")
-    if (raw === "") return false
-    const candidates = new Set<string>()
-    const clean = raw.replace(/^\.\//, "")
-    candidates.add(clean)
+    if (raw === "") return null
+    let rel = raw
     if (raw.startsWith("./") || raw.startsWith("../")) {
       const src = String(f.fact.from.file ?? "").replace(/\\/g, "/")
       const dir = src.includes("/") ? src.slice(0, src.lastIndexOf("/")) : ""
@@ -503,10 +530,31 @@ export function pairBridgeFacts(
         if (seg === "..") { out.pop(); continue }
         out.push(seg)
       }
-      candidates.add(out.join("/"))
+      rel = out.join("/")
     }
-    for (const c of candidates) if (knownFiles.has(c)) return true
-    return false
+    if (knownFiles) {
+      // The fact's own target first (exact), then extension / index resolution.
+      if (knownFiles.has(rel)) return rel
+      const base = rel.replace(/\.(js|jsx|mjs|cjs)$/i, "")
+      const esmShift = [".ts", ".tsx", ".vue", ".d.ts"]
+      for (const ext of TARGET_PROBE_EXT) {
+        if (ext !== "" && knownFiles.has(rel + ext)) return rel + ext
+      }
+      for (const idx of TARGET_INDEX) {
+        if (knownFiles.has(rel + "/" + idx)) return rel + "/" + idx
+      }
+      for (const ext of esmShift) {
+        if (base !== rel && knownFiles.has(base + ext)) return base + ext
+      }
+      return null
+    }
+    // No census: keep the old exact spelling (the caller cannot verify a probe).
+    return rel
+  }
+  /** True when the self-pair target names a project file (TS-C4-006 + TS-C5-002). */
+  const targetExists = (f: { fact: BridgeFact; language: string | null }): boolean => {
+    if (!knownFiles) return true
+    return resolveTargetPath(f) !== null
   }
   const out: BridgePairing[] = []
   const differentFamily = (a: string | null, b: string | null): boolean => {
@@ -527,11 +575,15 @@ export function pairBridgeFacts(
     // to be a DIFFERENT language family. Same-family edges are not this layer's
     // business — the ordinary resolver already records them.
     if (!targetExists(f)) return
-    const targetLanguage = f.fact.targetLanguage ?? inferLanguageFromFile(f.fact.to.file)
+    // The RESOLVED target file decides the target language (an extensionless
+    // specifier `./constants` resolves to `constants.ts`); the raw specifier has
+    // no extension to infer from.
+    const resolved = resolveTargetPath(f)
+    const targetLanguage = f.fact.targetLanguage ?? inferLanguageFromFile(resolved ?? f.fact.to.file)
     if (!differentFamily(f.language, targetLanguage)) return
     out.push({
       mechanism: f.fact.mechanism,
-      contractKey: f.fact.contractKey ?? `${f.fact.mechanism}:${f.fact.from.name}->${f.fact.to.name}`,
+      contractKey: f.fact.contractKey ?? `${f.fact.mechanism}:${f.fact.from.name}->${resolved ?? f.fact.to.name}`,
       defineFactId: f.id,
       requestFactId: f.id,
       defineLanguage: f.language,
@@ -549,6 +601,12 @@ export function pairBridgeFacts(
   // same route predicate. `schema-contract` stays its own mechanism in the output link.
   const schemaRouteDefs: FactRow[] = []
   const httpRequests: FactRow[] = []
+  // JAVA-W5-X-13 (2026-12-31): a schema route define ALSO joins the server route that IMPLEMENTS
+  // it (an http-contract `defines` on the same method+path, cross-family) — an OpenAPI spec and
+  // the Java Spring controller that serves it are one contract, and until now a schema define
+  // only joined a CLIENT `requests` fact. Same route predicate; the link's mechanism stays
+  // `schema-contract` (the schema is the contract, the server is one implementer).
+  const httpDefines: FactRow[] = []
   for (const f of facts) {
     if (isCandidate(f)) continue
     const mechanism = f.fact.mechanism
@@ -558,6 +616,7 @@ export function pairBridgeFacts(
     }
     if (mechanism === "schema-contract" && f.fact.role === "defines" && f.fact.contractKey) schemaRouteDefs.push(f)
     if (mechanism === "http-contract" && f.fact.role === "requests") httpRequests.push(f)
+    if (mechanism === "http-contract" && f.fact.role === "defines") httpDefines.push(f)
     // `schema-contract` is a JOIN: a schema `defines` fact and a consumer `requests`
     // fact share the contract key (`Query.user`, `GET /api/users`, ...). It used to
     // self-pair, which meant a GraphQL consumer request could never link the schema
@@ -609,7 +668,12 @@ export function pairBridgeFacts(
     const defs = g.defs
     const reqs = isBindPair ? g.defs : g.reqs
     if (defs.length === 0 || reqs.length === 0) continue
-    let pairCount = 0
+    // RUST-W4-X-09 (wave 5): cardinality is a property of the COMPLETE cross-family pair set
+    // for a CONTRACT KEY, never of the order facts arrived in. The old `pairCount` was
+    // local to the (mechanism) group, so two unrelated route keys (`GET /a` and `GET /b`) in
+    // the http-contract group gave the second key `M:N` although it has exactly one pair.
+    // Count every key first, then label all pairings of a key consistently.
+    const groupPairs: Omit<BridgePairing, "cardinality">[] = []
     for (let di = 0; di < defs.length; di++) {
       for (let ri = 0; ri < reqs.length; ri++) {
         const d = defs[di]!
@@ -627,6 +691,38 @@ export function pairBridgeFacts(
           // fallback (`/<pkg>.<Service>/<Rpc>` from the .proto vs `/<Service>/<Rpc>` from
           // hand-written Rust tonic source, RUST-W3-X-04).
           matches = dk !== null && rk !== null && (routeKeyMatches(dk, rk) || grpcKeyMatches(dk, rk) || grpcKeyMatches(rk, dk))
+          // RUST-W4-X-03 follow-up (wave 5): a BARE gRPC key (`/Hello/SayHello`, no package) may
+          // pair with a qualified proto definition (`/a.Hello/SayHello`) only when that service
+          // leaf is unambiguous. Two qualified definitions with the same leaf (two packages) are
+          // both candidates for one bare request — the contract refuses ambiguity rather than
+          // guessing one, so the leaf fallback is withheld when >1 qualified def shares the leaf.
+          if (matches && grpcKeyMatches(dk!, rk!)) {
+            // The key is `<METHOD> <path>`; the SERVICE segment is the first path segment.
+            const pathOf = (k: string): string => k.slice(k.indexOf(" ") + 1)
+            const isQualified = (k: string): boolean => {
+              const p = pathOf(k)
+              const svc = p.slice(1).split("/")[0] ?? ""
+              return svc.includes(".")
+            }
+            const qualKey = isQualified(dk!) ? dk! : isQualified(rk!) ? rk! : null
+            const bareKey = isQualified(dk!) ? rk! : isQualified(rk!) ? dk! : null
+            if (qualKey !== null && bareKey !== null) {
+              // The LEAF is the service's last dotted component plus the rpc — the same pair
+              // `grpcKeyMatches` compares when one side is bare.
+              const leafOf = (k: string): string => {
+                const parts = pathOf(k).slice(1).split("/")
+                const svc = parts[0] ?? ""
+                const svcLeaf = svc.slice(svc.lastIndexOf(".") + 1)
+                return svcLeaf + "/" + (parts[1] ?? "")
+              }
+              const targetLeaf = leafOf(qualKey)
+              const candidates = defs.filter((df) => {
+                const xk = routeContractKey(df.fact.to.method ?? df.fact.from.method, df.fact.to.kind === "route" ? df.fact.to.name : df.fact.from.name)
+                return xk !== null && xk !== bareKey && grpcKeyMatches(xk, bareKey) && leafOf(xk) === targetLeaf
+              })
+              if (candidates.length > 1) matches = false
+            }
+          }
         } else if (mech === "platform-channel") {
           matches = (d.fact.contractKey ?? "") === (r.fact.contractKey ?? "")
         } else if (mech === "ffi" || mech === "abi-link") {
@@ -637,22 +733,28 @@ export function pairBridgeFacts(
           matches = (d.fact.contractKey ?? "") !== "" && (d.fact.contractKey ?? "") === (r.fact.contractKey ?? "")
         }
         if (matches) {
-          pairCount++
-          // Cardinality is measured from the ACTUAL cross-family pairs this key
-          // produces, not from the raw define/request counts (a same-language
-          // define does not make a contract "many").
-          const card = pairCount <= 1 ? "1:1" : "M:N"
-          out.push({
+          // The bucket key is the DEFINE side's contract key (`GET /users/{}`), so a pattern
+          // route with two concrete requests (`GET /users/1`, `GET /users/2`) is ONE contract
+          // key with two pairs -> M:N; two unrelated keys (`GET /a`, `GET /b`) stay 1:1.
+          groupPairs.push({
             mechanism: mech,
             contractKey: d.fact.contractKey ?? "",
             defineFactId: d.id,
             requestFactId: r.id,
             defineLanguage: d.language,
             requestLanguage: r.language,
-            cardinality: card,
           })
         }
       }
+    }
+    const bucketCounts = new Map<string, number>()
+    for (const pair of groupPairs) {
+      const bucket = pair.mechanism + "|" + pair.contractKey
+      bucketCounts.set(bucket, (bucketCounts.get(bucket) ?? 0) + 1)
+    }
+    for (const pair of groupPairs) {
+      const count = bucketCounts.get(pair.mechanism + "|" + pair.contractKey) ?? 1
+      out.push({ ...pair, cardinality: count <= 1 ? "1:1" : "M:N" })
     }
   }
   // schema-contract route defines × http-contract requests, joined by the route
@@ -662,7 +764,7 @@ export function pairBridgeFacts(
     const dk = routeContractKey(d.fact.to.method ?? d.fact.from.method, d.fact.to.kind === "route" ? d.fact.to.name : d.fact.from.name)
     if (dk === null) continue
     let pairCount = 0
-    for (const r of httpRequests) {
+    for (const r of [...httpRequests, ...httpDefines]) {
       if (r.id === d.id) continue
       if (!differentFamily(d.language, r.language)) continue
       const rk = routeContractKey(r.fact.to.method ?? r.fact.from.method, r.fact.to.kind === "route" ? r.fact.to.name : r.fact.from.name)

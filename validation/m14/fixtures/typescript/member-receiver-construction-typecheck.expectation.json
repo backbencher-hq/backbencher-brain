@@ -1,0 +1,64 @@
+{
+  "fixtureId": "typescript/member-receiver-construction-typecheck",
+  "language": "typescript",
+  "authoredBeforeAnalyzerRun": false,
+  "authoredNote": "Round-5 review fixture (TS-A5-001). Read off the run after the fix; the JS lane's JA-065/066 fixtures pin the same contract (meta.calleeExpression + unresolved-receiver + bindReason, bare control without markers).",
+  "rationale": "TS parity with JS JA-065/JA-066: a member-expression constructor (`new ns.Thing()`) and a member-expression instanceof type (`v instanceof ns.Thing`) target the leaf by TSD3 leaf identity but carry the receiver as evidence. Without it the store's name pass binds the leaf to an unrelated same-named local; the marker makes the owner withdrawal NULL that guess and lets binding-resolution re-attach only an import-proven receiver. Before this the TS analyzer emitted `instantiates` with no metadata and `instanceof ns.Thing` emitted nothing at all.",
+  "expectSymbols": [
+    { "name": "Thing", "kind": "class" },
+    { "name": "bareNew", "kind": "function" },
+    { "name": "memberNew", "kind": "function" },
+    { "name": "bareInstanceof", "kind": "function" },
+    { "name": "memberInstanceof", "kind": "function" }
+  ],
+  "expectRelationships": [
+    {
+      "type": "instantiates",
+      "from": "memberNew",
+      "target": "Thing",
+      "meta.calleeExpression": "ns.Thing",
+      "meta.typescriptUnresolvedReceiver": true,
+      "meta.bindReason": "receiver-type-unknown",
+      "note": "THE PIN: member-expression constructor carries the receiver evidence"
+    },
+    {
+      "type": "instantiates",
+      "from": "bareNew",
+      "target": "Thing",
+      "note": "BARE `new Thing()` is unchanged: no receiver marker"
+    },
+    {
+      "type": "references",
+      "from": "memberInstanceof",
+      "target": "Thing",
+      "meta.relationshipType": "instanceof_check",
+      "meta.calleeExpression": "ns.Thing",
+      "meta.typescriptUnresolvedReceiver": true,
+      "meta.bindReason": "receiver-type-unknown",
+      "note": "THE PIN: member-expression instanceof type emits the row with receiver evidence"
+    },
+    {
+      "type": "references",
+      "from": "bareInstanceof",
+      "target": "Thing",
+      "meta.relationshipType": "instanceof_check",
+      "note": "BARE `v instanceof Thing` is unchanged: no receiver marker"
+    }
+  ],
+  "forbidRelationships": [
+    {
+      "type": "instantiates",
+      "from": "bareNew",
+      "target": "Thing",
+      "meta.typescriptUnresolvedReceiver": true,
+      "note": "a bare constructor has no receiver to be unresolved"
+    },
+    {
+      "type": "references",
+      "from": "bareInstanceof",
+      "target": "Thing",
+      "meta.typescriptUnresolvedReceiver": true,
+      "note": "a bare instanceof type has no receiver to be unresolved"
+    }
+  ]
+}

@@ -1,5 +1,57 @@
 # Changelog
 
+## 0.3.3 — Python round 6 closes the unexplained residual, JS round 17 (JA-067), Java wave 4 close
+
+47 commits since 0.3.2 (37 non-merge) from the merged lanes: Python round 6 (20), Java wave 4
+close (5), JavaScript wave-4 / rounds 17-18 (12), plus the JS round-16 audit records. The open
+wave-5 / round-5 branches are untouched and stay open for the next release.
+
+### Python — round 6: the whole-population residual is CLOSED
+
+- **Whole-population verdict at the wave-6 head: 0 UNEXPLAINED incoming (was 65), 0 outgoing
+  unexplained** — `PY-R6-REMEASURE` records the residual closed, not re-priced (11,490 files parsed, 220,350 symbols, 1,371,568 relationships).
+- **Receiver typing** — decorates over a module-value receiver carries a
+  dispatch-on-receiver reasonCode (`PY-R6-A01`); `__slots__` names publish per-site even when
+  the class also annotates the field (`PY-R6-A02`); a local alias of a typed variable carries
+  its receiver type (`PY-R6-A03`); nested calls in comprehensions (`PY-R6-A04`); the oracle
+  `extends`/`implements` carries each base own line, not the class line (`PY-R6-A05`).
+- **Imports** — colon-target Python imports route through the package re-export chain
+  (`PY-R6-01`); owner/policy consistency, same-file ambiguity and declared-local sample
+  (`PY-R6-02..05`).
+- **Cross-language** — residual Python bridge shapes: Starlette / Django / Flask `add_url_rule`
+  / Ninja, `os.*` spawn, gRPC stub arms (`PY-R6-XL01..03`); `PYTHON-R6-MEASUREMENTS.md` and the
+  bridge-contract Python matrix updated.
+
+### JavaScript — wave-4 / round 17: JA-067 and the host-global constructor
+
+- **JA-067** — a dotted target through an import-bound receiver resolves through its module
+  (surface, re-export chain, star redistribution) and detaches with a by-design policy when the
+  module does not publish the member; the later dotted pass no longer re-binds it.
+- Extensions — a member decorator `@deco.name()` and a dotted `mixes_in` target through an
+  import binding resolve through the module (binding gates B22 / B23).
+- **Host-global constructor** — a BARE host-global constructor (`new ReferenceError()`) is
+  claimed host-global-type (the host arm skipped `instantiates` whole while the runtime arm
+  claimed `new Buffer()`); a member-expression constructor stays unclaimed; binding gates
+  B24 / B25 pin the default-import dotted semantics.
+- **Host receiver whose member is not claimable** (JA-069) — a member on a runtime global
+  (`require.resolve`, `process.argv`, `Buffer.from`) has no citation in the closed vocabulary;
+  the row is WITHDRAWN with its named reason instead of leaf-bound (measured: lodash
+  `require.resolve` no longer binds to the project's `resolve`); the fixture pins positive and
+  shadow guard.
+- Round-18 summary and Pass-A delta note recorded; the wave-4 unresolved-class classification
+  (no decidable platform claim; vendor helpers are not globals).
+
+### Java — wave 4 close
+
+- **Implicit `java.lang` receiver-import claim** (JLS 7.3; specifier `java.lang.<Owner>`,
+  file-declared): the verifier accepts it with a control; `ROUND4-CORE` findings C-005..C-010
+  and the core-wave4 probe; ledger round close + docs.
+
+### Verification
+
+`tsc --noEmit` clean; the `pr` tier green; CI, OS matrix and lane-protection green on the
+release commit.
+
 ## 0.3.2 — analyzer waves 4-5: Python, Java, Rust, JavaScript and TypeScript
 
 97 commits since 0.3.1 (89 non-merge) from four merged review waves: Python round 5 (30

@@ -156,6 +156,7 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
       extractGoRoutes(root, input.filePath, facts)
     } else if (lang === "c" || lang === "cpp") {
       extractCFunctions(root, input.filePath, lang, facts)
+      extractCVariables(root, input.filePath, lang, facts)
     } else if (lang === "csharp") {
       extractCSharpDllImport(root, input.filePath, facts)
       extractDecoratorRoutes(root, input.filePath, "csharp", facts)
@@ -1840,6 +1841,58 @@ function extractCFunctions(root: TSNode, filePath: string, lang: string, out: Br
   })
 }
 
+/** C/C++ file-scope VARIABLE definitions with external linkage (RUST-W5-X-08): `int
+ *  GLOBAL_VAR = 1;` is an exported ABI symbol a Rust `#[no_mangle] pub static GLOBAL_VAR` /
+ *  `extern "C" { static C_KEY; }` can pair with. `static` (internal linkage) and `extern`
+ *  (declaration, not definition) are refused; function prototypes and locals are excluded. */
+function extractCVariables(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
+  walk(root, (node) => {
+    if (node.type !== "declaration") return
+    // File scope only (a local declaration's parent is a compound_statement); C++ `extern "C" {
+    // int X = 1; }` puts the declaration in a declaration_list under linkage_specification.
+    const parentType = String(node.parent?.type ?? "")
+    const inLinkage = parentType === "declaration_list" && String(node.parent?.parent?.type ?? "") === "linkage_specification"
+    if (parentType !== "translation_unit" && !inLinkage) return
+    const storage = childNodes(node).filter((c) => c.type === "storage_class_specifier").map((c) => String(c.text ?? "").trim())
+    if (storage.includes("static") || storage.includes("extern")) return
+    const nameOfDeclarator = (d: TSNode): string => {
+      let n: TSNode | null = d
+      for (let guard = 0; n && guard < 10; guard++) {
+        const t = String(n.type ?? "")
+        if (t === "identifier") return String(n.text ?? "")
+        if (t === "function_declarator") return ""
+        const next = n.childForFieldName?.("declarator") ?? null
+        if (next && next !== n) { n = next; continue }
+        const inner = childNodes(n).find((c) => c.type === "identifier" || c.type === "pointer_declarator" || c.type === "array_declarator" || c.type === "parenthesized_declarator")
+        if (inner && inner !== n) { n = inner; continue }
+        return ""
+      }
+      return ""
+    }
+    for (const c of childNodes(node)) {
+      if (c.type === "function_declarator") continue
+      let d: TSNode | null = null
+      if (c.type === "init_declarator") d = c.childForFieldName?.("declarator") ?? childNodes(c)[0] ?? null
+      else if (c.type === "identifier" || c.type === "pointer_declarator" || c.type === "array_declarator") d = c
+      if (!d) continue
+      const name = nameOfDeclarator(d)
+      if (!name || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) continue
+      out.push({
+        mechanism: "ffi",
+        role: "binds",
+        evidenceKind: "ast",
+        certainty: "declared",
+        from: { kind: "symbol", name, file: filePath, line: node.startPosition?.row + 1 },
+        to: { kind: "external", name, file: filePath },
+        contractKey: name,
+        witness: `${lang} exported file-scope variable ${name}`,
+        line: node.startPosition?.row + 1,
+        sourceLanguage: lang,
+      })
+    }
+  })
+}
+
 function extractCSharpDllImport(root: TSNode, filePath: string, out: BridgeFact[]): void {
   walk(root, (node) => {
     if (node.type !== "method_declaration") return
@@ -1850,8 +1903,26 @@ function extractCSharpDllImport(root: TSNode, filePath: string, out: BridgeFact[
       if (!txt.includes("DllImport") && !txt.includes("LibraryImport")) continue
       const lits = stringLiterals(attr)
       const library = lits[0] ?? ""
-      const name = String(methodName ?? "")
-      if (!name) continue
+      const methodNameText = String(methodName ?? "")
+      if (!methodNameText) continue
+      // RUST-W5-X-01 (wave 5): the ABI symbol a P/Invoke binds is its `EntryPoint`, not the
+      // managed method name. `[DllImport("native", EntryPoint="c_hash")] public static extern
+      // int Hash(..)` exports the C symbol `c_hash`; keying the fact on `Hash` meant a Rust
+      // `extern "C" { fn c_hash; }` (key `c_hash`) could never pair. Read the EntryPoint
+      // literal when present (it is the string after `EntryPoint =`), else the method name.
+      let abiName = methodNameText
+      const attrText = String(attr.text ?? "")
+      const epAt = attrText.indexOf("EntryPoint")
+      if (epAt >= 0) {
+        const eq = attrText.indexOf("=", epAt)
+        if (eq >= 0) {
+          const q1 = attrText.indexOf('"', eq)
+          const q2 = q1 >= 0 ? attrText.indexOf('"', q1 + 1) : -1
+          const ep = q1 >= 0 && q2 > q1 + 1 ? attrText.slice(q1 + 1, q2) : ""
+          if (ep.length > 0) abiName = ep
+        }
+      }
+      const name = methodNameText
       out.push({
         mechanism: "ffi",
         role: "binds",
@@ -1859,8 +1930,8 @@ function extractCSharpDllImport(root: TSNode, filePath: string, out: BridgeFact[
         certainty: "declared",
         from: { kind: "symbol", name, file: filePath, line: node.startPosition?.row + 1 },
         to: { kind: "external", name: library, file: filePath },
-        contractKey: name,
-        witness: `[DllImport(${JSON.stringify(library)})] on ${name}`,
+        contractKey: abiName,
+        witness: `[DllImport(${JSON.stringify(library)})] on ${name}${abiName !== name ? ` (EntryPoint ${JSON.stringify(abiName)})` : ""}`,
         line: node.startPosition?.row + 1,
         sourceLanguage: "csharp",
       })
@@ -1910,7 +1981,11 @@ function extractDecoratorRoutes(root: TSNode, filePath: string, lang: string, ou
     if (enclosing) {
       const clsAnns = javaAnnotations(enclosing)
       let classPrefix = ""
-      for (const a of clsAnns) if (a.name === "RequestMapping" && a.literals.length > 0) classPrefix = a.literals[0]!
+      for (const a of clsAnns) {
+        if (a.name !== "RequestMapping") continue
+        const v = a.args["value"]?.[0] ?? a.args["path"]?.[0] ?? a.positional[0] ?? a.literals[0]
+        if (v) classPrefix = v
+      }
       if (classPrefix !== "") return
     }
     // PY-R3-07 (finding 11): the handler is the DECLARATION the annotation/attribute is
@@ -1994,7 +2069,10 @@ function extractKotlinComposedRoutes(root: TSNode, filePath: string, lang: strin
     const classAnns = javaAnnotations(node)
     let prefix = ""
     for (const a of classAnns) {
-      if (a.name === "RequestMapping" && a.literals.length > 0) prefix = a.literals[0]!
+      if (a.name === "RequestMapping") {
+        const v = a.args["value"]?.[0] ?? a.args["path"]?.[0] ?? a.positional[0] ?? a.literals[0]
+        if (v) prefix = v
+      }
     }
     if (!prefix) return
     const body = childNodes(node).find((c) => c.type === "class_body")
@@ -2005,14 +2083,18 @@ function extractKotlinComposedRoutes(root: TSNode, filePath: string, lang: strin
       let method: string | null = null
       let path: string | null = null
       for (const a of mAnns) {
-        if (a.name in VERBS && a.literals.length > 0) {
+        if (a.name in VERBS) {
+          const v = a.args["value"]?.[0] ?? a.positional[0] ?? a.literals[0]
+          if (!v) continue
           method = VERBS[a.name]!
-          path = joinRoute(prefix, a.literals[0]!)
+          path = joinRoute(prefix, v)
           break
         }
-        if (a.name === "RequestMapping" && a.literals.length > 0) {
+        if (a.name === "RequestMapping") {
+          const v = a.args["value"]?.[0] ?? a.args["path"]?.[0] ?? a.positional[0] ?? a.literals[0]
+          if (!v) continue
           method = "GET"
-          path = joinRoute(prefix, a.literals[0]!)
+          path = joinRoute(prefix, v)
           break
         }
       }
@@ -2054,6 +2136,13 @@ interface JavaAnnotation {
    *  (an enum constant like `RequestMethod.POST`, an identifier, an array initializer's
    *  first non-literal value). */
   args: Record<string, string[]>
+  /** POSITIONAL arguments: a direct `string_literal` or `element_value_array_initializer`
+   *  child of the argument list (NOT inside an `element_value_pair`). An annotation with a
+   *  positional argument has an EMPTY `args` in the grammar; `literals` cannot stand in for
+   *  it because it scans EVERY string literal in the annotation — including non-path named
+   *  arguments. Measured JAVA-W5-X-17: `@GetMapping(produces = "application/json")` read
+   *  `application/json` as the ROUTE and emitted `GET /application/json`. */
+  positional: string[]
 }
 
 function javaAnnotations(decl: TSNode): JavaAnnotation[] {
@@ -2078,27 +2167,65 @@ function javaAnnotations(decl: TSNode): JavaAnnotation[] {
       }
       const simpleName = head.slice(0, i).split(".").pop() ?? ""
       const args: Record<string, string[]> = {}
+      const positional: string[] = []
       // Named arguments: `identifier = value` pairs inside the annotation's argument list.
       // The value is the pair's LAST named child: tree-sitter node wrappers are not
       // reference-stable, so `c !== keyNode` cannot identify the value node.
       for (const list of childNodes(a)) {
         if (list.type !== "annotation_argument_list") continue
         for (const pair of childNodes(list)) {
-          if (pair.type !== "element_value_pair") continue
-          const pk = childNodes(pair)
-          const keyNode = pk[0]
-          if (!keyNode) continue
-          const key = String(keyNode.text ?? "").split(".").pop() ?? ""
-          if (!key) continue
-          const valueNode = pk.length > 1 ? pk[pk.length - 1] : null
-          // String values first (`value = "/api"`), else the raw value text — an enum
-          // constant is not a string literal and `stringLiterals` returns [] for it.
-          const vals = valueNode ? stringLiterals(valueNode) : stringLiterals(pair)
-          if (vals.length > 0) { args[key] = vals; continue }
-          if (valueNode) args[key] = [String(valueNode.text ?? "").trim()]
+          if (pair.type === "element_value_pair") {
+            const pk = childNodes(pair)
+            const keyNode = pk[0]
+            if (!keyNode) continue
+            const key = String(keyNode.text ?? "").split(".").pop() ?? ""
+            if (!key) continue
+            const valueNode = pk.length > 1 ? pk[pk.length - 1] : null
+            // String values first (`value = "/api"`), else the raw value text — an enum
+            // constant is not a string literal and `stringLiterals` returns [] for it.
+            // JAVA-W5-X-08/X-14 (2026-12-31): an ARRAY value (`method = {RequestMethod.GET,
+            // RequestMethod.POST}`) is ONE `element_value_array_initializer` node; the old code
+            // stored its WHOLE text as a single array entry, so `verbOf` saw one malformed string
+            // and only the first verb survived. Flatten the initializer's own children instead.
+            const arrChildren = valueNode && valueNode.type === "element_value_array_initializer"
+              ? childNodes(valueNode).filter((c) => c.type !== "}" && c.type !== "{")
+              : null
+            if (arrChildren !== null) {
+              const elems: string[] = []
+              for (const el of arrChildren) {
+                const lits = stringLiterals(el)
+                if (lits.length > 0) { elems.push(...lits); continue }
+                const t = String(el.text ?? "").trim()
+                if (t.length > 0) elems.push(t)
+              }
+              if (elems.length > 0) { args[key] = elems; continue }
+            }
+            const vals = valueNode ? stringLiterals(valueNode) : stringLiterals(pair)
+            if (vals.length > 0) { args[key] = vals; continue }
+            if (valueNode) args[key] = [String(valueNode.text ?? "").trim()]
+            continue
+          }
+          // POSITIONAL argument: `@GetMapping("/x")`, `@GetMapping({"/a","/b"})`.
+          if (pair.type === "element_value_array_initializer") {
+            for (const el of childNodes(pair)) {
+              if (el.type === "}" || el.type === "{") continue
+              const lits = stringLiterals(el)
+              if (lits.length > 0) positional.push(...lits)
+            }
+          } else if (pair.type === "string_literal" || pair.type === "text_block") {
+            const lits = stringLiterals(pair)
+            if (lits.length > 0) positional.push(...lits)
+          }
         }
       }
-      out.push({ name: simpleName, literals: stringLiterals(a), args })
+      // Kotlin's grammar spells an annotation's arguments as `constructor_invocation` →
+      // `value_arguments` (no `annotation_argument_list` node), so the loop above collected
+      // nothing there. For those annotations the annotation's own string literals ARE its
+      // positional arguments (a named argument's literal also lands here, but the JVM
+      // route arms read `args` first and only fall back to `positional`).
+      const lits = stringLiterals(a)
+      if (positional.length === 0 && Object.keys(args).length === 0) positional.push(...lits)
+      out.push({ name: simpleName, literals: lits, args, positional })
     }
   }
   return out
@@ -2136,9 +2263,11 @@ function extractMessageContracts(root: TSNode, filePath: string, lang: string, o
         for (const key of TOPIC_ARGS[a.name] ?? []) {
           if (a.args[key] && a.args[key]!.length > 0) { topics = a.args[key]!.slice(); break }
         }
-      } else if (a.literals.length > 0) {
-        // Positional form: `@KafkaListener("orders")` / `@JmsListener(destination = …)`.
-        topics = a.literals.slice()
+      } else if (a.positional.length > 0) {
+        // Positional form: `@KafkaListener("orders")` (Kotlin: the value_arguments form
+        // lands in `positional` via the literals fallback). Named non-topic arguments
+        // (`@KafkaListener(groupId = "g")` with no positional topic) reach neither arm.
+        topics = a.positional.slice()
       }
       if (topics.length === 0) continue
       // handler name: the declaration's identifier child (Java) or after `fun` (Kotlin)
@@ -2281,17 +2410,26 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
     const t = String(node.type ?? "")
     if (t === "class_declaration" || t === "interface_declaration" || t === "enum_declaration" || t === "record_declaration" || t === "annotation_type_declaration") {
       const classAnns = javaAnnotations(node)
-      let springPrefix = ""
-      let jaxrsPrefix = ""
+      // JAVA-W5-X-18: a class-level mapping may be an ARRAY (`@RequestMapping({"/api","/v2"})`),
+      // and Spring mounts every method mapping under EACH prefix — the old single-string
+      // prefix kept only the first and dropped `/v2/x`. Kept as a LIST; method paths are
+      // composed against every prefix (cartesian product).
+      let springPrefixes: string[] = [""]
+      let jaxrsPrefixes: string[] = [""]
       let feignPrefix = ""
       for (const a of classAnns) {
         // `@RequestMapping(value = "/api")` / `@RequestMapping("/api")` — the value is the
         // route prefix; the alternative `path = "/api"` spelling is read too.
         if (a.name === "RequestMapping") {
-          const v = a.args["value"]?.[0] ?? a.args["path"]?.[0] ?? a.literals[0]
-          if (v) springPrefix = v
+          // JAVA-W5-X-17: `positional` (not `literals`) — a named non-path argument
+          // (`produces = "application/json"`) must never be read as a route path.
+          const vs = a.args["value"] ?? a.args["path"] ?? a.positional
+          if (vs.length > 0) springPrefixes = vs
         }
-        if (a.name === "Path" && a.literals.length > 0) jaxrsPrefix = a.literals[0]!
+        if (a.name === "Path") {
+          const vs = a.args["value"] ?? a.positional
+          if (vs.length > 0) jaxrsPrefixes = vs
+        }
         // JAVA-W4-X-04: a `@FeignClient(name = "orders", path = "/api")` declares the
         // class-level URL prefix; the method annotation carries only the suffix. The
         // old code read `literals[0]` as the prefix and LOST `path = "/api"`, so
@@ -2299,8 +2437,20 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
         // emitted `GET /orders/{}` — a request for a route that does not exist on the
         // server (`/api/orders/{}`). Read the `path` argument (Spring Cloud OpenFeign's
         // documented prefix) for the client classes.
+        //
+        // JAVA-W5-X-16 (2026-12-31): `value` is NOT a prefix on `@FeignClient` — it is the
+        // alias for `name` (the service name), so `@FeignClient(value = "orders")` set
+        // feignPrefix = "orders", composed `orders/orders/{id}` without a leading slash and
+        // `normalizeBridgeRoutePath` refused it — the whole route was LOST (measured: probe
+        // r5-feign-value-probe). `@FeignClient("orders")` positional already worked because
+        // positional args are not in `args`. A prefix is only accepted when it is URL/path
+        // shaped (`/…` or `http(s)://…`); `@HttpExchange`'s `value`/`url` IS the path
+        // (Spring 6 aliases `value` to `url`), so it is still read there.
         if (a.name === "FeignClient" || a.name === "HttpExchange") {
-          const p = a.args["path"]?.[0] ?? a.args["url"]?.[0] ?? a.args["value"]?.[0]
+          const cands = a.name === "FeignClient"
+            ? [a.args["path"]?.[0], a.args["url"]?.[0]]
+            : [a.args["url"]?.[0], a.args["value"]?.[0], a.args["path"]?.[0]]
+          const p = cands.find((x): x is string => typeof x === "string" && (x.startsWith("/") || x.startsWith("http://") || x.startsWith("https://")))
           if (p) feignPrefix = p
         }
       }
@@ -2313,65 +2463,83 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
         const handler = nameNode ? String(nameNode.text ?? "") : ""
         const mAnns = javaAnnotations(m)
         // Spring: @GetMapping/@PostMapping/... or @RequestMapping(method=...)
-        let method: string | null = null
-        let path: string | null = null
+        // JAVA-W5-X-08/X-14 (2026-12-31): an annotation value may be an ARRAY
+        // (`@GetMapping({"/a","/b"})`, `@RequestMapping(value={"/a","/b"}, method={GET,POST})`)
+        // and every literal/verb it lists is a real route; the old code read only the first
+        // (`literals[0]`, `args.method[0]`). And `@HttpExchange(method = HttpMethod.POST)`
+        // carried its VERB as an enum argument the old code ignored (it defaulted to GET) —
+        // the same wrong-verb defect JAVA-W4-X-05 fixed for @RequestMapping.
+        const httpVerbs = new Set(["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"])
+        const verbOf = (v: string): string | null => {
+          const s = String(v ?? "").trim()
+          if (s.length === 0) return null
+          const leaf = s.slice(s.lastIndexOf(".") + 1).toUpperCase()
+          return httpVerbs.has(leaf) ? leaf : null
+        }
+        let methods: string[] = []
+        let paths: string[] = []
         let isJaxRs = false
         for (const a of mAnns) {
-          // An interface method declaration may carry `@GetMapping("/x")` (Feign,
-          // Spring HTTP interfaces) or `@GetExchange("/x")`; `@RequestMapping(value=…,
-          // method=RequestMethod.POST)` must read the VERB it declares, not default to
-          // GET (JAVA-W4-X-05: a POST mapping was emitted as `GET /b`, pairing with a
-          // GET client that the server does not answer and never pairing with the POST
-          // one it does). `method` may be an array `{GET, POST}` — the first verb wins.
           if (a.name === "RequestMapping") {
-            const mp = a.args["value"]?.[0] ?? a.args["path"]?.[0] ?? a.literals[0]
-            if (mp) {
-              path = joinRoute(springPrefix, mp)
-              const vm = a.args["method"]?.[0] ?? ""
-              if (vm) {
-                const verb = vm.slice(vm.lastIndexOf(".") + 1).toUpperCase()
-                method = ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"].includes(verb) ? verb : "GET"
-              } else method = "GET"
+            const mps = a.args["value"] ?? a.args["path"] ?? a.positional
+            if (mps.length > 0) {
+              paths = mps
+              const vs = (a.args["method"] ?? []).map(verbOf).filter((v): v is string => v !== null)
+              methods = vs.length > 0 ? [...new Set(vs)] : ["GET"]
               break
             }
           }
-          if (a.name in PREFIX_MAPPING && a.literals.length > 0) {
-            method = PREFIX_MAPPING[a.name]!
-            path = joinRoute(springPrefix, a.literals[0]!)
-            break
+          if (a.name in PREFIX_MAPPING) {
+            const lits = a.args["value"] ?? a.args["path"] ?? a.positional
+            if (lits.length > 0) {
+              methods = [PREFIX_MAPPING[a.name]!]
+              paths = lits
+              break
+            }
           }
-          if (a.name in HTTP_EXCHANGE_METHODS && a.literals.length > 0) {
-            method = HTTP_EXCHANGE_METHODS[a.name]!
-            path = joinRoute(springPrefix, a.literals[0]!)
-            break
+          if (a.name in HTTP_EXCHANGE_METHODS) {
+            // `@GetExchange(url = "/x")` / `@GetExchange("/x")` / `value =` — `url` is an
+            // explicit alias on the exchange annotations (probe r5-ann-edge-probe).
+            const lits = a.args["url"] ?? a.args["value"] ?? a.args["path"] ?? a.positional
+            if (lits.length > 0) {
+              methods = [HTTP_EXCHANGE_METHODS[a.name]!]
+              paths = lits
+              break
+            }
           }
           if (a.name === "HttpExchange") {
-            const ep = a.args["url"]?.[0] ?? a.args["value"]?.[0] ?? a.literals[0]
-            if (ep) { path = joinRoute(springPrefix, ep); method = "GET" }
+            const eps = a.args["url"] ?? a.args["value"] ?? a.positional
+            if (eps.length > 0) {
+              const vs = (a.args["method"] ?? []).map(verbOf).filter((v): v is string => v !== null)
+              methods = vs.length > 0 ? [...new Set(vs)] : ["GET"]
+              paths = eps
+            }
           }
         }
-        if (!path) {
+        if (paths.length === 0) {
           // JAX-RS: a verb annotation + optional method @Path
           for (const a of mAnns) {
-            if (a.name in JAXRS_VERBS) { method = JAXRS_VERBS[a.name]!; isJaxRs = true; break }
+            if (a.name in JAXRS_VERBS) { methods = [JAXRS_VERBS[a.name]!]; isJaxRs = true; break }
           }
-          if (method) {
-            let mp = ""
+          if (methods.length > 0) {
+            let mps: string[] = []
             for (const a of mAnns) {
-              if (a.name === "Path" && a.literals.length > 0) { mp = a.literals[0]!; break }
+              if (a.name === "Path") { const v = a.args["value"]; mps = v ?? a.positional; if (mps.length > 0) break }
             }
-            path = joinRoute(jaxrsPrefix, mp)
+            paths = mps.length > 0 ? mps : [""]
           }
         }
-        if (method && path) {
-          // JAVA-W4-X-04: a Feign/HttpExchange client composes its own `path` prefix with
-          // the method's path. Java client interfaces never reach the legacy composer's
-          // Spring prefix; the new plane has the prefix in `this` class's annotation. The
-          // prefix applies only to the client classes (a Spring controller has no
-          // `path` arg).
-          const isClient = classAnns.some((a) => a.name === "FeignClient" || a.name === "HttpExchange")
-          if (isClient && feignPrefix) path = joinRoute(feignPrefix, path)
-          const norm = normalizeBridgeRoutePath(path)
+        // JAVA-W5-X-18: every method route is mounted under EVERY class-level prefix
+        // (cartesian product). JAX-RS composes its own `@Path` prefix; a Spring route
+        // composes the `@RequestMapping` prefixes (and a Feign/HttpExchange client its own
+        // `path`/`url`). `isClient` prefixes only the client interfaces.
+        const isClient = classAnns.some((a) => a.name === "FeignClient" || a.name === "HttpExchange")
+        for (const path of paths) for (const method of methods) for (const classPrefix of isJaxRs ? jaxrsPrefixes : springPrefixes) {
+          {
+          let fullPath = path
+          if (classPrefix) fullPath = joinRoute(classPrefix, path)
+          if (isClient && feignPrefix) fullPath = joinRoute(feignPrefix, path)
+          const norm = normalizeBridgeRoutePath(fullPath)
           if (norm) {
             // JAVA-W3-X-005: a `@FeignClient` (or `@HttpExchange`) interface is an HTTP
             // CLIENT, not a server route. Emitting it as `defines` made it pair with a
@@ -2406,6 +2574,7 @@ function extractJavaFacts(root: TSNode, filePath: string, out: BridgeFact[]): vo
                 sourceLanguage: "java",
               })
             }
+          }
           }
         }
       }
@@ -3395,6 +3564,18 @@ function extractRustRequests(root: TSNode, filePath: string, out: BridgeFact[]):
       }
       return
     }
+    // RUST-W5-X-07 (wave 5): an assignment to a client variable invalidates (or re-establishes)
+    // its client-ness — `c = other();` must stop `c.get("…")` from reading as an HTTP request.
+    if (node.type === "assignment_expression") {
+      const left = node.childForFieldName?.("left") ?? childNodes(node)[0]
+      const right = node.childForFieldName?.("right") ?? childNodes(node)[childNodes(node).length - 1]
+      if (left && left.type === "identifier" && right) {
+        const set = clientVarsOf(node)
+        if (isClientInit(String(right.text ?? ""))) set.add(String(left.text))
+        else set.delete(String(left.text))
+      }
+      return
+    }
     if (node.type !== "call_expression") return
     const kids = childNodes(node)
     const fn = kids[0]
@@ -3479,6 +3660,17 @@ function extractRustSubprocess(root: TSNode, filePath: string, out: BridgeFact[]
     // `.arg("…")` chained call, which is a call_expression over this one. Collect the
     // literals in the parent chain's argument list.
     if (!/(?:^|::)Command::new$/.test(fnText) && !/(?:^|::)Command::new$/.test(fnText.replace(/\s+/g, ""))) return
+    // RUST-W5-X-06 (wave 5): the program ALSO has to be able to RUN a script. `Command::new("echo")
+    // .arg("hello.py")` is an echo of a filename, not a spawn of that script. Accept an
+    // interpreter/shell/runner program (python*, node, sh/bash/zsh, ruby, perl, php, lua,
+    // deno, bun, go, java, dotnet, powershell, cmd) OR a direct executable path (`./tool.sh`).
+    const progKids = childNodes(node)
+    const progArg = progKids[progKids.length - 1]
+    const progLit = progArg ? (stringLiterals(progArg)[0] ?? "") : ""
+    const progText = progLit || String((progArg ? childNodes(progArg)[0]?.text : "") ?? "")
+    const RUNNER = /(?:^|\/)(?:python[0-9.]*|node|deno|bun|sh|bash|zsh|ruby|perl|php|lua[0-9.]*|go|java|dotnet|pwsh|powershell|cmd|raku|swift|Rscript)$/i
+    const directScript = /\.(?:sh|bash|zsh|py|rb|pl|js|mjs|cjs|ts|tsx|go|lua|php|ps1|bat|cmd)$/i.test(progText)
+    if (!RUNNER.test(progText) && !directScript) return
     let outer: TSNode | null = node
     let lits: string[] = []
     for (let guard = 0; outer && guard < 8; guard++) {
@@ -3710,6 +3902,68 @@ function extractStylesheetImportFacts(root: TSNode, filePath: string, lang: stri
 function extractImportFacts(root: TSNode, filePath: string, lang: string, out: BridgeFact[]): void {
   const extOk = (spec: string): boolean => /\.(py|js|jsx|ts|tsx|mjs|cjs|dart|kt|java|swift|c|cc|cpp|h|hpp|go|rs|rb|php|cs)$/.test(spec) || spec.startsWith("./") || spec.startsWith("../")
   const specs: string[] = []
+  // JAVA-W5-X-11 (2026-12-31): JVM DOTTED IMPORTS have no new-plane fact — `import com.acme.Service`
+  // (Kotlin/Scala/Java/Groovy) names a TYPE, not a file path, so the extractor (one file at a time)
+  // emitted nothing and `brain_bridge_link` could not carry a JVM import (the legacy evidence pass
+  // still certifies those rows). The FILE target is derivable from the importing file's OWN
+  // source-root: under `src/main/kotlin`, `import com.acme.util.Helper` is
+  // `src/main/kotlin/com/acme/util/Helper.<ext>`; under a shared root, `src/main/java/...`. We
+  // emit one `import-path` fact per PLAUSIBLE extension (java/kt/scala/groovy); the pairing's
+  // `knownFiles` census keeps the one that exists (a direct `pairBridgeFacts` without a census
+  // would pair speculatively — `pairStoredBridgeFacts` always passes the census).
+  const jvmImportSpecs: Array<{ spec: string; line: number }> = []
+  if (lang === "java" || lang === "kotlin" || lang === "scala" || lang === "groovy") {
+    const JVM_ROOTS: ReadonlyArray<ReadonlyArray<string>> = [
+      ["src", "main", "java"], ["src", "main", "kotlin"], ["src", "main", "scala"], ["src", "main", "groovy"],
+      ["src", "test", "java"], ["src", "test", "kotlin"], ["src", "test", "scala"], ["src", "test", "groovy"],
+      ["src", "integrationTest", "java"], ["src", "it", "java"],
+      ["java"], ["kotlin"], ["scala"], ["groovy"],
+    ]
+    const segs = filePath.replace(/\\/g, "/").split("/").filter((x) => x.length > 0)
+    // the DEEPEST recognised source root (a module prefix may precede it); the segments below it
+    // are the package. `rootPrefix` is the path up to and including that root.
+    let rootAt = -1
+    let rootLen = 0
+    for (let p = 0; p < segs.length; p++) {
+      for (const root of JVM_ROOTS) {
+        if (root.length > segs.length - p) continue
+        let ok = true
+        for (let i = 0; i < root.length; i++) if (segs[p + i] !== root[i]) { ok = false; break }
+        if (ok && p + root.length > rootLen) { rootAt = p; rootLen = p + root.length }
+      }
+    }
+    let rootPrefix = rootAt >= 0 ? segs.slice(0, rootAt + rootLen).join("/") : ""
+    // JAVA-W5-X-19: a layout with no recognised JVM root but a `src` directory
+    // (`src/com/acme/...`) is the evidence pass's `src/` fallback layout — read its imports
+    // too, so the candidate loop below can resolve them.
+    if (rootPrefix === "") {
+      const srcAt = segs.lastIndexOf("src")
+      if (srcAt >= 0) rootPrefix = segs.slice(0, srcAt + 1).join("/")
+    }
+    if (rootPrefix !== "") {
+      const collect = (text: string, line: number): void => {
+        // strip trailing `;`, a wildcard `*` (a package, not a type) and an alias `as X`.
+        // A STATIC import names a MEMBER (field/method), not a type file — no file target.
+        let t = text.replace(/^import\s+/, "").replace(/;\s*$/, "").trim()
+        if (t.startsWith("static ")) return
+        t = t.replace(/\s+as\s+[A-Za-z_$][\w$]*$/, "").trim()
+        if (t.endsWith(".*") || t.endsWith(".*;")) return
+        if (!/^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)+$/.test(t)) return
+        jvmImportSpecs.push({ spec: t, line })
+      }
+      if (lang === "java") {
+        walk(root, (n) => {
+          if (n.type !== "import_declaration") return
+          collect(String(n.text ?? ""), (n.startPosition?.row ?? 0) + 1)
+        })
+      } else {
+        walk(root, (n) => {
+          if (n.type !== "import_header") return
+          collect(String(n.text ?? ""), (n.startPosition?.row ?? 0) + 1)
+        })
+      }
+    }
+  }
   if (lang === "typescript" || lang === "tsx" || lang === "javascript" || lang === "jsx") {
     walk(root, (n) => {
       if (n.type !== "import_statement") return
@@ -3914,5 +4168,113 @@ function extractImportFacts(root: TSNode, filePath: string, lang: string, out: B
       witness: `${lang} import ${JSON.stringify(spec)}`,
       sourceLanguage: lang,
     })
+  }
+  // JAVA-W5-X-11: one fact per plausible target extension; the pairing census keeps the real one.
+  if (jvmImportSpecs.length > 0) {
+    const segs = filePath.replace(/\\/g, "/").split("/").filter((x) => x.length > 0)
+    const JVM_ROOTS: ReadonlyArray<ReadonlyArray<string>> = [
+      ["src", "main", "java"], ["src", "main", "kotlin"], ["src", "main", "scala"], ["src", "main", "groovy"],
+      ["src", "test", "java"], ["src", "test", "kotlin"], ["src", "test", "scala"], ["src", "test", "groovy"],
+      ["src", "integrationTest", "java"], ["src", "it", "java"],
+      ["java"], ["kotlin"], ["scala"], ["groovy"],
+    ]
+    let rootAt = -1
+    let rootLen = 0
+    for (let p = 0; p < segs.length; p++) {
+      for (const root of JVM_ROOTS) {
+        if (root.length > segs.length - p) continue
+        let ok = true
+        for (let i = 0; i < root.length; i++) if (segs[p + i] !== root[i]) { ok = false; break }
+        if (ok && p + root.length > rootLen) { rootAt = p; rootLen = p + root.length }
+      }
+    }
+    let rootPrefix = rootAt >= 0 ? segs.slice(0, rootAt + rootLen).join("/") : ""
+    // JAVA-W5-X-19: a layout with no recognised JVM root but a `src` directory
+    // (`src/com/acme/...`) is the evidence pass's `src/` fallback layout. Use the path
+    // up to and including `src` as the shared root so both planes resolve it the same.
+    let sharedRoot = false
+    if (rootPrefix === "") {
+      const srcAt = segs.lastIndexOf("src")
+      if (srcAt >= 0) { rootPrefix = segs.slice(0, srcAt + 1).join("/"); sharedRoot = true }
+    }
+    if (rootPrefix !== "") {
+      // A JVM import's class may live under a SIBLING language root (`src/main/kotlin` importing
+      // `src/main/java`); each candidate root names its OWN language extension, and the SOURCE
+      // language's own root is skipped (a same-family fact never links, so emitting its candidates
+      // is dead weight). The pairing census keeps the one candidate that exists.
+      const ROOT_LANG_EXT: Record<string, string> = { java: "java", kotlin: "kt", scala: "scala", groovy: "groovy" }
+      const srcLangDir: Record<string, string> = { java: "java", kotlin: "kotlin", scala: "scala", groovy: "groovy" }
+      const rootParts = rootPrefix.split("/")
+      const lastSeg = rootParts[rootParts.length - 1] ?? ""
+      const parentPrefix = rootParts.length > 1 && ROOT_LANG_EXT[lastSeg] !== undefined
+        ? rootParts.slice(0, -1).join("/")
+        : ""
+      const candidates: Array<{ root: string; ext: string }> = []
+      const addRoot = (root: string, ext: string): void => {
+        if (root === "" || ext === "") return
+        if (!candidates.some((c) => c.root === root && c.ext === ext)) candidates.push({ root, ext })
+      }
+      if (sharedRoot) {
+        // shared root (`src/com/acme/...`): every language shares the same directory tree
+        for (const [langDir, ext] of Object.entries(ROOT_LANG_EXT)) {
+          if (langDir === srcLangDir[lang]) continue
+          addRoot(rootPrefix, ext)
+        }
+      } else if (ROOT_LANG_EXT[lastSeg] !== undefined) {
+        // the source's own root and its sibling language roots (skipping the source's own language)
+        const siblingBase = parentPrefix !== "" ? `${parentPrefix}/` : ""
+        for (const [langDir, ext] of Object.entries(ROOT_LANG_EXT)) {
+          if (langDir === srcLangDir[lang]) continue
+          addRoot(`${siblingBase}${langDir}`, ext)
+        }
+        // JAVA-W5-X-19: a TEST source root imports MAIN classes — Gradle/Maven put main
+        // on the test classpath. `src/test/kotlin/com/acme/MainTest.kt` importing
+        // `com.acme.Service` (declared in `src/main/java`) is the ordinary JUnit shape;
+        // the old candidate list only searched sibling TEST roots, so such an import
+        // resolved to nothing and the link was lost. Add the matching main roots.
+        if (rootParts.includes("test") || rootParts.includes("integrationTest") || rootParts.includes("it")) {
+          const mainParts = rootParts.slice()
+          for (let i = mainParts.length - 1; i >= 0; i--) {
+            if (mainParts[i] === "test" || mainParts[i] === "integrationTest" || mainParts[i] === "it") { mainParts[i] = "main"; break }
+          }
+          const mainBase = mainParts.slice(0, -1).join("/")
+          for (const [langDir, ext] of Object.entries(ROOT_LANG_EXT)) {
+            addRoot(`${mainBase !== "" ? mainBase + "/" : ""}${langDir}`, ext)
+          }
+        }
+      } else {
+        // JAVA-W5-X-19: a shared root (`src/com/acme/...`, no language directory) is a
+        // real JVM layout (the evidence pass's `jvmPackageOfDir` strips `src/`), and a
+        // flat `<lang>/com/acme` root with a single path segment. The old `else` branch
+        // emitted ONLY the source language's own extension, so `src/com/acme/Use.kt`
+        // importing `com.acme.Helper` (java) emitted no cross-language candidate at all.
+        for (const [langDir, ext] of Object.entries(ROOT_LANG_EXT)) {
+          if (langDir === srcLangDir[lang]) continue
+          addRoot(rootPrefix, ext)
+        }
+      }
+      // JAVA-W5-X-19: `rootPrefix` may end in a language dir (`java` when the file is
+      // `src/main/java/...` — handled above) or be a flat `src`/`java` root. The
+      // evidence pass's package rule (`jvmPackageOfDir`) is the arbiter; these candidate
+      // paths are its spelling. `rootPrefix` for a matched root is the source root,
+      // and for the shared/`src` layout it is that layout's directory prefix.
+      for (const { spec, line } of jvmImportSpecs) {
+        const rel = spec.split(".").join("/")
+        for (const { root, ext } of candidates) {
+          const target = `${root}/${rel}.${ext}`
+          out.push({
+            mechanism: "import-path",
+            role: "imports",
+            evidenceKind: "import-row",
+            certainty: "declared",
+            from: { kind: "file", name: filePath, file: filePath, line },
+            to: { kind: "file", name: target, file: target },
+            witness: `${lang} import ${JSON.stringify(spec)} -> ${target} (source-root package rule)`,
+            line,
+            sourceLanguage: lang,
+          })
+        }
+      }
+    }
   }
 }

@@ -251,16 +251,65 @@ function messageFact(
 
 // ── TypeScript / JavaScript ─────────────────────────────────────────────────
 
+/** Broker-ish receiver name segments for TS/JS (TS-C5-001). `send` / `publish` /
+ *  `subscribe` / `consume` / `emit` / `on` are ordinary method names on HTTP
+ *  responses, sockets, DOM nodes and Vue component instances; a message-contract
+ *  fact needs the receiver (a full dotted chain, or one of its segments) to NAME a
+ *  broker or shared event bus — or be assigned from a broker constructor in the same
+ *  file. Segment-boundary matching, never a substring. Mirrors `PY_BROKER_SEGMENT`
+ *  (`PY-R4-XL01`): the Python arm was guarded first, the TS `send()` arm in round 4
+ *  (TS-C4-004), and the `emit`/`on` arm here after a Vue component's `emit('click')`
+ *  was stored as a message topic that could pair with a backend topic named `click`. */
+const TS_BROKER_SEGMENT = /^(?:producer|producers|kafka|kafkajs|broker|brokers|bus|eventbus|event_bus|event-bus|redis|queue|queues|nats|amqp|rabbit|rabbitmq|sqs|sns|topic|topics|channel|channels|pubsub|sender|senders|publisher|publishers|stream|streams|consumer|consumers)$/i
+
+/** Broker client constructors whose result is a broker/event-bus handle, so the
+ *  assigned variable (`const events = kafka.producer()`) is accepted as a receiver. */
+const TS_BROKER_CTOR = /(?:^|\.)(?:kafka\w*|producer|consumer|redis|strictredis|sqs|sns|channel|connection|blockingconnection|eventbus|nats\w*|amqp\w*|pubsub)$/i
+
+function tsBrokerVars(root: TSNode): Set<string> {
+  const vars = new Set<string>()
+  walk(root, (node) => {
+    if (!node || node.type !== "variable_declarator") return
+    const kids = childNodes(node)
+    const nameNode = kids[0]
+    const value = kids[kids.length - 1]
+    if (!nameNode || nameNode.type !== "identifier" || !value) return
+    const isCall = value.type === "call_expression" || value.type === "new_expression"
+    if (!isCall) return
+    const callee = value.type === "new_expression"
+      ? value.childForFieldName?.("constructor") ?? childNodes(value)[0]
+      : calleeNode(value)
+    let name = String(callee?.text ?? "").trim()
+    const dot = name.lastIndexOf(".")
+    if (dot >= 0) name = name.slice(dot + 1)
+    if (TS_BROKER_CTOR.test(name)) vars.add(String(nameNode.text ?? ""))
+  })
+  return vars
+}
+
 function extractTsJsMessages(root: TSNode, filePath: string, lang: string, emit: (f: BridgeFact) => void): void {
-  // The RECEIVER names the messaging API. Without this guard every `res.send("...")`,
-  // `socket.send("ping")` and `client.send("GET /x")` in a TS project became a
-  // message-contract request — measured: Express `res.send("<html>")` emitted
-  // `message-contract requests "<html>"` (TS-C4-004). `send` is read only when the
-  // receiver is a KafkaJS producer / a typed producer variable, or when the FIRST
-  // argument is the `{ topic: ... }` object shape.
-  const isProducerReceiver = (node: TSNode): boolean => {
+  const brokerVars = tsBrokerVars(root)
+  /** The receiver text of a member call (`a.b().send` -> "a", `producer` -> "producer"). */
+  const receiverText = (node: TSNode): string => {
     const callee = calleeNode(node)
-    const recv = callee && callee.type === "member_expression" ? String(callee.childForFieldName?.("object")?.text ?? childNodes(callee)[0]?.text ?? "") : ""
+    if (!callee || callee.type !== "member_expression") return ""
+    return String(callee.childForFieldName?.("object")?.text ?? childNodes(callee)[0]?.text ?? "")
+  }
+  /** True when the receiver names a broker / shared event bus at a segment boundary,
+   *  or is a variable bound to a broker constructor in this file. A chain whose
+   *  receiver is itself a call (`kafka.producer().send`) is refused: its receiver
+   *  text is not a broker name (the call shape carries no binding). */
+  const isBrokerReceiver = (node: TSNode): boolean => {
+    const recv = receiverText(node)
+    if (recv === "" || recv.includes("(")) return false
+    const segments = recv.split(".").filter((s) => s !== "")
+    if (segments.length === 0) return false
+    if (brokerVars.has(segments[0]!)) return true
+    return segments.some((s) => TS_BROKER_SEGMENT.test(s))
+  }
+  // TS-C4-004: `res.send`, `socket.send`, `client.send` are not message topics.
+  const isProducerReceiver = (node: TSNode): boolean => {
+    const recv = receiverText(node)
     if (recv === "") return false
     return /producer|kafka|kafkajs/i.test(recv)
   }
@@ -287,11 +336,13 @@ function extractTsJsMessages(root: TSNode, filePath: string, lang: string, emit:
       return
     }
     if (name === "sendToQueue") {
+      if (!isBrokerReceiver(node)) return
       const q = firstDirectStringArg(args)
       if (q) add("requests", q, "channel.sendToQueue(queue)")
       return
     }
     if (name === "consume") {
+      if (!isBrokerReceiver(node)) return
       const q = firstDirectStringArg(args)
       if (q) add("defines", q, "channel.consume(queue)")
       return
@@ -300,13 +351,15 @@ function extractTsJsMessages(root: TSNode, filePath: string, lang: string, emit:
       // SNS: sns.publish({ TopicArn: 'arn:...' })
       const arn = objectPropString(args, "TopicArn")
       if (arn) { add("requests", arn, "sns.publish({TopicArn})"); return }
-      // Redis / pubsub: redis.publish('channel', ...)
+      // Redis / pubsub: redis.publish('channel', ...) — only a broker receiver.
+      if (!isBrokerReceiver(node)) return
       const s = firstDirectStringArg(args)
       if (s) add("requests", s, "redis.publish(channel)")
       return
     }
     if (name === "subscribe" || name === "psubscribe") {
       // KafkaJS: consumer.subscribe({ topic: 'orders' }) / { topics: ['a','b'] }
+      if (!isBrokerReceiver(node)) return
       const topicObj = objectPropString(args, "topic")
       if (topicObj) { add("defines", topicObj, `kafkajs consumer.subscribe({topic})`); return }
       let topicsArr: string[] = []
@@ -323,13 +376,18 @@ function extractTsJsMessages(root: TSNode, filePath: string, lang: string, emit:
       return
     }
     if (name === "emit") {
+      // TS-C5-001: a Vue component's `emit('click')` / `instance.emit('focus')` is an
+      // in-process component event, not a message shared across services. Only a
+      // broker/bus receiver emits a fact (same rule as PY-R4-XL01 / TS-C4-004).
+      if (!isBrokerReceiver(node)) return
       const s = firstDirectStringArg(args)
-      if (s) add("requests", s, "emitter.emit(event)")
+      if (s) add("requests", s, `${receiverText(node)}.emit(event)`)
       return
     }
     if (name === "on" || name === "once" || name === "addListener") {
+      if (!isBrokerReceiver(node)) return
       const s = firstDirectStringArg(args)
-      if (s) add("defines", s, `emitter.${name}(event)`)
+      if (s) add("defines", s, `${receiverText(node)}.${name}(event)`)
       return
     }
     if (name === "sendMessage") {
@@ -501,7 +559,13 @@ function extractRustMessages(root: TSNode, filePath: string, lang: string, emit:
   // a broker-shaped RECEIVER. A bare `tx.send("hello")` (std::mpsc) or `bus.subscribe("x")` has
   // neither and is not a broker fact (RUST-W4-X-06). Note `use` text is not a comment/string scan —
   // it is the import the file really declares (root.text includes the use tree).
-  const hasBrokerImport = /(?:rdkafka|nats|lapin|amqprs|kafka|kube)/i.test(String(root?.text ?? ""))
+  // The broker evidence must come from an actual `use` declaration, never from a comment or
+  // string that merely names a broker crate (wave-5 probe: `// uses rdkafka` + mpsc `tx.send`
+  // re-enabled a message fact). Read the use_declaration nodes' own text.
+  let hasBrokerImport = false
+  walk(root, (n) => {
+    if (n && n.type === "use_declaration" && /(?:rdkafka|nats|lapin|amqprs|kafka|kube)/i.test(String(n.text ?? ""))) hasBrokerImport = true
+  })
   walk(root, (node) => {
     if (!node || node.type !== "call_expression") return
     const name = calleeName(node)

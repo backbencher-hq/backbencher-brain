@@ -15051,8 +15051,13 @@ export async function runPostProcessing(
       // were both `withdrawn-unproven-receiver`, target NULL, though the import named `./utils`
       // and `utils` exports `isFunction`. After the wire both bind to `utils.ts:isFunction`.
       //
-      // Scoped to the JavaScript/TypeScript languages: the index and planner read JS/TS import
-      // shapes (namespace / default / require) and must not rewrite another lane's rows.
+      // Scoped to the JavaScript/TypeScript FAMILY languages: the index and planner read JS/TS
+      // import shapes (namespace / default / require) and must not rewrite another lane's rows.
+      // `vue` is included (round 5, TS-R-060): a Vue SFC's script block is delegated to the TS
+      // analyzer (`sfcDelegated`), its rows live on the `.vue` file, and the file's own
+      // `brain_import` rows use the same specifier shapes. Leaving `vue` out of this list left
+      // every SFC import bind unresolved — measured on the fresh element-plus store: 13,151
+      // vue-source rows unbound, 1,008 vue files with 7,006 calls at only 1,207 resolved.
       //
       // ── THIS ORDER IS LOAD-BEARING: owner channel FIRST, binding-resolution SECOND (JA-B03) ──
       //
@@ -15080,7 +15085,7 @@ export async function runPostProcessing(
         const bindingIndex = buildBindingIndex(rawDb as any, projectId)
         const bound = resolveImportBoundTargets(rawDb as any, projectId, {
           index: bindingIndex.index,
-          languages: ["javascript", "jsx", "typescript", "tsx", "python"],
+          languages: ["javascript", "jsx", "typescript", "tsx", "vue", "python"],
         })
         if (bound.attached + bound.corrected > 0) {
           _log.log(
@@ -16840,7 +16845,7 @@ export async function runBoundedPostProcessing(
           // PY-R5-02: the FULL path passes python here; the bounded path did not, so a
           // `--changed` refresh of a Python file dropped the import-bound bindings the full
           // pass makes and left them NULL until a full re-index. Same list at both sites.
-          languages: ["javascript", "jsx", "typescript", "tsx", "python"],
+          languages: ["javascript", "jsx", "typescript", "tsx", "vue", "python"],
         })
         if (bBound.attached + bBound.corrected > 0) {
           _log.log(

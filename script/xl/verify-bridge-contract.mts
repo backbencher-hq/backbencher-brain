@@ -93,6 +93,13 @@ async function main(): Promise<void> {
   // JAVA lane (round-2): a Java Spring `@GetMapping("/api/orders/{id}")` ↔ TS fetch, and a Java
   // `native` method ↔ its mangled C JNI export. Both pair through the two-plane contract.
   check("Java Spring route ↔ TypeScript client link", has("http-contract", "java", "typescript"), JSON.stringify(links))
+  // JAVA-W5-X-08/X-14: an annotation ARRAY value lists every route, and `method = {...}` every verb.
+  {
+    const facts = db.prepare(`SELECT contract_key AS k FROM brain_bridge_fact WHERE mechanism='http-contract' AND source_language='java' AND role='defines'`).all() as Array<{ k: string }>
+    const keys = facts.map((f) => f.k)
+    check("array route value emits every literal (GET /api/a and GET /api/b)", keys.includes("GET /api/a") && keys.includes("GET /api/b"), JSON.stringify(keys))
+    check("array verb emits every verb (GET /api/c and POST /api/c)", keys.includes("GET /api/c") && keys.includes("POST /api/c"), JSON.stringify(keys))
+  }
   check("Java JNI native ↔ C mangled export link", has("ffi", "c", "java") || has("ffi", "java", "c"), JSON.stringify(links))
   // TypeScript native addon: a `require('./addon.node')` specifier contributes an `ffi` fact
   // keyed on the .node stem; the C side declares the same ABI name. The two-plane model pairs
@@ -110,6 +117,29 @@ async function main(): Promise<void> {
   check("Rust ↔ TypeScript HTTP link", has("http-contract", "rust", "typescript"), JSON.stringify(links))
   check("Rust ↔ C FFI link", has("ffi", "c", "rust") || has("ffi", "rust", "c"), JSON.stringify(links))
   check("Rust → Python subprocess link", has("subprocess", "rust", "python"), JSON.stringify(links))
+
+  // Wave 5 (RUST-W5-X-02): a proto gRPC route definition pairs a Rust tonic request through the
+  // bounded qualified-vs-bare grpcKeyMatches fallback.
+  {
+    const { pairBridgeFacts } = await import(join(ROOT, "src/ast/bridge-contract.ts"))
+    const mk = (id: string, lang: string, role: string, key: string, file: string) => ({ id, language: lang, fact: {
+      mechanism: "http-contract", role, evidenceKind: "ast", certainty: "declared",
+      from: { kind: role === "defines" ? "file" : "symbol", name: id, file },
+      to: { kind: "route", name: key.split(" ")[1], method: key.split(" ")[0], file },
+      contractKey: key, sourceLanguage: lang } })
+    const grpcPairs = pairBridgeFacts([
+      mk("proto", "protobuf", "defines", "POST /acme.v1.Hello/SayHello", "hello.proto"),
+      mk("srv", "rust", "defines", "POST /Hello/SayHello", "server.rs"),
+      mk("cli", "rust", "requests", "POST /Hello/SayHello", "client.rs"),
+    ] as any)
+    check("Rust tonic client ↔ proto gRPC link", grpcPairs.some((p: any) => p.defineLanguage === "protobuf" && p.requestLanguage === "rust" && p.contractKey === "POST /acme.v1.Hello/SayHello"), JSON.stringify(grpcPairs))
+    // Stored path: the fixture carries proto/hello.proto (package acme.hello.v1) and a Rust tonic
+    // server+client; the indexed store must hold the protobuf->rust link (RUST-W5-X-04).
+    check("Rust tonic client ↔ proto gRPC link (stored)", links.some((l: any) => l.mechanism === "http-contract" && l.define_language === "protobuf" && l.request_language === "rust" && l.contract_key === "POST /acme.hello.v1.Greeter/SayHello"), JSON.stringify(links))
+    // A server define and the proto define are both `defines` — defines×defines does not pair
+    // (the client request is the pairing side), so the only Rust↔proto pair is the client.
+    check("Rust tonic server define does not pair a proto define", grpcPairs.every((p: any) => !(p.defineLanguage === "rust" && p.requestLanguage === "protobuf")), JSON.stringify(grpcPairs))
+  }
   // Java Kafka consumer ↔ Kotlin producer on the same topic key (message-contract).
   check("Java ↔ Kotlin message-contract link (Kafka topic)", has("message-contract", "java", "kotlin") || has("message-contract", "kotlin", "java"), JSON.stringify(links))
   // JAVA-W3-X-004: the Kotlin Spring controller composes its class-level @RequestMapping
@@ -125,6 +155,20 @@ async function main(): Promise<void> {
         String(l.contract_key ?? "").includes("/api/users/{}"),
     ),
     JSON.stringify(links.filter((l) => l.mechanism === "http-contract")),
+  )
+
+  // TS-C5-005: the two columns must agree — a row that claims NO cross-language
+  // hand-off (`is_cross_language = 0`) must not keep a `bridge_mechanism` (a
+  // refusal such as `refused-non-code-target-language` leaves neither). Measured
+  // before the fix on element-plus: 32 file-level `imports`/`exports` rows kept
+  // `bridge_mechanism = 'import-path'` with `is_cross_language = 0`.
+  const contradictory = db
+    .prepare(`SELECT COUNT(*) AS c FROM brain_relationship WHERE COALESCE(is_cross_language, 0) = 0 AND bridge_mechanism IS NOT NULL`)
+    .get() as { c: number }
+  check(
+    "no row carries a bridge mechanism while claiming NOT cross-language",
+    Number(contradictory.c) === 0,
+    `contradictory rows: ${contradictory.c}`,
   )
 
   // No link may connect two endpoints in the SAME language family.
@@ -233,6 +277,66 @@ async function main(): Promise<void> {
   check("from . import a, b emits both submodules and does not guess members off an absolute package",
     (await pyImportFacts("from . import a, b\n")).includes("./a.py") && (await pyImportFacts("from . import a, b\n")).includes("./b.py"),
     JSON.stringify(await pyImportFacts("from . import a, b\n")))
+  // JAVA-W5-X-11: a JVM dotted import names a TYPE; the source-root package rule resolves it to
+  // the target file under the sibling language root. Same-language roots are skipped (a
+  // same-family fact never links) and the pairing census keeps the candidate that exists.
+  const jvmImportFacts = async (filePath: string, lang: string, src: string): Promise<any[]> => {
+    const t: any = await ASTEngine.parseTree(filePath, src)
+    return extractBridgeFacts({ language: lang, filePath, content: src, tree: t.tree.rootNode })
+      .filter((f: any) => f.mechanism === "import-path").map((f: any) => f.to?.name)
+  }
+  const jvmKt = await jvmImportFacts("src/main/kotlin/com/acme/Main.kt", "kotlin",
+    "package com.acme\nimport com.acme.util.Helper\nfun main() {}\n")
+  check("a Kotlin import emits a src/main/java candidate for the class it names",
+    jvmKt.includes("src/main/java/com/acme/util/Helper.java"), JSON.stringify(jvmKt))
+  check("a Kotlin import does NOT emit a same-language (kotlin) candidate",
+    !jvmKt.some((t) => t.startsWith("src/main/kotlin/")), JSON.stringify(jvmKt))
+  const jvmJava = await jvmImportFacts("src/main/java/com/acme/Use.java", "java",
+    "package com.acme;\nimport com.acme.util.Helper;\nclass Use {}\n")
+  check("a Java import emits a sibling-root candidate for a Kotlin class it names",
+    jvmJava.includes("src/main/kotlin/com/acme/util/Helper.kt"), JSON.stringify(jvmJava))
+  check("a Java import does NOT emit a same-language (java) candidate",
+    !jvmJava.some((t) => t.startsWith("src/main/java/")), JSON.stringify(jvmJava))
+  const jvmWild = await jvmImportFacts("src/main/java/com/acme/W.java", "java",
+    "package com.acme;\nimport com.acme.util.*;\nimport static com.acme.U.help;\nclass W {}\n")
+  check("a wildcard import emits NO import-path fact", jvmWild.length === 0, JSON.stringify(jvmWild))
+  // JAVA-W5-X-19: a test source root imports MAIN classes (Gradle/Maven put main on the
+  // test classpath), and a shared `src/com/acme` root is a real JVM layout.
+  const jvmTest = await jvmImportFacts("src/test/kotlin/com/acme/MainTest.kt", "kotlin",
+    "package com.acme\nimport com.acme.Service\nclass MainTest {}\n")
+  check("a test-root Kotlin import emits a main-root candidate for the class it names",
+    jvmTest.includes("src/main/java/com/acme/Service.java"), JSON.stringify(jvmTest))
+  const jvmShared = await jvmImportFacts("src/com/acme/Use.kt", "kotlin",
+    "package com.acme\nimport com.acme.Helper\nfun use() {}\n")
+  check("a shared src/com/acme root import emits a cross-language candidate",
+    jvmShared.includes("src/com/acme/Helper.java"), JSON.stringify(jvmShared))
+  // JAVA-W5-X-15: `.scala`/`.groovy` targets must infer their language so a self-pair
+  // import-path fact to a Scala/Groovy file LINKS (inferLanguageFromFile had no entry and
+  // the target resolved to "" — every such link was silently dropped).
+  {
+    const { pairBridgeFacts } = await import(join(ROOT, "src/ast/bridge-contract.ts"))
+    const scalaLink = pairBridgeFacts([{
+      id: "kl", language: "kotlin",
+      fact: {
+        mechanism: "import-path", role: "imports", evidenceKind: "import-row", certainty: "declared",
+        from: { kind: "file", name: "src/main/kotlin/com/acme/Main.kt", file: "src/main/kotlin/com/acme/Main.kt" },
+        to: { kind: "file", name: "src/main/scala/com/acme/Helper.scala", file: "src/main/scala/com/acme/Helper.scala" },
+      },
+    }] as any)
+    check("an import-path fact to a Scala target links (target language inferred)",
+      scalaLink.length === 1 && scalaLink[0]!.requestLanguage === "scala", JSON.stringify(scalaLink))
+    const groovyLink = pairBridgeFacts([{
+      id: "kg", language: "java",
+      fact: {
+        mechanism: "import-path", role: "imports", evidenceKind: "import-row", certainty: "declared",
+        from: { kind: "file", name: "src/main/java/com/acme/Main.java", file: "src/main/java/com/acme/Main.java" },
+        to: { kind: "file", name: "src/main/groovy/com/acme/Helper.groovy", file: "src/main/groovy/com/acme/Helper.groovy" },
+      },
+    }] as any)
+    check("an import-path fact to a Groovy target links (target language inferred)",
+      groovyLink.length === 1 && groovyLink[0]!.requestLanguage === "groovy", JSON.stringify(groovyLink))
+  }
+
   const absMulti = await pyImportFacts("from pkg import a, b\n")
   check("from pkg import a, b emits the module pkg.py and NOT pkg/a.py (members are not provably submodules)",
     absMulti.length === 1 && absMulti[0] === "pkg.py",
@@ -462,6 +566,37 @@ async function main(): Promise<void> {
     { id: "i3", language: "typescript", fact: { mechanism: "import-path", role: "imports", evidenceKind: "import-row", certainty: "declared", from: { kind: "file", name: "src/a.ts", file: "src/a.ts" }, to: { kind: "file", name: "./b.py", file: "./b.py" } } },
   ] as any, { knownFiles: new Set(["src/a.ts", "src/b.py"]) })
   check("a relative import-path target resolves against the importer's directory for the census", importRelativePresent.length === 1, JSON.stringify(importRelativePresent))
+
+  // TS-C5-002: an extensionless import specifier names a project file through the ordinary
+  // extension/index resolution (`.ts` before `.vue`, directory `index.*` last). Before this,
+  // only an exact path or a relative path linked, so a Vue SFC importing a TS composable as
+  // `./constants` produced NO link (measured element-plus: 2 of 597 vue→typescript imports).
+  const censusExt = new Set(["src/Comp.vue", "src/constants.ts", "src/util.ts", "src/index.ts", "src/alert.ts", "src/alert.vue", "src/dir/index.ts"])
+  const extFacts = (id: string, fromFile: string, toName: string, lang = "vue") => ({
+    id,
+    language: lang,
+    fact: { mechanism: "import-path", role: "imports", evidenceKind: "import-row", certainty: "declared", from: { kind: "file", name: fromFile, file: fromFile }, to: { kind: "file", name: toName, file: toName } },
+  })
+  const extResolved = pairBridgeFacts([extFacts("e1", "src/Comp.vue", "./constants")] as any, { knownFiles: censusExt })
+  check("an extensionless Vue→TS import resolves to the target file and links (TS-C5-002)", extResolved.length === 1 && extResolved[0]?.requestLanguage === "typescript", JSON.stringify(extResolved))
+  const extAmbig = pairBridgeFacts([extFacts("e2", "src/Comp.vue", "./alert")] as any, { knownFiles: censusExt })
+  check("an ambiguous stem resolves in the declared order (.ts before .vue): alert -> alert.ts (cross-family link)", extAmbig.length === 1 && extAmbig[0]?.requestLanguage === "typescript", JSON.stringify(extAmbig))
+  const extIndex = pairBridgeFacts([extFacts("e3", "src/Comp.vue", "./dir")] as any, { knownFiles: censusExt })
+  check("a directory import resolves to its index file and links", extIndex.length === 1 && extIndex[0]?.requestLanguage === "typescript", JSON.stringify(extIndex))
+  const extMissing = pairBridgeFacts([extFacts("e4", "src/Comp.vue", "./does-not-exist")] as any, { knownFiles: censusExt })
+  check("an extensionless specifier with no candidate file still produces no link", extMissing.length === 0, JSON.stringify(extMissing))
+  const extVueOnly = pairBridgeFacts([extFacts("e5", "src/index.ts", "./Comp", "typescript")] as any, { knownFiles: censusExt })
+  check("an extensionless same-family target (ts -> Comp.vue is cross-family, ok; ts -> util is same-family) links only cross-family", extVueOnly.length === 1 && extVueOnly[0]?.requestLanguage === "vue", JSON.stringify(extVueOnly))
+
+  // TS-C5-006: a code file importing a JSON/YAML data file is a real import row naming a
+  // real project file; the target's language must infer so the self-pair forms.
+  const { inferLanguageFromFile } = await import(join(ROOT, "src/ast/bridge-contract.ts"))
+  check("inferLanguageFromFile maps json and yaml targets", inferLanguageFromFile("package.json") === "json" && inferLanguageFromFile("x.yml") === "yaml")
+  const jsonImport = pairBridgeFacts(
+    [extFacts("j1", "scripts/gen-version.ts", "../packages/element-plus/package.json", "typescript")] as any,
+    { knownFiles: new Set(["scripts/gen-version.ts", "packages/element-plus/package.json"]) },
+  )
+  check("a TS import of a JSON data file links (typescript -> json)", jsonImport.length === 1 && jsonImport[0]?.requestLanguage === "json", JSON.stringify(jsonImport))
 
   db.close()
   report()

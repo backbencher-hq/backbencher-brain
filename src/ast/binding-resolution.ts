@@ -341,6 +341,15 @@ export function bindingCandidateFiles(
         const hit = index.fileIdByPath.get(`${base}/${name}`)
         if (hit) return [hit]
       }
+      // A member whose manifest points at BUILD OUTPUT (`main`/`module`/`types` => ./dist/...)
+      // keeps its source entry at `src/index.ts` (the `internal/*` tooling packages of a
+      // monorepo). Only the member's own source entry is probed, and only when the manifest
+      // path found nothing: a bare `dist`-only member would otherwise stay declared-external
+      // (TS-R-055 residual: `@element-plus/build-utils`, `@element-plus/build-constants`).
+      for (const name of INDEX_BASENAMES) {
+        const hit = index.fileIdByPath.get(`${base}/src/${name}`)
+        if (hit) return [hit]
+      }
       return []
     }
   }
@@ -614,9 +623,21 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
       const dot = leaf.indexOf(".")
       const recv = leaf.slice(0, dot)
       const member = leaf.slice(dot + 1)
-      if (recv.length > 0 && member.length > 0 && !member.includes(".")) {
+      const segs = leaf.split(".")
+      // The LEAF symbol name is the LAST segment; `member` (everything after the first dot) is
+      // only the member for a two-segment path (`ns.Base`). A multi-segment path (`top.ns.Inner`)
+      // resolves its middle segment in the module and looks the LEAF member up under it.
+      const leafName = segs[segs.length - 1] ?? member
+      // A NAMED import binding (`import { ns as n2 } from './m'`) is a receiver too: `n2.Deep`
+      // reads a member of the IMPORTED OBJECT the named clause binds (`declared`), not of the
+      // module namespace. It resolves like a namespace chain: the declared name is a module-level
+      // symbol, and the member must be OWNED by it. (wave-4 extension, 2026-12-31)
+      const namedReceiverBindings = (index.importsByFile.get(row.sourceFileId) ?? []).filter(
+        (b) => b.local === recv && b.kind === "named",
+      )
+      if (segs.length >= 2 && recv.length > 0 && member.length > 0) {
         const dotBindings = (index.importsByFile.get(row.sourceFileId) ?? []).filter(
-          (b) => b.local === recv && (b.kind === "namespace" || b.kind === "default" || b.kind === "require"),
+          (b) => b.local === recv && (b.kind === "namespace" || b.kind === "default" || b.kind === "require" || b.kind === "named"),
         )
         if (dotBindings.length >= 1) {
           const modules = new Set(dotBindings.map((b) => b.module))
@@ -624,6 +645,79 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
             const files = bindingCandidateFiles(index, row.sourceFileId, [...modules][0])
             if (files && files.length === 1) {
               const targetFile = files[0]!
+              // ── A NAMED-IMPORT RECEIVER: `n2.Deep` reads a member of the imported OBJECT ──
+              // `n2` binds the module's exported value `ns` (`declared`). The member must be a
+              // member OWNED by that value's symbol (`memberOwner`), or a multi-segment chain
+              // through it (`n2.inner.Deep`). Anything else detaches: the leaf strategy must not
+              // guess a same-named class in another file. (wave-4 extension)
+              if (namedReceiverBindings.length >= 1) {
+                const declaredNames = new Set(namedReceiverBindings.map((b) => b.declared || b.local))
+                let ownerIds: string[] = []
+                let memberFile = targetFile
+                try {
+                  const surface = index.exportsByFile.get(targetFile)
+                  for (const dn of declaredNames) {
+                    const syms = (index.symbolsByFile.get(targetFile)?.get(dn) ?? []).filter(
+                      (id) => !index.memberSymbols?.has(id) && (!surface || surface.has(dn)),
+                    )
+                    if (syms.length === 1) ownerIds.push(syms[0]!)
+                  }
+                } catch { ownerIds = [] }
+                if (ownerIds.length === 1) {
+                  // The member directly owned by the imported object, else a member of the
+                  // object's exported-inner value when the path has a middle segment.
+                  const direct = (index.symbolsByFile.get(memberFile)?.get(leafName) ?? []).filter(
+                    (id) => index.memberOwner?.get(id) === ownerIds[0],
+                  )
+                  if (direct.length === 1 && segs.length === 2) {
+                    out.push({ id: row.id, symbolId: direct[0]!, fileId: memberFile, via: "import-namespace" })
+                    seen.add(row.id)
+                    continue
+                  }
+                  if (segs.length >= 3) {
+                    const middle = segs[segs.length - 2]!
+                    const midDecls = (index.symbolsByFile.get(memberFile)?.get(middle) ?? []).filter(
+                      (id) => index.memberOwner?.get(id) === ownerIds[0],
+                    )
+                    if (midDecls.length === 1) {
+                      const inner = (index.symbolsByFile.get(memberFile)?.get(leafName) ?? []).filter(
+                        (id) => index.memberOwner?.get(id) === midDecls[0],
+                      )
+                      if (inner.length === 1) {
+                        out.push({ id: row.id, symbolId: inner[0]!, fileId: memberFile, via: "import-namespace-chain" })
+                        seen.add(row.id)
+                        continue
+                      }
+                    }
+                  }
+                }
+                out.push({ id: row.id, symbolId: null, fileId: null, via: "dotted-receiver-not-exported" })
+                seen.add(row.id)
+                continue
+              }
+              // ── A MULTI-SEGMENT PATH THROUGH A NAMESPACE RECEIVER: `top.ns.Deep` ──────────
+              // Mirror of the namespace-chain route: the middle segment is an EXPORTED binding of
+              // the module and the leaf is a member OWNED by it. Unique evidence only; anything
+              // else detaches. (wave-4 extension)
+              if (segs.length >= 3) {
+                const middle = segs[segs.length - 2]!
+                const midHits = (index.symbolsByFile.get(targetFile)?.get(middle) ?? []).filter(
+                  (id) => !index.memberSymbols?.has(id) && exportSurfaceAllows(index, targetFile, middle),
+                )
+                if (midHits.length === 1) {
+                  const inner = (index.symbolsByFile.get(targetFile)?.get(leafName) ?? []).filter(
+                    (id) => index.memberOwner?.get(id) === midHits[0],
+                  )
+                  if (inner.length === 1) {
+                    out.push({ id: row.id, symbolId: inner[0]!, fileId: targetFile, via: "import-namespace-chain" })
+                    seen.add(row.id)
+                    continue
+                  }
+                }
+                out.push({ id: row.id, symbolId: null, fileId: null, via: "dotted-receiver-not-exported" })
+                seen.add(row.id)
+                continue
+              }
               // ── A DEFAULT IMPORT BINDS THE DEFAULT EXPORT VALUE, NOT THE MODULE NAMESPACE ──
               //
               // `import Utils from './lib/named.js'; class F extends Utils.Base {}` is a
@@ -664,13 +758,18 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
                 seen.add(row.id)
                 continue
               }
-              const hits = index.symbolsByFile.get(targetFile)?.get(member)
-              if (hits && hits.length === 1 && exportSurfaceAllows(index, targetFile, member)) {
+              // A namespace member must be a MODULE-LEVEL export. A file may declare both a
+              // module-level `Bar` and a static member `Bar` on some class; only the former is
+              // reachable as `ns.Bar`. Prefer the non-member declaration(s) — the same scope rule
+              // GATE 1 applies to bare references. (wave-4)
+              const rawHits = index.symbolsByFile.get(targetFile)?.get(member) ?? []
+              const hits = rawHits.filter((id) => !index.memberSymbols?.has(id))
+              if (hits.length === 1 && exportSurfaceAllows(index, targetFile, member)) {
                 out.push({ id: row.id, symbolId: hits[0]!, fileId: targetFile, via: "import-namespace" })
                 seen.add(row.id)
                 continue
               }
-              if (!hits && exportSurfaceAllows(index, targetFile, member)) {
+              if (hits.length === 0 && exportSurfaceAllows(index, targetFile, member)) {
                 const chain = resolveThroughReexports(index, targetFile, member)
                 if (chain.length === 1) {
                   out.push({ id: row.id, symbolId: chain[0].symbolId, fileId: chain[0].fileId, via: "import-reexport" })
@@ -678,7 +777,7 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
                   continue
                 }
               }
-              if (!hits && !publishedByNamedClause(index, targetFile, member) && (index.starsByFile.get(targetFile)?.length ?? 0) > 0) {
+              if (hits.length === 0 && !publishedByNamedClause(index, targetFile, member) && (index.starsByFile.get(targetFile)?.length ?? 0) > 0) {
                 const star = resolveThroughStarSources(index, targetFile, member)
                 if (star.length === 1) {
                   out.push({ id: row.id, symbolId: star[0].symbolId, fileId: star[0].fileId, via: "import-star" })
@@ -881,8 +980,14 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
     const bindings = index.importsByFile.get(row.sourceFileId) ?? []
     // A receiver is only recorded on `metadata.calleeExpression`; `w.get_prototype_of`
     // means the row targets the namespace member `get_prototype_of`.
-    const receiver = row.calleeExpression && row.calleeExpression.includes(".")
-      ? row.calleeExpression.slice(0, row.calleeExpression.indexOf("."))
+    // OPTIONAL CHAINING: `ns?.run()` arrives as `calleeExpression: "ns?.run"`, whose first-dot
+    // slice is `"ns?"` — never an import binding's local name, so the namespace route declined and
+    // the row stayed withdrawn (`withdrawn-unproven-receiver`). Normalise the `?.` spelling to `.`
+    // before deriving the receiver and the chain (a `?.` is a member access, not a different
+    // name). (wave-4, 2026-12-31)
+    const calleeExpr = String(row.calleeExpression ?? "").replace(/\?\./g, ".")
+    const receiver = calleeExpr.includes(".")
+      ? calleeExpr.slice(0, calleeExpr.indexOf("."))
       : null
 
     // ── NAMESPACE ────────────────────────────────────────────────────────────────
@@ -899,7 +1004,7 @@ export function planBindingResolutions(rows: BindingRow[], index: BindingIndex):
             // symbol named `run` and misses; resolve `obj` in the module and then its member.
             // Unique evidence only: exactly one symbol for the middle segment and exactly one
             // member of that owner named `leaf`. (JS namespace chain, 2026-12-26)
-            const chainParts = String(row.calleeExpression ?? "").split(".")
+            const chainParts = calleeExpr.split(".")
             if (chainParts.length >= 3 && chainParts[0] === receiver) {
               const middle = chainParts[chainParts.length - 2]!
               const midHits = index.symbolsByFile.get(files[0])?.get(middle) ?? []
@@ -1694,7 +1799,7 @@ export function resolveImportBoundTargets(
       const recv = te.slice(0, dot)
       if (recv.length === 0 || dot === te.length - 1) return false
       const bindings = index.importsByFile.get(String(r.sourceFileId ?? "")) ?? []
-      return bindings.some((b) => b.local === recv && (b.kind === "namespace" || b.kind === "default" || b.kind === "require"))
+      return bindings.some((b) => b.local === recv && (b.kind === "namespace" || b.kind === "default" || b.kind === "require" || b.kind === "named"))
     })
 
     const planned = planBindingResolutions(rows.map((r: any) => ({
@@ -1705,7 +1810,18 @@ export function resolveImportBoundTargets(
       sourceFileId: r.sourceFileId ? String(r.sourceFileId) : null,
       sourceParams: r.sourceParams ?? null,
       calleeExpression: (() => {
-        try { return String(JSON.parse(r.md ?? "{}")?.calleeExpression ?? "") || null } catch { return null }
+        try {
+          const md = JSON.parse(r.md ?? "{}")
+          const callee = String(md?.calleeExpression ?? "")
+          if (callee) return callee
+          // A `uses` MEMBER READ records the receiver CHAIN (`receiverPath`, wave-5) instead of a
+          // callee: `ns.value` -> receiverPath "ns", `ns.obj.alpha` -> "ns.obj". A synthetic
+          // `receiver.leaf` callee lets the existing namespace / default / require routes resolve
+          // it exactly as a member CALL, and the planner's `if (receiver) continue` guard still
+          // refuses a bare-name guess for a non-import receiver. (wave-5, 2027-01-01)
+          const rp = String(md?.receiverPath ?? "")
+          return rp ? `${rp}.${String(r.target_external ?? "")}` : null
+        } catch { return null }
       })(),
       localName: (() => {
         try { return String(JSON.parse(r.md ?? "{}")?.localName ?? "") || null } catch { return null }

@@ -486,7 +486,7 @@ bare `Hash` (calleeExpression null), unchanged. `calls`/`uses`/`contains` unchan
 markdown; the 4 remaining are markdown same-file title rows, unchanged). `calls`/`uses`/`contains`
 unchanged (502 / 96 / 2193 bound).
 
-| JA-067 | P2 | store resolver (dotted targets) | a DOTTED target whose receiver is an import binding bound by the store's leaf strategy to an unrelated same-named declaration: `import * as ns from './lib/mod.js'; class X extends ns.Base {}` → `Base@decoy.js` (TS too), `<Ns.Chart/>` → `Chart@decoy.js`. Root cause: `planBindingResolutions` skipped dotted targets and the eventual `resolveDottedTargets` (import lane [8/10]) re-bound the detached row by leaf. FIXED: (a) the planner resolves a dotted target whose FIRST segment is a namespace/default/require import binding of the row's own file through THAT module — surface, re-export chain, star redistribution, unique evidence only — and DETACHES with `bindingPolicy: refused-dotted-receiver-not-exported` when the module does not publish the member; (b) the loader admits dotted rows for the member-reference types and keeps ONLY those whose receiver is an import binding (other lanes' qualified paths untouched); (c) `resolveDottedTargets` now skips `refused-dotted-receiver-not-exported` rows (by-design policy — same guard as refused-external-claim); (d) the policy is stamped even for a row the name passes never bound, so the later dotted pass cannot re-bind it. New fixture `javascript/dotted-import-receiver` pins the emission; binding gate B19–B21 pin namespace, star-barrel and the detach | probes `.tmp-wave4/j67probe{2,3,4}.mts`, `j67neg{,2}.mts`; JS 118/0, TS 150/0, vue 66/0, svelte 58/0; full 50-lane suite all pass; binding gate 50/50 → 52/52 (B22: a member decorator `@deco.decoName`; B23: a dotted `mixes_in ns.mixMe` — both through an import binding resolve through the module); full 50-lane suite all pass; tsc 0 | FIXED (this commit) + 908f05976 + a32938935 |
+| JA-067 | P2 | store resolver (dotted targets) | a DOTTED target whose receiver is an import binding bound by the store's leaf strategy to an unrelated same-named declaration: `import * as ns from './lib/mod.js'; class X extends ns.Base {}` → `Base@decoy.js` (TS too), `<Ns.Chart/>` → `Chart@decoy.js`. Root cause: `planBindingResolutions` skipped dotted targets and the eventual `resolveDottedTargets` (import lane [8/10]) re-bound the detached row by leaf. FIXED: (a) the planner resolves a dotted target whose FIRST segment is a namespace/default/require import binding of the row's own file through THAT module — surface, re-export chain, star redistribution, unique evidence only — and DETACHES with `bindingPolicy: refused-dotted-receiver-not-exported` when the module does not publish the member; (b) the loader admits dotted rows for the member-reference types and keeps ONLY those whose receiver is an import binding (other lanes' qualified paths untouched); (c) `resolveDottedTargets` now skips `refused-dotted-receiver-not-exported` rows (by-design policy — same guard as refused-external-claim); (d) the policy is stamped even for a row the name passes never bound, so the later dotted pass cannot re-bind it. New fixture `javascript/dotted-import-receiver` pins the emission; binding gate B19–B21 pin namespace, star-barrel and the detach | probes `.tmp-wave4/j67probe{2,3,4}.mts`, `j67neg{,2}.mts`; JS 118/0, TS 150/0, vue 66/0, svelte 58/0; full 50-lane suite all pass; binding gate 50/50 → 56/56 (B22: a member decorator `@deco.decoName`; B23: a dotted `mixes_in ns.mixMe`; B24/B25: default-import dotted semantics; B26: a NAMED import receiver `n2.Inner`/`Utils.Bar`; B27: a MULTI-SEGMENT namespace path `top.ns.Inner` — all resolve through the module and detach with the by-design policy when the member cannot be proved); full 50-lane suite all pass; tsc 0 | FIXED (this commit) + 908f05976 + a32938935 + cc95c0765 |
 
 | JA-068 | P2 | external claims | the `builtin-owner-member` claim existed only on the `calls` arm and only for `new`/`factory-return`/`cast` — a member READ on a builtin-typed receiver (`/** @param {Array} array */ array.length`, `const s = new Set(); s.size`, `/** @type {Object} */ o.assign`) stayed `owner-member` unclaimed (measured 150 on lodash: `uses|jsdoc` 91, `calls|new` 48, `calls|jsdoc` 9, `calls|assignment` 2). Fixed: the `uses` arm gains the same builtin-owner claim, and the evidence set includes `jsdoc` and `assignment` (cited builtin owner + member in its cited prototype, and the builtin name not declared/bound here). New fixture `builtin-owner-jsdoc-claim` pins the positive (`array.length` jsdoc, `s.size` new) and the guard (a same-file `class Map` refuses the Map claim) | JS 117/0, vue 66/0, svelte 58/0, TS 150/0; binding gate 47/47; tsc 0 | FIXED (this commit) |
 
@@ -543,3 +543,58 @@ Work in worktree `js-wave4-2026-12-30` (branch `js-wave4-2026-12-30`, merged to 
 
 | JA-069 | P1 | core analyzer / external claims | a **host-global receiver whose member is NOT claimable** was left unclaimed AND un-withdrawn: `require.resolve('x')`, `process.argv.slice`, `Buffer.from` carry `bindReason: host-global-receiver`, but the claim pass (`memberChainClaim`) cites only HOST_GLOBALS roots (`document`/`window`/`console`), so the runtime-global receiver got no claim and no `javascriptUnresolvedReceiver` marker — the name pass bound the leaf. MEASURED: lodash `require.resolve(result)` (test/test.js:230) → project `resolve@test-fp.js:1007` via r2-bare-name (1 bound `host-global-receiver` row of 130). Fixed: the withdrawal marker is suppressed ONLY when `hostGlobalCitation(receiver)` is non-null (the member is claimable); a runtime-global receiver's row is WITHDRAWN with its named `host-global-receiver` reason, in both the calls and uses arms. New fixture `host-receiver-unclaimable-member` pins `document.addEventListener` (claimed) vs `process.argv.slice`/`Buffer.from` (withdrawn) | probes `.tmp-wave4/hgr2.mts`, `fix69.mts`; JS 119/0, vue 66/0, svelte 58/0, TS 150/0; binding gate 54/54; tsc 0 | FIXED (this commit) |
 | JA-070 | P2 | external claims | a **bare host-global constructor** (`new ReferenceError()`, `new EventTarget()`) was unclaimed because the host-global claim arm skipped `instantiates` outright (`label !== "instantiates"`), while the runtime arm did claim `new Buffer()` — 3 lodash `instantiates` rows for `ReferenceError` had neither claim nor reason. Fixed: a BARE constructor (no `calleeExpression`, not `javascriptUnresolvedReceiver`) is claimed `host-global-type`; a member-expression constructor stays unclaimed. `host-global-claims` fixture gains positive (`throwReference`) and negative (`makeMember`) controls | paired before/after on lodash 55 files: claims 1,186 -> 1,189 (+3 added, 0 removed); JS 119/0; tsc 0 | FIXED (7170923d8) |
+
+## Round 18 — JS wave 4: dotted targets, host receivers, host constructors (2026-12-31)
+
+Work in worktree `js-wave4-2026-12-30`; merged to main (main at `b2a347c68` after this round).
+
+**Closed this wave**
+
+- **JA-067 (FIXED bc08d1dc1, 908f05976, a32938935)** — a dotted target through an import-bound
+  receiver resolves through its module (surface, re-export chain, star redistribution), and
+  detaches with `bindingPolicy: refused-dotted-receiver-not-exported` when the module does not
+  publish the member; the later `resolveDottedTargets` pass skips that policy. Covers `extends ns.Base`,
+  `<Ns.Chart/>`, `@deco.member`, `mixes_in ns.mixMe`; default imports bind the default VALUE, not a
+  named export (B24) while static/object-literal default members resolve (B25). Binding gate
+  50 → 54 checks (B19–B25); new fixture `dotted-import-receiver`.
+- **JA-069 (FIXED f55fd18fc)** — a host-global receiver whose member is NOT claimable from the
+  closed vocabulary (`require.resolve`, `process.argv.slice`, `Buffer.from`) is now WITHDRAWN with
+  its named `host-global-receiver` reason instead of leaf-bound. Measured: lodash
+  `require.resolve` bound to the project's `resolve@test-fp.js` (1 of 130 `host-global-receiver`
+  rows bound). New fixture `host-receiver-unclaimable-member`.
+- **JA-070 (FIXED 7170923d8)** — a BARE host-global constructor (`new ReferenceError()`) is claimed
+  `host-global-type` (the host arm skipped `instantiates` whole); a member-expression constructor
+  stays unclaimed. `host-global-claims` fixture pins both.
+- **Round 17**: JA-067 landed; **JA-068** (builtin-owner-member uses arm) landed earlier in the wave.
+
+**Verification at this round (main `b2a347c68`)**
+
+- Full 50-lane suite all pass — JavaScript **119/0**, vue 66/0, svelte 58/0, TypeScript 150/0,
+  java 128/0.
+- `verify-js-binding-resolution` **54/54**; `tsc` 0; `verify-web-assoc` 28/28; bridge-contract
+  58/58; routes 27/27; bridge-plane 11/11.
+
+**Notes**
+
+- The `main` ref was briefly set to a branch tip without the python-r6 commits; restored by
+  merging `32ce5d386` back and re-pointing main at the merged tip (`7798c8126`), so no commit was
+  lost — verified by ancestry checks.
+- Remaining JS work: none OPEN in the ledger; the unresolved-class census (receiver-type-unknown,
+  terminal-local-binding, vendor helpers) is a measured classification.
+
+### Measured limitation — `uses` member reads through an import binding (wave-4)
+
+A JS `uses` row for a member read (`mapping.aliasToReal`, `event.stopPropagation`, `ns.value`)
+carries `metadata.receiverRoot` (the chain's root identifier) but NO `calleeExpression`, so the
+planner's namespace/default/require routes never fire and the row stays
+`withdrawn-unproven-receiver` (even when the root IS an import binding). Measured on the lodash
+store: **2,137 withdrawn `uses` rows** with a `receiverRoot`, of which **30** have an import-bound
+root (`mapping.*`, `util.*`); svelte: **4,080** withdrawn, **76** import-bound.
+
+Not fixed here: a `uses` row records only the chain ROOT, not the segment's immediate receiver —
+`ns.obj.alpha` emits `alpha` with `receiverRoot: ns` (same as `obj`), so resolving the leaf
+against the module's top-level exports would bind a nested member to an unrelated same-named
+export. A safe fix needs the immediate receiver (or hop depth) recorded at emission. Recorded as
+a measured limitation, no speculative code.
+
+| JA-071 | P2 | core analyzer / store resolver | a `uses` MEMBER READ through an import binding (`ns.value`, `ns.obj.run`, `mapping.aliasToReal`) was always `withdrawn-unproven-receiver`: the analyzer recorded only `receiverRoot` (the chain's first identifier) and no `calleeExpression`, so the planner's namespace/default/require routes never fired — even when the root WAS an import binding. MEASURED: 2,137 withdrawn `uses` rows on lodash (30 import-bound), 4,080 on svelte (76 import-bound). Fixed: each `uses` segment now records `metadata.receiverPath` — the chain PRE (excluding the leaf): `ns.value` → "ns", `ns.obj.run` → "ns.obj" — and the planner synthesises `<receiverPath>.<leaf>` as its `calleeExpression`, so the existing namespace / default / require routes resolve the read (or chain) through the module. A non-import receiver is still withdrawn (the planner's `if (receiver) continue` guard). New gate checks B28 (simple read) + B29 (nested chain) | probes `.tmp-wave5/rp.mts`, `uroot.mts`, `nested2/3.mts`, `neg2.mts`; binding gate 56/56 → 58/58; JS 119/0, vue 66/0, svelte 58/0, TS 153/0; full 50-lane suite all pass; analyzer regex 0. Census after (lodash 55-file re-index): `uses` bound 96 → 103 (+7, all `import-require-member` on `util.pitch` → `pitch@lib/common/util.js`), `calls` bound 502 → 501 (the intended JA-069 `require.resolve` withdrawal), instantiates 3, references 4 unchanged; `receiverPath` emitted on 2,518 rows | FIXED (this commit) |
