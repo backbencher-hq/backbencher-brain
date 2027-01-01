@@ -142,7 +142,27 @@ export interface OverrideCompanionPassStats {
    * found, or whose `line_number` is absent — and it is reported rather than silently dropped, because a
    * confirmation with no id is a row the write-back cannot reach.
    */
-  confirmedIds: Array<{ id: string; confidence: number }>
+  confirmedIds: Array<{
+    id: string
+    confidence: number
+    /** The CONFIRMED row's own classification from the re-parse (`mro-base-declares-method`), carried so
+     *  the write-back can replace the first parse's `first-parent-guess` metadata in the same UPDATE
+     *  (PY-R7-01). Without it a written-back row sits at 0.95 still labelled `first-parent-guess` /
+     *  `inferred` — measured 660 such rows on sqlalchemy. */
+    reasonCode?: string
+    evidenceClass?: string
+  }>
+  /**
+   * THE OVERRIDES ROWS THE RE-PARSE WITHDREW (PY-R7-01). Every store primary key the FIRST parse emitted
+   * as an `overrides` edge and the companion-assisted re-parse did NOT reproduce. Those rows are in the
+   * store (stored from the first parse) and were left there forever: measured on sqlalchemy, the store
+   * held 4,654 overrides while the pass confirmed 1,346 + left 1,445 guesses = 2,791 — 1,863 withdrawn
+   * rows survived every re-index as false first-parent guesses. The write-back must withdraw exactly
+   * these keys (and NEVER an unconfirmed-but-still-present row, which `stillGuessIds` guards).
+   */
+  withdrawnIds: Array<{ id: string; target: string; line: number | null }>
+  /** Withdrawn keys that could not be given a store id (counted, never silently dropped). */
+  withdrawnIdsMissed: number
   /** Confirmations for which no store id could be computed: no spans, or no enclosing symbol at the line. */
   confirmedIdsMissed: number
   /**
@@ -201,6 +221,8 @@ export async function populateOverrideCompanion(
     confirmedIds: [],
     confirmedIdsMissed: 0,
     confirmedIdsDuplicates: 0,
+    withdrawnIds: [],
+    withdrawnIdsMissed: 0,
     confirmedNewInReparse: 0,
     stillGuessKeys: [],
     stillGuessIds: [],
@@ -212,6 +234,10 @@ export async function populateOverrideCompanion(
   const language = opts.language ?? "perl"
   /** The FIRST parse's `overrides` keys per affected file, captured before the companion re-parse replaced them. */
   const firstParseKeys = new WeakMap<object, Set<string>>()
+  /** The FIRST parse's `overrides` rows per affected file, for the withdrawn set (PY-R7-01). */
+  const firstOverrides = new WeakMap<object, any[]>()
+  /** The FIRST parse's symbols per affected file, so withdrawn ids use the store's own span source. */
+  const firstSymbols = new WeakMap<object, any[]>()
   const results = opts.results
   const reparse = opts.reparse
   if (!reparse) return stats
@@ -261,6 +287,14 @@ export async function populateOverrideCompanion(
         first.add(`${String(r?.target ?? "")}\u0000${r?.line_number ?? "?"}`)
       }
       firstParseKeys.set(result as unknown as object, first)
+      // THE FIRST PARSE'S OWN OVERRIDES ROWS (PY-R7-01): kept so the withdrawn set can be computed by
+      // ID against the re-parse. Only the ids are needed; the store row for each is found by primary key.
+      firstOverrides.set(result as unknown as object, (result.relationships as any[]).filter((r) => r?.type === OVERRIDES))
+      // THE SYMBOLS THE STORE'S ROWS WERE BUILT FROM. `relIdOf` derives the enclosing span from
+      // `result.symbols`; the withdrawn rows were stored from the FIRST parse, so their span index is
+      // the first parse's, not the re-parse's (symbols rarely differ, but the identity must come from
+      // the parse the store holds — the same one-implementation rule `relIdOf` states).
+      firstSymbols.set(result as unknown as object, result.symbols ?? [])
     }
     result.symbols = again.symbols ?? result.symbols
     result.relationships = again.relationships
@@ -286,10 +320,13 @@ export async function populateOverrideCompanion(
   // functions, passed in — one implementation, two callers. Computing them here from copied rules would
   // be the second computation the design forbids, and two copies are free to drift apart silently.
   const spansByResult = new WeakMap<object, Array<{ id: string; name: string; start: number; end: number; kind: string }>>()
-  const relIdOf = (result: FileResult, rel: any): string | null => {
+  const relIdOf = (result: FileResult, rel: any, symbolsOverride?: any[]): string | null => {
     if (!opts.projectId || !opts.buildSpans || !opts.enclosingSpanId || !opts.fileIdOf) return null
     try {
       let spans = spansByResult.get(result as unknown as object)
+      // An explicit symbols override (the FIRST parse's) computes its own uncached span index; the
+      // cached one belongs to `result.symbols` (the re-parse's) and must not be reused for it.
+      if (symbolsOverride === undefined) {
       if (!spans) {
         if (!result.filePath) return null
         // THE PREDICATE IS BUILT FOR **THIS** FILE, from that file's own fallback state and language,
@@ -300,6 +337,13 @@ export async function populateOverrideCompanion(
           : () => true
         spans = opts.buildSpans(result.symbols ?? [], opts.fileIdOf(result.filePath), isStoreable)
         spansByResult.set(result as unknown as object, spans)
+      }
+      } else {
+        if (!result.filePath) return null
+        const isStoreable = opts.makeStoreableName
+          ? opts.makeStoreableName(!!(result as any).fallback, (result as any).language).isStoreable
+          : () => true
+        spans = opts.buildSpans(symbolsOverride, opts.fileIdOf(result.filePath), isStoreable)
       }
       const line = (rel as any).line_number ?? null
       const sourceId = opts.enclosingSpanId(spans, line)
@@ -324,8 +368,14 @@ export async function populateOverrideCompanion(
           confidence: Number((rel as any).confidence ?? 0),
         })
         // THE KEY, BESIDE THE COUNT AND BESIDE THE TUPLE. Only this one can be unique.
+        const md = ((rel as any).metadata ?? {}) as Record<string, unknown>
         const key = relIdOf(result, rel)
-        if (key) stats.confirmedIds.push({ id: key, confidence: Number((rel as any).confidence ?? 0) })
+        if (key) stats.confirmedIds.push({
+          id: key,
+          confidence: Number((rel as any).confidence ?? 0),
+          ...(typeof md.reasonCode === "string" ? { reasonCode: md.reasonCode } : {}),
+          ...(typeof md.evidenceClass === "string" ? { evidenceClass: md.evidenceClass } : {}),
+        })
         else stats.confirmedIdsMissed++
         // WAS THIS EDGE IN THE FIRST PARSE? If not, the store cannot have it.
         const fp = firstParseKeys.get(result as unknown as object)
@@ -343,6 +393,34 @@ export async function populateOverrideCompanion(
         if (skey) stats.stillGuessIds.push({ id: skey, line: (rel as any).line_number ?? null })
         else stats.stillGuessIdsMissed++
       }
+    }
+  }
+  // ── THE WITHDRAWN SET (PY-R7-01) ───────────────────────────────────────────────────────────────
+  // A first-parse `overrides` row the companion-assisted re-parse did NOT reproduce is a guess the
+  // companion REFUTED (its base is in the project and does not declare the method, or the name is an
+  // `object` member). The re-parse replaced `result.relationships`; the STORE row was never touched.
+  // Measured on sqlalchemy: store 4,654 overrides vs 1,346 confirmed + 1,445 still-guess = 2,791, so
+  // 1,863 refuted guesses survived as 0.5 rows. Their ids are computed by the SAME `relIdOf` on the
+  // FIRST parse's rows (the parse whose output the store holds), minus the id set the re-parse still
+  // produces (confirmed OR still-guess). The write-back withdraws exactly these ids and nothing else.
+  for (const result of affected) {
+    const first = firstOverrides.get(result as unknown as object)
+    if (!first || first.length === 0) continue
+    const kept = new Set<string>()
+    for (const rel of result.relationships ?? []) {
+      if ((rel as any).type !== OVERRIDES) continue
+      const k = relIdOf(result, rel)
+      if (k) kept.add(k)
+    }
+    for (const rel of first) {
+      const k = relIdOf(result, rel, firstSymbols.get(result as unknown as object) ?? [])
+      if (!k) { stats.withdrawnIdsMissed++; continue }
+      if (kept.has(k)) continue
+      stats.withdrawnIds.push({
+        id: k,
+        target: String((rel as any).target ?? ""),
+        line: (rel as any).line_number ?? null,
+      })
     }
   }
   // HOW MANY CONFIRMED ROWS COLLAPSED ONTO AN ID ANOTHER HAD ALREADY CLAIMED. Computed here rather than

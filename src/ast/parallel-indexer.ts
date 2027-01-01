@@ -12099,13 +12099,24 @@ export async function indexProjectParallel(
           if (passStats.confirmedIds?.length) {
             try {
               const wbDb: any = await BrainDatabase.getRawInstance(projectId)
-              const upd = wbDb.prepare("UPDATE brain_relationship SET confidence = ? WHERE id = ?")
+              // THE CLASSIFICATION RIDES WITH THE CONFIDENCE (PY-R7-01, defect A). The re-parse produced
+              // `mro-base-declares-method` / `structural` for these rows; updating only `confidence` left
+              // the store at 0.95 still labelled `first-parent-guess` / `inferred` — measured 660 such
+              // self-contradictory rows on sqlalchemy (a verified claim carrying a guess's label).
+              const upd = wbDb.prepare(
+                "UPDATE brain_relationship SET confidence = ?, metadata = json_set(COALESCE(metadata, '{}'), '$.reasonCode', ?, '$.evidenceClass', ?) WHERE id = ?",
+              )
               const attempted = passStats.confirmedIds.length
               let matched = 0
               let zeroRow = 0
-              const apply = wbDb.transaction((rows: Array<{ id: string; confidence: number }>) => {
+              const apply = wbDb.transaction((rows: Array<{ id: string; confidence: number; reasonCode?: string; evidenceClass?: string }>) => {
                 for (const r of rows) {
-                  const n = upd.run(r.confidence, r.id).changes
+                  const n = upd.run(
+                    r.confidence,
+                    r.reasonCode ?? "mro-base-declares-method",
+                    r.evidenceClass ?? "structural",
+                    r.id,
+                  ).changes
                   matched += n
                   if (n === 0) {
                     zeroRow++
@@ -12149,6 +12160,36 @@ export async function indexProjectParallel(
                 `override companion (${companionLang}) write-back: ${res.matched} row(s) matched of ` +
                   `${attempted} id(s) attempted, ${res.zeroRow} matched NOTHING`,
               )
+              // ── THE WITHDRAWN ROWS (PY-R7-01, defect B) ─────────────────────────────────────────────
+              // A first-parse guess the companion REFUTED is not in the re-parse at all, so the confirmed
+              // write-back (which names only rows it confirmed) never touches it and it survives every
+              // re-index: measured on sqlalchemy, 1,863 refuted guesses stayed in the store as 0.5
+              // `first-parent-guess` rows (store 4,654 vs 1,346 confirmed + 1,445 still-guess = 2,791).
+              // This UPDATE withdraws EXACTLY the ids the first parse emitted and the re-parse did not —
+              // never an unconfirmed-but-still-present row (those are in `stillGuessIds`, and this list
+              // is the complement: first-parse ids minus re-parse ids).
+              if (passStats.withdrawnIds?.length) {
+                try {
+                  const withdrawn = wbDb.prepare(
+                    "UPDATE brain_relationship SET target_symbol_id = NULL, is_cross_file = 0, " +
+                      "metadata = json_set(json_remove(COALESCE(metadata, '{}'), '$.bindingBasis'), " +
+                      "'$.bindingPolicy', 'withdrawn-override-refuted-by-companion') WHERE id = ?",
+                  )
+                  const tryWithdraw = wbDb.transaction((rows: Array<{ id: string }>) => {
+                    let n = 0
+                    for (const r of rows) n += Number(withdrawn.run(r.id).changes ?? 0)
+                    return n
+                  })
+                  const wd = tryWithdraw(passStats.withdrawnIds)
+                  log.info(
+                    `override companion (${companionLang}) withdrawal: ${wd} refuted guess(es) withdrawn of ` +
+                      `${passStats.withdrawnIds.length} first-parse id(s) the re-parse no longer emits` +
+                      `${passStats.withdrawnIdsMissed ? ` (+${passStats.withdrawnIdsMissed} without an id)` : ""}`,
+                  )
+                } catch (e: any) {
+                  log.warn(`override companion (${companionLang}) withdrawal failed: ${e?.message ?? e}`)
+                }
+              }
               // THE STORE CENSUS, IN EVERY RUN — so the acceptance does not need a second instrument.
               // `0.95` must rise by (confirmed - rows already at 0.95) and `0.5` must fall by exactly that;
               // the TOTAL must not move, which is clause 4 at the store level: NO ROW LOST. And the
