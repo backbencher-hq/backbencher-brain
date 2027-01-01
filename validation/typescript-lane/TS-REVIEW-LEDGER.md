@@ -304,7 +304,7 @@ shared contract key; a package-name join would be name-resolution).
 | TS-R-055 | workspace-package imports bind to their own member (`buildBindingIndex` → `workspacePackages` from the project's own `package.json#workspaces` + `pnpm-workspace.yaml`; `bindingCandidateFiles` resolves a bare workspace specifier to the member dir) | unresolved workspace rows 912 → 244; 2,324 rows attached (669 workspace) |
 | TS-R-054/058 | lib-global receiver arm: `withdrawn-unproven-receiver` rows whose callee is `Head.member` with `Head` a TS-lib global (Math/Object/Array/Number/document/window/…) → `declared-external`, `externalReason lib-global-receiver` | withdrawn-unproven-receiver 2,770 → 2,189 (581 declared); declared-external 232 → 898 |
 | TS-R-056 | 1,394 `terminal-local-binding` rows: 0 have a leaf also imported by the file → genuine locals, no relabel |
-| TS-R-057 | residual unmarked gaps after both arms: 74 |
+| TS-R-057 | residual unmarked gaps after both arms: 74 (round-4 store); **84** on the clean round-5 store after TS-A5-006 (CascaderNode 10, K 9, JSX.IntrinsicAttributes 4, key 4, commit 3, is 3, map 3, AvatarGroup 3, P 3, …) — none is a project symbol (0 declarations); recorded analyzer-side |
 | TS-R-060 | 506 unbound imports/exports; 290 relative, 261 target files had no `exports` row — round-4 verified `<script setup>` SFCs emit `exports->default` with `localName`; round-5 added vue to the import-bound resolution scope; remaining: locale/lang `export default {…}` objects with no analyzer symbols (recorded, analyzer-side) |
 
 ### Wiring (lead) — indexer
@@ -372,7 +372,7 @@ saved); `useNamespace` returned object-literal members (~200 rows) open P2; fixt
 ### Lead follow-up (TS-A5-006)
 | ID | Fix | Measured | Commit |
 |---|---|---|---|
-| TS-A5-006 | a name re-exported from an EXTERNAL package through a WORKSPACE member is declared external: `barrelExternalSpec` follows a workspace-member barrel (bare specifier -> member dir via the project manifest), `followBarrel` descends STAR re-exports, and the caller admits relative OR workspace specifiers | clean element-plus store: unmarked gaps **303 → 84** (219 declared `barrel-reexports-external`, truthful proofs; rerun acts 0); regression check `r5-wsbarrel-check` passes workspace-barrel-to-external / workspace-own-declaration / direct-external arms | `3cd8c4c81` |
+| TS-A5-006 | a name re-exported from an EXTERNAL package through a WORKSPACE member is declared external: `barrelExternalSpec` follows a workspace-member barrel (bare specifier -> member dir via the project manifest), `followBarrel` descends STAR re-exports, and the caller admits relative OR workspace specifiers | clean element-plus store (full-pipeline re-index): unmarked gaps **303 → 84** (219 declared `barrel-reexports-external`, truthful proofs; rerun acts 0); regression check `r5-wsbarrel-check` passes workspace-barrel-to-external / workspace-own-declaration / direct-external arms | `3cd8c4c81` |
 
 ### Cross-language truth audit (ts-review-c, `round-5/C.md`)
 - **TS-C5-001 (high)** in-process Vue/TS `emitter.emit('<event>')` is NOT a message-contract:
