@@ -1710,7 +1710,7 @@ export type Classified = {
   kinds: string
   /** WHICH evidence confirmed a verified external claim — reported so a lane can audit the
    *  mechanism that produced the number, not only the number. */
-  verifiedBy?: "owner" | "target" | "projectFacts" | "binding" | "spelling" | "namespace" | "sourcePath" | "ownerChannel" | "moduleChannel" | "importedFrom" | "storeDeclaration" | "importEvidence" | "exportSurface" | "packageScope" | "ownerMembers"
+  verifiedBy?: "owner" | "target" | "projectFacts" | "binding" | "spelling" | "namespace" | "sourcePath" | "ownerChannel" | "moduleChannel" | "importedFrom" | "storeDeclaration" | "wildcardOwner" | "importEvidence" | "exportSurface" | "packageScope" | "ownerMembers"
   /**
    * WHAT A CLAIM SAYS ABOUT A TARGET THAT NAMES TWO OR MORE DECLARATIONS — recorded WITH ITS KIND,
    * and deliberately NOT allowed to move the outcome. See `claimDispositionOnAmbiguous`.
@@ -2206,7 +2206,7 @@ export function classifyEdge(
     const outcome = verifyWildcardOwnerClaim(claim, tgt, facts, edgeFile)
     return {
       outcome, decls, kinds: kindText,
-      verifiedBy: outcome === "bindingVerified" ? "importEvidence" : undefined,
+      verifiedBy: outcome === "bindingVerified" ? "wildcardOwner" : undefined,
     }
   }
   if (claim !== null && claim.kind === "importedBinding") {
