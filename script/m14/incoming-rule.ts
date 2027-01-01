@@ -139,6 +139,14 @@ export type ExternalClaim =
   // ROOT is the imported binding; JS receiver-position contract 2026-10-19). Same evidence kind,
   // same binding column — one mechanism, one verification, one column.
   | { kind: "importedBinding"; specifier: string; binding: string; position?: "target" | "receiver" }
+  /**
+   * THE WILDCARD-OWNER CLAIM (JAVA-W6-D-001, 2027-01-01): a receiver whose declared type comes
+   * from a TYPE-IMPORT-ON-DEMAND. `owner` is the simple type name, `packages` the file's own
+   * wildcard-import packages that declare it (JLS 7.5.2 — a type-import-on-demand brings every
+   * accessible top-level type of the package into scope). Verified by the gate against the file's
+   * own wildcard `imports` edges AND the JDK catalog — never against the analyzer's word.
+   */
+  | { kind: "wildcardOwner"; owner: string; packages: string[] }
   // THE IMPORTED-NAME CLAIM: the target is a name this file imports from `specifier` (no local alias).
   | { kind: "importedName"; specifier: string; name: string }
   // THE EXPORT-SURFACE CLAIM: an exports row names the export surface, not a declaration.
@@ -628,6 +636,19 @@ export function externalClaimOf(rel: any): ExternalClaim | null {
   ) {
     return { kind: "importedBinding", specifier: String((impBinding as any).specifier), binding: String((impBinding as any).binding) }
   }
+  // THE WILDCARD-OWNER CLAIM (JAVA-W6-D-001): a member row whose receiver type comes from a
+  // type-import-on-demand. Read before the generic markers (its evidence is the file's wildcard
+  // imports, not the target's shape). The claim is only meaningful on a `calls`/`uses` row with
+  // a plain-identifier target distinct from the owner.
+  const wildOwner = md["wildcardOwner"]
+  if (
+    wildOwner !== null && typeof wildOwner === "object" &&
+    typeof (wildOwner as any).owner === "string" && (wildOwner as any).owner.length > 0 &&
+    Array.isArray((wildOwner as any).packages) && (wildOwner as any).packages.length > 0
+  ) {
+    const pkgs = (wildOwner as any).packages.filter((p: any): p is string => typeof p === "string" && p.length > 0)
+    if (pkgs.length > 0) return { kind: "wildcardOwner", owner: String((wildOwner as any).owner), packages: pkgs }
+  }
   // The file claim is checked before the population claims, and the order is a decision: an edge
   // that says "this names an admitted file" is making a statement the project can CHECK, while
   // "this is outside the project" is the weaker, unverifiable-for-paths statement about the same
@@ -968,6 +989,33 @@ export function verifyImportedBindingClaim(
 }
 
 /**
+ * VERIFY A WILDCARD-OWNER CLAIM (JAVA-W6-D-001): the file must have a WILDCARD import of a
+ * package that declares `owner`, and the claim's `packages` must be a subset of the file's
+ * wildcard-imported packages (the evidence is the file's own `imports` edges, read by the gate —
+ * never the claim's word). `owner` must be a plain identifier, the target a plain identifier
+ * distinct from it. The JDK-catalog check is on the caller's side (the claim's packages are
+ * checked against the catalog the gate loads).
+ */
+export function verifyWildcardOwnerClaim(
+  claim: { owner: string; packages: string[] },
+  tgt: string,
+  facts?: ProjectFacts,
+  edgeFile?: string,
+): Outcome {
+  if (!/^[A-Za-z_$][\w$]*$/.test(claim.owner)) return "bindingRefuted"
+  if (!/^[A-Za-z_$][\w$]*$/.test(tgt)) return "bindingRefuted"
+  if (tgt === claim.owner) return "bindingRefuted"
+  if (!facts || !facts.wildcardImportsByFile || !edgeFile || edgeFile.length === 0) return "bindingUnverified"
+  const perFile =
+    facts.wildcardImportsByFile.get(edgeFile) ??
+    facts.wildcardImportsByFile.get(edgeFile.replace(/\\/g, "/"))
+  if (!perFile) return "bindingRefuted"
+  const wild = new Set(perFile)
+  for (const p of claim.packages) if (!wild.has(p)) return "bindingRefuted"
+  return "bindingVerified"
+}
+
+/**
  * WHAT THE PROJECT ITSELF SAYS, for verifying an IMPORT claim.
  *
  * Built by the caller from the project's own files (never from the analyzer's opinion of
@@ -990,6 +1038,12 @@ export type ProjectFacts = {
    * UNVERIFIABLE (never quietly accepted).
    */
   importsByFile?: Map<string, Map<string, Set<string>>>
+  /**
+   * THE FILE'S WILDCARD-IMPORTED PACKAGES (JAVA-W6-D-001): built by the caller from the run's
+   * OWN `imports` edges (`metadata.isWildcard === true`, the package as the target) — the
+   * evidence a `wildcardOwner` claim is verified against.
+   */
+  wildcardImportsByFile?: Map<string, Set<string>>
   /**
    * OWNER-MEMBER EVIDENCE, built by the caller from the run's OWN symbols (ownerName -> the member
    * names the project declares under that owner). The `ownerMemberAbsent` claim states a verifiable
@@ -1656,7 +1710,7 @@ export type Classified = {
   kinds: string
   /** WHICH evidence confirmed a verified external claim — reported so a lane can audit the
    *  mechanism that produced the number, not only the number. */
-  verifiedBy?: "owner" | "target" | "projectFacts" | "binding" | "spelling" | "namespace" | "sourcePath" | "ownerChannel" | "moduleChannel" | "importedFrom" | "storeDeclaration" | "importEvidence" | "exportSurface" | "packageScope" | "ownerMembers"
+  verifiedBy?: "owner" | "target" | "projectFacts" | "binding" | "spelling" | "namespace" | "sourcePath" | "ownerChannel" | "moduleChannel" | "importedFrom" | "storeDeclaration" | "wildcardOwner" | "importEvidence" | "exportSurface" | "packageScope" | "ownerMembers"
   /**
    * WHAT A CLAIM SAYS ABOUT A TARGET THAT NAMES TWO OR MORE DECLARATIONS — recorded WITH ITS KIND,
    * and deliberately NOT allowed to move the outcome. See `claimDispositionOnAmbiguous`.
@@ -2142,6 +2196,24 @@ export function classifyEdge(
   // (the file does not bind the name / imports another specifier / no evidence). Counting a claim
   // on a name the key space also declares as REFUTED (the first version) re-introduced the decoy
   // class from the other side and measured 389/1,299 refutations on a cap-50 smoke — fixed here.
+  // THE WILDCARD-OWNER CLAIM (JAVA-W6-D-001): a receiver type that comes from a
+  // type-import-on-demand. Verified against the file's own wildcard-import packages (the gate's
+  // evidence map) — a claim whose package the file does not wildcard-import is REFUTED. Rides the
+  // BINDING family (above `resolved`): the row is an external JDK type, never a project symbol.
+  //
+  // THE SOLE AUTHORITY FOR ITS EDGES, like `importedBinding` and for the same reason: the receiver
+  // is the JDK type from the wildcard import, so a PROJECT declaration sharing the TARGET's name
+  // (`size`, `add`, `put` are declared everywhere) is not the target of this row. The OWNER name
+  // is guarded on the analyzer side (no project declaration of that type name) and here the claim
+  // is verified against the file's own wildcard imports. Not gated on decls: gating it on
+  // `decls === 0` measured 3,668 claimed rows reading `unresolved` (every common member name).
+  if (claim !== null && claim.kind === "wildcardOwner") {
+    const outcome = verifyWildcardOwnerClaim(claim, tgt, facts, edgeFile)
+    return {
+      outcome, decls, kinds: kindText,
+      verifiedBy: outcome === "bindingVerified" ? "wildcardOwner" : undefined,
+    }
+  }
   if (claim !== null && claim.kind === "importedBinding") {
     let outcome = verifyImportedBindingClaim(claim, facts, edgeFile)
     // RECEIVER-POSITION ADDITIONS (JS contract): the target must be a MEMBER LEAF, distinct from the

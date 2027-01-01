@@ -503,6 +503,7 @@ import type { Node } from "web-tree-sitter"
 import { ASTEngine } from "./engine"
 import { findDeclaringParent, localEdgeLabel, localEdgeName } from "./override-context"
 import type { ProjectIndex } from "./project-index"
+import { jdkPackageDeclares } from "./java-jdk-types"
 
 // ── RECEIVER TYPING (owner contract 2026-10-18, additive) ───────────────────────────────────────
 //
@@ -622,6 +623,10 @@ type JavaReceiverTypeIndex = {
    *  `java.util.Collections`). The analyzer half of the D7 `staticImport` CLAIM proposal:
    *  an unqualified call/read whose leaf is here was brought into scope by that import. */
   staticImportPaths: Map<string, string>
+  /** JAVA-W6-D-001: the PACKAGES this file type-imports on demand (`import java.util.*;` ->
+   *  `java.util`). JLS 7.5.2: such an import brings every accessible top-level type of the
+   *  package into scope — the evidence a `wildcardOwner` claim is verified against. */
+  wildcardPackages: string[]
 }
 
 /**
@@ -2876,6 +2881,13 @@ export class RealJavaAnalyzer implements ASTEngine.LanguageAnalyzer {
     // already emit. It is verified by the arbiter against the file's own import evidence
     // (`importedBindings` + `module` on the imports edge) and lands in bindOK, never resolved.
     this.attachJavaReceiverImportClaims(relationships, symbols, receiverTypes, context?.projectIndex)
+    // THE WILDCARD-OWNER CLAIM (wave-6 review 2027-01-01, JAVA-W6-D-001): a receiver whose
+    // declared type comes from a TYPE-IMPORT-ON-DEMAND (`import java.util.*;` -> `Map`, `List`)
+    // has NO single-type import naming it, so the imported-binding claim has no evidence. JLS
+    // 7.5.2 makes the wildcard import put every accessible top-level type of that package in
+    // scope, so `import java.util.*` + a `Map` that the JDK catalog lists under `java.util`
+    // proves the owner is the JDK type — see `attachJavaWildcardOwnerClaims` for the guards.
+    this.attachJavaWildcardOwnerClaims(relationships, symbols, receiverTypes, context?.projectIndex)
     // AMBIGUOUS REFERENCE TARGETS (java lane, 2026-11-17). Run LAST, after every pass
     // that reads a target's spelling, so nothing above sees a rewritten name. A bare
     // reference to a type whose SIMPLE NAME the project declares more than once is the
@@ -4427,6 +4439,72 @@ currentPackage,
   }
 
   /**
+   * THE WILDCARD-OWNER CLAIM (JAVA-W6-D-001, 2027-01-01): a receiver whose declared type comes
+   * from a TYPE-IMPORT-ON-DEMAND (`import java.util.*;` -> `Map`, `List`) has no single-type
+   * import naming it, so `receiverImport` has no evidence to verify against. JLS 7.5.2: such an
+   * import puts every accessible TOP-LEVEL type of that package in scope, so `import java.util.*`
+   * plus a `Map` that the JDK catalog lists as a `java.util` top-level type proves the owner is
+   * the JDK type. Emits `metadata.wildcardOwner = { owner, packages }` on the calls/uses row
+   * (the packages are the file's own wildcard JDK imports that declare the owner), which the
+   * gate verifies against the file's own `imports` edges (`isWildcard: true` + package target)
+   * and the SAME catalog.
+   *
+   * FAIL-CLOSED GUARDS (every one refuses the claim rather than guess):
+   *   1. a complete project index is required (the project key space must be knowable);
+   *   2. the row is a `calls` (dotted receiver expression) or `uses` (field access) on a plain
+   *      identifier owner, distinct from a plain-identifier target;
+   *   3. the owner is NOT declared in this file (JLS 6.4.1: a local declaration shadows the
+   *      import), NOT bound by a single-type import (JLS 7.5.1: a single-type import beats an
+   *      on-demand one), and NOT declared ANYWHERE in the complete project index;
+   *   4. the file has NO non-JDK wildcard import competing for the name (a same-named type could
+   *      come from that package — cannot be checked without its catalog);
+   *   5. the owner must be a public top-level type of one of the file's JDK wildcard packages
+   *      (the catalog), and EXACTLY the packages listed are those that declare it.
+   */
+  private attachJavaWildcardOwnerClaims(
+    relationships: ASTEngine.UniversalRelationship[],
+    symbols: ASTEngine.UniversalSymbol[],
+    index: JavaReceiverTypeIndex,
+    projectIndex?: ProjectIndex,
+  ): void {
+    if (projectIndex?.complete !== true) return
+    const wildcardPkgs = Array.isArray(index.wildcardPackages) ? index.wildcardPackages : []
+    if (wildcardPkgs.length === 0) return
+    const jdkWild = wildcardPkgs.filter((p) => p.startsWith("java.") || p.startsWith("javax."))
+    if (jdkWild.length === 0) return
+    // A non-JDK wildcard in the same file means a same-named type COULD come from it: the name
+    // is not proven JDK, so no claim.
+    if (jdkWild.length !== wildcardPkgs.length) return
+    const fileDeclared = new Set<string>()
+    for (const s of symbols) if (s && s.name) fileDeclared.add(s.name)
+    for (const r of relationships) {
+      const label = String(r.type ?? "")
+      if (label !== "calls" && label !== "uses") continue
+      const md = r.metadata as Record<string, unknown> | undefined
+      if (!md || typeof md !== "object") continue
+      if (md.receiverImport !== undefined || md.importedBinding !== undefined || md.wildcardOwner !== undefined) continue
+      const owner = typeof md.owner === "string" ? md.owner : ""
+      if (!owner || !isPlainJavaIdentifier(owner)) continue
+      if (fileDeclared.has(owner)) continue
+      if (index.importSinglePaths.has(owner) || index.importSingleTypes.has(owner)) continue
+      // the complete project key space: a project type of this name is project code.
+      if (projectIndex.symbolNames.has(owner) || projectIndex.typeKinds.has(owner)) continue
+      const declaring = jdkWild.filter((p) => jdkPackageDeclares(p, owner))
+      if (declaring.length === 0) continue
+      if (label === "calls") {
+        const expr = typeof md.javaCallExpression === "string" ? md.javaCallExpression : ""
+        if (expr.length === 0 || expr.indexOf(".") === -1) continue
+      } else if (md.isFieldAccess !== true) {
+        continue
+      }
+      const target = String(r.target ?? "")
+      if (!isPlainJavaIdentifier(target) || target === owner) continue
+      md.wildcardOwner = { owner, packages: declaring }
+      md.wildcardOwnerPackages = declaring
+    }
+  }
+
+  /**
    * LIBRARY-NAMESPACE CITATIONS — attach the arbiter's `languageNamespace` claim to targets whose
    * LEADING SEGMENTS name a root in the shared registry `java-platform-libraries`.
    *
@@ -5240,6 +5318,7 @@ currentPackage,
       staticImportLeaves: new Set(),
       hasStaticOnDemand: false,
       staticImportPaths: new Map(),
+      wildcardPackages: [],
     }
     const TYPE_DECLARATIONS = new Set([
       "class_declaration", "interface_declaration", "enum_declaration",
@@ -5451,6 +5530,13 @@ currentPackage,
               if (container.length > 0) index.staticImportPaths.set(leaf, container)
             }
           }
+        }
+        // JAVA-W6-D-001: a non-static type-import-on-demand names a PACKAGE this file brings
+        // into scope (JLS 7.5.2) — the evidence for a `wildcardOwner` claim.
+        if (!isStatic && isWildcard) {
+          const pkgNode = this.findChildByType(n, "scoped_identifier") || this.findChildByType(n, "identifier")
+          const pkg = String(pkgNode?.text ?? "").trim()
+          if (pkg.length > 0 && !index.wildcardPackages.includes(pkg)) index.wildcardPackages.push(pkg)
         }
         if (!isStatic && !isWildcard) {
           const nameNode = this.findChildByType(n, "scoped_identifier") || this.findChildByType(n, "identifier")
