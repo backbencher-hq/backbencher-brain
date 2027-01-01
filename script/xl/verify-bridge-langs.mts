@@ -466,6 +466,53 @@ class Plain { String s = "@KafkaListener(topics = \"orders\")"; }
 `,
   })
 
+  // JAVA-W5-X-16/X-17/X-18: annotation argument shapes the wave-4 reader got wrong —
+  // `@FeignClient(value="orders")` (value is the service NAME alias, not a path prefix),
+  // `@GetMapping(produces="application/json")` (a named non-path argument must not become
+  // the route `/application/json`), a class-level ARRAY prefix (`@RequestMapping({"/api",
+  // "/v2"})` mounts every method under each), and `@HttpExchange(method=…)` verbs.
+  CASES.push({
+    language: "java",
+    file: "src/main/java/com/acme/RouteShapes.java",
+    positive: `package com.acme;
+@RestController
+@RequestMapping({"/api", "/v2"})
+public class RouteShapes {
+  @GetMapping({"/a", "/b"})
+  public String ab() { return ""; }
+  @GetMapping(produces = "application/json")
+  public String produceOnly() { return ""; }
+  @RequestMapping(value = "/verbs", method = {RequestMethod.GET, RequestMethod.POST})
+  public String verbs() { return ""; }
+  @FeignClient(value = "orders")
+  public interface OrderClient {
+    @GetMapping("/orders/{id}")
+    String getOrder(@PathVariable("id") String id);
+  }
+  @HttpExchange(url = "/api")
+  public interface ExClient {
+    @GetExchange(url = "/orders/{id}")
+    String getOrder(String id);
+    @PostExchange("/orders")
+    String post(String body);
+  }
+}
+`,
+    expects: [
+      { mechanism: "http-contract", role: "defines", name: "/api/a", contractKey: "GET /api/a" },
+      { mechanism: "http-contract", role: "defines", name: "/v2/b", contractKey: "GET /v2/b" },
+      { mechanism: "http-contract", role: "defines", name: "/v2/verbs", contractKey: "POST /v2/verbs" },
+      { mechanism: "http-contract", role: "requests", name: "/orders/{}", contractKey: "GET /orders/{}" },
+      { mechanism: "http-contract", role: "requests", name: "/api/orders/{}", contractKey: "GET /api/orders/{}" },
+      { mechanism: "http-contract", role: "requests", name: "/api/orders", contractKey: "POST /api/orders" },
+    ],
+    negative: `// @RestController @RequestMapping("/api") class C { @GetMapping("/a") String a() { return ""; } }
+// @FeignClient(name = "orders") public interface C { @GetMapping("/x") String x(); }
+// @GetMapping(produces = "application/json")
+class Plain { String s = "@GetMapping(\"/api/a\")"; }
+`,
+  })
+
   CASES.push({
     language: "rust",
     file: "src/main.rs",
