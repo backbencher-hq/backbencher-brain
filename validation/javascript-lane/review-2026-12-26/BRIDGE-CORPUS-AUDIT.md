@@ -47,11 +47,16 @@ Corpus (built in a temp dir, indexed with `bb index --force`), one file per clau
    `api-spec.json` DOES emit and links (probes `.tmp-wave6/openapi*.mts`; gate known-gap checks 1–2).
    Fix direction: drop the openapi/swagger/schema json from the skip list, or admit them when the
    content carries an `openapi`/`swagger` root key (suggested; not done here).
-2. **TS/JS generated-code filename convention is skipped** — `src/ast/bridge-extract-schema.ts:895`
-   (`if (!TS_LANES.has(lang))`). A `.pb.ts` artifact with NO generator banner emits NO generated-code
-   fact, though `.pb.js/.pb.ts` is in the documented convention list (`bridge-extract-schema.ts:793-796`)
-   and a `.pb.go` sibling DOES emit. Probe `.tmp-wave6/tsconv*.mts`; gate known-gap check 3.
-   Fix direction: run `extractGeneratedConventionFacts` for TS_LANES too (dedupe already exists).
+2. **TS/JS generated-code filename convention is skipped** — **FIXED 2027-01-01**: the convention arm
+   now runs for every lane (`bridge-extract-schema.ts` `extractGeneratedConventionFacts` no longer
+   gated on `!TS_LANES.has(lang)`), while the schema module's BANNER arm stays non-TS (the TS lane's
+   own `extractTsGeneratedFacts` reads the banner; running both emitted a second marker fact with the
+   source path re-joined to the file's directory — `schema/schema/order.proto`). `extractBridgeFacts`
+   now drops a convention fact for any artifact that already carries a banner (keyed on the artifact
+   FILE, not contractKey: the banner stores `order.proto` while the convention resolves
+   `/tmp/.../order.proto`), so one fact per artifact. Verified: a bannerless `proto/c.pb.ts` emits
+   `generated-code` `ast|gen:proto/c.proto` and links `typescript → protobuf`; `.pb.ts` with a banner
+   emits the banner fact only. Gate check 3 is now `FIXED D2` (39/39).
 3. **A generator banner naming its schema by BARE BASENAME does not link** —
    `src/ast/bridge-extract.ts:860` stores `to.file = schema` (the literal `b.proto`, unresolved) and
    `pairBridgeFacts`'s census (`bridge-contract.ts` `resolveTargetPath`) only resolves `./`/`../`-anchored

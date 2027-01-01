@@ -190,8 +190,30 @@ export function extractBridgeFacts(input: BridgeExtractInput): BridgeFact[] {
   }
   // Deduplicate: a nested call node repeats the same call text and would emit
   // the same fact twice. Key on the whole fact identity, not on text alone.
+  //
+  // PY-R4-XL05 applied across the TS generators (D2, bridge-corpus audit 2027-01-01): a
+  // TS/JS artifact carries ONE generated-code fact. The TS lane's banner extractor
+  // (`extractTsGeneratedFacts`, `marker-comment`) now coexists with the schema module's
+  // filename CONVENTION (`ast`) for `.pb.ts`/`.pb.js`, and a `.pb.ts` WITH a banner would
+  // emit both. The banner is the exact source statement; the convention is only the filename
+  // fallback — so a convention fact for an artifact that already carries a banner is dropped.
+  // Keyed on the ARTIFACT FILE, not the contractKey: the TS banner stores the source as the
+  // banner wrote it (`order.proto`) while the convention fact stores the schema resolved
+  // against the artifact's directory (`/tmp/.../order.proto`), so a contractKey compare missed
+  // and still emitted TWO facts (measured `.tmp-wave6/pbstore.mts`).
+  const bannerArtifacts = new Set<string>()
+  for (const f of facts) {
+    if (f.mechanism === "generated-code" && f.evidenceKind === "marker-comment") {
+      bannerArtifacts.add(String(f.from?.file ?? f.from?.name ?? ""))
+    }
+  }
   const seen = new Set<string>()
   return facts.filter((f) => {
+    if (
+      f.mechanism === "generated-code" &&
+      f.evidenceKind !== "marker-comment" &&
+      bannerArtifacts.has(String(f.from?.file ?? f.from?.name ?? ""))
+    ) return false
     const key = [
       f.mechanism, f.role, f.evidenceKind, f.certainty, f.contractKey ?? "",
       f.from?.kind, f.from?.name, f.from?.file ?? "", f.from?.line ?? "",

@@ -476,13 +476,17 @@ const main = async (): Promise<void> => {
         && !links.some((l) => l.mechanism === "schema-contract" && String(l.contract_key ?? "").includes("/api/oa")),
       JSON.stringify(links.filter((l) => l.mechanism === "schema-contract").map((l) => l.contract_key)))
 
-    // (2) A TS/JS generated artifact that only has its CONVENTION filename (`.pb.ts`) emits
-    // no generated-code fact — `bridge-extract-schema.ts:895` runs convention extraction only
-    // for non-TS lanes (`if (!TS_LANES.has(lang))`), though `.pb.js/.pb.ts` is in the
-    // documented convention list. A `.pb.go` sibling DOES emit.
-    check("known-gap: a `.pb.ts` artifact with NO banner emits NO generated-code fact (TS convention arm skipped)",
-      !facts.some((f) => f.mechanism === "generated-code" && String(f.source_file ?? "").endsWith("c.pb.ts")),
-      JSON.stringify(facts.filter((f) => f.mechanism === "generated-code").map((f) => f.source_file)))
+    // (2) FIXED (2027-01-01, D2): a TS/JS generated artifact with only the CONVENTION filename
+    // (`.pb.ts`, no banner) now emits its generated-code fact and links its `.proto` sibling.
+    // Before, `bridge-extract-schema.ts` gated convention extraction on `!TS_LANES.has(lang)`,
+    // so `.pb.ts`/`.pb.js` — documented conventions — were skipped while `.pb.go` emitted.
+    // The TS banner path and the convention now coexist and yield ONE fact per artifact
+    // (banner wins; the convention is the filename fallback), so the bannerless artifact is
+    // the shape that proves the convention arm independently.
+    check("FIXED D2: a bannerless `.pb.ts` convention emits a generated-code fact linking its `.proto` sibling",
+      facts.some((f) => f.mechanism === "generated-code" && String(f.source_file ?? "").endsWith("c.pb.ts"))
+        && links.some((l) => l.mechanism === "generated-code" && l.define_language === "typescript" && l.request_language === "protobuf"),
+      JSON.stringify({ facts: facts.filter((f) => f.mechanism === "generated-code").map((f) => f.source_file), links: links.filter((l) => l.mechanism === "generated-code") }))
 
     // (3) A spawn literal that is a BARE BASENAME (`near.py`) emits a fact whose stored
     // `to.file` is the unresolved `near.py`; the pairing census refuses it (a bare name is
