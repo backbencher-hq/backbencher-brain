@@ -412,6 +412,18 @@ saved); `useNamespace` returned object-literal members (~200 rows) open P2; fixt
 - Cross-language: message-contract facts 315 → 0 on element-plus (in-process component events,
   TS-C5-001); import-path links 458 → 911 (TS-C5-002).
 
+### Second corpus — vue-core (round-5 code, full-pipeline store `.ts-store-r5-vuecore`, 636 files)
+- TS+tsx rows **26,407**, resolved **13,850 (52.4%)**; vue rows 210 / 119 (56.7%).
+- By kind: calls 13,427 (resolved 3,827), references 6,248 (4,126), contains 3,275 (3,259),
+  uses 3,171 (2,437), extends 168 (113), overrides 71 (66), instantiates 41 (19),
+  implements 5 (3), renders 1 (0).
+- Cross-language: 1,465 facts (import-path 1,458, http-contract 3, message-contract 3,
+  subprocess 1), **8 links** — correct: 1,335 of the import-path targets are extensionless and
+  most resolve to same-family `.ts` targets (no link by design) or to `d.ts` files outside the
+  census; the linked ones are the real cross-family edges (vue↔typescript, html↔typescript/css,
+  typescript↔javascript/json). `pairStoredBridgeFacts` re-run measured 8 links, stale 0.
+- Index time 6m 18s (parse 110s, derive 263s).
+
 ### Resolution ceiling on the clean round-5 store (TS+tsx, 17,740 rows)
 - **resolved 8,894 (50.1%)**
 - **external-disposed unresolved 8,635 (48.7%)** — declared-external-import 2,983,
