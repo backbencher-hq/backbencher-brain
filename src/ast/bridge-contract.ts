@@ -394,6 +394,12 @@ export function inferLanguageFromFile(file: string | null | undefined): string {
     // self-pairing import-path facts link across families (html -> css, html -> js, css -> scss).
     html: "html", htm: "html", css: "css", scss: "scss", sass: "scss",
     vue: "vue", svelte: "svelte",
+    // TS-C5-006: a code file importing a JSON/YAML data file (`import pkg from
+    // '../package.json'`, `import IconCategories from './icons-categories.json'`) is a
+    // real import row naming a real project file; without the mapping the target's
+    // language inferred as "" and the self-pair never formed (measured on element-plus:
+    // 2 such imports, `scripts/gen-version.ts` and `icons.vue`).
+    json: "json", yaml: "yaml", yml: "yaml",
   }
   return map[ext] ?? ""
 }
@@ -482,17 +488,32 @@ export function pairBridgeFacts(
   opts: { knownFiles?: ReadonlySet<string> } = {},
 ): BridgePairing[] {
   const knownFiles = opts.knownFiles
-  /** A self-pair names a target FILE; if the project's file census is supplied, the
-   *  target must be one of those files. Without this an external package specifier
-   *  like `dayjs/plugin/localeData.js` or an unresolved glob string in a config
-   *  produced a cross-language link to a file the project does not contain (TS-C4-006). */
-  const targetExists = (f: { fact: BridgeFact; language: string | null }): boolean => {
-    if (!knownFiles) return true
+  /** The census paths a self-pair fact's target may name, in RESOLUTION ORDER.
+   *  TS-C4-006 required the target to exist in the project; TS-C5-002 adds the
+   *  ordinary extension/index resolution an import specifier uses, because an
+   *  extensionless specifier (`./constants`, `./affix`, `../../composables/lang`)
+   *  names a real project file (`constants.ts`, `affix.ts`) that the exact-path
+   *  check never saw. Measured on element-plus: 2,221 of 2,951 import-path facts
+   *  are extensionless, and only 2 of the 597 vue→typescript imports linked — a
+   *  Vue SFC importing a TS composable without writing `.ts` is the normal shape.
+   *  The order is the TS/Vite resolution order (`.ts` before `.vue`; directory
+   *  `index.*` after the file forms), so an ambiguous stem (`alert.ts` and
+   *  `alert.vue`) resolves the way the compiler resolves it — a declared order,
+   *  not a guess, and the FIRST existing candidate is the one the specifier names. */
+  const TARGET_PROBE_EXT = [
+    "", ".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs",
+    ".d.ts", ".vue", ".svelte", ".json", ".scss", ".css", ".sass", ".less",
+    ".py", ".go", ".rs", ".java", ".kt", ".scala", ".cs", ".c", ".cc", ".cpp", ".h", ".hpp",
+    ".rb", ".php", ".swift", ".dart", ".lua",
+  ]
+  const TARGET_INDEX = [
+    "index.ts", "index.tsx", "index.js", "index.jsx", "index.mjs", "index.cjs",
+    "index.vue", "index.d.ts", "__init__.py",
+  ]
+  const resolveTargetPath = (f: { fact: BridgeFact; language: string | null }): string | null => {
     const raw = String(f.fact.to.file ?? f.fact.to.name ?? "").trim().replace(/\\/g, "/")
-    if (raw === "") return false
-    const candidates = new Set<string>()
-    const clean = raw.replace(/^\.\//, "")
-    candidates.add(clean)
+    if (raw === "") return null
+    let rel = raw
     if (raw.startsWith("./") || raw.startsWith("../")) {
       const src = String(f.fact.from.file ?? "").replace(/\\/g, "/")
       const dir = src.includes("/") ? src.slice(0, src.lastIndexOf("/")) : ""
@@ -503,10 +524,31 @@ export function pairBridgeFacts(
         if (seg === "..") { out.pop(); continue }
         out.push(seg)
       }
-      candidates.add(out.join("/"))
+      rel = out.join("/")
     }
-    for (const c of candidates) if (knownFiles.has(c)) return true
-    return false
+    if (knownFiles) {
+      // The fact's own target first (exact), then extension / index resolution.
+      if (knownFiles.has(rel)) return rel
+      const base = rel.replace(/\.(js|jsx|mjs|cjs)$/i, "")
+      const esmShift = [".ts", ".tsx", ".vue", ".d.ts"]
+      for (const ext of TARGET_PROBE_EXT) {
+        if (ext !== "" && knownFiles.has(rel + ext)) return rel + ext
+      }
+      for (const idx of TARGET_INDEX) {
+        if (knownFiles.has(rel + "/" + idx)) return rel + "/" + idx
+      }
+      for (const ext of esmShift) {
+        if (base !== rel && knownFiles.has(base + ext)) return base + ext
+      }
+      return null
+    }
+    // No census: keep the old exact spelling (the caller cannot verify a probe).
+    return rel
+  }
+  /** True when the self-pair target names a project file (TS-C4-006 + TS-C5-002). */
+  const targetExists = (f: { fact: BridgeFact; language: string | null }): boolean => {
+    if (!knownFiles) return true
+    return resolveTargetPath(f) !== null
   }
   const out: BridgePairing[] = []
   const differentFamily = (a: string | null, b: string | null): boolean => {
@@ -527,11 +569,15 @@ export function pairBridgeFacts(
     // to be a DIFFERENT language family. Same-family edges are not this layer's
     // business — the ordinary resolver already records them.
     if (!targetExists(f)) return
-    const targetLanguage = f.fact.targetLanguage ?? inferLanguageFromFile(f.fact.to.file)
+    // The RESOLVED target file decides the target language (an extensionless
+    // specifier `./constants` resolves to `constants.ts`); the raw specifier has
+    // no extension to infer from.
+    const resolved = resolveTargetPath(f)
+    const targetLanguage = f.fact.targetLanguage ?? inferLanguageFromFile(resolved ?? f.fact.to.file)
     if (!differentFamily(f.language, targetLanguage)) return
     out.push({
       mechanism: f.fact.mechanism,
-      contractKey: f.fact.contractKey ?? `${f.fact.mechanism}:${f.fact.from.name}->${f.fact.to.name}`,
+      contractKey: f.fact.contractKey ?? `${f.fact.mechanism}:${f.fact.from.name}->${resolved ?? f.fact.to.name}`,
       defineFactId: f.id,
       requestFactId: f.id,
       defineLanguage: f.language,

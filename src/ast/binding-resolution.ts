@@ -341,6 +341,15 @@ export function bindingCandidateFiles(
         const hit = index.fileIdByPath.get(`${base}/${name}`)
         if (hit) return [hit]
       }
+      // A member whose manifest points at BUILD OUTPUT (`main`/`module`/`types` => ./dist/...)
+      // keeps its source entry at `src/index.ts` (the `internal/*` tooling packages of a
+      // monorepo). Only the member's own source entry is probed, and only when the manifest
+      // path found nothing: a bare `dist`-only member would otherwise stay declared-external
+      // (TS-R-055 residual: `@element-plus/build-utils`, `@element-plus/build-constants`).
+      for (const name of INDEX_BASENAMES) {
+        const hit = index.fileIdByPath.get(`${base}/src/${name}`)
+        if (hit) return [hit]
+      }
       return []
     }
   }
@@ -1801,7 +1810,18 @@ export function resolveImportBoundTargets(
       sourceFileId: r.sourceFileId ? String(r.sourceFileId) : null,
       sourceParams: r.sourceParams ?? null,
       calleeExpression: (() => {
-        try { return String(JSON.parse(r.md ?? "{}")?.calleeExpression ?? "") || null } catch { return null }
+        try {
+          const md = JSON.parse(r.md ?? "{}")
+          const callee = String(md?.calleeExpression ?? "")
+          if (callee) return callee
+          // A `uses` MEMBER READ records the receiver CHAIN (`receiverPath`, wave-5) instead of a
+          // callee: `ns.value` -> receiverPath "ns", `ns.obj.alpha` -> "ns.obj". A synthetic
+          // `receiver.leaf` callee lets the existing namespace / default / require routes resolve
+          // it exactly as a member CALL, and the planner's `if (receiver) continue` guard still
+          // refuses a bare-name guess for a non-import receiver. (wave-5, 2027-01-01)
+          const rp = String(md?.receiverPath ?? "")
+          return rp ? `${rp}.${String(r.target_external ?? "")}` : null
+        } catch { return null }
       })(),
       localName: (() => {
         try { return String(JSON.parse(r.md ?? "{}")?.localName ?? "") || null } catch { return null }

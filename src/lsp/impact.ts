@@ -1641,7 +1641,15 @@ export async function computeImpact(
       // The matched side's fact is the proof; the counterpart is the other
       // fact's from-side. `side` is the matched symbol's role in the link.
       const direction: "define" | "request" = ep?.side === "define" ? "define" : "request"
-      const matchedName = ep?.fromName ?? matchedNode?.name ?? symbolName
+      // TS-C5-003: for a file-level bridge fact (import-path, subprocess, generated-code,
+      // include-chain) `fromName` is the source FILE path, not a symbol name — the impacted
+      // symbol is the node the walk matched. Only a fact matched BY NAME carries a symbol
+      // name in `fromName`; a file-matched fact (`matchedOn: "from_file"`) names its
+      // endpoint by file. Without this a self-pair link's `symbol.name` was the importer's
+      // absolute file path.
+      const matchedName = ep?.matchedOn === "from_name"
+        ? (ep?.fromName ?? matchedNode?.name ?? symbolName)
+        : (matchedNode?.name ?? ep?.fromFile ?? symbolName)
       const matchedFile = ep?.fromFile ?? matchedNode?.file ?? null
       const counterpartName = ep?.counterpartName ?? counterpartNode?.name ?? null
       const counterpartFile = ep?.counterpartFile ?? counterpartNode?.file ?? null

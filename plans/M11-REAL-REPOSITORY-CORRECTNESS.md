@@ -244,3 +244,30 @@ resolved 44.6%; referential rows 66,610, resolved 20.2%). Full evidence:
   indexing plus representative queries.
 - The support matrix distinguishes proven, partial, inferred, and unknown
   behavior.
+
+## TypeScript lane — round-5 close (2026-12-31)
+
+Resolution-first round; evidence `validation/typescript-lane/review-2026-12-26/round-5/`
+(A.md B.md C.md LEAD-BASELINE.md), ledger round-5 section.
+
+- **Store resolution**: fresh element-plus store TS+tsx rows 17,740, resolved 9,039 → **9,331
+  (52.6%)**; Vue rows 25,069, resolved 12,029 → **18,622 (74.3%)** (vue now in the import-bound
+  resolution scope, plus the workspace / typed-receiver / owner-provenance arms). Closed buckets:
+  `withdrawn-unproven-receiver` 2,128 → 2,053 (lib member + typed parameter/local arms);
+  `withdrawn-owner-without-provable-member` 202 → 110 (lib-interface / external-owner provenance);
+  workspace false-external 244 → 229 analyzer-side, and the 1,222 project-package external claims
+  fixed in `real-typescript-analyzer.ts` (TS-A5-005, workspace-root manifest climb).
+- **Cross-language**: Vue/TS in-process `emitter.emit` no longer a message-contract (315 → 0);
+  extensionless import targets resolve in TS/Vite order (links 458 → 911); self-pair bridge
+  endpoints fixed in graph/impact; refused rows no longer keep a bridge mechanism; gRPC
+  Invoke-vs-proto pinned.
+- **Analyzer**: member-expression constructor/instanceof carry receiver evidence (TS-A5-001).
+- **Closed rows**: TS-R-003 moved BLOCKED → **WONTFIX (recorded)** (no tsconfig-paths corpus;
+  synthetic probe binds both alias calls).
+- **Remaining open**: `useNamespace` returned object-literal members (~200 rows, P2);
+  `props.*` (91); interface member symbols absent from the store (`SelectProps.*`, `Table.emit`,
+  `FormInstance.validate` …) for the 110 owner-without-provable-member rows; TS-A3-O3 callbacks
+  (P3); 3-deep `new Ns.W().run().run()` chain (P3); fixture-runner TS project-index spec gap;
+  TS↔package-import bridges declared not-in-contract.
+- **Gates**: TS fixtures 154/0, all 50 language suites green, tsc clean, analyzer regex 0,
+  xl gates contract 82/82, langs 81/81, schema 108/0, broker 46/46, graph 21/21, flow 47/47, cli 19.

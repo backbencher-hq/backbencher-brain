@@ -293,6 +293,59 @@ async function main(): Promise<void> {
     JSON.stringify(javaBridgeEdges.map((e) => ({ from: e.from, to: e.to, side: e.bridgeEndpoint?.side, toName: e.bridgeEndpoint?.toName, cp: e.bridgeEndpoint?.counterpartName }))),
   )
 
+  // ── 6. SELF-PAIR LINK (TS-C5-003) ──────────────────────────────────────────
+  // An import-path link has ONE fact for both sides (`define_fact_id == request_fact_id`).
+  // Before the fix, graph traversal resolved the counterpart from the SAME fact's
+  // `from_name`, so the bridge edge pointed at the IMPORTER again (a synthetic node
+  // named with the importer's absolute file path) instead of the imported target.
+  file("web/Widget.vue", "vue")
+  sym(`${P}:web/Widget.vue`, "widget", 1)
+  file("web/useWidget.ts", "typescript")
+  sym(`${P}:web/useWidget.ts`, "useWidget", 4)
+  const importFact = `${P}:bridge:web/useWidget.ts:import-path:imports:./Widget`
+  insFact.run(
+    importFact, P, "import-path", "imports", "ast", "declared", null,
+    "file", "web/useWidget.ts", "web/useWidget.ts", null, null,
+    "file", "./Widget.vue", "web/Widget.vue", null, null,
+    'typescript import "./Widget.vue"', null, "web/useWidget.ts", "typescript", null,
+    now, now, now,
+  )
+  raw
+    .prepare(
+      `INSERT OR IGNORE INTO brain_bridge_link (id, project_id, mechanism, contract_key, define_fact_id, request_fact_id,
+         define_language, request_language, cardinality, time_created, time_updated) VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+    )
+    .run(`${P}:bridge-link:import`, P, "import-path", "import-path:web/useWidget.ts->./Widget.vue", importFact, importFact, "typescript", "vue", "1:1", now, now)
+
+  const selfOn = await graphTraversal(P, "useWidget", { direction: "both", maxDepth: 1, includeBridges: true, rootFile: "web/useWidget.ts" } as any)
+  const selfEdges = [...selfOn.callers, ...selfOn.callees].filter(
+    (e) => e.relationshipType === "bridge" && e.bridgeMechanism === "import-path",
+  )
+  const selfOut = selfEdges.find((e) => e.from.endsWith(":useWidget:4"))
+  check(
+    "includeBridges (self-pair import-path): the edge names the TARGET file/symbol, not the importer again",
+    !!selfOut &&
+      selfOn.nodes[selfOut.to]?.file === "web/Widget.vue" &&
+      selfOut.bridgeEndpoint?.counterpartFile === "web/Widget.vue" &&
+      selfOut.bridgeEndpoint?.counterpartName === "web/Widget.vue",
+    JSON.stringify(selfEdges.map((e) => ({ from: e.from, to: e.to, toFile: selfOn.nodes[e.to]?.file, ep: e.bridgeEndpoint }))),
+  )
+  check(
+    "includeBridges (self-pair import-path): the outgoing edge's target node is NOT the importer's own file",
+    !!selfOut && selfOn.nodes[selfOut.to]?.file !== "web/useWidget.ts",
+    JSON.stringify(selfEdges.map((e) => ({ from: e.from, to: e.to, toFile: selfOn.nodes[e.to]?.file }))),
+  )
+  const selfImpact = await computeImpact(raw, P, "useWidget", {}, "web/useWidget.ts" as any, { includeBridges: true })
+  const selfDep = selfImpact.bridgeDependents.find((d) => d.mechanism === "import-path")
+  check(
+    "impact includeBridges (self-pair import-path): symbol names the impacted SYMBOL (not an absolute file path) and counterpart names the target file",
+    !!selfDep &&
+      selfDep.symbol.name === "useWidget" &&
+      selfDep.symbol.file === "web/useWidget.ts" &&
+      selfDep.counterpart.file === "web/Widget.vue",
+    JSON.stringify(selfImpact.bridgeDependents),
+  )
+
   raw.close?.()
   console.log(`\n${checks - failures.length}/${checks} passed`)
   if (failures.length > 0) {

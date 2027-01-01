@@ -302,6 +302,21 @@ async function main(): Promise<void> {
       JSON.stringify(impactOn.bridgeDeclaration),
     )
 
+    // ── 6b. STALE MECHANISM INVARIANT (TS-C5-005) ───────────────────────────
+    // A row that lost its cross-language claim (a refused binding, an unresolved
+    // row) must not keep a bridge mechanism: `bridge_mechanism IS NOT NULL` with
+    // `is_cross_language = 0` says "bridge" and "not a bridge" in the same row.
+    // The fixture's web/util.ts side has refused file-level imports; assert the two
+    // columns agree across the whole store.
+    const contradictory = db
+      .prepare(`SELECT COUNT(*) AS c FROM brain_relationship WHERE COALESCE(is_cross_language, 0) = 0 AND bridge_mechanism IS NOT NULL`)
+      .get() as { c: number }
+    check(
+      "no row carries a bridge mechanism while claiming NOT cross-language (columns agree)",
+      Number(contradictory.c) === 0,
+      `contradictory rows: ${contradictory.c}`,
+    )
+
     // ── 7. IDEMPOTENCY: re-index does not duplicate ─────────────────────────
     const counts = (): { f: number; l: number } => ({
       f: (db.prepare(`SELECT COUNT(*) AS c FROM brain_bridge_fact`).get() as { c: number }).c,

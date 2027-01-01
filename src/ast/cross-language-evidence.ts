@@ -395,7 +395,55 @@ export function applyCrossLanguageEvidence(
          AND is_cross_language = 1
          AND (bridge_mechanism IS NULL OR bridge_mechanism = '')
     `)
-    out.cleared = Number(clearedRows?.changes ?? 0)
+    let clearedMechanismRows = Number(clearedRows?.changes ?? 0)
+    // TS-C5-005: the OTHER half of the same invariant — a row that lost its cross-language
+    // claim (the P02 gate refused a non-code target, or an unresolved row was withdrawn)
+    // must lose its `bridge_mechanism` too. The clearing passes above only touch rows
+    // joined to a symbol endpoint, so a FILE-LEVEL row (`source_symbol_id IS NULL`, e.g.
+    // `imports` rows) refused by the non-code-target gate kept `bridge_mechanism =
+    // 'import-path'` with `is_cross_language = 0` — measured on the round-5 element-plus
+    // store: 32 such rows (28 import-path + 4 include-chain), all bindingPolicy
+    // `refused-non-code-target-language`. A mechanism column is a cross-language CLAIM;
+    // `bridge_mechanism IS NOT NULL AND is_cross_language = 0` says "bridge" and "not a
+    // bridge" in the same row. This pass is the writer that owns both columns, so it
+    // normalises them: a row with no cross-language flag carries no mechanism.
+    if (!useScope) {
+      const staleMechanism = rawDb.run(`
+        UPDATE brain_relationship
+           SET bridge_mechanism = NULL
+         WHERE project_id = '${projectId}'
+           AND COALESCE(is_cross_language, 0) = 0
+           AND bridge_mechanism IS NOT NULL
+      `)
+      clearedMechanismRows += Number(staleMechanism?.changes ?? 0)
+    } else {
+      // Scoped: only the touched rows' source/target files (file-level rows carry the
+      // importer in source_external and the id's `:rel:file:<path>:` segment).
+      const staleScoped = rawDb.run(`
+        UPDATE brain_relationship
+           SET bridge_mechanism = NULL
+         WHERE id IN (
+           SELECT r.id FROM brain_relationship r
+             LEFT JOIN brain_symbol _ss ON _ss.id = r.source_symbol_id
+             LEFT JOIN brain_file _sfx ON _sfx.id = CASE
+                   WHEN r.source_symbol_id IS NULL AND instr(r.id, ':rel:file:') > 0 THEN (
+                     SELECT id FROM brain_file
+                      WHERE relative_path =
+                        substr(r.id, instr(r.id, ':rel:file:') + length(':rel:file:'),
+                               instr(substr(r.id, instr(r.id, ':rel:file:') + length(':rel:file:')), ':') - 1)
+                      LIMIT 1)
+                   END
+             LEFT JOIN brain_symbol _ts ON _ts.id = r.target_symbol_id
+            WHERE r.project_id = '${projectId}'
+              AND COALESCE(r.is_cross_language, 0) = 0
+              AND r.bridge_mechanism IS NOT NULL
+              AND (EXISTS (SELECT 1 FROM _xl_scope xs WHERE xs.file_id = COALESCE(_ss.file_id, _sfx.id))
+                   OR EXISTS (SELECT 1 FROM _xl_scope xt WHERE xt.file_id = _ts.file_id))
+         )
+      `)
+      clearedMechanismRows += Number(staleScoped?.changes ?? 0)
+    }
+    out.cleared = clearedMechanismRows
 
     // ── 3b. THE FOUR EVIDENCE-DERIVED BRIDGES ─────────────────────────────────
     //

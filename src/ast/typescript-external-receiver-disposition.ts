@@ -1,4 +1,4 @@
-import { typescriptLibVocabulary } from "./typescript-lib-external-declaration"
+import { typescriptLibInterfaceMembers, typescriptLibMemberSets, typescriptLibVocabulary } from "./typescript-lib-external-declaration"
 
 /**
  * TYPESCRIPT — AN UNBOUND CALL ON AN EXTERNALLY-TYPED RECEIVER, OR THROUGH A BARREL THAT
@@ -47,12 +47,23 @@ export interface TypeScriptExternalReceiverResult {
   libReceiver: number
   /** Withdrawn-unproven-receiver rows scanned for the lib-global arm. */
   libReceiverScanned: number
+  /** Rows declared external because the receiver is a parameter/local annotated with a lib type. */
+  libMemberReceiver: number
+  /** withdrawn-owner-without-provable-member rows declared external: owner is a lib interface. */
+  ownerLibInterface: number
+  /** withdrawn-owner-without-provable-member rows declared external: owner imported externally. */
+  ownerExternalImport: number
+  /** Rows declared external because the receiver is a local annotated with a lib type. */
+  libLocalReceiver: number
 }
 
 export const TS_EXTERNAL_RECEIVER_POLICY = "declared-external"
 export const TS_EXTERNAL_RECEIVER_REASON = "externally-typed-receiver"
 export const TS_EXTERNAL_BARREL_REASON = "barrel-reexports-external"
 export const TS_LIB_GLOBAL_RECEIVER_REASON = "lib-global-receiver"
+export const TS_LIB_MEMBER_RECEIVER_REASON = "lib-member-of-typed-receiver"
+export const TS_OWNER_LIB_INTERFACE_REASON = "owner-is-lib-interface"
+export const TS_OWNER_EXTERNAL_IMPORT_REASON = "owner-imported-from-external"
 
 type ImportFact = { declared: string; local: string; spec: string; external: boolean }
 
@@ -68,6 +79,10 @@ export function applyTypeScriptExternalReceiverDisposition(
     notDecidable: 0,
     libReceiver: 0,
     libReceiverScanned: 0,
+    libMemberReceiver: 0,
+    ownerLibInterface: 0,
+    ownerExternalImport: 0,
+    libLocalReceiver: 0,
   }
 
   // The unmarked-gap candidates: TS-family rows, still unbound, with NOTHING that says why.
@@ -334,6 +349,303 @@ export function applyTypeScriptExternalReceiverDisposition(
   } catch {
     // A store without the lib files or the metadata column declines cleanly; the rows stay
     // withdrawn, which is the historical state.
+  }
+
+  // ── PROTOTYPE MEMBER OF A TYPED RECEIVER (TS-R-054) ───────────────────────────────────────
+  //
+  // The lib-global arm above covers `Math.max` / `document.createElement` — a member call on a
+  // lib GLOBAL. A TYPED PARAMETER/LOCAL (`components: Plugin[]`, `name: string`, `cls: string`)
+  // is equally language-known: `components.forEach` is `Array.prototype.forEach` and
+  // `name.startsWith` is `String.prototype.startsWith` — the receiver's TYPE is the compiler's
+  // own, so the member's declaration is in the lib, not the project. The type annotation is
+  // already stored on the enclosing symbol (`brain_symbol.parameters`: [{name, type}]), so the
+  // class is decidable without guessing.
+  //
+  // THE RULE:
+  //   1. currently `withdrawn-unproven-receiver`; TS-family; `calleeExpression` is exactly
+  //      `IDENT.member` (one hop, no chain, no bracket/literal receiver — those are separate
+  //      shapes and handled, if at all, by their own rule);
+  //   2. `IDENT` is a PARAMETER of the row's source symbol with a type that is a lib type:
+  //      `string` / `String`, any `X[]` / `Array<X>` / `ReadonlyArray<X>`, or a tuple `[A, B]`;
+  //   3. `member` is a METHOD of that lib interface (parsed from the shipped lib files —
+  //      Array / ReadonlyArray / String member sets, never a hand list);
+  //   4. the source file declares/imports `IDENT` only as the parameter (a same-name import in
+  //      the file does not matter: the parameter shadows it in scope, and the type is what the
+  //      parameter says).
+  // It writes the external claim + proof and clears the withdrawal policy. A member not in the
+  // interface's method set (e.g. a project-defined property of the element type) stays
+  // withdrawn: for `arr.map(cb)` the member is Array.prototype's; for `arr.customProp` it
+  // is not and the row is left alone.
+  try {
+    const sets = typescriptLibMemberSets()
+    if (sets) {
+      const typedRows = rawDb
+        .prepare(
+          `SELECT r.id AS id, r.target_external AS leaf, r.metadata AS metadata,
+                  ss.parameters AS params, sf.relative_path AS srcPath
+             FROM brain_relationship r
+             JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+             JOIN brain_file   sf ON sf.id = ss.file_id
+            WHERE r.project_id = ?
+              AND lower(COALESCE(sf.language, '')) IN ('typescript','tsx','mts','cts')
+              AND r.target_symbol_id IS NULL
+              AND r.relationship_type IN ('calls','uses','instantiates','references')
+              AND json_extract(r.metadata, '$.bindingPolicy') = 'withdrawn-unproven-receiver'`,
+        )
+        .all(projectId) as Array<{ id: string; leaf: string; metadata: string; params: string | null; srcPath: string }>
+      const declareTyped = rawDb.prepare(
+        `UPDATE brain_relationship
+            SET metadata = json_set(
+                  json_remove(COALESCE(metadata, '{}'), '$.reasonCode'),
+                  '$.isExternalTarget', 1,
+                  '$.externalReason', ?,
+                  '$.externalProof', ?,
+                  '$.bindingPolicy', ?,
+                  '$.externalDisposition', 'typescript-external-receiver-disposition')
+          WHERE id = ? AND project_id = ? AND target_symbol_id IS NULL
+            AND json_extract(COALESCE(metadata, '{}'), '$.bindingPolicy') = 'withdrawn-unproven-receiver'`,
+      )
+      for (const r of typedRows) {
+        let md: Record<string, any> = {}
+        try { md = JSON.parse(String(r.metadata ?? "{}")) ?? {} } catch { md = {} }
+        const rawCallee = String(md.calleeExpression ?? "").trim()
+        const firstLine = rawCallee.split("\n")[0]!.trim()
+        // Exactly `IDENT.member` on the first line and the whole expression (a chain or a
+        // bracket/literal receiver is a different shape — no receiver type is proven for it).
+        if (firstLine !== rawCallee) continue
+        const dot = rawCallee.indexOf(".")
+        if (dot <= 0) continue
+        const recv = rawCallee.slice(0, dot)
+        const member = rawCallee.slice(dot + 1)
+        let plain = recv.length > 0
+        for (let i = 0; i < recv.length; i++) {
+          const ch = recv.charCodeAt(i)
+          const ok =
+            (ch >= 97 && ch <= 122) || (ch >= 65 && ch <= 90) || (ch >= 48 && ch <= 57) || ch === 95 || ch === 36
+          if (!ok || (i === 0 && ch >= 48 && ch <= 57)) { plain = false; break }
+        }
+        if (!plain) continue
+        if (String(r.leaf ?? "") !== member) continue
+        let params: Array<{ name?: string; type?: string }> = []
+        try { params = JSON.parse(String(r.params ?? "[]")) ?? [] } catch { params = [] }
+        const p = params.find((x) => x?.name === recv)
+        if (!p || typeof p.type !== "string") continue
+        const ty = p.type.trim()
+        if (ty.length === 0) continue
+        const isString = ty === "string" || ty === "String"
+        const arrBracket = ty.endsWith("[]") && ty.length > 2 && !ty.slice(0, -2).includes(" ")
+        const arrGeneric = ty.startsWith("Array<") || ty.startsWith("ReadonlyArray<")
+        const tuple = ty.startsWith("[") && ty.endsWith("]")
+        const isArray = arrBracket || arrGeneric || tuple
+        if (!isString && !isArray) continue
+        const declaredBy = sets.byName.get(member)
+        if (!declaredBy) continue
+        const intf = isString
+          ? (declaredBy.has("String") ? "String" : null)
+          : (declaredBy.has("Array") ? "Array" : declaredBy.has("ReadonlyArray") ? "ReadonlyArray" : null)
+        if (!intf) continue
+        const proof = `the call's receiver '${recv}' is a ${intf === "String" ? "string" : "array"} parameter (${JSON.stringify(ty)}); '${member}' is a ${intf} prototype method declared by the TypeScript standard library, so no project declaration can be its target`
+        const res = declareTyped.run(TS_LIB_MEMBER_RECEIVER_REASON, proof, TS_EXTERNAL_RECEIVER_POLICY, String(r.id), projectId)
+        if (Number((res as any)?.changes ?? 0) > 0) out.libMemberReceiver++
+      }
+    }
+  } catch {
+    // A store without the lib files or the parameters column declines cleanly.
+  }
+
+  // ── OWNER PROVENANCE FOR `withdrawn-owner-without-provable-member` (TS-R-054) ─────────────
+  //
+  // The owner channel withdrew a member call as "owner without provable member" when the
+  // owner's NAME is not a project class-like symbol (or its member is not declared). The row
+  // still carries `metadata.owner` + `ownerEvidence`, which is enough to decide some of them:
+  //
+  //   (a) the owner IS a TypeScript lib interface (`HTMLElement`, `Element`, `Node`, `WeakMap`,
+  //       `Date`, `Event`, `KeyboardEvent`, ...) and the target leaf is a MEMBER OF IT
+  //       (own or inherited through `extends`). The declaration is in the language library;
+  //       no project symbol can own it. `HTMLElement.contains` is `Node.contains` via
+  //       `HTMLElement extends Element extends Node`.
+  //   (b) the owner NAME is imported by the row's OWN file from an external package
+  //       (`Dayjs`, `TinyColor`, `ShallowRef`, ...). The owner type is external, so its
+  //       member is too.
+  // Both write `declared-external` + proof and clear the withdrawal policy. An owner that is
+  // neither (a project type whose member lookup failed) stays withdrawn — the member-owner
+  // pass's own answer.
+  try {
+    const ownerRows = rawDb
+      .prepare(
+        `SELECT r.id AS id, r.target_external AS leaf, r.metadata AS metadata, sf.relative_path AS srcPath
+           FROM brain_relationship r
+           JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+           JOIN brain_file   sf ON sf.id = ss.file_id
+          WHERE r.project_id = ?
+            AND lower(COALESCE(sf.language, '')) IN ('typescript','tsx','mts','cts')
+            AND r.target_symbol_id IS NULL
+            AND r.relationship_type IN ('calls','uses','instantiates','references')
+            AND json_extract(r.metadata, '$.bindingPolicy') = 'withdrawn-owner-without-provable-member'`,
+      )
+      .all(projectId) as Array<{ id: string; leaf: string; metadata: string; srcPath: string }>
+    const declareOwner = rawDb.prepare(
+      `UPDATE brain_relationship
+          SET metadata = json_set(
+                json_remove(COALESCE(metadata, '{}'), '$.reasonCode'),
+                '$.isExternalTarget', 1,
+                '$.externalReason', ?,
+                '$.externalProof', ?,
+                '$.bindingPolicy', ?,
+                '$.externalDisposition', 'typescript-external-receiver-disposition')
+        WHERE id = ? AND project_id = ? AND target_symbol_id IS NULL
+          AND json_extract(COALESCE(metadata, '{}'), '$.bindingPolicy') = 'withdrawn-owner-without-provable-member'`,
+    )
+    for (const r of ownerRows) {
+      let md: Record<string, any> = {}
+      try { md = JSON.parse(String(r.metadata ?? "{}")) ?? {} } catch { md = {} }
+      const owner = String(md.owner ?? "")
+      const leaf = String(r.leaf ?? "")
+      if (!owner || !leaf) continue
+      const srcImports = importsByFile.get(String(r.srcPath)) ?? []
+      const importedFrom = srcImports.find((f) => f.external && (f.local === owner || f.declared === owner))
+      if (importedFrom) {
+        const proof = `the member call's owner type '${owner}' is imported by this file from the external package '${importedFrom.spec}'; the member's declaration is outside the project`
+        const res = declareOwner.run(TS_OWNER_EXTERNAL_IMPORT_REASON, proof, TS_EXTERNAL_RECEIVER_POLICY, String(r.id), projectId)
+        if (Number((res as any)?.changes ?? 0) > 0) { out.ownerExternalImport++; out.declared++ }
+        continue
+      }
+      // A project symbol of the same name is NOT treated as the owner here: the owner channel
+      // already tried the project type and refused. Only a lib interface decides.
+      const libMembers = typescriptLibInterfaceMembers(owner)
+      if (libMembers && libMembers.has(leaf)) {
+        const proof = `the member call's owner '${owner}' is a TypeScript standard-library interface and '${leaf}' is a member of it (own or inherited via extends); the declaration is in the language library, so no project symbol can own it`
+        const res = declareOwner.run(TS_OWNER_LIB_INTERFACE_REASON, proof, TS_EXTERNAL_RECEIVER_POLICY, String(r.id), projectId)
+        if (Number((res as any)?.changes ?? 0) > 0) { out.ownerLibInterface++; out.declared++ }
+      }
+    }
+  } catch {
+    // A store without the lib files or the metadata column declines cleanly.
+  }
+
+  // ── PROTOTYPE MEMBER OF A LOCALLY-ANNOTATED RECEIVER (TS-R-054) ──────────────────────────
+  //
+  // `const items: string[] = []` / `let excludes: HTMLElement[]` inside the enclosing symbol:
+  // the receiver's type is written right there in the body's own annotation (`const IDENT: T`),
+  // so a member call on it is a member of the lib type `T`. The parameter arm above handles a
+  // PARAMETER annotation; this arm handles a LOCAL annotation. The rule is kept strict so a
+  // shadowed or redeclared name cannot slip through:
+  //   1. currently `withdrawn-unproven-receiver`, TS-family; callee exactly `IDENT.member` on
+  //      one line; IDENT a plain identifier;
+  //   2. the enclosing symbol's `parameters` do NOT declare IDENT (a parameter wins by lexical
+  //      order and is the parameter arm's business, with its own type);
+  //   3. the body has EXACTLY ONE `const|let|var IDENT: T` annotation and NO other declarator
+  //      `const|let|var IDENT =` (a second, untyped redeclaration would make T stale);
+  //   4. no nested parameter spelling `(IDENT:` / `, IDENT:` / `...IDENT:` elsewhere in the body;
+  //   5. T is `string`/`String`, `X[]`/`Array<X>`/`ReadonlyArray<X>`/tuple, or a lib interface
+  //      name (`HTMLElement`, `Date`, ...), and `member` is a method of that lib interface.
+  // The file's own imports are irrelevant to the member's owner (the annotation types it).
+  try {
+    const sets = typescriptLibMemberSets()
+    if (sets) {
+      const localRows = rawDb
+        .prepare(
+          `SELECT r.id AS id, r.target_external AS leaf, r.metadata AS metadata,
+                  ss.parameters AS params, ss.source_text AS body, sf.relative_path AS srcPath
+             FROM brain_relationship r
+             JOIN brain_symbol ss ON ss.id = r.source_symbol_id
+             JOIN brain_file   sf ON sf.id = ss.file_id
+            WHERE r.project_id = ?
+              AND lower(COALESCE(sf.language, '')) IN ('typescript','tsx','mts','cts')
+              AND r.target_symbol_id IS NULL
+              AND r.relationship_type IN ('calls','uses','instantiates','references')
+              AND json_extract(r.metadata, '$.bindingPolicy') = 'withdrawn-unproven-receiver'`,
+        )
+        .all(projectId) as Array<{ id: string; leaf: string; metadata: string; params: string | null; body: string | null; srcPath: string }>
+      const declareLocal = rawDb.prepare(
+        `UPDATE brain_relationship
+            SET metadata = json_set(
+                  json_remove(COALESCE(metadata, '{}'), '$.reasonCode'),
+                  '$.isExternalTarget', 1,
+                  '$.externalReason', ?,
+                  '$.externalProof', ?,
+                  '$.bindingPolicy', ?,
+                  '$.externalDisposition', 'typescript-external-receiver-disposition')
+          WHERE id = ? AND project_id = ? AND target_symbol_id IS NULL
+            AND json_extract(COALESCE(metadata, '{}'), '$.bindingPolicy') = 'withdrawn-unproven-receiver'`,
+      )
+      for (const r of localRows) {
+        let md: Record<string, any> = {}
+        try { md = JSON.parse(String(r.metadata ?? "{}")) ?? {} } catch { md = {} }
+        const rawCallee = String(md.calleeExpression ?? "").trim()
+        if (rawCallee !== rawCallee.split("\n")[0]!.trim()) continue
+        const dot = rawCallee.indexOf(".")
+        if (dot <= 0) continue
+        const recv = rawCallee.slice(0, dot)
+        const member = rawCallee.slice(dot + 1)
+        if (String(r.leaf ?? "") !== member) continue
+        let plain = recv.length > 0
+        for (let i = 0; i < recv.length; i++) {
+          const ch = recv.charCodeAt(i)
+          const ok = (ch >= 97 && ch <= 122) || (ch >= 65 && ch <= 90) || (ch >= 48 && ch <= 57) || ch === 95 || ch === 36
+          if (!ok || (i === 0 && ch >= 48 && ch <= 57)) { plain = false; break }
+        }
+        if (!plain) continue
+        let params: Array<{ name?: string }> = []
+        try { params = JSON.parse(String(r.params ?? "[]")) ?? [] } catch { params = [] }
+        if (params.some((p) => p?.name === recv)) continue
+        const body = String(r.body ?? "")
+        if (!body) continue
+        let annot: string | null = null
+        let declCount = 0
+        let otherDeclarator = false
+        for (const kw of ["const ", "let ", "var "]) {
+          let from = 0
+          while (true) {
+            const at = body.indexOf(kw + recv, from)
+            if (at < 0) break
+            const before = at === 0 ? " " : body[at - 1]!
+            const after = body[at + kw.length + recv.length] ?? ""
+            const boundary = before === " " || before === "\n" || before === "\t" || before === ";" || before === "{"
+            if (boundary) {
+              if (after === ":") {
+                declCount++
+                let i = at + kw.length + recv.length + 1
+                while (i < body.length && (body[i] === " " || body[i] === "\t")) i++
+                let ty = ""
+                while (i < body.length) {
+                  const c = body[i]!
+                  if (c === "\n" || c === ";" || c === "=") break
+                  ty += c
+                  i++
+                }
+                if (annot === null) annot = ty.trim()
+              } else {
+                let k = at + kw.length + recv.length
+                while (k < body.length && (body[k] === " " || body[k] === "\t")) k++
+                if (body[k] === "=" || body[k] === "," || body[k] === ";") otherDeclarator = true
+              }
+            }
+            from = at + kw.length
+          }
+        }
+        if (declCount !== 1 || otherDeclarator || annot === null) continue
+        if (body.includes(`(${recv}:`) || body.includes(`(${recv}?`) || body.includes(`, ${recv}:`) || body.includes(`, ${recv}?`) || body.includes(`...${recv}:`)) continue
+        const ty = annot
+        const isString = ty === "string" || ty === "String"
+        const isArray = (ty.endsWith("[]") && ty.length > 2 && !ty.slice(0, -2).includes(" ")) || ty.startsWith("Array<") || ty.startsWith("ReadonlyArray<") || (ty.startsWith("[") && ty.endsWith("]"))
+        const base = ty.replace(/<.*$/, "").replace(/\[\]$/, "").trim()
+        const libSet = !isString && !isArray ? typescriptLibInterfaceMembers(base) : null
+        const declaredBy = sets.byName.get(member)
+        if (!declaredBy) continue
+        const intf = isString
+          ? (declaredBy.has("String") ? "String" : null)
+          : isArray
+            ? (declaredBy.has("Array") ? "Array" : declaredBy.has("ReadonlyArray") ? "ReadonlyArray" : null)
+            : (libSet && libSet.has(member) ? base : null)
+        if (!intf) continue
+        const proof = `the call's receiver '${recv}' is a local annotated ${JSON.stringify(ty)} in the enclosing symbol; '${member}' is a ${intf} method declared by the TypeScript standard library, so no project declaration can be its target`
+        const res = declareLocal.run(TS_LIB_MEMBER_RECEIVER_REASON, proof, TS_EXTERNAL_RECEIVER_POLICY, String(r.id), projectId)
+        if (Number((res as any)?.changes ?? 0) > 0) out.libLocalReceiver++
+      }
+    }
+  } catch {
+    // A store without the lib files or the source text declines cleanly.
   }
   return out
 }

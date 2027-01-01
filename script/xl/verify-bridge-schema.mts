@@ -327,6 +327,29 @@ async function main(): Promise<void> {
     check("gRPC: bare request pairs at most one of two same-leaf qualified definitions", pairs.length <= 1, JSON.stringify(pairs))
   }
 
+  // gRPC clients send the wire path `/<pkg>.<Service>/<Rpc>`: Go `conn.Invoke(ctx, path, ...)` and
+  // Rust tonic both emit http-contract requests on that path. The proto's rpc route define
+  // must pair with them (round-4C gap, now covered — pinned here so it cannot regress).
+  const goGrpcTree: any = await ASTEngine.parseTree(
+    "client.go",
+    `package main\nfunc main() {\n  conn.Invoke(ctx, "/hello.v1.Hello/SayHello", req, rep)\n}\n`,
+  )
+  const goGrpcFacts = extractBridgeFacts({ language: "go", filePath: "client.go", content: "", tree: goGrpcTree.tree.rootNode }) as any[]
+  check(
+    "go: gRPC conn.Invoke emits an http-contract request on the wire path",
+    goGrpcFacts.some((f: any) => f.mechanism === "http-contract" && f.role === "requests" && f.contractKey === "POST /hello.v1.Hello/SayHello"),
+    JSON.stringify(goGrpcFacts.map((f: any) => [f.mechanism, f.role, f.contractKey])),
+  )
+  const grpcPairs = pairBridgeFacts([
+    ...protoPkgFacts.map((f, i) => ({ id: `p${i}`, language: "protobuf", fact: f })),
+    ...goGrpcFacts.map((f, i) => ({ id: `g${i}`, language: "go", fact: f })),
+  ])
+  check(
+    "protobuf rpc route pairs with the Go gRPC Invoke request (protobuf -> go)",
+    grpcPairs.some((p) => p.mechanism === "http-contract" && p.contractKey === "POST /hello.v1.Hello/SayHello" && p.defineLanguage === "protobuf" && p.requestLanguage === "go"),
+    JSON.stringify(grpcPairs),
+  )
+
   // ── protobuf `import` ───────────────────────────────────────────────────
   console.log("protobuf imports")
   const protoImportFacts = await factsFor(
