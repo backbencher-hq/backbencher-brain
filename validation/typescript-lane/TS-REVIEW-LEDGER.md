@@ -369,6 +369,11 @@ saved); `useNamespace` returned object-literal members (~200 rows) open P2; fixt
 | TS-R-054 local-annotated prototypes | same arm for `const x: T` local annotations (strict single-annotation rule) | 2,128 → 2,053 (75 rows) | `1a79cd394` |
 | TS-R-054 owner provenance | owner is a lib interface member (own or inherited through extends) or an externally-imported owner → declared-external | withdrawn-owner-without-provable-member 202 → 110; declared-external 957 → 1,049 | `6582d0230` |
 
+### Lead follow-up (TS-A5-006)
+| ID | Fix | Measured | Commit |
+|---|---|---|---|
+| TS-A5-006 | a name re-exported from an EXTERNAL package through a WORKSPACE member is declared external: `barrelExternalSpec` follows a workspace-member barrel (bare specifier -> member dir via the project manifest), `followBarrel` descends STAR re-exports, and the caller admits relative OR workspace specifiers | clean element-plus store: unmarked gaps **303 → 84** (219 declared `barrel-reexports-external`, truthful proofs; rerun acts 0); regression check `r5-wsbarrel-check` passes workspace-barrel-to-external / workspace-own-declaration / direct-external arms | `3cd8c4c81` |
+
 ### Cross-language truth audit (ts-review-c, `round-5/C.md`)
 - **TS-C5-001 (high)** in-process Vue/TS `emitter.emit('<event>')` is NOT a message-contract:
   restricted emit/on/publish/subscribe/sendToQueue/consume to broker/event-bus-named receivers
