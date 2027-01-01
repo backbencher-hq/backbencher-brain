@@ -6740,10 +6740,18 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
             const ownerEv = typeof md.ownerEvidence === "string" ? md.ownerEvidence : ""
             // The builtin constructor name must NOT be a file declaration / binding: `class Map {}`
             // in this file makes `new Map()` the project's class, never the ECMA-262 builtin.
+            // JA-072 (wave-6, 2027-01-01): the builtin-owner bound test is SITE-SCOPED, like the
+            // host-global arms above. `bound` is FILE-WIDE: `lodash.js:1453` declares
+            // `var Array = context.Array, Function = context.Function, Object = context.Object`
+            // inside ONE function (`runInContext`), which suppressed all 162 builtin-owner claims
+            // in the file (`Array.length` 86, `Function.apply/call` 18, `Object.*` 41) even for
+            // sites that do NOT see that binding. `boundAtSite` asks the lexical scope at
+            // `claimSiteStartIndex`: a site inside the shadowing function still refuses, a site
+            // outside it (or in another function) claims.
             if (ownerName.length > 0 && isJsBuiltin(ownerName) && jsBuiltinHasMember(ownerName, target) &&
                 (ownerEv === "new" || ownerEv === "factory-return" || ownerEv === "cast" ||
                  ownerEv === "jsdoc" || ownerEv === "assignment") &&
-                !declaredHere.has(ownerName) && !bound.has(ownerName)) {
+                !declaredHere.has(ownerName) && !boundAtSite(md, ownerName)) {
               reason = "builtin-owner-member"
               receiver = ownerName
               const shown = recvChain.length > 60 ? recvChain.slice(0, 57) + "…" : recvChain
@@ -6779,10 +6787,11 @@ export class RealJavaScriptAnalyzer implements ASTEngine.LanguageAnalyzer {
           if (reason === null) {
             const ownerName = typeof md.owner === "string" ? md.owner : ""
             const ownerEv = typeof md.ownerEvidence === "string" ? md.ownerEvidence : ""
+            // SITE-SCOPED, same rule as the calls arm above (JA-072).
             if (ownerName.length > 0 && isJsBuiltin(ownerName) && jsBuiltinHasMember(ownerName, target) &&
                 (ownerEv === "new" || ownerEv === "factory-return" || ownerEv === "cast" ||
                  ownerEv === "jsdoc" || ownerEv === "assignment") &&
-                !declaredHere.has(ownerName) && !bound.has(ownerName)) {
+                !declaredHere.has(ownerName) && !boundAtSite(md, ownerName)) {
               reason = "builtin-owner-member"
               receiver = ownerName
               citation = `${ownerName} prototype member — the receiver \`${root || ownerName}\` is typed ${ownerName} (ownerEvidence ${ownerEv}), so \`${target}\` is the builtin prototype's, not a project declaration`

@@ -41,6 +41,10 @@ export const JS_BUILTIN_CHAINS: Record<string, readonly string[]> = {
   WeakSet: ["WeakSet", "Object"],
   Promise: ["Promise", "Object"],
   Array: ["Array", "Object"],
+  // ECMA-262 §20.2 Function: the Function.prototype members a `Function`-typed receiver reaches.
+  // `Function.apply`/`Function.call` on a JSDoc-typed `{Function}` receiver were the last 13
+  // unclaimed builtin-owner rows in lodash (probe `.tmp-wave6/scope4.mts`).
+  Function: ["Function", "Object"],
   String: ["String", "Object"],
   Number: ["Number", "Object"],
   Boolean: ["Boolean", "Object"],
@@ -67,6 +71,8 @@ const MEMBERS: Record<string, readonly string[]> = {
   WeakSet: ["add", "delete", "has"],
   Promise: ["all", "allSettled", "any", "catch", "finally", "race", "reject", "resolve", "then"],
   Array: ["at", "concat", "copyWithin", "entries", "every", "fill", "filter", "find", "findIndex", "flat", "flatMap", "forEach", "includes", "indexOf", "join", "keys", "lastIndexOf", "length", "map", "pop", "push", "reduce", "reduceRight", "reverse", "shift", "slice", "some", "sort", "splice", "toString", "unshift", "values", "[Symbol.iterator]"],
+  // ECMA-262 §20.2.3 Properties of the Function prototype object.
+  Function: ["apply", "bind", "call", "length", "name", "toString", "[Symbol.hasInstance]"],
   String: ["at", "charAt", "charCodeAt", "codePointAt", "concat", "endsWith", "includes", "indexOf", "lastIndexOf", "length", "localeCompare", "match", "normalize", "padEnd", "padStart", "repeat", "replace", "replaceAll", "search", "slice", "split", "startsWith", "substring", "toLowerCase", "toString", "toUpperCase", "trim", "trimEnd", "trimStart"],
   Number: ["toExponential", "toFixed", "toPrecision", "toString", "valueOf"],
   Boolean: ["toString", "valueOf"],
